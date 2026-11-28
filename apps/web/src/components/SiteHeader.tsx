@@ -7,7 +7,6 @@ import { List, PauseCircle, PlayCircle, ShieldCheck, X } from "@phosphor-icons/r
 import { useMotionPreference } from "./MotionProvider";
 
 const NAV_LINKS = [
-  { href: "/", label: "Overview" },
   { href: "/catalogue", label: "Catalogue" },
   { href: "/countries", label: "Countries" },
   { href: "/research-gaps", label: "Gaps" },
@@ -16,12 +15,15 @@ const NAV_LINKS = [
   { href: "/procurement", label: "Procurement" },
   { href: "/conflicts", label: "Conflicts" },
   { href: "/evidence/coverage", label: "Coverage" },
+  { href: "/museum", label: "Museum" },
+  { href: "/glossary", label: "Glossary" },
   { href: "/datasets", label: "Datasets" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },
 ];
 
 const MOBILE_EXTRA_LINKS = [
+  { href: "/", label: "Overview" },
   { href: "/timeline", label: "Timeline" },
   { href: "/methodology", label: "Methodology" },
 ];

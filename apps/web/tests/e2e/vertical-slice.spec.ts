@@ -388,4 +388,92 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       expect(consoleErrors).toEqual([]);
     }
   });
+
+  test("covers Slice 5 multilingual EN/HI glossary, kiosk-safe museum trails, and RBAC editorial shell with full WCAG 2.1 AA sweeps", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(150_000);
+    const consoleErrors: string[] = [];
+    page.on("pageerror", (err) => consoleErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    const assertRouteClean = async () => {
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      );
+      expect(noOverflow).toBe(true);
+      const axe = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+    };
+
+    // 10. Multilingual EN/HI Glossary: transliteration search & machine_draft fallback separation
+    await page.goto("/glossary");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Multilingual Air-Defence Glossary/i })
+    ).toBeVisible();
+    await page.locator("#glossary-search").fill("satah se hawa");
+    await expect(page.getByText("Surface-to-Air Missile (SAM)")).toBeVisible();
+    await page.locator("#glossary-search").fill("");
+    await page.getByRole("tab", { name: /Hindi/i }).click();
+    await expect(page.getByText(/Canonical EN Fallback \(HI Review Pending\)/i).first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice5-glossary-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/glossary/gls_hypergolic");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Hypergolic Liquid Propellant/i })
+    ).toBeVisible();
+    await expect(page.getByText(/No approved secondary-language translation published yet/i)).toBeVisible();
+    await assertRouteClean();
+
+    // 11. Curated Museum Trails Directory + Kiosk Mode (Zero Autoplay, No-WebGL & Isolation)
+    await page.goto("/museum/trails");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Curated Museum Trails Directory/i })
+    ).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/museum");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Interactive Museum & Classroom Mode/i })
+    ).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await page.getByRole("button", { name: /No-WebGL Mode/i }).click();
+    await expect(page.getByRole("button", { name: /Low-Bandwidth \/ No-WebGL ON/i })).toBeVisible();
+    await page.getByRole("button", { name: /Next Step/i }).click();
+    await expect(page.getByText(/Step 2 of/i)).toBeVisible();
+    await page.getByRole("button", { name: /Kiosk Display/i }).click();
+    const kioskDialog = page.getByRole("dialog");
+    await expect(kioskDialog).toBeVisible();
+    await expect(kioskDialog.locator('a[href^="/editorial"]')).toHaveCount(0);
+    await page.getByRole("button", { name: /Reset Session/i }).click();
+    await expect(page.getByText(/Exhibit session reset to Step 1/i)).toBeVisible();
+    await page.getByRole("button", { name: /Exit Kiosk/i }).click();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice5-museum-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice5-museum-mobile.png"), fullPage: true });
+    }
+
+    // 12. Protected Editorial RBAC Workspace renders clean gate with zero leaked private queues
+    await page.goto("/editorial");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Editorial Governance & Quarantine Workspace/i })
+    ).toBeVisible();
+    await assertRouteClean();
+
+    if (testInfo.project.name === "desktop-chrome") {
+      expect(consoleErrors).toEqual([]);
+    }
+  });
 });

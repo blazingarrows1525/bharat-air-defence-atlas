@@ -210,15 +210,50 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_usa" && c.cell_state === "gap_documented")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(4);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v4_slice4");
+    expect(releases).toHaveLength(5);
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v5_slice5");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.files).toHaveLength(33);
+    expect(latestRelease!.files).toHaveLength(36);
 
     const gapsJsonl = service.exportDataset("research_gaps", "jsonl");
     expect(gapsJsonl.contentType).toContain("application/x-ndjson");
     const expectedDigest = createHash("sha256").update(gapsJsonl.body, "utf8").digest("hex");
     expect(latestRelease!.checksums?.["research_gaps.jsonl"]).toBe(expectedDigest);
+
+    // Slice 5: Multilingual EN/HI Glossary, Museum Trails, Correction Flagging & Editorial Quarantine Separation
+    const terms = service.listGlossary({});
+    expect(terms).toHaveLength(14);
+    expect(service.listGlossary({ q: "satah se hawa" }).map((t) => t.term_id)).toContain("gls_sam");
+    expect(service.listGlossary({ q: "सतह से हवा" }).map((t) => t.term_id)).toContain("gls_sam");
+
+    const glsExport = service.exportDataset("glossary", "json");
+    expect(glsExport.body).not.toContain("machine_draft");
+
+    const cleanTrails = service.listMuseumTrails({});
+    expect(cleanTrails).toHaveLength(3);
+    expect(cleanTrails.every((t) => t.review_health === "verified_clean")).toBe(true);
+
+    // Queued correction targeting a trail claim flips that trail's health to needs_review_pending_correction without hiding it
+    const pendingForTrail = service.submitCorrection({
+      targetType: "claim",
+      targetId: "clm_akash_001",
+      description: "Flagging claim during Slice 5 repository test to confirm trail review flag.",
+    });
+    const flaggedAkashTrail = service.getMuseumTrail("trl_akash_evolution");
+    expect(flaggedAkashTrail?.review_health).toBe("needs_review_pending_correction");
+    expect(flaggedAkashTrail?.flagged_correction_ids).toContain(pendingForTrail.correction_id);
+
+    const decided = service.decideCorrection({
+      correctionId: pendingForTrail.correction_id,
+      status: "approved_noted",
+      actor: "test_reviewer",
+      reviewerNote: "Verified against baseline dossier.",
+    });
+    expect(decided?.status).toBe("approved_noted");
+    expect(service.getMuseumTrail("trl_akash_evolution")?.review_health).toBe("verified_clean");
+    expect(service.listAuditLogs(10).some((a) => a.entity_id === pendingForTrail.correction_id)).toBe(
+      true
+    );
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

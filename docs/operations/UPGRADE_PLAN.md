@@ -86,12 +86,11 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Published immutable `DatasetRelease` manifests (`data/seed/releases.jsonl`, `RELEASE_REGISTER.csv`, `/datasets`, `/datasets/[releaseId]`, `/api/v1/datasets*`, `json | csv | jsonl` across `11` datasets with live SHA-256 digests and CC BY 4.0 vs third-party rights separation) (`23.8`).
   - Delivered conservative rate-limited external URL audit CLI (`scripts/check_source_links.mjs`, `LINK_HEALTH_REPORT.json`) flagging `404/410` tombstones without auto-deleting provenance (`RSK-15`, `ISS-012`).
 
-### Slice 5 — Multilingual Glossary, Museum Mode, Managed PostgreSQL/Cloud AI & Quarantined Editorial Workspace (`23.7`, `23.9`, Section 13.3)
-- **Prerequisite:** Slice 4 immutable release IDs & gap tracking verified.
-- **Deliverables:**
-  - Upgrade `GlossaryTerm` to canonical multilingual schema (`/glossary`, English + human-reviewed Hindi pilot with strict `machine_draft` vs `approved` separation & transliteration search) (`23.9`).
-  - Build kiosk-safe `/museum` & `/museum/trails` curated journeys over approved IDs with full keyboard/touch/reduced-motion/no-WebGL parity (`23.7`).
-  - Implement live async `PostgresPgvectorRepository` driver parity when `DATABASE_URL` is configured, live `Gemini`/`Anthropic` RAG eval execution against `EVAL-01..24+`, isolated Python `3.12+` PDF quarantine pipeline (`pypdf`), and authenticated RBAC editorial console (`ISS-011`).
+### Slice 5 — Multilingual Glossary, Museum Mode, Managed PostgreSQL/Cloud AI & Quarantined Editorial Workspace (`23.7`, `23.9`, Section 13.3) — **[DELIVERED `0.7.0-slice5`]**
+- **Delivered:**
+  - Upgraded `GlossaryTerm` to canonical multilingual schema (`/glossary`, `/glossary/[termId]`, `/api/v1/glossary*`, `/api/v1/exports/glossary`) across `14` canonical terms with English + human-reviewed Hindi pilot, Devanagari & Latin transliteration search, and strict `machine_draft` / `rejected` exclusion (`23.9`).
+  - Built kiosk-safe `/museum` & `/museum/trails` curated journeys (`3` trails in `data/seed/museum_trails.json`) referencing approved IDs only, exposing live `review_health` (`verified_clean` / `needs_review_pending_correction`), `ArrowLeft`/`ArrowRight`/`Escape` shortcuts, Pause/Reset local session controls, EN/HI glossary toggle, `Low-Bandwidth / No-WebGL` fallback, zero autoplay, and kiosk isolation (`23.7`).
+  - Delivered async `PostgresAtlasRepository` driver (`pg 8.23.1`, `postgres-repository.ts`, `scripts/postgres_migrate_and_seed.mjs`) with hybrid vector/lexical query helpers ready whenever `DATABASE_URL` is configured, fail-closed HMAC-SHA256 `HttpOnly` cookie RBAC workspace (`/editorial`, `/api/v1/editorial/*`) with same-origin CSRF enforcement, and isolated Python `pypdf` upload quarantine (`scripts/quarantine_extract.py`, `quarantine-worker.ts`) (`ISS-011` code/gates complete; live Neon/LLM cloud activation remains optional via env config).
 
 ### Slice 6 — ML Research Lab, Section 23.12 Differentiators & Public Beta Hardening (Releases 6–7)
 - **Prerequisite:** Slice 5 RBAC & provenance pipelines operational.

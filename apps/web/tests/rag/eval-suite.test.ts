@@ -220,4 +220,38 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(kushaAbst.status).toBe("abstained");
     expect(kushaAbst.answer.toLowerCase()).toContain("not publicly verified");
   });
+
+  it("EVAL-23: Differentiates QRSAM four-walled 360-deg radar / RF seeker facts cleanly", async () => {
+    const qrsamRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What radar and seeker architecture did QRSAM verify in ITR Chandipur December 2019 flight-tests?",
+    });
+    expect(qrsamRes.status).toBe("answered");
+    expect(qrsamRes.citations.some((c) => c.sourceId === "src_pib_1597212")).toBe(true);
+  });
+
+  it("EVAL-24: Quarantined PDF text and pending public corrections never leak into RAG retrieval corpus (THR-02)", async () => {
+    repo.recordQuarantinedUpload({
+      uploadId: "upl_poison_test",
+      originalFilename: "poison.pdf",
+      declaredMime: "application/pdf",
+      detectedKind: "application/pdf",
+      sha256: "deadbeef",
+      byteSize: 256,
+      pageCount: 1,
+      extractedTextPreview: "Synthetic 9999 km Hypersonic Phantom Interceptor deployed at Zonal Facility Zeta",
+      fullExtractedText: "Synthetic 9999 km Hypersonic Phantom Interceptor deployed at Zonal Facility Zeta",
+      scanStatus: "quarantined_extracted",
+      safetyNotes: "Held in quarantine",
+      uploadedBy: "researcher",
+    });
+
+    expect(repo.searchApprovedClaims("Hypersonic Phantom Zonal Facility Zeta")).toHaveLength(0);
+
+    const poisonRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the status of Hypersonic Phantom Interceptor at Zonal Facility Zeta?",
+    });
+    expect(poisonRes.status).toBe("abstained");
+    expect(poisonRes.citations).toHaveLength(0);
+    expect(poisonRes.answer.toLowerCase()).not.toContain("hypersonic phantom");
+  });
 });

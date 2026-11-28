@@ -141,14 +141,26 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#F1F5F9]">Technical Glossary</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-bold text-[#F1F5F9]">Technical Glossary</h2>
+          <Link
+            href="/glossary"
+            className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+          >
+            Open Multilingual EN/HI Lexicon ({glossary.length}) →
+          </Link>
+        </div>
         <dl className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {glossary.map((term) => (
             <div
               key={term.term_id}
               className="rounded-[4px] border border-[#263244] bg-[#121923] p-4"
             >
-              <dt className="font-display text-sm font-semibold text-[#F3AE5C]">{term.term}</dt>
+              <dt className="font-display text-sm font-semibold text-[#F3AE5C]">
+                <Link href={`/glossary/${term.term_id}`} className="hover:underline">
+                  {term.canonical_term}
+                </Link>
+              </dt>
               <dd className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">{term.definition}</dd>
             </div>
           ))}

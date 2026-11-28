@@ -24,6 +24,9 @@ export function SiteFooter() {
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
               <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (15)</Link></li>
+              <li><Link href="/museum" className="hover:text-[#F3AE5C]">Museum Exhibition Mode</Link></li>
+              <li><Link href="/museum/trails" className="hover:text-[#F3AE5C]">Curated Museum Trails</Link></li>
+              <li><Link href="/glossary" className="hover:text-[#F3AE5C]">Multilingual Glossary (EN/HI)</Link></li>
               <li><Link href="/countries" className="hover:text-[#F3AE5C]">Global Countries &amp; Map</Link></li>
               <li><Link href="/research-gaps" className="hover:text-[#F3AE5C]">Research Gap Heatmap</Link></li>
               <li><Link href="/lineage" className="hover:text-[#F3AE5C]">Lineage &amp; Families</Link></li>
@@ -41,6 +44,8 @@ export function SiteFooter() {
               <li><Link href="/datasets" className="hover:text-[#F3AE5C]">Public Dataset Releases</Link></li>
               <li><Link href="/methodology" className="hover:text-[#F3AE5C]">Methodology &amp; Ethics</Link></li>
               <li><Link href="/assistant" className="hover:text-[#F3AE5C]">Grounded Assistant</Link></li>
+              <li><Link href="/editorial" className="hover:text-[#F3AE5C]">Editorial Governance (RBAC)</Link></li>
+              <li><a href="/api/v1/exports/glossary?format=json" download className="hover:text-[#F3AE5C]">Glossary Open Data (JSON)</a></li>
               <li><a href="/api/v1/exports/claims?format=jsonl" download className="hover:text-[#F3AE5C]">Claims Open Data (JSONL)</a></li>
               <li><a href="/api/v1/exports/countries?format=csv" download className="hover:text-[#F3AE5C]">Country Profiles (CSV)</a></li>
               <li><a href="/api/v1/exports/research_gaps?format=csv" download className="hover:text-[#F3AE5C]">Research Gaps (CSV)</a></li>

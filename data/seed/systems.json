@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.3.0",
-  "dataset_version": "2026.11.28-r3-slice4",
+  "schema_version": "1.5.0",
+  "dataset_version": "2026.11.29-r3-slice5",
   "families": [
     {
       "family_id": "fam_akash",

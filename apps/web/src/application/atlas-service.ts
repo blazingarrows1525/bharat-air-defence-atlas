@@ -80,8 +80,99 @@ export class AtlasService {
     return this.repo.listCandidates();
   }
 
-  listGlossary() {
-    return this.repo.listGlossary();
+  getDatasetVersion(): string {
+    return this.repo.getDatasetVersion();
+  }
+
+  listGlossary(filters?: { q?: string; lang?: string; systemId?: string }) {
+    const terms = this.repo.listGlossary();
+    const qLower = (filters?.q ?? "").trim().toLowerCase();
+    const sysId = (filters?.systemId ?? "").trim();
+    return terms.filter((t) => {
+      if (sysId && !t.related_system_ids.includes(sysId)) return false;
+      if (!qLower) return true;
+      const approvedTranslations = t.translations
+        .filter((tr) => tr.status === "approved" || tr.status === "human_reviewed")
+        .flatMap((tr) => [tr.term, tr.transliteration, tr.definition]);
+      const hay = [
+        t.term_id,
+        t.canonical_term,
+        t.source_language_term ?? "",
+        t.acronym ?? "",
+        t.definition,
+        ...t.aliases,
+        ...t.transliterations,
+        ...approvedTranslations,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(qLower);
+    });
+  }
+
+  getGlossaryTerm(termId: string) {
+    return this.repo.getGlossaryTerm(termId);
+  }
+
+  listMuseumTrails(filters?: { theme?: string }) {
+    return this.repo.listMuseumTrails(filters);
+  }
+
+  getMuseumTrail(slugOrId: string) {
+    return this.repo.getMuseumTrailBySlugOrId(slugOrId);
+  }
+
+  listCorrections() {
+    return this.repo.listCorrections();
+  }
+
+  decideCorrection(input: {
+    correctionId: string;
+    status: "approved_noted" | "rejected" | "pending";
+    actor: string;
+    reviewerNote: string;
+  }) {
+    return this.repo.decideCorrection(input);
+  }
+
+  reviewGlossaryTranslation(input: {
+    termId: string;
+    languageTag: string;
+    status: "machine_draft" | "human_reviewed" | "approved" | "rejected";
+    reviewedTerm?: string;
+    reviewedDefinition?: string;
+    actor: string;
+  }) {
+    return this.repo.reviewGlossaryTranslation(input);
+  }
+
+  recordQuarantinedUpload(input: {
+    uploadId: string;
+    originalFilename: string;
+    declaredMime: string;
+    detectedKind: string;
+    sha256: string;
+    byteSize: number;
+    pageCount: number | null;
+    extractedTextPreview: string;
+    fullExtractedText: string;
+    scanStatus: "quarantined_extracted" | "rejected_unsafe" | "approved_promoted";
+    safetyNotes: string;
+    uploadedBy: string;
+  }) {
+    return this.repo.recordQuarantinedUpload(input);
+  }
+
+  listQuarantinedUploads() {
+    return this.repo.listQuarantinedUploads();
+  }
+
+  promoteQuarantinedUpload(uploadId: string, actor: string) {
+    return this.repo.promoteQuarantinedUpload(uploadId, actor);
+  }
+
+  listAuditLogs(limit?: number) {
+    return this.repo.listAuditLogs(limit);
   }
 
   listTimeline(filters: {
@@ -217,6 +308,7 @@ export class AtlasService {
       "coverage",
       "countries",
       "research_gaps",
+      "glossary",
     ] as const;
 
     return raw.map((rel) => {
@@ -226,8 +318,9 @@ export class AtlasService {
       const files: DatasetFileEntry[] = [];
       const checksums: Record<string, string> = {};
       for (const ds of exportDatasets) {
+        const cfg = this.buildExportConfig(ds);
         for (const fmt of ["json", "csv", "jsonl"] as const) {
-          const exp = this.exportDataset(ds, fmt);
+          const exp = this.formatExportFromConfig(ds, cfg, fmt, version);
           const digest = sha256Hex(exp.body);
           const key = `${ds}.${fmt}`;
           checksums[key] = digest;
@@ -262,7 +355,7 @@ export class AtlasService {
     return this.repo.createCorrection(input);
   }
 
-  exportDataset(
+  private buildExportConfig(
     dataset:
       | "systems"
       | "claims"
@@ -274,13 +367,14 @@ export class AtlasService {
       | "conflicts"
       | "coverage"
       | "countries"
-      | "research_gaps",
-    format: "json" | "csv" | "jsonl"
-  ): { contentType: string; filename: string; body: string; recordCount: number } {
-    const version = this.repo.getDatasetVersion();
-    const licenseNote =
-      "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
-
+      | "research_gaps"
+      | "glossary"
+  ): {
+    filePrefix: string;
+    headers: string[];
+    rows: unknown[];
+    extraJson?: Record<string, unknown>;
+  } {
     const configMap: Record<
       typeof dataset,
       {
@@ -475,9 +569,49 @@ export class AtlasService {
           extraJson: { coverage_universe: g.coverageUniverse },
         };
       })(),
+      glossary: (() => {
+        // Section 23.9 public compliance: never surface machine_draft or rejected translations in public exports
+        const sanitized = this.repo.listGlossary().map((g) => ({
+          ...g,
+          approved_translations: g.translations
+            .filter((tr) => tr.status === "approved" || tr.status === "human_reviewed")
+            .map((tr) => `${tr.language_tag}: ${tr.term}`)
+            .join("; "),
+          translations: g.translations.filter(
+            (tr) => tr.status === "approved" || tr.status === "human_reviewed"
+          ),
+        }));
+        return {
+          filePrefix: "glossary",
+          headers: [
+            "term_id",
+            "canonical_term",
+            "acronym",
+            "language_tag",
+            "approved_translations",
+            "definition",
+          ],
+          rows: sanitized,
+        };
+      })(),
     };
 
-    const cfg = configMap[dataset];
+    return configMap[dataset];
+  }
+
+  private formatExportFromConfig(
+    dataset: string,
+    cfg: {
+      filePrefix: string;
+      headers: string[];
+      rows: unknown[];
+      extraJson?: Record<string, unknown>;
+    },
+    format: "json" | "csv" | "jsonl",
+    version: string
+  ): { contentType: string; filename: string; body: string; recordCount: number } {
+    const licenseNote =
+      "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
     const recordCount = cfg.rows.length;
 
     if (format === "csv") {
@@ -515,6 +649,27 @@ export class AtlasService {
       ),
       recordCount,
     };
+  }
+
+  exportDataset(
+    dataset:
+      | "systems"
+      | "claims"
+      | "sources"
+      | "timeline"
+      | "media"
+      | "lineage"
+      | "industry"
+      | "conflicts"
+      | "coverage"
+      | "countries"
+      | "research_gaps"
+      | "glossary",
+    format: "json" | "csv" | "jsonl"
+  ): { contentType: string; filename: string; body: string; recordCount: number } {
+    const version = this.repo.getDatasetVersion();
+    const cfg = this.buildExportConfig(dataset);
+    return this.formatExportFromConfig(dataset, cfg, format, version);
   }
 }
 

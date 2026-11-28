@@ -180,7 +180,62 @@ CREATE TABLE IF NOT EXISTS subsystems (
 CREATE TABLE IF NOT EXISTS glossary (
   term_id TEXT PRIMARY KEY,
   term TEXT NOT NULL,
-  definition TEXT NOT NULL
+  canonical_term TEXT,
+  language_tag TEXT NOT NULL DEFAULT 'en',
+  source_language_term TEXT,
+  acronym TEXT,
+  aliases_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  transliterations_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  definition TEXT NOT NULL,
+  context_note TEXT,
+  related_term_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  related_system_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_evidence_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  translations_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS canonical_term TEXT;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS language_tag TEXT NOT NULL DEFAULT 'en';
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS source_language_term TEXT;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS acronym TEXT;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS aliases_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS transliterations_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS context_note TEXT;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS related_term_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS related_system_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS source_evidence_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE glossary ADD COLUMN IF NOT EXISTS translations_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+CREATE TABLE IF NOT EXISTS museum_trails (
+  trail_id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL,
+  theme TEXT NOT NULL,
+  estimated_minutes INTEGER NOT NULL,
+  learning_outcomes_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  approval_status TEXT NOT NULL,
+  curator TEXT NOT NULL,
+  last_reviewed_at TEXT NOT NULL,
+  steps_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS quarantined_uploads (
+  upload_id TEXT PRIMARY KEY,
+  original_filename TEXT NOT NULL,
+  declared_mime TEXT NOT NULL,
+  detected_kind TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  byte_size INTEGER NOT NULL,
+  page_count INTEGER,
+  extracted_text_preview TEXT NOT NULL,
+  full_extracted_text TEXT NOT NULL DEFAULT '',
+  scan_status TEXT NOT NULL,
+  safety_notes TEXT NOT NULL,
+  uploaded_by TEXT NOT NULL,
+  uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_by TEXT,
+  reviewed_at TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS media_assets (
