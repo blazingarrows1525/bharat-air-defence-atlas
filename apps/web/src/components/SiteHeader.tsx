@@ -9,6 +9,9 @@ import { useMotionPreference } from "./MotionProvider";
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/catalogue", label: "Catalogue" },
+  { href: "/lineage", label: "Lineage" },
+  { href: "/industry", label: "Industry" },
+  { href: "/procurement", label: "Procurement" },
   { href: "/timeline", label: "Timeline" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },
@@ -33,7 +36,7 @@ export function SiteHeader() {
           <span className="font-display whitespace-nowrap">Bharat Air Defence Atlas</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -41,7 +44,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-[4px] px-3 py-1.5 text-sm transition ${
+                className={`whitespace-nowrap rounded-[4px] px-2 py-1.5 text-xs transition xl:px-2.5 xl:text-sm ${
                   active
                     ? "bg-[#172130] font-medium text-[#F3AE5C]"
                     : "text-[#B0BEC5] hover:bg-[#121923] hover:text-[#F1F5F9]"

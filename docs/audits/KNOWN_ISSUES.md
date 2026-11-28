@@ -90,8 +90,8 @@
 - **Proposed Fix:** Sync OpenAPI 3.1 spec, test strategy counts, deployment smoke assertions, and `README.md` links during Slice 1 cleanup.
 - **Verification Test:** CI/doc consistency check & manual diff confirmation that every documented API route matches `apps/web/src/app/api/v1/*`.
 
-### `ISS-007` — **[PARTIALLY RESOLVED IN SLICE 1]** Per-system known/unknown bullets and schematic zone descriptions hardcoded in JSX components
-- **Slice 1 Progress:** `SystemDossierClient.tsx` Known/Unknown JSX switch removed and migrated cleanly to canonical `known_highlights` & `evidence_gaps` fields in `data/seed/systems.json`. Extracting `System2DSchematic.tsx` SVG text metadata out of JSX remains scoped for Slice 2.
+### `ISS-007` — **[RESOLVED IN SLICE 2]** Per-system known/unknown bullets and schematic zone descriptions hardcoded in JSX components
+- **Slice 2 Completion:** Both `SystemDossierClient.tsx` Known/Unknown highlights (`Slice 1`) and `System2DSchematic.tsx` SVG exterior profile zones (`Slice 2`) have been completely migrated out of JSX switch branches into canonical `systems.json` (`schematic_profile`) seed fields validated by `validate_seed_and_export.mjs`.
 - **Category:** `architecture risk` / `technical debt`
 - **Severity:** Medium
 - **Priority:** `P1`
@@ -118,30 +118,27 @@
 
 ## Roadmap & Target Scope Gaps (`ISS-009` .. `ISS-012` — Master Upgrade Sections 3, 9, 12, 16, 23)
 
-### `ISS-009` — Remaining `17 / 22` India candidate families unverified; global country register not started
+### `ISS-009` — Remaining `14 / 22` India candidate families unverified; global country register not started (`8 / 22` verified through `BATCH-03`)
 - **Category:** `research gap`
 - **Severity:** High
-- **Priority:** `P1` (Batches `03..06` in Slice 2 & Slice 4)
+- **Priority:** `P1` (Batches `04..05` in Slice 4)
 - **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/`
-- **Reproducible Evidence:** `5 / 22` India systems verified (`2K12 Kub`, `9K33 Osa`, `Trishul`, `SPYDER`, `QRSAM`, `VSHORADS`, `SAMAR`, `Barak-8`, `S-400`, `VL-SRSAM`, `Project Kusha` all `unverified_candidate`); zero non-India country profiles exist yet.
-- **Proposed Fix:** Execute sequential, bounded primary-source research batches (`BATCH-03` -> `BATCH-05`) and define an explicit `CoverageUniverse` before adding global country modules.
+- **Reproducible Evidence:** `8 / 22` India systems verified (`Akash`, `VL-SRSAM`, `Trishul`, `9K33 Osa`, `S-75`, `S-125 Pechora`, `Sea Cat`, `M-1 Volna`; `2K12 Kub` held `unverified_candidate` per finite primary-source stop rule); zero non-India country profiles exist yet.
+- **Proposed Fix:** Execute sequential, bounded primary-source research batches (`BATCH-04..05`) and define an explicit `CoverageUniverse` before adding global country modules in Slice 4.
 - **Verification Test:** `validate_seed_and_export.mjs` clean pass + zero unverified specs in `CataloguePage` or API outputs.
 
-### `ISS-010` — Nine additional Section 23 signature models and views not yet implemented
+### `ISS-010` — Remaining `6 / 9` Section 23 signature models and views queued after Slice 2 (`23.1`–`23.3` DELIVERED IN SLICE 2)
 - **Category:** `architecture risk` / `research gap`
 - **Severity:** High
-- **Priority:** `P1`–`P2` (Slices 2–5)
+- **Priority:** `P1`–`P2` (Slices 3–5)
 - **Affected Location:** `apps/web/src/domain/types.ts`, `apps/web/src/app/`, `apps/web/src/app/api/v1/`
-- **Reproducible Evidence:** Domain & route inventory confirms absence of:
-  1. `LineageRelationship` + `/lineage` (`23.1`)
-  2. `OrganisationRelationship` + `/industry` & `/organisations/[slug]` (`23.2`)
-  3. `ProcurementMilestoneView` + `/procurement` (`23.3`)
-  4. Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage` (`23.4`)
-  5. First-class `SourceConflict` route `/conflicts` & `/conflicts/[conflictId]` (`23.10`)
-  6. `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` (`23.6`)
-  7. Immutable versioned `DatasetRelease` `/datasets` & checksum manifests (`23.8`)
-  8. Multilingual `GlossaryTerm` `/glossary` EN + HI (`23.9`)
-  9. Kiosk-safe `MuseumTrail` `/museum` (`23.7`)
+- **Reproducible Evidence:** Items 1–3 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`) are delivered and tested in Slice 2; remaining items queued:
+  4. Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage` (`23.4` — Slice 3)
+  5. First-class `SourceConflict` route `/conflicts` & `/conflicts/[conflictId]` (`23.10` — Slice 3)
+  6. `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` (`23.6` — Slice 4)
+  7. Immutable versioned `DatasetRelease` `/datasets` & checksum manifests (`23.8` — Slice 4)
+  8. Multilingual `GlossaryTerm` `/glossary` EN + HI (`23.9` — Slice 5)
+  9. Kiosk-safe `MuseumTrail` `/museum` (`23.7` — Slice 5)
 - **Proposed Fix:** Implement in strict dependency order per `UPGRADE_PLAN.md`, reusing canonical `AtlasRepository` contracts and golden fixture suites (Section 17.2B).
 - **Verification Test:** Dedicated Section 17.2A invariant checks + cross-feature integration E2E tests (Section 23.11) per slice.
 
