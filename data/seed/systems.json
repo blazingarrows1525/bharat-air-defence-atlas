@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "dataset_version": "2026.11.28-r2-batch2",
+  "schema_version": "1.1.0",
+  "dataset_version": "2026.11.28-r3-slice1",
   "families": [
     {
       "family_id": "fam_akash",
@@ -36,6 +36,13 @@
       "origin_type": "imported",
       "country_of_origin": "USSR",
       "summary": "Navalised adaptation of S-125 deployed aboard Indian Navy Project 61ME Rajput-class destroyers."
+    },
+    {
+      "family_id": "fam_vlsrsam",
+      "name": "VL-SRSAM Naval Vertical-Launch Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "Indigenous shipborne vertically launched short-range point-defence SAM designed by DRDO for the Indian Navy against close-range and sea-skimming aerial threats."
     }
   ],
   "systems": [
@@ -51,6 +58,17 @@
       "verification_status": "verified_published",
       "lead_services": ["svc_iaf", "svc_army"],
       "summary": "India's first indigenously designed, developed, and produced mobile surface-to-air missile system, conceived under the 1983 Integrated Guided Missile Development Programme (IGMDP) and inducted into the Indian Army and Indian Air Force in 2014–2015.",
+      "known_highlights": [
+        "1983 IGMDP initiation & INR 604 crore development cost (Lok Sabha relid=124003).",
+        "Baseline Mk-1 dimensions: 5,870 mm length, 710 kg weight, 4.5-25 km range, 100 m-20 km altitude.",
+        "2008 & 2010 IAF squadron orders (2 + 6 sqns); 2015 Army & IAF formal induction dates.",
+        "May 2019 Akash-1S, Jul 2025 Akash Prime (>4,500 m), & Dec 2025 Akash-NG UET milestones."
+      ],
+      "evidence_gaps": [
+        "Exact numerical range, speed, warhead kg, and length of Akash-NG / Akash Prime / Mk-1S remain undisclosed in GoI PIB releases.",
+        "Armenia export contract value remains disputed in secondary reporting (CNF-AKASH-03).",
+        "Live squadron site coordinates and radar ECCM parameters are deliberately excluded."
+      ],
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Phase 2)"
     },
@@ -66,6 +84,16 @@
       "verification_status": "verified_published",
       "lead_services": ["svc_iaf"],
       "summary": "India's first strategic surface-to-air missile family, acquired from the USSR post-1962 with equipment arriving by April 1964, operated in the 1965 and 1971 conflicts before partial 1992 SAM Wing disbandments.",
+      "known_highlights": [
+        "Post-1962 USSR procurement agreement (17 firing, 4 tech, 1 trg bn); 144 SA-2 missiles delivered by Oct 1965 and 1968-1972 follow-on expansion.",
+        "Design engagement range 7 to 40 km with radio-command V-750 interceptor, RSN-75 Fan Song (and Fan Song E from 1971), and SM-90 launcher.",
+        "1965-10-10 salvo damaged PAF RB-57F; 1971-12-05 Halwara and Agra firings missed B-57 bombers; 24 & 31 Wings disbanded in 1992."
+      ],
+      "evidence_gaps": [
+        "Exact launch weight in kg in IAF configuration and total lifetime missile expenditure across 1965-1992+ remain Not publicly verified.",
+        "1965-09-08 Delhi firing C-130 shootdown claim rejected against self-destruct debris analysis (CNF-S75-01).",
+        "Exact final decommission date of the last post-1992 active SA-2 unit lacks an official Tier 1 circular."
+      ],
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Release 2)"
     },
@@ -81,6 +109,16 @@
       "verification_status": "verified_published",
       "lead_services": ["svc_iaf"],
       "summary": "Soviet-origin low-to-medium altitude solid-sustainer SAM inducted into the IAF in the 1970s (including 2204 Squadron in 1975), later life-extended with Ordnance Factory propellants and digitised under a September 2020 contract with Alpha Design Technologies Ltd.",
+      "known_highlights": [
+        "Inducted in the 1970s (including 2204 Sqn raised 1975-10-03 at Bhatinda) with two-stage solid-sustainer 5V24/5V27 rounds and SNR-125 Low Blow.",
+        "Official PIB confirms 10-year refurbishment with indigenous Ordnance Factory propellants (2017) and Sep 2020 Firing Unit digitisation contract.",
+        "Alpha Design Technologies Ltd (ADTL) upgraded 16 firing units and completed user trials at Pokhran from 6 Nov to 26 Dec 2025."
+      ],
+      "evidence_gaps": [
+        "Updated post-digitisation slant range and kinematic envelopes for the ADTL configuration remain Not publicly verified.",
+        "Secondary reports cite INR 591, 591.3, and 591.34 crore contract totals (rounding variance tracked in CNF-PECHORA-01).",
+        "Total IAF squadron inventory across all decades is outside public Tier 1 disclosure."
+      ],
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Release 2)"
     },
@@ -96,6 +134,16 @@
       "verification_status": "verified_published",
       "lead_services": ["svc_navy"],
       "summary": "British Short Brothers naval point-defence SAM fitted aboard India's UK-licensed Mazagon Dock Nilgiri-class (Leander derivative) frigates from 1972 until class retirements concluding with INS Taragiri in June 2013.",
+      "known_highlights": [
+        "Short Brothers point-defence SAM deployed aboard Indian Navy UK-licensed MDL Nilgiri-class frigates (1972 to 2013).",
+        "Baseline GWS-22 MRS-3 director paired with trainable quad launcher; metric baseline 1,490 mm length, 68 kg mass, Mach 0.9 speed, 5,000 m range.",
+        "Official PIB dates verify Leander retirements: Nilgiri (1996), Himgiri (2005), Dunagiri (2010), Vindhyagiri (2012), and Taragiri (2013)."
+      ],
+      "evidence_gaps": [
+        "Exact explosive charge mass of the proximity/impact warhead is Not publicly verified in cited archival records.",
+        "Erroneous imperial dimension string printed by NavWeaps is isolated and excluded (CNF-SEACAT-01).",
+        "Exact round-by-round naval magazine expenditure totals during service remain undisclosed."
+      ],
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Release 2)"
     },
@@ -111,8 +159,43 @@
       "verification_status": "verified_published",
       "lead_services": ["svc_navy"],
       "summary": "Navalised derivative of the S-125 system deployed aboard Indian Navy Project 61ME Rajput-class destroyers commissioned from 1980, later replaced aft by BrahMos VLS and Barak-1 on final hulls.",
+      "known_highlights": [
+        "Navalised M-1 Volna / SA-N-1 Goa derived from S-125 aboard 5 Project 61ME Rajput-class destroyers led by INS Rajput (1980-05-04 to 2021-05-21).",
+        "Dual-arm ZIF-101 (16 reloads) / ZIF-102 (32 reloads) launchers cued by 4R90 Yatagan (Peel Group) radar; V-600 (4-15 km) & V-601 (>20 km) envelopes.",
+        "Official PIB decommissioning milestones verified for INS Ranjit (2019-05-06) and INS Rajput (2021-05-21)."
+      ],
+      "evidence_gaps": [
+        "Exact missile mass and warhead kg breakdowns for V-600/V-601 in Indian naval service are Not publicly verified.",
+        "Final two Rajput-class hulls replaced the aft M-1 Volna launcher with BrahMos VLS and Barak-1 (CNF-VOLNA-01).",
+        "Per-hull magazine stock transitions over 40+ years of Fleet refits lack Tier 1 itemised records."
+      ],
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Release 2)"
+    },
+    {
+      "system_id": "sys_vlsrsam",
+      "slug": "vlsrsam",
+      "family_id": "fam_vlsrsam",
+      "name": "VL-SRSAM (Vertically-Launched Short-Range SAM)",
+      "aliases": ["VLSRSAM", "VL-SRSAM", "Vertical Launch Short Range Surface-to-Air Missile"],
+      "taxonomy_category": "naval_point_sam",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "under_development_trial",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_navy"],
+      "summary": "Indigenous vertically launched short-range naval point-defence surface-to-air missile system developed by DRDO for the Indian Navy to neutralise close-range and sea-skimming threats, validated across static land and shipborne ITR Chandipur flight trials (2021 to 2025).",
+      "known_highlights": [
+        "Developed indigenously by DRDO labs (DRDL, RCI Hyderabad, R&D Engineers Pune) for Indian Navy shipborne vertical launchers (PIB PRID=1700039).",
+        "Completed maiden static vertical launches (2021-02-22), shipborne trial (2022-06-24), and updated fuse/seeker sea-skimming tests (2024-09-12/13).",
+        "26 March 2025 ITR Chandipur combat-configuration trial established Near-Boundary-Low Altitude capability with indigenous RF seeker, MFR, and WCS (PRID=2115509)."
+      ],
+      "evidence_gaps": [
+        "Exact maximum/minimum range in km, altitude ceiling, missile length, mass, warhead weight, and Mach number are not disclosed in inspected primary PIB releases.",
+        "Detailed hull-by-hull Indian Navy warship allocation and serial production contract quantities remain outside public Tier 1 disclosure.",
+        "Video clip qLJ9uD3umWk proves vertical launch event occurrence on 2025-03-26 only and does not prove classified kinematic bounds."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Slice 1)"
     }
   ],
   "variants": [
@@ -305,6 +388,25 @@
         "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
         "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
       }
+    },
+    {
+      "variant_id": "var_vlsrsam_mk1",
+      "system_id": "sys_vlsrsam",
+      "name": "VL-SRSAM (Shipborne & Land Vertical-Launch Trials Configuration)",
+      "guidance_type": "Indigenous Radio Frequency (RF) Seeker + Proximity Fuse",
+      "launcher_type": "Shipborne / Static Vertical Launching System (VLS)",
+      "status": "under_development_trial",
+      "services": ["svc_navy"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Very close-range Near-Boundary capability demonstrated; exact minimum metre value Not publicly verified in PIB" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Close-range / sea-skimming engagement documented qualitatively without published km upper bound in PIB" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Low-altitude & sea-skimming interceptions demonstrated without exact metre floor in PIB" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified in inspected Tier 1 PIB releases" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
     }
   ],
   "services": [
@@ -392,6 +494,22 @@
       "name": "ZIF-101 / ZIF-102 Twin-Rail Below-Deck Launcher",
       "notes": "Stabilised twin-arm launcher fed vertically from automated 16- or 32-round below-deck rotating drum magazines.",
       "claim_ids": ["clm_volna_002", "clm_volna_004"]
+    },
+    {
+      "subsystem_id": "sub_vlsrsam_mfr_wcs",
+      "system_id": "sys_vlsrsam",
+      "kind": "Sensor & Weapon Control",
+      "name": "Multi-Function Radar (MFR) & Weapon Control System (WCS)",
+      "notes": "Integrated with the VL-SRSAM interceptor and indigenous RF seeker during 2021-2025 combat-configuration flight tests.",
+      "claim_ids": ["clm_vlsrsam_001", "clm_vlsrsam_005"]
+    },
+    {
+      "subsystem_id": "sub_vlsrsam_vls",
+      "system_id": "sys_vlsrsam",
+      "kind": "Launcher Platform",
+      "name": "Shipborne / Land Vertical Launch Canister Unit",
+      "notes": "Vertical launch container enabling 360-degree rapid launch for Indian Naval ships against close-range and sea-skimming aerial targets.",
+      "claim_ids": ["clm_vlsrsam_001", "clm_vlsrsam_002"]
     }
   ]
 }

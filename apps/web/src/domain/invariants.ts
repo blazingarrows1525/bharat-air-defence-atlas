@@ -3,10 +3,13 @@ import type {
   ConflictDetail,
   DatePrecision,
   EvidenceStatus,
+  MediaClaimRelationType,
+  MediaEvidenceRole,
   VariantSpecValue,
 } from "./types";
 
 export const NOT_PUBLICLY_VERIFIED = "Not publicly verified";
+export const ALLOWLISTED_EMBED_PREFIX = "https://www.youtube-nocookie.com/embed/";
 
 /**
  * Formats a nullable variant specification without ever coercing missing
@@ -168,3 +171,82 @@ export const KNOWN_CONFLICTS: Record<string, ConflictDetail> = {
       "Original dual-launcher Project 61ME armament is distinguished from mid-life BrahMos/Barak-1 VLS modernisations.",
   },
 };
+
+/**
+ * Verifies an embed URL is strictly under our allowlisted privacy-enhanced embed origin.
+ */
+export function isAllowlistedEmbedUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl) return false;
+  return rawUrl.startsWith(ALLOWLISTED_EMBED_PREFIX);
+}
+
+/**
+ * Section 17.2A invariant: flight-test or launch-test clips alone cannot directly prove
+ * combat outcomes or quantitative engineering specifications (range, length, mass).
+ */
+export function validateMediaClaimAntiInflation(
+  mediaRole: MediaEvidenceRole,
+  relationType: MediaClaimRelationType,
+  claimCategory: string,
+  claimValueType: string
+): void {
+  if (
+    (mediaRole === "launch_test" || mediaRole === "flight_test") &&
+    relationType === "direct_support" &&
+    (claimCategory === "loss_engagement" ||
+      claimValueType === "range_km" ||
+      claimValueType === "dimension_mm" ||
+      claimValueType === "mass_kg")
+  ) {
+    throw new Error(
+      `Domain invariant violated: ${mediaRole} media cannot carry direct_support for ${claimCategory}/${claimValueType} claims`
+    );
+  }
+}
+
+export function formatMediaRoleLabel(role: MediaEvidenceRole): string {
+  switch (role) {
+    case "launch_test":
+      return "Launch Test";
+    case "flight_test":
+      return "Flight Trial";
+    case "exercise":
+      return "Service Exercise";
+    case "induction":
+      return "Induction Ceremony";
+    case "static_display":
+      return "Static Display";
+    case "historical":
+      return "Archival Record";
+    case "combat_claim":
+      return "Reported Combat Event";
+    case "illustration":
+      return "Illustrative Aid";
+    case "other":
+    default:
+      return "Documentary Asset";
+  }
+}
+
+export function formatMediaRelationLabel(relation: MediaClaimRelationType): string {
+  switch (relation) {
+    case "direct_support":
+      return "Direct Visual Support";
+    case "shows_event_occurrence":
+      return "Shows Event Occurrence";
+    case "contextual_illustration":
+      return "Contextual Illustration";
+    case "contradicts":
+      return "Contradicts Claim";
+    case "does_not_establish":
+    default:
+      return "Does Not Establish";
+  }
+}
+
+export function formatMediaDuration(seconds: number | null | undefined): string | null {
+  if (seconds === null || seconds === undefined || seconds < 0) return null;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return mins > 0 ? `${mins}m ${String(secs).padStart(2, "0")}s` : `${secs}s`;
+}

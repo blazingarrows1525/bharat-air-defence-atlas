@@ -1,12 +1,14 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    Read-only public research API, grounded research-assistant query endpoint,
-    and public correction submission queue for the Bharat Air Defence Atlas.
+    Read-only public research API, documentary media archive API, grounded research-assistant
+    query endpoint, and public correction submission queue for the Bharat Air Defence Atlas.
     Editorial/admin endpoints are strictly separated behind RBAC authentication.
 servers:
+  - url: https://bharat-air-defence-atlas.vercel.app/api/v1
+    description: Production Vercel deployment
   - url: http://localhost:3000/api/v1
     description: Local Next.js API server
 paths:
@@ -185,13 +187,38 @@ paths:
         - name: dataset
           in: path
           required: true
-          schema: { type: string, enum: [systems, claims, sources, timeline] }
+          schema: { type: string, enum: [systems, claims, sources, timeline, media] }
         - name: format
           in: query
           schema: { type: string, enum: [json, csv], default: json }
       responses:
         "200":
           description: Approved public dataset export with schema version and attribution header
+
+  /media:
+    get:
+      summary: List approved rights-aware documentary videos, archival photos, and claim links
+      parameters:
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: mediaType
+          in: query
+          schema: { type: string, enum: [video, image, diagram, 3d_model, document] }
+        - name: evidenceRole
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Filtered approved documentary media assets and claim links
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MediaListResponse" }
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
 
 components:
   schemas:
@@ -224,7 +251,7 @@ components:
         datasetVersion: { type: string }
     SystemDetailResponse:
       type: object
-      required: [system, variants, claims, events, sources, organisations, subsystems]
+      required: [system, variants, claims, events, sources, organisations, subsystems, media]
       properties:
         system: { type: object }
         variants: { type: array, items: { type: object } }
@@ -233,6 +260,13 @@ components:
         sources: { type: array, items: { type: object } }
         organisations: { type: array, items: { type: object } }
         subsystems: { type: array, items: { type: object } }
+        media: { type: array, items: { type: object } }
+    MediaListResponse:
+      type: object
+      required: [media, datasetVersion]
+      properties:
+        media: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
     TimelineResponse:
       type: object
       required: [events, datasetVersion]

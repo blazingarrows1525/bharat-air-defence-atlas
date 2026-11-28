@@ -60,7 +60,7 @@ export default async function CataloguePage({
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="e.g., Akash, Pechora, S-75, Sea Cat, Volna"
+              placeholder="Search name, alias, variant..."
               className="w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] py-2 pl-3 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
             />
             <MagnifyingGlass
@@ -226,7 +226,12 @@ export default async function CataloguePage({
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Queued discovery candidate SAM families table"
+          className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923] focus:outline-none focus:ring-2 focus:ring-[#E08E36]"
+        >
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="border-b border-[#263244] bg-[#0B1016] font-mono uppercase tracking-wider text-[#8FA1B3]">
               <tr>

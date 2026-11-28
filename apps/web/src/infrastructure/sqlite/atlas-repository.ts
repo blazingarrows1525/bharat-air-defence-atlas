@@ -3,13 +3,20 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { assertApprovedClaimHasEvidence } from "../../domain/invariants";
+import {
+  assertApprovedClaimHasEvidence,
+  validateMediaClaimAntiInflation,
+} from "../../domain/invariants";
 import type {
   AtomicClaimRecord,
   CandidateRegisterEntry,
   CorrectionSubmissionRecord,
   EvidenceRecord,
   GlossaryTermRecord,
+  MediaAssetRecord,
+  MediaAssetWithLinks,
+  MediaClaimBacklink,
+  MediaClaimLinkRecord,
   OrganisationRecord,
   SamSystemRecord,
   ServiceRecord,
@@ -30,6 +37,7 @@ export interface SystemDetailPayload {
   subsystems: SubsystemRecord[];
   services: ServiceRecord[];
   glossary: GlossaryTermRecord[];
+  media: MediaAssetWithLinks[];
 }
 
 export interface SearchHit {
@@ -62,6 +70,11 @@ export interface AtlasRepository {
   searchApprovedClaims(query: string, systemId?: string): SearchHit[];
   listAllApprovedClaims(): AtomicClaimRecord[];
   listSubsystems(systemId?: string): SubsystemRecord[];
+  listMedia(filters?: {
+    systemId?: string;
+    mediaType?: string;
+    evidenceRole?: string;
+  }): MediaAssetWithLinks[];
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -187,6 +200,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         verification_status TEXT NOT NULL,
         lead_services_json TEXT NOT NULL,
         summary TEXT NOT NULL,
+        known_highlights_json TEXT NOT NULL DEFAULT '[]',
+        evidence_gaps_json TEXT NOT NULL DEFAULT '[]',
         last_reviewed_at TEXT NOT NULL,
         reviewer TEXT NOT NULL
       );
@@ -257,6 +272,44 @@ export class SqliteAtlasRepository implements AtlasRepository {
         term TEXT NOT NULL,
         definition TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS media_assets (
+        media_id TEXT PRIMARY KEY,
+        system_id TEXT NOT NULL REFERENCES systems(system_id),
+        variant_id TEXT REFERENCES variants(variant_id),
+        media_type TEXT NOT NULL,
+        evidence_role TEXT NOT NULL,
+        title TEXT NOT NULL,
+        publisher TEXT NOT NULL,
+        canonical_url TEXT NOT NULL,
+        embed_url TEXT,
+        thumbnail_url TEXT,
+        publication_date TEXT,
+        event_date TEXT,
+        video_duration_seconds INTEGER,
+        start_seconds INTEGER,
+        end_seconds INTEGER,
+        caption TEXT NOT NULL,
+        what_it_shows TEXT NOT NULL,
+        what_it_does_not_prove TEXT NOT NULL,
+        rights_status TEXT NOT NULL,
+        attribution TEXT NOT NULL,
+        source_id TEXT NOT NULL REFERENCES sources(source_id),
+        availability_status TEXT NOT NULL,
+        review_status TEXT NOT NULL,
+        last_checked_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS media_claim_links (
+        link_id TEXT PRIMARY KEY,
+        media_id TEXT NOT NULL REFERENCES media_assets(media_id),
+        claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+        relation_type TEXT NOT NULL,
+        start_seconds INTEGER,
+        end_seconds INTEGER,
+        rationale TEXT NOT NULL,
+        review_status TEXT NOT NULL,
+        reviewer TEXT NOT NULL,
+        reviewed_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS correction_submissions (
         correction_id TEXT PRIMARY KEY,
         target_type TEXT NOT NULL,
@@ -301,12 +354,33 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const glossaryData = JSON.parse(
       fs.readFileSync(path.join(seedDir, "glossary.json"), "utf8")
     ) as { terms: GlossaryTermRecord[] };
+    const mediaPath = path.join(seedDir, "media.jsonl");
+    const mediaData = fs.existsSync(mediaPath)
+      ? parseJsonl<MediaAssetRecord>(mediaPath)
+      : [];
+    const mediaLinksPath = path.join(seedDir, "media_claim_links.jsonl");
+    const mediaLinksData = fs.existsSync(mediaLinksPath)
+      ? parseJsonl<MediaClaimLinkRecord>(mediaLinksPath)
+      : [];
+
+    // Idempotent column upgrades for pre-existing local SQLite caches
+    const sysCols = (
+      this.db.prepare("PRAGMA table_info(systems)").all() as Array<Record<string, unknown>>
+    ).map((c) => String(c.name));
+    if (!sysCols.includes("known_highlights_json")) {
+      this.db.exec("ALTER TABLE systems ADD COLUMN known_highlights_json TEXT NOT NULL DEFAULT '[]';");
+    }
+    if (!sysCols.includes("evidence_gaps_json")) {
+      this.db.exec("ALTER TABLE systems ADD COLUMN evidence_gaps_json TEXT NOT NULL DEFAULT '[]';");
+    }
 
     // Refresh approved seed tables cleanly in a transaction while preserving user correction_submissions
     this.db.exec("BEGIN;");
     try {
       this.db.exec(`
         DELETE FROM claims_fts;
+        DELETE FROM media_claim_links;
+        DELETE FROM media_assets;
         DELETE FROM evidence;
         DELETE FROM claims;
         DELETE FROM timeline_events;
@@ -353,8 +427,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
         INSERT INTO systems (
           system_id, slug, family_id, name, aliases_json, taxonomy_category,
           secondary_taxonomy, programme_status, verification_status,
-          lead_services_json, summary, last_reviewed_at, reviewer
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          lead_services_json, summary, known_highlights_json, evidence_gaps_json,
+          last_reviewed_at, reviewer
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       for (const sys of systemsData.systems) {
         insSys.run(
@@ -369,6 +444,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
           sys.verification_status,
           JSON.stringify(sys.lead_services),
           sys.summary,
+          JSON.stringify(sys.known_highlights ?? []),
+          JSON.stringify(sys.evidence_gaps ?? []),
           sys.last_reviewed_at,
           sys.reviewer
         );
@@ -500,9 +577,81 @@ export class SqliteAtlasRepository implements AtlasRepository {
         insGlossary.run(g.term_id, g.term, g.definition);
       }
 
+      const insMedia = this.db.prepare(`
+        INSERT INTO media_assets (
+          media_id, system_id, variant_id, media_type, evidence_role, title, publisher,
+          canonical_url, embed_url, thumbnail_url, publication_date, event_date,
+          video_duration_seconds, start_seconds, end_seconds, caption, what_it_shows,
+          what_it_does_not_prove, rights_status, attribution, source_id,
+          availability_status, review_status, last_checked_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      const mediaLookup = new Map<string, MediaAssetRecord>();
+      for (const m of mediaData) {
+        insMedia.run(
+          m.media_id,
+          m.system_id,
+          m.variant_id,
+          m.media_type,
+          m.evidence_role,
+          m.title,
+          m.publisher,
+          m.canonical_url,
+          m.embed_url,
+          m.thumbnail_url,
+          m.publication_date,
+          m.event_date,
+          m.video_duration_seconds,
+          m.start_seconds,
+          m.end_seconds,
+          m.caption,
+          m.what_it_shows,
+          m.what_it_does_not_prove,
+          m.rights_status,
+          m.attribution,
+          m.source_id,
+          m.availability_status,
+          m.review_status,
+          m.last_checked_at
+        );
+        mediaLookup.set(m.media_id, m);
+      }
+
+      const claimLookup = new Map(claimsData.map((c) => [c.claim_id, c]));
+      const insMediaLink = this.db.prepare(`
+        INSERT INTO media_claim_links (
+          link_id, media_id, claim_id, relation_type, start_seconds, end_seconds,
+          rationale, review_status, reviewer, reviewed_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const link of mediaLinksData) {
+        const med = mediaLookup.get(link.media_id);
+        const clm = claimLookup.get(link.claim_id);
+        if (med && clm) {
+          validateMediaClaimAntiInflation(
+            med.evidence_role,
+            link.relation_type,
+            clm.category,
+            clm.value_type
+          );
+        }
+        insMediaLink.run(
+          link.link_id,
+          link.media_id,
+          link.claim_id,
+          link.relation_type,
+          link.start_seconds,
+          link.end_seconds,
+          link.rationale,
+          link.review_status,
+          link.reviewer,
+          link.reviewed_at
+        );
+      }
+
       this.db
         .prepare("INSERT OR REPLACE INTO schema_versions (version, applied_at) VALUES (?, ?)")
-        .run("1.0.0", new Date().toISOString());
+        .run("1.1.0", new Date().toISOString());
 
       this.db.exec("COMMIT;");
     } catch (err) {
@@ -556,6 +705,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
       verification_status: String(row.verification_status),
       lead_services: JSON.parse(String(row.lead_services_json)) as string[],
       summary: String(row.summary),
+      known_highlights: row.known_highlights_json
+        ? (JSON.parse(String(row.known_highlights_json)) as string[])
+        : [],
+      evidence_gaps: row.evidence_gaps_json
+        ? (JSON.parse(String(row.evidence_gaps_json)) as string[])
+        : [],
       last_reviewed_at: String(row.last_reviewed_at),
       reviewer: String(row.reviewer),
     };
@@ -570,6 +725,16 @@ export class SqliteAtlasRepository implements AtlasRepository {
       JOIN sources s ON s.source_id = e.source_id
       WHERE e.claim_id = ?
       ORDER BY s.tier ASC, e.evidence_id ASC
+    `);
+    const mediaLinkStmt = this.db.prepare(`
+      SELECT l.link_id, l.media_id, l.relation_type, l.start_seconds, l.end_seconds, l.rationale,
+             m.media_type, m.evidence_role, m.title, m.publisher, m.canonical_url, m.attribution
+      FROM media_claim_links l
+      JOIN media_assets m ON m.media_id = l.media_id
+      WHERE l.claim_id = ?
+        AND l.review_status = 'approved'
+        AND m.review_status = 'approved'
+      ORDER BY l.link_id ASC
     `);
 
     return rows.map((row) => {
@@ -588,6 +753,21 @@ export class SqliteAtlasRepository implements AtlasRepository {
         accessed_date: ev.accessed_date ? String(ev.accessed_date) : undefined,
         tier: ev.tier !== undefined && ev.tier !== null ? Number(ev.tier) : undefined,
       }));
+      const rawMedia = mediaLinkStmt.all(claimId) as Array<Record<string, unknown>>;
+      const linked_media: MediaClaimBacklink[] = rawMedia.map((ml) => ({
+        link_id: String(ml.link_id),
+        media_id: String(ml.media_id),
+        media_type: String(ml.media_type) as MediaClaimBacklink["media_type"],
+        evidence_role: String(ml.evidence_role) as MediaClaimBacklink["evidence_role"],
+        title: String(ml.title),
+        publisher: String(ml.publisher),
+        canonical_url: String(ml.canonical_url),
+        relation_type: String(ml.relation_type) as MediaClaimBacklink["relation_type"],
+        start_seconds: ml.start_seconds !== null && ml.start_seconds !== undefined ? Number(ml.start_seconds) : null,
+        end_seconds: ml.end_seconds !== null && ml.end_seconds !== undefined ? Number(ml.end_seconds) : null,
+        rationale: String(ml.rationale),
+        attribution: String(ml.attribution),
+      }));
       return {
         claim_id: claimId,
         subject_id: String(row.subject_id),
@@ -605,6 +785,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
         reviewer: String(row.reviewer),
         contradiction_ids: JSON.parse(String(row.contradiction_ids_json)) as string[],
         evidence,
+        linked_media,
       };
     });
   }
@@ -710,6 +891,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const subsystems = this.listSubsystems(system.system_id);
     const services = this.listServices();
     const glossary = this.listGlossary();
+    const media = this.listMedia({ systemId: system.system_id });
 
     return {
       system,
@@ -721,7 +903,92 @@ export class SqliteAtlasRepository implements AtlasRepository {
       subsystems,
       services,
       glossary,
+      media,
     };
+  }
+
+  listMedia(filters?: {
+    systemId?: string;
+    mediaType?: string;
+    evidenceRole?: string;
+  }): MediaAssetWithLinks[] {
+    const clauses = ["m.review_status = 'approved'", "s.verification_status = 'verified_published'"];
+    const params: string[] = [];
+
+    if (filters?.systemId) {
+      clauses.push("m.system_id = ?");
+      params.push(filters.systemId);
+    }
+    if (filters?.mediaType) {
+      clauses.push("m.media_type = ?");
+      params.push(filters.mediaType);
+    }
+    if (filters?.evidenceRole) {
+      clauses.push("m.evidence_role = ?");
+      params.push(filters.evidenceRole);
+    }
+
+    const sql = `
+      SELECT m.* FROM media_assets m
+      JOIN systems s ON s.system_id = m.system_id
+      WHERE ${clauses.join(" AND ")}
+      ORDER BY CASE m.media_type WHEN 'video' THEN 0 ELSE 1 END,
+               COALESCE(m.event_date, m.publication_date, '0000') DESC,
+               m.media_id ASC
+    `;
+    const rows = this.db.prepare(sql).all(...params) as Array<Record<string, unknown>>;
+    const linkStmt = this.db.prepare(`
+      SELECT * FROM media_claim_links
+      WHERE media_id = ? AND review_status = 'approved'
+      ORDER BY link_id ASC
+    `);
+
+    return rows.map((r) => {
+      const mediaId = String(r.media_id);
+      const rawLinks = linkStmt.all(mediaId) as Array<Record<string, unknown>>;
+      const claim_links: MediaClaimLinkRecord[] = rawLinks.map((l) => ({
+        link_id: String(l.link_id),
+        media_id: String(l.media_id),
+        claim_id: String(l.claim_id),
+        relation_type: String(l.relation_type) as MediaClaimLinkRecord["relation_type"],
+        start_seconds: l.start_seconds !== null && l.start_seconds !== undefined ? Number(l.start_seconds) : null,
+        end_seconds: l.end_seconds !== null && l.end_seconds !== undefined ? Number(l.end_seconds) : null,
+        rationale: String(l.rationale),
+        review_status: String(l.review_status) as MediaClaimLinkRecord["review_status"],
+        reviewer: String(l.reviewer),
+        reviewed_at: String(l.reviewed_at),
+      }));
+      return {
+        media_id: mediaId,
+        system_id: String(r.system_id),
+        variant_id: r.variant_id ? String(r.variant_id) : null,
+        media_type: String(r.media_type) as MediaAssetWithLinks["media_type"],
+        evidence_role: String(r.evidence_role) as MediaAssetWithLinks["evidence_role"],
+        title: String(r.title),
+        publisher: String(r.publisher),
+        canonical_url: String(r.canonical_url),
+        embed_url: r.embed_url ? String(r.embed_url) : null,
+        thumbnail_url: r.thumbnail_url ? String(r.thumbnail_url) : null,
+        publication_date: r.publication_date ? String(r.publication_date) : null,
+        event_date: r.event_date ? String(r.event_date) : null,
+        video_duration_seconds:
+          r.video_duration_seconds !== null && r.video_duration_seconds !== undefined
+            ? Number(r.video_duration_seconds)
+            : null,
+        start_seconds: r.start_seconds !== null && r.start_seconds !== undefined ? Number(r.start_seconds) : null,
+        end_seconds: r.end_seconds !== null && r.end_seconds !== undefined ? Number(r.end_seconds) : null,
+        caption: String(r.caption),
+        what_it_shows: String(r.what_it_shows),
+        what_it_does_not_prove: String(r.what_it_does_not_prove),
+        rights_status: String(r.rights_status),
+        attribution: String(r.attribution),
+        source_id: String(r.source_id),
+        availability_status: String(r.availability_status) as MediaAssetWithLinks["availability_status"],
+        review_status: String(r.review_status) as MediaAssetWithLinks["review_status"],
+        last_checked_at: String(r.last_checked_at),
+        claim_links,
+      };
+    });
   }
 
   listSubsystems(systemId?: string): SubsystemRecord[] {

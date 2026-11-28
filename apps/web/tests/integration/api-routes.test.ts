@@ -5,6 +5,7 @@ import { GET as getSystemBySlug } from "../../src/app/api/v1/systems/[slug]/rout
 import { POST as postAssistant } from "../../src/app/api/v1/assistant/query/route";
 import { POST as postCorrection } from "../../src/app/api/v1/corrections/route";
 import { GET as getExport } from "../../src/app/api/v1/exports/[dataset]/route";
+import { GET as getMedia } from "../../src/app/api/v1/media/route";
 
 describe("Next.js Route Handler API Contracts", () => {
   it("GET /api/v1/systems returns paginated verified systems and rejects invalid service filter with 422", async () => {
@@ -106,5 +107,26 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(res.headers.get("content-type")).toContain("text/csv");
     const body = await res.text();
     expect(body).toContain("src_ddp_akash");
+
+    const medExport = await getExport(new NextRequest("http://localhost:3000/api/v1/exports/media?format=csv"), {
+      params: Promise.resolve({ dataset: "media" }),
+    });
+    expect(medExport.status).toBe(200);
+    expect(await medExport.text()).toContain("med_vlsrsam_mod_2025_video");
+  });
+
+  it("GET /api/v1/media filters approved documentary media and validates query schemas", async () => {
+    const okRes = await getMedia(
+      new NextRequest("http://localhost:3000/api/v1/media?systemId=sys_vlsrsam")
+    );
+    expect(okRes.status).toBe(200);
+    const json = await okRes.json();
+    expect(json.media).toHaveLength(3);
+
+    const badRes = await getMedia(
+      new NextRequest("http://localhost:3000/api/v1/media?mediaType=invalid_kind")
+    );
+    expect(badRes.status).toBe(422);
+    expect((await badRes.json()).error.code).toBe("VALIDATION_ERROR");
   });
 });

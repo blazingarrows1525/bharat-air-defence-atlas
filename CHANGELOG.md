@@ -2,10 +2,20 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
-## [Unreleased] - 2026-11-28 (Master Upgrade Phase 0)
+## [0.3.0-slice1] - 2026-11-28 (Master Upgrade Slice 1)
 
-### Audited & Documented
-- **Phase 0 Baseline Reconnaissance & Gate 0 Artefacts (`a732e48`):** Re-verified all unmodified baseline quality gates (`node scripts/validate_seed_and_export.mjs` exit `0`, `35/35` Vitest tests, `2/2` Playwright Chromium E2E runs, `0` high/critical audit issues), completed multi-viewport (`1440x900`, `360x800`, `200%` zoom) Playwright + `@axe-core/playwright` route audit across `13` desktop / `11` mobile URLs, and published `docs/audits/BASELINE_AUDIT.md`, `docs/audits/ROUTE_AND_COMPONENT_INVENTORY.csv`, `docs/audits/KNOWN_ISSUES.md` (`ISS-001`..`ISS-012`), and `docs/operations/UPGRADE_PLAN.md`.
+### Added
+- **Documentary Launch Video & Rights-Aware Media Gallery (`Section 5` & `Section 23.5`):** Added canonical `MediaAsset` and `MediaClaimLink` schemas (`media.jsonl`, `media_claim_links.jsonl`), SQLite & Postgres staging tables, `validate_seed_and_export.mjs` anti-inflation & timecode validation (`MEDIA_REGISTER.csv`), `GET /api/v1/media`, `/api/v1/exports/media`, `DocumentaryMediaGallery` (zero pre-click external iframes, privacy-enhanced `youtube-nocookie.com` click-to-load embeds, `"what it shows"` / `"what it does not prove"` boundaries, fallback link-only/tombstone cards, honest empty-footage state), and bidirectional `Related Documentary Media` citations inside `CitationDrawer`.
+- **Independently Verified `VL-SRSAM` Naval Dossier (`sys_vlsrsam`):** Verified and published `VL-SRSAM` (`6 / 22` systems) backed by `5` primary Tier-1 GoI PIB releases (`PRID=1700039`, `1836721`, `2054307`, `2054488`, `2115509`), official Ministry of Defence (`@DefenceMinIndia`) launch video (`qLJ9uD3umWk`), official PIB trial photographs, `vertical_launch_naval` 2D schematic, strict `Not publicly verified` numerical bounds, and `EVAL-17..18` assistant tests.
+
+### Fixed
+- **`ISS-001` Mobile `/catalogue` Accessibility:** Added focusable region container (`tabIndex={0}`, `role="region"`) eliminating `scrollable-region-focusable` on mobile and expanded Playwright `AxeBuilder` checks across all public routes.
+- **`ISS-002` Sea Cat Schematic Pin Alignment:** Parameterized per-silhouette SVG pin coordinates in `System2DSchematic.tsx` placing Pin `(4)` cleanly inside Sea Cat's rear fin (`cx <= 650`).
+- **`ISS-003`, `ISS-004`, `ISS-006`, `ISS-008` UX, Error Boundary & Doc Sync:** Added `ViewerErrorBoundary` + `webglcontextlost` 2D recovery + structured wireframe skeleton to `AkashViewerShell.tsx`; updated `SiteHeader`, `SiteFooter`, and `HomePage` away from Akash-only links; shortened mobile `/catalogue` placeholder; added bespoke `/systems/[slug]/not-found.tsx`; synced `openapi.yaml`, `README.md`, `TEST_STRATEGY.md`, `DEPLOYMENT_RUNBOOK.md`, `AI_EVALUATION.md`; replaced hardcoded Windows Playwright screenshot path with `testInfo.outputPath(...)`.
+- **`ISS-007` (Partial):** Extracted known/unknown system highlights and evidence gaps out of JSX conditionals (`SystemDossierClient.tsx`) into canonical `systems.json` seed records.
+
+### Audited
+- **Phase 0 Baseline Reconnaissance & Gate 0 Artefacts (`03fccad`):** Completed full unmodified baseline gates, `13` desktop / `11` mobile route inspections, and published `docs/audits/BASELINE_AUDIT.md`, `docs/audits/ROUTE_AND_COMPONENT_INVENTORY.csv`, `docs/audits/KNOWN_ISSUES.md`, and `docs/operations/UPGRADE_PLAN.md`.
 
 ## [0.2.0] - 2026-11-28
 

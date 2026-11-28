@@ -9,7 +9,6 @@ import { useMotionPreference } from "./MotionProvider";
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/catalogue", label: "Catalogue" },
-  { href: "/systems/akash", label: "Akash Dossier" },
   { href: "/timeline", label: "Timeline" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },

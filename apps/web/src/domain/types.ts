@@ -58,6 +58,8 @@ export interface SamSystemRecord {
   verification_status: string;
   lead_services: string[];
   summary: string;
+  known_highlights?: string[];
+  evidence_gaps?: string[];
   last_reviewed_at: string;
   reviewer: string;
 }
@@ -93,6 +95,7 @@ export interface AtomicClaimRecord {
   reviewer: string;
   contradiction_ids: string[];
   evidence: EvidenceRecord[];
+  linked_media?: MediaClaimBacklink[];
 }
 
 export interface SourceRecord {
@@ -206,4 +209,85 @@ export interface CorrectionSubmissionRecord {
   contact_note: string | null;
   status: "pending";
   created_at: string;
+}
+
+export type MediaType = "video" | "image" | "diagram" | "3d_model" | "document";
+
+export type MediaEvidenceRole =
+  | "launch_test"
+  | "flight_test"
+  | "exercise"
+  | "induction"
+  | "static_display"
+  | "historical"
+  | "combat_claim"
+  | "illustration"
+  | "other";
+
+export type MediaAvailabilityStatus = "available" | "unavailable" | "link_only";
+
+export type MediaClaimRelationType =
+  | "direct_support"
+  | "contextual_illustration"
+  | "shows_event_occurrence"
+  | "contradicts"
+  | "does_not_establish";
+
+export interface MediaAssetRecord {
+  media_id: string;
+  system_id: string;
+  variant_id: string | null;
+  media_type: MediaType;
+  evidence_role: MediaEvidenceRole;
+  title: string;
+  publisher: string;
+  canonical_url: string;
+  embed_url: string | null;
+  thumbnail_url: string | null;
+  publication_date: string | null;
+  event_date: string | null;
+  video_duration_seconds: number | null;
+  start_seconds: number | null;
+  end_seconds: number | null;
+  caption: string;
+  what_it_shows: string;
+  what_it_does_not_prove: string;
+  rights_status: string;
+  attribution: string;
+  source_id: string;
+  availability_status: MediaAvailabilityStatus;
+  review_status: "pending" | "approved" | "rejected";
+  last_checked_at: string;
+}
+
+export interface MediaClaimLinkRecord {
+  link_id: string;
+  media_id: string;
+  claim_id: string;
+  relation_type: MediaClaimRelationType;
+  start_seconds: number | null;
+  end_seconds: number | null;
+  rationale: string;
+  review_status: "pending" | "approved" | "rejected";
+  reviewer: string;
+  reviewed_at: string;
+}
+
+export interface MediaClaimBacklink {
+  link_id: string;
+  media_id: string;
+  media_type: MediaType;
+  evidence_role: MediaEvidenceRole;
+  title: string;
+  publisher: string;
+  canonical_url: string;
+  relation_type: MediaClaimRelationType;
+  start_seconds: number | null;
+  end_seconds: number | null;
+  rationale: string;
+  attribution: string;
+}
+
+export interface MediaAssetWithLinks extends MediaAssetRecord {
+  claim_links: MediaClaimLinkRecord[];
 }

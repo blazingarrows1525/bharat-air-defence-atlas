@@ -23,8 +23,9 @@ export function SiteFooter() {
           <div className="space-y-1.5">
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
-              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">System Catalogue</Link></li>
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (6)</Link></li>
               <li><Link href="/systems/akash" className="hover:text-[#F3AE5C]">Akash Dossier</Link></li>
+              <li><Link href="/systems/vlsrsam" className="hover:text-[#F3AE5C]">VL-SRSAM Dossier</Link></li>
               <li><Link href="/timeline" className="hover:text-[#F3AE5C]">Chronology</Link></li>
               <li><Link href="/sources" className="hover:text-[#F3AE5C]">Source Library</Link></li>
             </ul>
@@ -34,7 +35,8 @@ export function SiteFooter() {
             <ul className="space-y-1">
               <li><Link href="/methodology" className="hover:text-[#F3AE5C]">Methodology &amp; Ethics</Link></li>
               <li><Link href="/assistant" className="hover:text-[#F3AE5C]">Grounded Assistant</Link></li>
-              <li><a href="/api/v1/exports/claims?format=json" download className="hover:text-[#F3AE5C]">Open Data (JSON)</a></li>
+              <li><a href="/api/v1/exports/claims?format=json" download className="hover:text-[#F3AE5C]">Claims Open Data (JSON)</a></li>
+              <li><a href="/api/v1/exports/media?format=json" download className="hover:text-[#F3AE5C]">Media Metadata (JSON)</a></li>
               <li><a href="/api/v1/exports/sources?format=csv" download className="hover:text-[#F3AE5C]">Sources (CSV)</a></li>
             </ul>
           </div>
