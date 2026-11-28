@@ -1,8 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { createHash } from "node:crypto";
+import {
+  auditTimelineAnomalies,
+  buildReleaseChangelogDiffs,
+  sanitizePublicCorrectionLog,
+} from "../domain/research-lab";
 import type {
   CandidateRegisterEntry,
   DatasetFileEntry,
   DatasetReleaseRecord,
+  LinkHealthSummary,
+  MlLabReportRecord,
+  ResearchLabPayload,
   SamSystemRecord,
   SourceRecord,
   TimelineEventRecord,
@@ -670,6 +680,53 @@ export class AtlasService {
     const version = this.repo.getDatasetVersion();
     const cfg = this.buildExportConfig(dataset);
     return this.formatExportFromConfig(dataset, cfg, format, version);
+  }
+
+  private resolveRepoRoot(explicitRoot?: string): string {
+    if (explicitRoot) return explicitRoot;
+    if (process.env.ATLAS_REPO_ROOT?.trim()) return process.env.ATLAS_REPO_ROOT.trim();
+    const cwd = process.cwd();
+    return fs.existsSync(path.join(cwd, "data", "seed")) ? cwd : path.resolve(cwd, "..", "..");
+  }
+
+  getResearchLabPayload(explicitRoot?: string): ResearchLabPayload {
+    const root = this.resolveRepoRoot(explicitRoot);
+    let mlLabReport: MlLabReportRecord | null = null;
+    try {
+      const mlPath = path.join(root, "data", "seed", "ml_lab_report.json");
+      if (fs.existsSync(mlPath)) {
+        mlLabReport = JSON.parse(fs.readFileSync(mlPath, "utf8")) as MlLabReportRecord;
+      }
+    } catch {
+      mlLabReport = null;
+    }
+
+    let linkHealth: LinkHealthSummary | null = null;
+    try {
+      const lhPath = path.join(root, "docs", "audits", "LINK_HEALTH_REPORT.json");
+      if (fs.existsSync(lhPath)) {
+        linkHealth = JSON.parse(fs.readFileSync(lhPath, "utf8")) as LinkHealthSummary;
+      }
+    } catch {
+      linkHealth = null;
+    }
+
+    const events = this.repo.listTimeline({});
+    const systems = this.repo.listVerifiedSystems({});
+    const conflicts = this.repo.listConflicts({});
+    const releases = this.repo.listDatasetReleases();
+    const corrections = this.repo.listCorrections();
+    const sanitized = sanitizePublicCorrectionLog(corrections);
+
+    return {
+      datasetVersion: this.repo.getDatasetVersion(),
+      mlLabReport,
+      timelineAnomalies: auditTimelineAnomalies(events, systems, conflicts),
+      releaseDiffs: buildReleaseChangelogDiffs(releases),
+      linkHealth,
+      publicCorrectionLog: sanitized.entries,
+      correctionCounts: sanitized.counts,
+    };
   }
 }
 

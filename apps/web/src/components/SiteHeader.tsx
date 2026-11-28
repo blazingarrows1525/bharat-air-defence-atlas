@@ -17,6 +17,7 @@ const NAV_LINKS = [
   { href: "/evidence/coverage", label: "Coverage" },
   { href: "/museum", label: "Museum" },
   { href: "/glossary", label: "Glossary" },
+  { href: "/research-lab", label: "ML Lab" },
   { href: "/datasets", label: "Datasets" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },
@@ -26,6 +27,7 @@ const MOBILE_EXTRA_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/timeline", label: "Timeline" },
   { href: "/methodology", label: "Methodology" },
+  { href: "/editorial", label: "Editorial" },
 ];
 
 export function SiteHeader() {

@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.8.0-slice6] - 2026-11-29 (Master Upgrade Slice 6 & Public Beta Hardening)
+
+### Added
+- **Batch 06 Verified India SAMs (`15 / 22 -> 18 / 22`):** Verified and published `VL-Shtil / Shtil` (`sys_shtil`, MoD `PRID=2234987` 03 Mar 2026 Rs 2,182 crore Rosoboronexport contract), `Barak-1` (`sys_barak_1`, Aug 2025 AoN `PRID=2152742`, Nov 2026 Rs 1,976.40 crore IAI upgrade contract `PRID=2338016`, and Project 61ME refit provenance), and `2K22 Tunguska` (`sys_2k22_tunguska`, 27 Mar 2026 Rs 445 crore Indian Army Rosoboronexport contract `PRID=2246008`), growing verified corpus to `67` sources, `84` approved claims, `67` timeline events, `27` isolated variants (`null` undisclosed numerics preserved), `18` lineage edges, `20` industry links, and `19` 3D procedural assets (`docs/3D_ASSET_REGISTER.csv`), while keeping `4 / 22` candidates honestly in `unverified_candidate`.
+- **Section 12 Reproducible CUDA/CPU ML Research Lab (`scripts/ml_research_lab.py`, `/research-lab`, `/api/v1/research-lab`, `MODEL_CARD_SLICE6.md`):** Built offline deterministic PyTorch CUDA / MPS / CPU + NumPy fallback research pipeline (`seed=42`, zero copyrighted training photos) for 5-class procedural documentary silhouette classification (5x5 confusion matrix) and 64-bit perceptual `dHash` media deduplication (`data/seed/ml_lab_report.json`), paired with interactive `/research-lab` tabs enforcing Section 12.4 non-operational educational schematic boundaries.
+- **Section 23.12 Differentiators & Public Beta Privacy/Rights Hardening (Release 7):** Added deterministic `auditTimelineAnomalies`, conservative `LINK_HEALTH_REPORT.json` status visibility, **What Changed Between Releases?** cumulative release diffs (`buildReleaseChangelogDiffs`) on `/datasets` and `/research-lab`, PII-sanitized public correction log (`sanitizePublicCorrectionLog` stripping `contact_note`/URLs/emails), `EVAL-25..26` Batch 06 assistant verification/abstention gates, `tests/golden/slice6-fixtures.test.ts` (`68 / 68` Vitest), Playwright E2E/Axe checks (`6 / 6`), and immutable `rel_2026_11_v6_slice6` snapshot (`0.8.0-slice6`).
+
 ## [0.7.0-slice5] - 2026-11-29 (Master Upgrade Slice 5)
 
 ### Added
