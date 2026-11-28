@@ -5,6 +5,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
   test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.1 AA sweeps", async ({
     page,
   }, testInfo) => {
+    test.setTimeout(90_000);
     const consoleErrors: string[] = [];
     page.on("pageerror", (err) => consoleErrors.push(err.message));
     page.on("console", (msg) => {
@@ -92,6 +93,20 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Ministry of Defence, Government of India/i).first()).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
+    // VL-SRSAM Multi-System 3D Exterior & Provenance Panel Check
+    await page.getByRole("button", { name: /Model Provenance/i }).click();
+    await expect(page.getByText("ast_vlsrsam_3d_01")).toBeVisible();
+    const vlsrsam3dBtn = page.getByRole("button", { name: /Launch 3D View/i });
+    if (await vlsrsam3dBtn.isEnabled()) {
+      await vlsrsam3dBtn.click();
+      await expect(page.locator("canvas")).toBeVisible({ timeout: 10000 });
+      await page.getByRole("button", { name: /Explode Exterior/i }).click();
+      await expect(page.getByRole("button", { name: /Collapse Exterior/i })).toBeVisible();
+      if (testInfo.project.name === "desktop-chrome") {
+        await page.screenshot({ path: testInfo.outputPath("slice3-vlsrsam-3d-desktop.png") });
+      }
+      await page.getByRole("button", { name: /2D Profile/i }).click();
+    }
     await assertRouteClean();
     if (testInfo.project.name === "desktop-chrome") {
       await page.screenshot({ path: testInfo.outputPath("slice1-vlsrsam-desktop.png"), fullPage: true });
@@ -208,6 +223,48 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     ).toBeVisible();
     await expect(page.getByText("128 kg", { exact: true })).toBeVisible();
     await assertRouteClean();
+
+    // 8B. Slice 3 Views: Source Conflicts Explorer, Conflict Detail Audit Trail, & Evidence Coverage Dashboard
+    await page.goto("/conflicts");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Source Discrepancy & Conflict Explorer/i })
+    ).toBeVisible();
+    await page.locator("#conflict-search").fill("Armenia");
+    await expect(page.getByText("CNF-AKASH-03", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /Reset Filters/i }).click();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice3-conflicts-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/conflicts/CNF-AKASH-01");
+    await expect(page.getByText("Side A · 2014 Retrospective Commissioning Date")).toBeVisible();
+    await expect(page.getByText("Side B · 10 July 2015 Formal Induction Ceremony")).toBeVisible();
+    await expect(page.getByText("Disposition History & Workflow Audit Log")).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice3-conflict-detail-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/evidence/coverage");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Evidence Coverage & Completeness Dashboard/i })
+    ).toBeVisible();
+    await expect(page.getByText("2026.11.v1").first()).toBeVisible();
+    await expect(page.getByText("1 · Completeness Band").first()).toBeVisible();
+    await expect(page.getByText("2 · Evidence Confidence").first()).toBeVisible();
+    await expect(page.getByText("3 · Source Quality").first()).toBeVisible();
+    await expect(page.getByText("4 · Audit Freshness").first()).toBeVisible();
+    await page.locator("#coverage-system").selectOption("sys_trishul");
+    await expect(
+      page.getByRole("region", { name: /Trishul.*14-dimension coverage matrix/i })
+    ).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice3-coverage-desktop.png"), fullPage: true });
+    } else {
+      await page.screenshot({ path: testInfo.outputPath("slice3-coverage-mobile.png"), fullPage: true });
+    }
 
     // 9. Research Assistant: Supported -> Abstention -> Refusal + VL-SRSAM
     await page.goto("/assistant");

@@ -148,6 +148,30 @@ export class AtlasService {
     };
   }
 
+  listConflicts(filters?: {
+    subjectId?: string;
+    conflictType?: string;
+    status?: string;
+    q?: string;
+  }) {
+    return {
+      conflicts: this.repo.listConflicts(filters),
+      datasetVersion: this.repo.getDatasetVersion(),
+    };
+  }
+
+  getConflictDetail(conflictId: string) {
+    return this.repo.getConflictDetail(conflictId);
+  }
+
+  listEvidenceCoverage(filters?: { systemId?: string; band?: string }) {
+    return this.repo.listEvidenceCoverage(filters);
+  }
+
+  listThreeDAssets(systemId?: string) {
+    return this.repo.listThreeDAssets(systemId);
+  }
+
   submitCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -159,11 +183,49 @@ export class AtlasService {
   }
 
   exportDataset(
-    dataset: "systems" | "claims" | "sources" | "timeline" | "media" | "lineage" | "industry",
+    dataset: "systems" | "claims" | "sources" | "timeline" | "media" | "lineage" | "industry" | "conflicts" | "coverage",
     format: "json" | "csv"
   ): { contentType: string; filename: string; body: string } {
     const version = this.repo.getDatasetVersion();
     const licenseNote = "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
+
+    if (dataset === "conflicts") {
+      const rows = this.repo.listConflicts({});
+      if (format === "csv") {
+        return {
+          contentType: "text/csv; charset=utf-8",
+          filename: `bharat-sam-conflicts-${version}.csv`,
+          body: toCsv(
+            ["conflict_id", "subject_id", "topic", "conflict_type", "status", "nature_of_difference", "reviewed_at", "reviewer_id"],
+            rows as unknown as Array<Record<string, unknown>>
+          ),
+        };
+      }
+      return {
+        contentType: "application/json; charset=utf-8",
+        filename: `bharat-sam-conflicts-${version}.json`,
+        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
+      };
+    }
+
+    if (dataset === "coverage") {
+      const cov = this.repo.listEvidenceCoverage({});
+      if (format === "csv") {
+        return {
+          contentType: "text/csv; charset=utf-8",
+          filename: `bharat-sam-evidence-coverage-${version}.csv`,
+          body: toCsv(
+            ["snapshot_id", "subject_id", "rubric_version", "completeness_band", "numeric_ratio", "applicable_denominator_weight", "explanation", "generated_at"],
+            cov.snapshots as unknown as Array<Record<string, unknown>>
+          ),
+        };
+      }
+      return {
+        contentType: "application/json; charset=utf-8",
+        filename: `bharat-sam-evidence-coverage-${version}.json`,
+        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, rubric: cov.rubric, records: cov.snapshots }, null, 2),
+      };
+    }
 
     if (dataset === "lineage") {
       const rows = this.repo.listLineage({ includeDisputed: false });

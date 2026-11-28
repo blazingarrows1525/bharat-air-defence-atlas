@@ -1,13 +1,14 @@
 import React from "react";
+import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
-import { KNOWN_CONFLICTS } from "@/domain/invariants";
+import { formatConflictStatusLabel } from "@/domain/invariants";
 
 export const dynamic = "force-dynamic";
 
 export default function MethodologyPage() {
   const atlas = getAtlasService();
   const glossary = atlas.listGlossary();
-  const conflicts = Object.values(KNOWN_CONFLICTS);
+  const conflicts = atlas.listConflicts({}).conflicts;
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-10 sm:px-6">
@@ -63,6 +64,20 @@ export default function MethodologyPage() {
               Download Claims CSV
             </a>
             <a
+              href="/api/v1/exports/conflicts?format=csv"
+              download
+              className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+            >
+              Download Conflicts CSV
+            </a>
+            <a
+              href="/api/v1/exports/coverage?format=json"
+              download
+              className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+            >
+              Download Coverage JSON
+            </a>
+            <a
               href="/api/v1/exports/timeline?format=csv"
               download
               className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
@@ -74,21 +89,52 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#F1F5F9]">
-          Documented Conflicts &amp; Reconciliations
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-bold text-[#F1F5F9]">
+            Documented Conflicts &amp; Reconciliations ({conflicts.length})
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/conflicts"
+              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+            >
+              Open Full Conflict Explorer →
+            </Link>
+            <Link
+              href="/evidence/coverage"
+              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+            >
+              Evidence Coverage Rubric →
+            </Link>
+          </div>
+        </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {conflicts.map((cnf) => (
             <article
-              key={cnf.conflictId}
-              className="rounded-[4px] border border-[#263244] bg-[#121923] p-5 space-y-2"
+              key={cnf.conflict_id}
+              className="space-y-2 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">{cnf.conflictId}</p>
-              <h3 className="font-display text-base font-semibold text-[#F1F5F9]">{cnf.title}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <span className="text-[#F3AE5C]">{cnf.conflict_id}</span>
+                <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5]">
+                  {formatConflictStatusLabel(cnf.status)}
+                </span>
+              </div>
+              <h3 className="font-display text-base font-semibold text-[#F1F5F9]">
+                <Link href={`/conflicts/${cnf.conflict_id}`} className="hover:text-[#F3AE5C]">
+                  {cnf.topic}
+                </Link>
+              </h3>
               <p className="text-xs leading-relaxed text-[#B0BEC5]">{cnf.summary}</p>
               <p className="text-xs leading-relaxed text-[#F1F5F9]">
-                <strong>Resolution:</strong> {cnf.resolution}
+                <strong>Editorial Disposition:</strong> {cnf.editorial_disposition}
               </p>
+              <Link
+                href={`/conflicts/${cnf.conflict_id}`}
+                className="inline-block font-mono text-xs text-[#F3AE5C] hover:underline"
+              >
+                Inspect Competing Claims &amp; History →
+              </Link>
             </article>
           ))}
         </div>
