@@ -80,12 +80,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 3 Slice 1 Evidence Discipline Strip (Distinct Horizontal Ledger) */}
+      {/* Section 2: Release 3 Slice 2 Coverage & Analytical Views Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 1) Coverage &amp; Documentary Evidence
+              Release 3 (Slice 2) Coverage, Lineage &amp; Procurement Ledger
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -99,40 +99,46 @@ export default function HomePage() {
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Akash (4 variants), VL-SRSAM, S-75, S-125 Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
+                Akash, VL-SRSAM, Trishul (TD), 9K33 Osa, S-75, Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
                 {queuedCandidates} candidates queued.
               </p>
             </div>
 
             <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Approved Atomic Claims</p>
+              <p className="font-mono text-xs text-[#8FA1B3]">Sources, Claims &amp; Media</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {allApprovedClaims.length}
+                {totalSources} / {allApprovedClaims.length} / {totalMedia}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                100% linked to canonical URLs, locators, and verbatim primary/technical excerpts.
+                Verified primary/technical sources, atomic claims, and rights-labelled media assets.
               </p>
             </div>
 
-            <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Verified Sources &amp; Media</p>
-              <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {totalSources} / {totalMedia}
+            <Link
+              href="/lineage"
+              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+            >
+              <p className="font-mono text-xs text-[#F3AE5C]">Lineage &amp; Procurement Views</p>
+              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+                Family Trees &amp; Swimlanes
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {totalSources} bibliographic records plus {totalMedia} rights-labelled official
-                flight-test clips &amp; photographs.
+                Inspect verified derivation links, non-inference rules, and stage-separated contracts.
               </p>
-            </div>
+            </Link>
 
-            <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Fabricated or Guessed Specs</p>
-              <p className="mt-2 font-display text-3xl font-bold text-emerald-300">0</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Undisclosed variant dimensions across VL-SRSAM, Akash-NG &amp; ADTL Pechora render
-                as &ldquo;Not publicly verified&rdquo;.
+            <Link
+              href="/industry"
+              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+            >
+              <p className="font-mono text-xs text-[#F3AE5C]">Defence Industry Graph</p>
+              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+                DPSUs, Labs &amp; Foreign OEMs
               </p>
-            </div>
+              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+                Separates exploratory MoUs and Tier-2 suppliers from prime manufacturing contracts.
+              </p>
+            </Link>
           </div>
         </div>
       </section>

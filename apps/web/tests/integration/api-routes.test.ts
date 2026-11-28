@@ -6,6 +6,10 @@ import { POST as postAssistant } from "../../src/app/api/v1/assistant/query/rout
 import { POST as postCorrection } from "../../src/app/api/v1/corrections/route";
 import { GET as getExport } from "../../src/app/api/v1/exports/[dataset]/route";
 import { GET as getMedia } from "../../src/app/api/v1/media/route";
+import { GET as getLineage } from "../../src/app/api/v1/lineage/route";
+import { GET as getIndustry } from "../../src/app/api/v1/industry/route";
+import { GET as getOrganisationBySlug } from "../../src/app/api/v1/organisations/[slug]/route";
+import { GET as getProcurement } from "../../src/app/api/v1/procurement/route";
 
 describe("Next.js Route Handler API Contracts", () => {
   it("GET /api/v1/systems returns paginated verified systems and rejects invalid service filter with 422", async () => {
@@ -128,5 +132,52 @@ describe("Next.js Route Handler API Contracts", () => {
     );
     expect(badRes.status).toBe(422);
     expect((await badRes.json()).error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("Slice 2 API endpoints serve Lineage, Industry, Organisations/[slug], Procurement, and Exports cleanly", async () => {
+    const verifiedLinRes = await getLineage(new NextRequest("http://localhost:3000/api/v1/lineage"));
+    expect(verifiedLinRes.status).toBe(200);
+    const verifiedLinJson = await verifiedLinRes.json();
+    expect(verifiedLinJson.edges).toHaveLength(12);
+
+    const allLinRes = await getLineage(
+      new NextRequest("http://localhost:3000/api/v1/lineage?includeDisputed=true")
+    );
+    expect(allLinRes.status).toBe(200);
+    expect((await allLinRes.json()).edges).toHaveLength(13);
+
+    const indRes = await getIndustry(
+      new NextRequest("http://localhost:3000/api/v1/industry?status=mou_proposed_only")
+    );
+    expect(indRes.status).toBe(200);
+    const indJson = await indRes.json();
+    expect(indJson.relationships).toHaveLength(1);
+    expect(indJson.relationships[0].relationship_id).toBe("orgrel_tetraedr_bdl_osa_talks");
+
+    const orgOk = await getOrganisationBySlug(
+      new NextRequest("http://localhost:3000/api/v1/organisations/bdl"),
+      { params: Promise.resolve({ slug: "bdl" }) }
+    );
+    expect(orgOk.status).toBe(200);
+    expect((await orgOk.json()).organisation.org_id).toBe("org_bdl");
+
+    const orgNotFound = await getOrganisationBySlug(
+      new NextRequest("http://localhost:3000/api/v1/organisations/unknown-org"),
+      { params: Promise.resolve({ slug: "unknown-org" }) }
+    );
+    expect(orgNotFound.status).toBe(404);
+
+    const procRes = await getProcurement(
+      new NextRequest("http://localhost:3000/api/v1/procurement?systemId=sys_trishul")
+    );
+    expect(procRes.status).toBe(200);
+    expect((await procRes.json()).milestones).toHaveLength(5);
+
+    const linExp = await getExport(
+      new NextRequest("http://localhost:3000/api/v1/exports/lineage?format=csv"),
+      { params: Promise.resolve({ dataset: "lineage" }) }
+    );
+    expect(linExp.status).toBe(200);
+    expect(await linExp.text()).toContain("lin_trishul_akash_igmdp");
   });
 });

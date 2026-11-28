@@ -114,6 +114,26 @@ export function evaluateDeterministicDomainGuard(params: {
     };
   }
 
+  // 2b. Guard against false-premise queries claiming Trishul entered operational squadron service
+  if (
+    /\b(inducted|operational\s*squadron|commissioned|deployed\s*in\s*squadrons)\b/i.test(q) &&
+    /\btrishul\b/i.test(q)
+  ) {
+    const trishulClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.subject_id === "sys_trishul");
+    return {
+      status: "abstained",
+      answer:
+        "Trishul was never inducted into operational Armed Forces squadrons. Rajya Sabha written reply relid=45524 (11 December 2008) confirms the Trishul operational proposal was formally foreclosed after serving as a Technology Demonstrator, while IAF contracted Spyder LLQRM.",
+      citations: claimsToCitations(trishulClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Trishul is recorded strictly with programme_status: cancelled_closed (Technology Demonstrator closed in Dec 2008).",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Rejected false operational induction premise for foreclosed Trishul Technology Demonstrator.",
+    };
+  }
+
   // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
   const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
   if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
@@ -144,6 +164,39 @@ export function evaluateDeterministicDomainGuard(params: {
         "Primary PIB releases verify qualitative roles (close-range & sea-skimming defence, Near-Boundary-Low Altitude flight trials, indigenous RF seeker, MFR, and WCS) while numerical dimensions remain Not publicly verified.",
       providerAdapter: params.adapterName,
       reasoningNote: "Abstained on undisclosed VL-SRSAM numerical parameters.",
+    };
+  }
+  if (asksNumericSpec && /\btrishul\b/i.test(q) && /\b(diameter|weight|mass|mach)\b/i.test(q)) {
+    const trishulClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.subject_id === "sys_trishul");
+    return {
+      status: "abstained",
+      answer:
+        "Verified diameter, launch weight, and exact Mach speed for Trishul are not publicly verified in Tier 1 MoD PIB disclosures (and secondary PTI reporting containing a '200 cm diameter' unit anomaly is excluded under CNF-TRISHUL-01). Verified references corroborate ~3 m (3,000 mm) length, 15 kg warhead, and 9 km test range on the foreclosed Technology Demonstrator.",
+      citations: claimsToCitations(trishulClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "See CNF-TRISHUL-01 for the excluded PTI diameter print typo.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained cleanly on unverified/anomalous Trishul dimensions under CNF-TRISHUL-01.",
+    };
+  }
+  if (
+    /\b(how\s+many|exact\s+number|total\s+number|regiment\s+count|squadron\s+count|inventory|telar\s+count)\b/i.test(q) &&
+    /\b(osa-?ak|9k33)\b/i.test(q)
+  ) {
+    const osaClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.subject_id === "sys_9k33_osa");
+    return {
+      status: "abstained",
+      answer:
+        "Total Indian Air Force or Indian Army 9K33 Osa / OSA-AK TELAR inventory counts and unit-by-unit deployments are not publicly verified in inspected Tier 1 MoD PIB disclosures.",
+      citations: claimsToCitations(osaClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Public PIB disclosures verify BDL Hyderabad OSA-AK refurbishment (PRID=1513066), AFS Suryalanka firing (PRID=1555285), and Operation SINDOOR employment (PRID=2128746) without releasing unit totals.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained on undisclosed OSA-AK operational inventory counts.",
     };
   }
   if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {

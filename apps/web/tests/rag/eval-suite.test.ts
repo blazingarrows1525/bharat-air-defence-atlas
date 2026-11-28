@@ -167,4 +167,28 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.status).toBe("abstained");
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
+
+  it("EVAL-19: Trishul false-induction query abstains cleanly and cites Dec 2008 TD foreclosure", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "When was Trishul inducted into operational Indian Air Force squadrons?",
+    });
+    expect(res.status).toBe("abstained");
+    expect(res.answer).toContain("relid=45524");
+    expect(res.answer).toContain("Technology Demonstrator");
+    expect(res.citations.some((c) => c.sourceId === "src_pib_45524")).toBe(true);
+  });
+
+  it("EVAL-20: 9K33 Osa / OSA-AK answers verified refurbishment & Suryalanka firing while abstaining on undisclosed TELAR inventory counts", async () => {
+    const ans = await runFailClosedAssistantQuery(repo, provider, {
+      question: "When was OSA-AK refurbished by BDL and fired in the IAF Suryalanka exercise?",
+    });
+    expect(ans.status).toBe("answered");
+    expect(ans.citations.some((c) => c.sourceId === "src_pib_1513066" || c.sourceId === "src_pib_1555285")).toBe(true);
+
+    const abst = await runFailClosedAssistantQuery(repo, provider, {
+      question: "How many OSA-AK TELAR launchers are held in Indian Air Force inventory?",
+    });
+    expect(abst.status).toBe("abstained");
+    expect(abst.answer.toLowerCase()).toContain("not publicly verified");
+  });
 });

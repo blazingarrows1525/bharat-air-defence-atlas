@@ -53,8 +53,36 @@ export const CorrectionCreateSchema = z.object({
   contactNote: z.string().trim().max(120).optional().or(z.literal("")),
 });
 
-export const ExportDatasetSchema = z.enum(["systems", "claims", "sources", "timeline", "media"]);
+export const ExportDatasetSchema = z.enum([
+  "systems",
+  "claims",
+  "sources",
+  "timeline",
+  "media",
+  "lineage",
+  "industry",
+]);
 export const ExportFormatSchema = z.enum(["json", "csv"]);
+
+export const LineageQuerySchema = z.object({
+  entityId: z.string().trim().max(64).optional().default(""),
+  relationType: z.string().trim().max(48).optional().default(""),
+  includeDisputed: z.enum(["true", "false"]).optional().default("false"),
+});
+
+export const IndustryQuerySchema = z.object({
+  orgType: z.string().trim().max(48).optional().default(""),
+  status: z.string().trim().max(48).optional().default(""),
+  systemId: z.string().trim().max(64).optional().default(""),
+  q: z.string().trim().max(120).optional().default(""),
+});
+
+export const ProcurementQuerySchema = z.object({
+  systemId: z.string().trim().max(64).optional().default(""),
+  swimlane: z.string().trim().max(48).optional().default(""),
+  milestoneStatus: z.string().trim().max(48).optional().default(""),
+  q: z.string().trim().max(120).optional().default(""),
+});
 
 export const MediaQuerySchema = z.object({
   systemId: z.string().trim().max(64).optional().default(""),
