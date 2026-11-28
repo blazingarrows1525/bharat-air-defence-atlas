@@ -1,0 +1,39 @@
+# System Candidates Discovery Register (`SYSTEM_CANDIDATES.md`)
+
+- **Owner:** Research Scout / Domain Lead
+- **Version:** 1.0.0
+- **Status:** Living Discovery Register (Phase 2)
+- **Last Updated:** 2026-11-28
+- **Dependencies:** [SCOPE_AND_TAXONOMY.md](./SCOPE_AND_TAXONOMY.md), [EXCLUSIONS.md](./EXCLUSIONS.md), [RESEARCH_PLAN.md](./RESEARCH_PLAN.md)
+
+---
+
+> **Governance Notice:** Only systems marked `verified_published` have completed full atomic-claim auditing and dual verification. All remaining items are explicitly held as `unverified_candidate` (with verified initial primary-source leads noted where already fetched) until their respective research batches conclude. No guessed specifications are seeded for unverified candidates.
+
+## Candidate Register (22 Surface-to-Air Candidate Families + 1 Integrated Architecture Trial)
+
+| Candidate ID | Name / Known Aliases | Proposed Taxonomy | Preliminary Lead Services | Acquisition / Programme Hypothesis (To Verify) | Initial Verified Lead(s) Observed (2026-11-28) | Register Status |
+|---|---|---|---|---|---|---|
+| `sys_akash` | **Akash** (`Akash Mk-1`, `Akash-1S`, `Akash Prime`, `Akash-NG`) | `mr_area_sam` / `sr_point_sam` (official sources vary between short-range and medium-range) | IAF, Indian Army | Indigenous (`IGMDP`), inducted IAF & Army; exported | PIB `104204`, `121193`, `123140`, `124003`, `1572701`, `1684667`, `1692258`, `1995445`, `2145517`, `2207971`; DDPMoD; BDL; CAG 24/2017 | **`verified_published`** (Release 1 Anchor) |
+| `sys_s75_dvina` | S-75 Dvina / SA-2 Guideline | `lr_area_sam` / `mr_area_sam` | IAF | Imported (1960s), retired | Secondary historical aviation sources; needs archival primary check | `unverified_candidate` |
+| `sys_s125_pechora` | S-125 Neva / Pechora / SA-3 Goa & Digitised Pechora | `sr_point_sam` / `mr_area_sam` | IAF | Imported (1970s), domestically upgraded/digitised | Secondary reports on ADTL ₹591.3 cr upgrade (2020); PIB `1513066` iframe check pending | `unverified_candidate` |
+| `sys_2k12_kub` | 2K12 Kub / Kvadrat / SA-6 Gainful | `mr_area_sam` (tracked mobile) | Indian Army | Imported, legacy / phasing out | Secondary defence sources; needs MoD/SIPRI verification | `unverified_candidate` |
+| `sys_9k33_osa` | 9K33 Osa / Osa-AK / Osa-AKM / SA-8 Gecko | `sr_mobile_qrsam` | Indian Army, IAF (verify separately) | Imported, refurbished locally (BDL noted) | PIB `1513066` / Vayushakti / Army Day mentions | `unverified_candidate` |
+| `sys_9k35_strela10` | 9K35 Strela-10 / SA-13 Gopher | `vehicle_vshorad` | Indian Army | Imported, tracked short-range | Secondary defence coverage; needs MoD/SIPRI verification | `unverified_candidate` |
+| `sys_igla_family` | Strela-2 / Strela-3 / Igla-1M / Igla-M / Igla-S (`SA-7`, `SA-14`, `SA-16`, `SA-18`, `SA-24`) | `manpads` | Indian Army, IAF, IN (verify per variant) | Imported & local assembly/ToT variants | Secondary reports on Igla-S Emergency Procurement & ToT; needs primary PIB/SIPRI split | `unverified_candidate` |
+| `sys_2k22_tunguska` | 2K22 Tunguska | `gun_missile_hybrid` | Indian Army | Imported gun-missile hybrid, sustained | PIB mention noted in search; needs exact PRID verification | `unverified_candidate` |
+| `sys_sea_cat` | Sea Cat (Seacat) | `naval_point_sam` | Indian Navy | Historical British-origin shipborne SAM, retired | Archival naval class histories (*Nilgiri* / Leopard-class); needs exact ship-fit audit | `unverified_candidate` |
+| `sys_m1_volna` | M-1 Volna / SA-N-1 Goa | `naval_area_sam` | Indian Navy | Imported Soviet shipborne SAM on *Rajput*-class, phased out/replaced | Naval reference records; needs primary class/refit verification | `unverified_candidate` |
+| `sys_osa_m` | Osa-M / SA-N-4 Gecko | `naval_point_sam` | Indian Navy | Imported shipborne SAM on legacy corvettes/frigates | Needs primary ship-class verification | `unverified_candidate` |
+| `sys_shtil` | Shtil / Shtil-1 / Vertical Launch - Shtil | `naval_area_sam` | Indian Navy | Imported shipborne SAM; ongoing VL-Shtil procurement | PIB `PRID=2234987` (03 Mar 2026, ₹2,182 cr contract with Rosoboronexport) | `unverified_candidate` |
+| `sys_barak_1` | Barak-1 | `naval_point_sam` | Indian Navy | Imported VLS point defence, upgradation approved | PIB `PRID=2152742` (05 Aug 2025, DAC AoN for upgradation of Barak-1) | `unverified_candidate` |
+| `sys_trishul` | Trishul (IGMDP) | `sr_point_sam` / `naval_point_sam` (planned) | Tri-service (proposed) | Indigenous `prototype_demonstrator` -> `cancelled_closed` (2008) | PIB `relid=28044` (17 May 2007), `relid=45524` (11 Dec 2008 Rajya Sabha closure as TD) | `unverified_candidate` |
+| `sys_spyder` | SPYDER / SAKSHAM LLQRM | `sr_mobile_qrsam` | IAF | Imported from Rafael Israel; IACCS upgrade AoN | PIB `relid=45524` (11 Dec 2008 contract), `PRID=2152742` (05 Aug 2025 AoN) | `unverified_candidate` |
+| `sys_barak_8` | Barak-8 (`LRSAM` naval / `MRSAM` land) | `naval_area_sam` & `mr_area_sam` | Indian Navy, IAF, Indian Army (verify variants) | `co_developed` (DRDO + IAI) | PIB `PRID=1481713` (03 Feb 2017 Lok Sabha reply) | `unverified_candidate` |
+| `sys_s400` | S-400 Triumf | `lr_area_sam` | IAF | `imported_inducted` (Oct 2018 contract; CAMC AoN Aug 2025) | PIB `PRID=1777612` (03 Dec 2021), `PRID=2152742` (05 Aug 2025) | `unverified_candidate` |
+| `sys_qrsam` | QRSAM (Quick Reaction SAM) | `sr_mobile_qrsam` | Indian Army | `under_development_trial` / induction readiness | PIB `PRID=1597212` (23 Dec 2019), `PRID=2160257` (24 Aug 2025 IADWS) | `unverified_candidate` |
+| `sys_vshorads` | VSHORADS (DRDO 4th-gen MANPADS) | `manpads` | Tri-service (trialled) | `under_development_trial` | PIB `PRID=2233776` (27 Feb 2026 Chandipur flight-trials), `PRID=2160257` | `unverified_candidate` |
+| `sys_samar` | SAMAR (`SAMAR-1` / later variants) | `air_to_air_adapted` | IAF (7 BRD / Maintenance Command) | Surface-launched adaptation of R-73 / AAMs | PIB `PRID=1925529` (19 May 2023), `PRID=2001820` (02 Feb 2024 Vayushakti) | `unverified_candidate` |
+| `sys_vlsrsam` | VL-SRSAM (Vertically-Launched Short-Range SAM) | `naval_point_sam` | Indian Navy | `under_development_trial` (DRDO + Indian Navy) | PIB `PRID=2115509` (26 Mar 2025 Chandipur flight-test) | `unverified_candidate` |
+| `sys_kusha` | Project Kusha (`Kusha` LR-SAM) | `lr_area_sam` | IAF (verify service allocation) | `under_development_trial` (maiden flight test July 2026) | PIB `PRID=2288526` (23 Jul 2026 APJ Abdul Kalam Island maiden flight-test) | `unverified_candidate` |
+| `ctx_iadws` | Integrated Air Defence Weapon System (`IADWS`) | Contextual multi-layered integration trial | Tri-service / DRDO | Demonstrated QRSAM + VSHORADS + DEW centralized C2 | PIB `PRID=2160257` (24 Aug 2025) — tracked as architecture event, not single missile | `unverified_candidate` |

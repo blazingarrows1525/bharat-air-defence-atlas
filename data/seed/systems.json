@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2026.11.28-r1-slice",
+  "families": [
+    {
+      "family_id": "fam_akash",
+      "name": "Akash Air-Defence Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "Indigenous surface-to-air missile family originated under the 1983 IGMDP and evolved across Mk-1, 1S, Prime, and Akash-NG variants."
+    }
+  ],
+  "systems": [
+    {
+      "system_id": "sys_akash",
+      "slug": "akash",
+      "family_id": "fam_akash",
+      "name": "Akash Weapon System",
+      "aliases": ["Akash SAM", "Akash Surface-to-Air Missile", "AWS"],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "indigenous_inducted",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_iaf", "svc_army"],
+      "summary": "India's first indigenously designed, developed, and produced mobile surface-to-air missile system, conceived under the 1983 Integrated Guided Missile Development Programme (IGMDP) and inducted into the Indian Army and Indian Air Force in 2014–2015.",
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Phase 2)"
+    }
+  ],
+  "variants": [
+    {
+      "variant_id": "var_akash_mk1",
+      "system_id": "sys_akash",
+      "name": "Akash (Baseline / Mk-1)",
+      "guidance_type": "Command Guidance",
+      "launcher_type": "High-mobility wheeled/tracked mobile launcher (Army/IAF configurations)",
+      "status": "indigenous_inducted",
+      "services": ["svc_iaf", "svc_army"],
+      "specs": {
+        "range_km_min": { "value": 4.5, "unit": "km", "claim_id": "clm_akash_009" },
+        "range_km_max": { "value": 25, "unit": "km", "claim_id": "clm_akash_009" },
+        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_akash_010" },
+        "altitude_km_max": { "value": 20, "unit": "km", "claim_id": "clm_akash_010" },
+        "length_mm": { "value": 5870, "unit": "mm", "claim_id": "clm_akash_011" },
+        "weight_kg": { "value": 710, "unit": "kg", "claim_id": "clm_akash_012" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in inspected Tier 1 BDL/DDPMoD specs" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Supersonic verified officially; exact Mach band not verified in inspected Tier 1 docs" }
+      }
+    },
+    {
+      "variant_id": "var_akash_1s",
+      "system_id": "sys_akash",
+      "name": "Akash-1S (Akash-Mk-1S)",
+      "guidance_type": "Command Guidance + Indigenous Active Terminal RF Seeker",
+      "launcher_type": "Mobile launcher (upgraded Akash Mk-1 baseline)",
+      "status": "tested_upgraded",
+      "services": ["svc_iaf", "svc_army"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1572701" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1572701" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_akash_prime",
+      "system_id": "sys_akash",
+      "name": "Akash Prime",
+      "guidance_type": "Indigenous Active RF Seeker (high-altitude customized)",
+      "launcher_type": "High-mobility launcher customized for >4,500 m altitude",
+      "status": "user_trials_validated",
+      "services": ["svc_army"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2145517" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2145517" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Operational deployment validated above 4,500 m terrain elevation" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_akash_ng",
+      "system_id": "sys_akash",
+      "name": "Akash-NG (New Generation)",
+      "guidance_type": "Indigenous Active RF Seeker + Multi-Function Radar",
+      "launcher_type": "Canisterized Missile Launch Vehicle (MLV) with reduced ground footprint",
+      "status": "uet_completed_pending_induction",
+      "services": ["svc_iaf"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1692258 / 1995445 / 2207971" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in retrieved Tier 1 releases" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Near-boundary low-altitude interception demonstrated" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "High-altitude interception demonstrated; exact km not verified in Tier 1 releases" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    }
+  ],
+  "services": [
+    { "service_id": "svc_iaf", "name": "Indian Air Force", "short_name": "IAF" },
+    { "service_id": "svc_army", "name": "Indian Army (Corps of Army Air Defence)", "short_name": "Indian Army" },
+    { "service_id": "svc_navy", "name": "Indian Navy", "short_name": "Indian Navy" }
+  ],
+  "subsystems": [
+    {
+      "subsystem_id": "sub_akash_mfr",
+      "system_id": "sys_akash",
+      "kind": "Sensor / Multi-Function Radar",
+      "name": "Phased Array Multi-Function Radar (Rajendra / Akash-NG MFR)",
+      "notes": "Baseline Akash employs multi-function phased array radar (BEL production); Akash-NG integrates an indigenous Multi-Function Radar (MFR).",
+      "claim_ids": ["clm_akash_006", "clm_akash_017"]
+    },
+    {
+      "subsystem_id": "sub_akash_c2",
+      "system_id": "sys_akash",
+      "kind": "Command and Control",
+      "name": "Battery / Group Command & Control Centre",
+      "notes": "Supports autonomous and group modes with ECCM and secure communication links to Air Defence Command and Control networks.",
+      "claim_ids": ["clm_akash_008", "clm_akash_017"]
+    }
+  ]
+}
