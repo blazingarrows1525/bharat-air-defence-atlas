@@ -89,10 +89,27 @@ test.describe("Bharat Air Defence Atlas - Release 1 Vertical Slice E2E & A11y", 
       .analyze();
     expect(dossierAxe.violations).toEqual([]);
 
-    // 3. Catalogue & Candidate Scope Register
+    // 3. Catalogue & Candidate Scope Register + Batch 2 Dossiers
     await page.goto("/catalogue");
     await expect(page.getByText(/Queued Discovery Candidates/i)).toBeVisible();
     await expect(page.getByText(/S-400 Triumf/i).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /S-125 Pechora/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Sea Cat/i }).first()).toBeVisible();
+
+    await page.goto("/systems/s125-pechora");
+    await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
+    await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: /Digitised Pechora/i }).click();
+    await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
+
+    await page.goto("/systems/sea-cat");
+    await expect(page.getByRole("heading", { level: 1, name: /Sea Cat/i })).toBeVisible();
+    await expect(page.getByText("1,490 mm", { exact: true })).toBeVisible();
+    await expect(page.getByText("68 kg", { exact: true })).toBeVisible();
+    const seaCatAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(seaCatAxe.violations).toEqual([]);
 
     // 4. Timeline & Sources
     await page.goto("/timeline");

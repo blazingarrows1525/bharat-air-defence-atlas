@@ -1,7 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getAtlasService } from "@/application/atlas-service";
-import { AkashDossierClient } from "@/components/AkashDossierClient";
+import { SystemDossierClient } from "@/components/SystemDossierClient";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +17,5 @@ export default async function SystemDetailPage({
     notFound();
   }
 
-  return <AkashDossierClient dossier={dossier} />;
+  return <SystemDossierClient dossier={dossier} />;
 }

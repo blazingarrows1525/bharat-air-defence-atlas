@@ -42,7 +42,7 @@ export function SourcesClient({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g., PIB, CAG, BDL, Armenia"
+              placeholder="e.g., PIB, CAG, BDL, ADTL, NavWeaps"
               className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
             />
           </div>
@@ -60,7 +60,8 @@ export function SourcesClient({
               <option value="all">All Evidence Tiers</option>
               <option value="1">Tier 1: Primary Official (PIB, DDPMoD, CAG)</option>
               <option value="2">Tier 2: Primary Industrial (BDL)</option>
-              <option value="3">Tier 3: Secondary Specialist Press</option>
+              <option value="3">Tier 3: Secondary Specialist &amp; Technical Monograph</option>
+              <option value="4">Tier 4: Historical Archive &amp; Technical Reference</option>
             </select>
           </div>
         </div>

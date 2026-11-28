@@ -60,6 +60,7 @@ export interface AtlasRepository {
     citingClaims: AtomicClaimRecord[];
   } | null;
   searchApprovedClaims(query: string, systemId?: string): SearchHit[];
+  listAllApprovedClaims(): AtomicClaimRecord[];
   listSubsystems(systemId?: string): SubsystemRecord[];
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
@@ -431,7 +432,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
           excerpts.push(`${ev.locator} ${ev.excerpt}`);
         }
         if (c.review_status === "approved") {
+          const parentSys = systemsData.systems.find((s) => s.system_id === c.subject_id);
+          const parentVars = systemsData.variants.filter((v) => v.system_id === c.subject_id);
           const searchable = [
+            parentSys?.name ?? "",
+            ...(parentSys?.aliases ?? []),
+            ...parentVars.map((v) => v.name),
             c.predicate.replace(/_/g, " "),
             c.category,
             c.object_value,
@@ -654,6 +660,15 @@ export class SqliteAtlasRepository implements AtlasRepository {
       services: JSON.parse(String(row.services_json)) as string[],
       specs: JSON.parse(String(row.specs_json)) as VariantRecord["specs"],
     }));
+  }
+
+  listAllApprovedClaims(): AtomicClaimRecord[] {
+    const claimRows = this.db
+      .prepare(
+        "SELECT * FROM claims WHERE review_status = 'approved' ORDER BY COALESCE(event_date, '9999') ASC, claim_id ASC"
+      )
+      .all() as Array<Record<string, unknown>>;
+    return this.hydrateClaims(claimRows);
   }
 
   getSystemDetailBySlug(slug: string): SystemDetailPayload | null {
@@ -896,9 +911,20 @@ export class SqliteAtlasRepository implements AtlasRepository {
       re: new RegExp(`\\b${escapeRe(tok)}`, "i"),
     }));
 
+    const sysRows = this.db
+      .prepare("SELECT system_id, name, aliases_json FROM systems")
+      .all() as Array<Record<string, unknown>>;
+    const sysLookup = new Map(
+      sysRows.map((s) => [
+        String(s.system_id),
+        `${String(s.name)} ${(JSON.parse(String(s.aliases_json)) as string[]).join(" ")}`,
+      ])
+    );
+
     const scored = hydrated
       .map((claim) => {
         const text = [
+          sysLookup.get(claim.subject_id) ?? "",
           claim.predicate.replace(/_/g, " "),
           claim.category,
           claim.object_value,
