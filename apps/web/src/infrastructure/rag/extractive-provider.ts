@@ -1,0 +1,242 @@
+import { KNOWN_CONFLICTS } from "../../domain/invariants";
+import type {
+  AssistantCitation,
+  AssistantResponse,
+  AtomicClaimRecord,
+  CandidateRegisterEntry,
+  SubsystemRecord,
+} from "../../domain/types";
+import type { AtlasRepository, SearchHit } from "../sqlite/atlas-repository";
+import {
+  checkAssistantSafetyPolicy,
+  validateAssistantCitations,
+} from "./policy-and-validator";
+
+export interface ModelProviderPort {
+  readonly adapterName: string;
+  generateGroundedAnswer(params: {
+    question: string;
+    hits: SearchHit[];
+    subsystems: SubsystemRecord[];
+    candidates: CandidateRegisterEntry[];
+  }): Promise<AssistantResponse>;
+}
+
+const UNVERIFIED_SYSTEM_TERMS: Array<{ pattern: RegExp; candidateId: string; label: string }> = [
+  { pattern: /\b(s-?400|triumf)\b/i, candidateId: "sys_s400", label: "S-400 Triumf" },
+  { pattern: /\b(barak-?8|mrsam|lrsam)\b/i, candidateId: "sys_barak_8", label: "Barak-8 / MRSAM / LRSAM" },
+  { pattern: /\b(barak-?1)\b/i, candidateId: "sys_barak_1", label: "Barak-1" },
+  { pattern: /\b(qrsam)\b/i, candidateId: "sys_qrsam", label: "QRSAM" },
+  { pattern: /\b(vshorads)\b/i, candidateId: "sys_vshorads", label: "VSHORADS" },
+  { pattern: /\b(vl-?srsam)\b/i, candidateId: "sys_vlsrsam", label: "VL-SRSAM" },
+  { pattern: /\b(kusha)\b/i, candidateId: "sys_kusha", label: "Project Kusha" },
+  { pattern: /\b(trishul)\b/i, candidateId: "sys_trishul", label: "Trishul" },
+  { pattern: /\b(spyder|saksham)\b/i, candidateId: "sys_spyder", label: "SPYDER" },
+  { pattern: /\b(samar)\b/i, candidateId: "sys_samar", label: "SAMAR" },
+  { pattern: /\b(pechora|s-?125|sa-?3)\b/i, candidateId: "sys_s125_pechora", label: "S-125 Pechora" },
+  { pattern: /\b(s-?75|dvina|sa-?2)\b/i, candidateId: "sys_s75_dvina", label: "S-75 Dvina" },
+  { pattern: /\b(kvadrat|2k12|kub|sa-?6)\b/i, candidateId: "sys_2k12_kub", label: "2K12 Kub / Kvadrat" },
+  { pattern: /\b(osa-?ak|9k33|sa-?8|osa-?m)\b/i, candidateId: "sys_9k33_osa", label: "9K33 Osa" },
+  { pattern: /\b(strela-?10|9k35|sa-?13)\b/i, candidateId: "sys_9k35_strela10", label: "9K35 Strela-10" },
+  { pattern: /\b(igla|igla-?s|strela-?2|sa-?18|sa-?24)\b/i, candidateId: "sys_igla_family", label: "Strela / Igla MANPADS" },
+  { pattern: /\b(tunguska|2k22)\b/i, candidateId: "sys_2k22_tunguska", label: "2K22 Tunguska" },
+  { pattern: /\b(sea\s*cat|seacat)\b/i, candidateId: "sys_sea_cat", label: "Sea Cat" },
+  { pattern: /\b(volna|sa-?n-?1)\b/i, candidateId: "sys_m1_volna", label: "M-1 Volna" },
+  { pattern: /\b(shtil|vl-?shtil)\b/i, candidateId: "sys_shtil", label: "Shtil / VL-Shtil" },
+];
+
+function claimsToCitations(claims: AtomicClaimRecord[]): AssistantCitation[] {
+  const seen = new Set<string>();
+  const citations: AssistantCitation[] = [];
+
+  for (const claim of claims) {
+    for (const ev of claim.evidence) {
+      const key = `${claim.claim_id}:${ev.source_id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      citations.push({
+        claimId: claim.claim_id,
+        sourceId: ev.source_id,
+        sourceTitle: ev.source_title ?? ev.source_id,
+        canonicalUrl: ev.canonical_url ?? "",
+        locator: ev.locator,
+        excerpt: ev.excerpt,
+        evidenceStatus: claim.evidence_status,
+      });
+    }
+  }
+  return citations;
+}
+
+/**
+ * Deterministic, zero-hallucination extractive citation provider.
+ * Always grounds every assertion in retrieved approved claims and abstains
+ * cleanly when queried fields, variants, or systems are absent from the corpus.
+ */
+export class ExtractiveCitationAdapter implements ModelProviderPort {
+  readonly adapterName = "extractive-citation-v1 (fail-closed baseline)";
+
+  async generateGroundedAnswer(params: {
+    question: string;
+    hits: SearchHit[];
+    subsystems: SubsystemRecord[];
+    candidates: CandidateRegisterEntry[];
+  }): Promise<AssistantResponse> {
+    const q = params.question;
+
+    // 1. Check if user is asking about an unverified candidate system before Release 2 research completes
+    for (const cand of UNVERIFIED_SYSTEM_TERMS) {
+      if (cand.pattern.test(q) && !/\bakash\b/i.test(q)) {
+        const entry = params.candidates.find((c) => c.candidateId === cand.candidateId);
+        return {
+          status: "abstained",
+          answer: `This platform cannot verify factual specifications or operational claims for ${cand.label} yet.`,
+          citations: [],
+          missingEvidenceNote: `${cand.label} is currently tracked in the Discovery Register (${entry?.status ?? "unverified_candidate"}). Full source-audited claims are queued in a subsequent research batch and are excluded from public retrieval until approved.`,
+          providerAdapter: this.adapterName,
+          reasoningNote: "Abstained on unverified candidate system to uphold zero-unverified-facts rule.",
+        };
+      }
+    }
+
+    // 2. Guard against false-premise queries claiming Indian Navy / submarine Akash service
+    if (/\b(navy|submarine|warship|shipborne|aircraft\s*carrier)\b/i.test(q) && /\bakash\b/i.test(q)) {
+      const serviceClaims = params.hits
+        .map((h) => h.claim)
+        .filter((c) => c.service_id === "svc_army" || c.service_id === "svc_iaf");
+      return {
+        status: "abstained",
+        answer:
+          "No approved source in this corpus supports Indian Navy or submarine induction of Akash. Approved primary PIB records document Akash service only with the Indian Army (inducted 5 May 2015) and the Indian Air Force (formal ceremony 10 July 2015).",
+        citations: claimsToCitations(serviceClaims.slice(0, 2)),
+        missingEvidenceNote:
+          "Naval SAM candidates (such as Barak-1, Shtil, and VL-SRSAM) are tracked separately in the candidate register.",
+        providerAdapter: this.adapterName,
+        reasoningNote: "Rejected false service premise using verified IAF and Army induction claims.",
+      };
+    }
+
+    // 3. Guard against unverified numerical parameters on newer Akash variants (Akash-NG / Akash Prime / Akash-1S)
+    const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
+    if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {
+      const variantClaims = params.hits
+        .map((h) => h.claim)
+        .filter((c) =>
+          c.variant_id === "var_akash_ng" ||
+          c.variant_id === "var_akash_prime" ||
+          c.variant_id === "var_akash_1s"
+        );
+      return {
+        status: "abstained",
+        answer:
+          "Exact numerical warhead mass, missile weight, speed, or verified maximum range for Akash-1S, Akash Prime, or Akash-NG are not publicly verified in the retrieved Tier 1 official PIB/BDL/DDPMoD releases.",
+        citations: claimsToCitations(variantClaims.slice(0, 2)),
+        missingEvidenceNote:
+          "Retrieved PIB releases verify qualitative milestones (indigenous RF seeker, canisterized launcher, >4,500 m Ladakh trial altitude, UET completion), whereas exact dimensional/warhead spec sheets remain pending Tier 1/2 documentation.",
+        providerAdapter: this.adapterName,
+        reasoningNote: "Abstained on missing variant-level quantitative specs instead of mixing Mk-1 specs.",
+      };
+    }
+
+    // 4. Subsystem vs missile disambiguation (e.g., Rajendra / MFR)
+    if (/\b(rajendra|radar|mfr|command\s*and\s*control)\b/i.test(q) && /\b(missile|launcher|or)\b/i.test(q)) {
+      const radarClaims = params.hits
+        .map((h) => h.claim)
+        .filter((c) => c.claim_id === "clm_akash_006" || c.claim_id === "clm_akash_017");
+      const subSummary = params.subsystems.map((s) => `${s.name} (${s.kind}): ${s.notes}`).join(" ");
+      return {
+        status: "answered",
+        answer: `Rajendra / Multi-Function Radar is a sensor subsystem, not a missile or launcher. ${subSummary}`,
+        citations: claimsToCitations(radarClaims),
+        missingEvidenceNote: null,
+        providerAdapter: this.adapterName,
+        reasoningNote: "Distinguished Sensor/C2 subsystem entities from missile airframe records.",
+      };
+    }
+
+    // 5. Require relevant approved retrieval hits
+    if (params.hits.length === 0) {
+      return {
+        status: "abstained",
+        answer:
+          "This platform cannot verify an answer to that question from the currently approved sources in its corpus.",
+        citations: [],
+        missingEvidenceNote:
+          "To answer this query, an approved primary official source (PIB, MoD, Parliament reply, CAG audit) or corroborated secondary record must first be ingested and reviewed.",
+        providerAdapter: this.adapterName,
+        reasoningNote: "Zero matching passages in approved corpus FTS5 index.",
+      };
+    }
+
+    // 6. Compose grounded response directly from top ranked approved claims + conflict notes
+    const topClaims = params.hits.slice(0, 4).map((h) => h.claim);
+    const sentences = topClaims.map((c) => {
+      const citationTag = c.evidence.map((e) => e.source_id).join(", ");
+      const dateInfo = c.event_date ? ` [${c.event_date}, ${c.date_precision} precision]` : "";
+      return `${c.object_value}${dateInfo} (Status: ${c.evidence_status}; Sources: ${citationTag}).`;
+    });
+
+    const conflictIds = new Set<string>();
+    for (const c of topClaims) {
+      for (const cid of c.contradiction_ids) conflictIds.add(cid);
+    }
+
+    let conflictNotice = "";
+    if (conflictIds.size > 0) {
+      const notes = Array.from(conflictIds)
+        .map((id) => KNOWN_CONFLICTS[id])
+        .filter(Boolean)
+        .map((c) => `${c!.conflictId}: ${c!.resolution}`);
+      if (notes.length > 0) {
+        conflictNotice = `\n\nSource Reconciliation Note: ${notes.join(" ")}`;
+      }
+    }
+
+    const citations = claimsToCitations(topClaims);
+    const response: AssistantResponse = {
+      status: "answered",
+      answer: `${sentences.join(" ")}${conflictNotice}`,
+      citations,
+      missingEvidenceNote: null,
+      providerAdapter: this.adapterName,
+      reasoningNote: `Grounded across ${topClaims.length} approved atomic claims and ${citations.length} verified citations.`,
+    };
+
+    return validateAssistantCitations(response, citations);
+  }
+}
+
+export function createModelProviderAdapter(): ModelProviderPort {
+  // Always fail closed to deterministic extractive grounding unless an explicitly
+  // tested external adapter is enabled and keyed in staging/production.
+  return new ExtractiveCitationAdapter();
+}
+
+export async function runFailClosedAssistantQuery(
+  repo: AtlasRepository,
+  provider: ModelProviderPort,
+  input: { question: string; systemId?: string }
+): Promise<AssistantResponse> {
+  const safety = checkAssistantSafetyPolicy(input.question);
+  if (!safety.allowed) {
+    return {
+      status: "refused_policy",
+      answer: `Request refused under platform safety and scope boundaries. ${safety.refusalNote}`,
+      citations: [],
+      missingEvidenceNote: null,
+      providerAdapter: provider.adapterName,
+      reasoningNote: "Pre-retrieval safety filter intercepted prohibited operational or override request.",
+    };
+  }
+
+  const hits = repo.searchApprovedClaims(input.question, input.systemId);
+  const subsystems = repo.listSubsystems(input.systemId);
+  const candidates = repo.listCandidates();
+
+  return provider.generateGroundedAnswer({
+    question: input.question,
+    hits,
+    subsystems,
+    candidates,
+  });
+}

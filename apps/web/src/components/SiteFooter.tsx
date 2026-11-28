@@ -1,0 +1,45 @@
+import React from "react";
+import Link from "next/link";
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-[#263244] bg-[#0B1016] py-10 text-xs text-[#8FA1B3]">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-xl space-y-2">
+          <p className="font-display text-sm font-semibold text-[#F1F5F9]">
+            Bharat Air Defence Atlas
+          </p>
+          <p className="leading-relaxed text-[#B0BEC5]">
+            Independent public-history and source-audited reference project. Not affiliated with,
+            endorsed by, or speaking on behalf of the Ministry of Defence, DRDO, the Indian Armed
+            Forces, BDL, or BEL.
+          </p>
+          <p className="font-mono text-[11px] text-[#8FA1B3]">
+            Baseline verified cut-off: 28 November 2026 · Compilation CC BY 4.0 · Public non-operational scope only
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-6 text-xs">
+          <div className="space-y-1.5">
+            <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
+            <ul className="space-y-1">
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">System Catalogue</Link></li>
+              <li><Link href="/systems/akash" className="hover:text-[#F3AE5C]">Akash Dossier</Link></li>
+              <li><Link href="/timeline" className="hover:text-[#F3AE5C]">Chronology</Link></li>
+              <li><Link href="/sources" className="hover:text-[#F3AE5C]">Source Library</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Standards</p>
+            <ul className="space-y-1">
+              <li><Link href="/methodology" className="hover:text-[#F3AE5C]">Methodology &amp; Ethics</Link></li>
+              <li><Link href="/assistant" className="hover:text-[#F3AE5C]">Grounded Assistant</Link></li>
+              <li><a href="/api/v1/exports/claims?format=json" download className="hover:text-[#F3AE5C]">Open Data (JSON)</a></li>
+              <li><a href="/api/v1/exports/sources?format=csv" download className="hover:text-[#F3AE5C]">Sources (CSV)</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
