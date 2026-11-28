@@ -18,6 +18,7 @@ export default function HomePage() {
   const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
   const totalMedia = service.listMedia({}).media.length;
   const totalConflicts = service.listConflicts({}).conflicts.length;
+  const { gaps } = service.listResearchGaps({});
   const allApprovedClaims = service.listAllApprovedClaims();
   const totalSources = service.listSources({}).sources.length;
   const allTimelineEvents = service.listTimeline({}).events;
@@ -86,7 +87,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 3) Coverage Rubric, 3D Exterior &amp; Conflict Ledger
+              Release 3 (Slice 4) Global Atlas, Research Gaps &amp; Public Datasets
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -95,54 +96,54 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Link
-              href="/evidence/coverage"
+              href="/catalogue"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">14-Dimension Evidence Coverage</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–05)</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Inspect completeness bands, Tier-1 share &amp; hard-stops across all 8 verified SAMs ({queuedCandidates} queued).
+                {allApprovedClaims.length} claims across {totalSources} primary/technical sources ({queuedCandidates} legacy/MANPADS candidates queued).
               </p>
             </Link>
 
             <Link
-              href="/conflicts"
+              href="/research-gaps"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Source Conflict Explorer</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">CoverageUniverse &amp; Gaps Heatmap</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {totalConflicts} Conflicts
+                {gaps.length} Gaps · {totalConflicts} Conflicts
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {totalSources} sources · {allApprovedClaims.length} claims · {totalMedia} media assets. Side-by-side non-averaged audit trails.
+                Versioned country/category × decade gap heatmap preserving unknown ≠ zero.
               </p>
             </Link>
 
             <Link
-              href="/lineage"
+              href="/countries"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Lineage &amp; Procurement Views</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Global Origins &amp; Safe Maps</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                Family Trees &amp; Swimlanes
+                India, Russia, Israel, UK &amp; Anchors
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Inspect verified derivation links, non-inference rules, and stage-separated contracts.
+                Coarse public-history geography ({totalMedia} media items) with zero operational site coordinates.
               </p>
             </Link>
 
             <Link
-              href="/industry"
+              href="/datasets"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Defence Industry Graph</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Open Research Dataset Releases</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                DPSUs, Labs &amp; Foreign OEMs
+                JSON, CSV, JSONL &amp; SHA-256
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Separates exploratory MoUs and Tier-2 suppliers from prime manufacturing contracts.
+                Immutable checksummed releases separating compilation CC BY 4.0 from underlying source rights.
               </p>
             </Link>
           </div>

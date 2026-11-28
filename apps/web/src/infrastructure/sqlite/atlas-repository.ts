@@ -13,10 +13,15 @@ import {
   computeSystemCoverageSnapshot,
   RUBRIC_DEFINITION_SUMMARY,
 } from "../../domain/coverage-rubric";
+import { buildCoverageHeatmaps } from "../../domain/coverage-universe";
 import type {
   AtomicClaimRecord,
   CandidateRegisterEntry,
   CorrectionSubmissionRecord,
+  CountryProfileRecord,
+  CoverageHeatmapCell,
+  CoverageUniverseRecord,
+  DatasetReleaseRecord,
   EvidenceCoverageSnapshot,
   EvidenceRecord,
   GlossaryTermRecord,
@@ -30,6 +35,7 @@ import type {
   ProcurementMilestoneStatus,
   ProcurementMilestoneView,
   ProcurementSwimlane,
+  ResearchGapRecord,
   RubricDefinitionSummary,
   SamSystemRecord,
   ServiceRecord,
@@ -143,6 +149,31 @@ export interface AtlasRepository {
     datasetVersion: string;
   };
   listThreeDAssets(systemId?: string): ThreeDAssetMetadata[];
+  listCountries(filters?: { role?: string; q?: string }): {
+    coverageUniverse: CoverageUniverseRecord;
+    countries: CountryProfileRecord[];
+  };
+  getCountryBySlug(slug: string): {
+    country: CountryProfileRecord;
+    coverageUniverse: CoverageUniverseRecord;
+    verifiedSystems: SamSystemRecord[];
+    researchGaps: ResearchGapRecord[];
+    relatedOrganisations: OrganisationRecord[];
+  } | null;
+  listResearchGaps(filters?: {
+    countryId?: string;
+    gapType?: string;
+    category?: string;
+    priority?: string;
+  }): {
+    coverageUniverse: CoverageUniverseRecord;
+    gaps: ResearchGapRecord[];
+    countryByDecade: CoverageHeatmapCell[];
+    categoryByDecade: CoverageHeatmapCell[];
+    datasetVersion: string;
+  };
+  listDatasetReleases(): DatasetReleaseRecord[];
+  getDatasetReleaseById(releaseId: string): DatasetReleaseRecord | null;
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -221,6 +252,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
   private readonly datasetVersion: string;
   private readonly candidates: CandidateRegisterEntry[];
   private readonly threeDAssets: ThreeDAssetMetadata[];
+  private coverageUniverse!: CoverageUniverseRecord;
 
   constructor(options?: { dbPath?: string; repoRoot?: string }) {
     this.repoRoot = options?.repoRoot ?? resolveRepoRoot();
@@ -468,6 +500,55 @@ export class SqliteAtlasRepository implements AtlasRepository {
         reviewer_id TEXT NOT NULL,
         disposition_history_json TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS country_profiles (
+        country_id TEXT PRIMARY KEY,
+        iso_alpha3 TEXT NOT NULL,
+        name TEXT NOT NULL,
+        slug TEXT UNIQUE NOT NULL,
+        region_band TEXT NOT NULL,
+        atlas_role TEXT NOT NULL,
+        in_coverage_universe INTEGER NOT NULL DEFAULT 1,
+        map_point_json TEXT NOT NULL,
+        relationship_summary TEXT NOT NULL,
+        notes TEXT NOT NULL,
+        origin_or_joint_system_ids_json TEXT NOT NULL,
+        safe_public_sites_json TEXT NOT NULL,
+        last_reviewed_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS research_gaps (
+        gap_id TEXT PRIMARY KEY,
+        coverage_universe_id TEXT NOT NULL,
+        subject_type TEXT NOT NULL,
+        subject_id TEXT NOT NULL,
+        country_id TEXT,
+        category TEXT,
+        decade_start INTEGER,
+        decade_end INTEGER,
+        domain TEXT NOT NULL,
+        gap_type TEXT NOT NULL,
+        batch_status TEXT NOT NULL,
+        priority_tier TEXT NOT NULL,
+        description TEXT NOT NULL,
+        search_log_ids_json TEXT NOT NULL,
+        last_reviewed_at TEXT NOT NULL,
+        review_status TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS dataset_releases (
+        release_id TEXT PRIMARY KEY,
+        version TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        data_cutoff TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        record_counts_json TEXT NOT NULL,
+        excluded_record_counts_json TEXT NOT NULL,
+        included_record_ids_sample_json TEXT NOT NULL,
+        licence_statement TEXT NOT NULL,
+        third_party_rights_caveat TEXT NOT NULL,
+        citation_text TEXT NOT NULL,
+        changelog_url TEXT NOT NULL,
+        approval_status TEXT NOT NULL
+      );
       CREATE VIRTUAL TABLE IF NOT EXISTS claims_fts USING fts5(
         claim_id UNINDEXED,
         subject_id UNINDEXED,
@@ -513,6 +594,37 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const conflictsPath = path.join(seedDir, "conflicts.jsonl");
     const conflictsData = fs.existsSync(conflictsPath)
       ? parseJsonl<SourceConflictRecord>(conflictsPath)
+      : [];
+    const countriesPath = path.join(seedDir, "countries.json");
+    const countriesFile = fs.existsSync(countriesPath)
+      ? (JSON.parse(fs.readFileSync(countriesPath, "utf8")) as {
+          coverage_universe: CoverageUniverseRecord;
+          countries: CountryProfileRecord[];
+        })
+      : {
+          coverage_universe: {
+            coverage_universe_id: "universe_default",
+            version: "2026.11.v1",
+            defined_at: "2026-11-28",
+            data_cutoff: "2026-11-28",
+            scope_note: "",
+            country_ids: [],
+            decades: [1960, 1970, 1980, 1990, 2000, 2010, 2020],
+            categories: [],
+            candidate_register_version: "1.2.0",
+            inclusion_rules: [],
+            exclusions: [],
+          },
+          countries: [],
+        };
+    this.coverageUniverse = countriesFile.coverage_universe;
+    const researchGapsPath = path.join(seedDir, "research_gaps.jsonl");
+    const researchGapsData = fs.existsSync(researchGapsPath)
+      ? parseJsonl<ResearchGapRecord>(researchGapsPath)
+      : [];
+    const releasesPath = path.join(seedDir, "releases.jsonl");
+    const releasesData = fs.existsSync(releasesPath)
+      ? parseJsonl<DatasetReleaseRecord>(releasesPath)
       : [];
 
     assertNoTransitiveLineageInference(lineageData);
@@ -570,6 +682,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
         DELETE FROM organisation_relationships;
         DELETE FROM lineage_relationships;
         DELETE FROM source_conflicts;
+        DELETE FROM research_gaps;
+        DELETE FROM dataset_releases;
+        DELETE FROM country_profiles;
         DELETE FROM evidence;
         DELETE FROM claims;
         DELETE FROM timeline_events;
@@ -949,9 +1064,88 @@ export class SqliteAtlasRepository implements AtlasRepository {
         );
       }
 
+      const insCountry = this.db.prepare(`
+        INSERT INTO country_profiles (
+          country_id, iso_alpha3, name, slug, region_band, atlas_role,
+          in_coverage_universe, map_point_json, relationship_summary, notes,
+          origin_or_joint_system_ids_json, safe_public_sites_json, last_reviewed_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const c of countriesFile.countries) {
+        insCountry.run(
+          c.country_id,
+          c.iso_alpha3,
+          c.name,
+          c.slug,
+          c.region_band,
+          c.atlas_role,
+          c.in_coverage_universe ? 1 : 0,
+          JSON.stringify(c.map_point ?? { x_pct: 50, y_pct: 50 }),
+          c.relationship_summary,
+          c.notes,
+          JSON.stringify(c.origin_or_joint_system_ids ?? []),
+          JSON.stringify(c.safe_public_sites ?? []),
+          c.last_reviewed_at
+        );
+      }
+
+      const insGap = this.db.prepare(`
+        INSERT INTO research_gaps (
+          gap_id, coverage_universe_id, subject_type, subject_id, country_id,
+          category, decade_start, decade_end, domain, gap_type, batch_status,
+          priority_tier, description, search_log_ids_json, last_reviewed_at, review_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const g of researchGapsData) {
+        insGap.run(
+          g.gap_id,
+          g.coverage_universe_id,
+          g.subject_type,
+          g.subject_id,
+          g.country_id,
+          g.category,
+          g.decade_start,
+          g.decade_end,
+          g.domain,
+          g.gap_type,
+          g.batch_status,
+          g.priority_tier,
+          g.description,
+          JSON.stringify(g.search_log_ids ?? []),
+          g.last_reviewed_at,
+          g.review_status
+        );
+      }
+
+      const insRel = this.db.prepare(`
+        INSERT INTO dataset_releases (
+          release_id, version, schema_version, created_at, data_cutoff, summary,
+          record_counts_json, excluded_record_counts_json, included_record_ids_sample_json,
+          licence_statement, third_party_rights_caveat, citation_text, changelog_url, approval_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const rel of releasesData) {
+        insRel.run(
+          rel.release_id,
+          rel.version,
+          rel.schema_version,
+          rel.created_at,
+          rel.data_cutoff,
+          rel.summary,
+          JSON.stringify(rel.record_counts ?? {}),
+          JSON.stringify(rel.excluded_record_counts ?? {}),
+          JSON.stringify(rel.included_record_ids_sample ?? []),
+          rel.licence_statement,
+          rel.third_party_rights_caveat,
+          rel.citation_text,
+          rel.changelog_url,
+          rel.approval_status
+        );
+      }
+
       this.db
         .prepare("INSERT OR REPLACE INTO schema_versions (version, applied_at) VALUES (?, ?)")
-        .run("1.3.0", new Date().toISOString());
+        .run("1.4.0", new Date().toISOString());
 
       this.db.exec("COMMIT;");
     } catch (err) {
@@ -2017,6 +2211,187 @@ export class SqliteAtlasRepository implements AtlasRepository {
     }
 
     return scored;
+  }
+
+  listCountries(filters?: { role?: string; q?: string }): {
+    coverageUniverse: CoverageUniverseRecord;
+    countries: CountryProfileRecord[];
+  } {
+    const rows = this.db
+      .prepare("SELECT * FROM country_profiles ORDER BY in_coverage_universe DESC, name ASC")
+      .all() as Array<Record<string, unknown>>;
+
+    const qLower = (filters?.q ?? "").trim().toLowerCase();
+    const countries = rows
+      .map((r): CountryProfileRecord => ({
+        country_id: String(r.country_id),
+        iso_alpha3: String(r.iso_alpha3),
+        name: String(r.name),
+        slug: String(r.slug),
+        region_band: String(r.region_band),
+        atlas_role: String(r.atlas_role) as CountryProfileRecord["atlas_role"],
+        in_coverage_universe: Boolean(Number(r.in_coverage_universe)),
+        map_point: JSON.parse(String(r.map_point_json)) as CountryProfileRecord["map_point"],
+        relationship_summary: String(r.relationship_summary),
+        notes: String(r.notes),
+        origin_or_joint_system_ids: JSON.parse(
+          String(r.origin_or_joint_system_ids_json)
+        ) as string[],
+        safe_public_sites: JSON.parse(
+          String(r.safe_public_sites_json)
+        ) as CountryProfileRecord["safe_public_sites"],
+        last_reviewed_at: String(r.last_reviewed_at),
+      }))
+      .filter((c) => {
+        if (filters?.role && c.atlas_role !== filters.role) return false;
+        if (qLower) {
+          const hay = `${c.name} ${c.iso_alpha3} ${c.region_band} ${c.relationship_summary}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+    return {
+      coverageUniverse: this.coverageUniverse,
+      countries,
+    };
+  }
+
+  getCountryBySlug(slug: string): {
+    country: CountryProfileRecord;
+    coverageUniverse: CoverageUniverseRecord;
+    verifiedSystems: SamSystemRecord[];
+    researchGaps: ResearchGapRecord[];
+    relatedOrganisations: OrganisationRecord[];
+  } | null {
+    const { coverageUniverse, countries } = this.listCountries({});
+    const country = countries.find((c) => c.slug === slug);
+    if (!country) return null;
+
+    const sysSet = new Set(country.origin_or_joint_system_ids);
+    const verifiedSystems = this.listVerifiedSystems({}).filter((s) => sysSet.has(s.system_id));
+    const researchGaps = this.listResearchGaps({ countryId: country.country_id }).gaps;
+    const allOrgs = this.listIndustryGraph({}).organisations;
+    const relatedOrganisations = allOrgs.filter((org) => {
+      const orgCountry = org.country.toLowerCase();
+      const targetName = country.name.toLowerCase();
+      return (
+        orgCountry.includes("india") && country.country_id === "country_ind" ||
+        orgCountry.includes("russia") && country.country_id === "country_rus" ||
+        orgCountry.includes("ussr") && country.country_id === "country_rus" ||
+        orgCountry.includes("israel") && country.country_id === "country_isr" ||
+        (orgCountry.includes("united kingdom") || orgCountry.includes("uk")) &&
+          country.country_id === "country_gbr" ||
+        orgCountry === targetName
+      );
+    });
+
+    return {
+      country,
+      coverageUniverse,
+      verifiedSystems,
+      researchGaps,
+      relatedOrganisations,
+    };
+  }
+
+  listResearchGaps(filters?: {
+    countryId?: string;
+    gapType?: string;
+    category?: string;
+    priority?: string;
+  }): {
+    coverageUniverse: CoverageUniverseRecord;
+    gaps: ResearchGapRecord[];
+    countryByDecade: CoverageHeatmapCell[];
+    categoryByDecade: CoverageHeatmapCell[];
+    datasetVersion: string;
+  } {
+    const rows = this.db
+      .prepare(`
+        SELECT * FROM research_gaps
+        ORDER BY CASE priority_tier WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, gap_id ASC
+      `)
+      .all() as Array<Record<string, unknown>>;
+
+    const allGaps = rows.map(
+      (r): ResearchGapRecord => ({
+        gap_id: String(r.gap_id),
+        coverage_universe_id: String(r.coverage_universe_id),
+        subject_type: String(r.subject_type) as ResearchGapRecord["subject_type"],
+        subject_id: String(r.subject_id),
+        country_id: r.country_id ? String(r.country_id) : null,
+        category: r.category ? String(r.category) : null,
+        decade_start: r.decade_start !== null && r.decade_start !== undefined ? Number(r.decade_start) : null,
+        decade_end: r.decade_end !== null && r.decade_end !== undefined ? Number(r.decade_end) : null,
+        domain: String(r.domain),
+        gap_type: String(r.gap_type) as ResearchGapRecord["gap_type"],
+        batch_status: String(r.batch_status),
+        priority_tier: String(r.priority_tier) as ResearchGapRecord["priority_tier"],
+        description: String(r.description),
+        search_log_ids: JSON.parse(String(r.search_log_ids_json)) as string[],
+        last_reviewed_at: String(r.last_reviewed_at),
+        review_status: String(r.review_status) as ResearchGapRecord["review_status"],
+      })
+    );
+
+    const filteredGaps = allGaps.filter((g) => {
+      if (filters?.countryId && g.country_id !== filters.countryId) return false;
+      if (filters?.gapType && g.gap_type !== filters.gapType) return false;
+      if (filters?.category && g.category !== filters.category) return false;
+      if (filters?.priority && g.priority_tier !== filters.priority) return false;
+      return true;
+    });
+
+    const { countries } = this.listCountries({});
+    const systems = this.listVerifiedSystems({});
+    const events = this.listTimeline({});
+    const heatmaps = buildCoverageHeatmaps({
+      universe: this.coverageUniverse,
+      countries,
+      systems,
+      events,
+      candidates: this.candidates,
+      gaps: allGaps,
+    });
+
+    return {
+      coverageUniverse: this.coverageUniverse,
+      gaps: filteredGaps,
+      countryByDecade: heatmaps.countryByDecade,
+      categoryByDecade: heatmaps.categoryByDecade,
+      datasetVersion: this.datasetVersion,
+    };
+  }
+
+  listDatasetReleases(): DatasetReleaseRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM dataset_releases ORDER BY release_id DESC")
+      .all() as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      release_id: String(r.release_id),
+      version: String(r.version),
+      schema_version: String(r.schema_version),
+      created_at: String(r.created_at),
+      data_cutoff: String(r.data_cutoff),
+      summary: String(r.summary),
+      record_counts: JSON.parse(String(r.record_counts_json)) as Record<string, number>,
+      excluded_record_counts: JSON.parse(
+        String(r.excluded_record_counts_json)
+      ) as Record<string, number>,
+      included_record_ids_sample: JSON.parse(
+        String(r.included_record_ids_sample_json)
+      ) as string[],
+      licence_statement: String(r.licence_statement),
+      third_party_rights_caveat: String(r.third_party_rights_caveat),
+      citation_text: String(r.citation_text),
+      changelog_url: String(r.changelog_url),
+      approval_status: String(r.approval_status) as DatasetReleaseRecord["approval_status"],
+    }));
+  }
+
+  getDatasetReleaseById(releaseId: string): DatasetReleaseRecord | null {
+    return this.listDatasetReleases().find((r) => r.release_id === releaseId) ?? null;
   }
 
   createCorrection(input: {

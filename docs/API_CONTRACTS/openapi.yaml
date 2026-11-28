@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.3.0
+  version: 1.4.0
   description: >
-    Read-only public research API, documentary media archive, lineage graph, defence industry
-    participation graph, procurement swimlane projection, source conflict explorer, versioned
-    evidence completeness rubric, grounded research-assistant query endpoint, and public correction
-    submission queue for the Bharat Air Defence Atlas. Editorial/admin endpoints are strictly
-    separated behind RBAC authentication.
+    Read-only public research API, global CoverageUniverse & country profiles, research gap heatmaps,
+    immutable SHA-256 dataset release manifests (JSON/CSV/JSONL), documentary media archive, lineage
+    graph, defence industry participation graph, procurement swimlane projection, source conflict
+    explorer, versioned evidence completeness rubric, grounded research-assistant query endpoint, and
+    public correction submission queue for the Bharat Air Defence Atlas. Editorial/admin endpoints
+    are strictly separated behind RBAC authentication.
 servers:
   - url: https://bharat-air-defence-atlas.vercel.app/api/v1
     description: Production Vercel deployment
@@ -270,17 +271,17 @@ paths:
 
   /exports/{dataset}:
     get:
-      summary: Download versioned open data exports (json or csv)
+      summary: Download versioned open data exports (json, csv, or jsonl)
       parameters:
         - name: dataset
           in: path
           required: true
           schema:
             type: string
-            enum: [systems, claims, sources, timeline, media, lineage, industry, conflicts, coverage]
+            enum: [systems, claims, sources, timeline, media, lineage, industry, conflicts, coverage, countries, research_gaps]
         - name: format
           in: query
-          schema: { type: string, enum: [json, csv], default: json }
+          schema: { type: string, enum: [json, csv, jsonl], default: json }
       responses:
         "200":
           description: Approved public dataset export with schema version and attribution header
@@ -389,6 +390,103 @@ paths:
               schema: { $ref: "#/components/schemas/MediaListResponse" }
         "422":
           description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /countries:
+    get:
+      summary: Retrieve locked CoverageUniverse country denominator and coarse public-geography anchors
+      parameters:
+        - name: role
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: CoverageUniverse metadata and filtered CountryProfile list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CountriesResponse" }
+
+  /countries/{slug}:
+    get:
+      summary: Retrieve a CountryProfile with verified systems (or empty array), organisations, and linked ResearchGaps
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Country profile dossier
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CountryDetailResponse" }
+        "404":
+          description: Country slug not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /research-gaps:
+    get:
+      summary: Retrieve CoverageUniverse heatmap cells (country x decade, category x decade) and filterable ResearchGaps
+      parameters:
+        - name: countryId
+          in: query
+          schema: { type: string }
+        - name: gapType
+          in: query
+          schema:
+            type: string
+            enum: [not_yet_researched, no_accessible_primary_source, source_conflict, media_unavailable, identity_uncertain, translation_needed, rights_blocked, public_information_limited, other]
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: priority
+          in: query
+          schema: { type: string, enum: [high, medium, low] }
+      responses:
+        "200":
+          description: Locked CoverageUniverse heatmap matrices and filtered ResearchGaps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchGapsResponse" }
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /datasets:
+    get:
+      summary: Retrieve immutable DatasetRelease manifests with live SHA-256 export checksums
+      responses:
+        "200":
+          description: Versioned dataset release list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetListResponse" }
+
+  /datasets/{releaseId}:
+    get:
+      summary: Retrieve a specific DatasetRelease manifest and checksummed JSON/CSV/JSONL export artifacts
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Dataset release detail manifest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetDetailResponse" }
+        "404":
+          description: Dataset release ID not found
           content:
             application/json:
               schema: { $ref: "#/components/schemas/APIError" }
@@ -516,3 +614,37 @@ components:
         rubric: { type: object }
         snapshots: { type: array, items: { type: object } }
         datasetVersion: { type: string }
+    CountriesResponse:
+      type: object
+      required: [coverageUniverse, countries]
+      properties:
+        coverageUniverse: { type: object }
+        countries: { type: array, items: { type: object } }
+    CountryDetailResponse:
+      type: object
+      required: [country, coverageUniverse, verifiedSystems, researchGaps, relatedOrganisations]
+      properties:
+        country: { type: object }
+        coverageUniverse: { type: object }
+        verifiedSystems: { type: array, items: { type: object } }
+        researchGaps: { type: array, items: { type: object } }
+        relatedOrganisations: { type: array, items: { type: object } }
+    ResearchGapsResponse:
+      type: object
+      required: [coverageUniverse, gaps, countryByDecade, categoryByDecade, datasetVersion]
+      properties:
+        coverageUniverse: { type: object }
+        gaps: { type: array, items: { type: object } }
+        countryByDecade: { type: array, items: { type: object } }
+        categoryByDecade: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    DatasetListResponse:
+      type: object
+      required: [releases]
+      properties:
+        releases: { type: array, items: { type: object } }
+    DatasetDetailResponse:
+      type: object
+      required: [release]
+      properties:
+        release: { type: object }

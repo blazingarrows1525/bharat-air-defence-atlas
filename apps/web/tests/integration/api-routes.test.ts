@@ -13,6 +13,11 @@ import { GET as getProcurement } from "../../src/app/api/v1/procurement/route";
 import { GET as getConflicts } from "../../src/app/api/v1/conflicts/route";
 import { GET as getConflictById } from "../../src/app/api/v1/conflicts/[conflictId]/route";
 import { GET as getEvidenceCoverage } from "../../src/app/api/v1/evidence/coverage/route";
+import { GET as getCountries } from "../../src/app/api/v1/countries/route";
+import { GET as getCountryBySlug } from "../../src/app/api/v1/countries/[slug]/route";
+import { GET as getResearchGaps } from "../../src/app/api/v1/research-gaps/route";
+import { GET as getDatasets } from "../../src/app/api/v1/datasets/route";
+import { GET as getDatasetById } from "../../src/app/api/v1/datasets/[releaseId]/route";
 
 describe("Next.js Route Handler API Contracts", () => {
   it("GET /api/v1/systems returns paginated verified systems and rejects invalid service filter with 422", async () => {
@@ -39,8 +44,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(okJson.system.system_id).toBe("sys_akash");
     expect(okJson.claims).toHaveLength(20);
 
-    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/s-400"), {
-      params: Promise.resolve({ slug: "s-400" }),
+    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/vl-shtil"), {
+      params: Promise.resolve({ slug: "vl-shtil" }),
     });
     expect(notFound.status).toBe(404);
 
@@ -141,13 +146,13 @@ describe("Next.js Route Handler API Contracts", () => {
     const verifiedLinRes = await getLineage(new NextRequest("http://localhost:3000/api/v1/lineage"));
     expect(verifiedLinRes.status).toBe(200);
     const verifiedLinJson = await verifiedLinRes.json();
-    expect(verifiedLinJson.edges).toHaveLength(12);
+    expect(verifiedLinJson.edges).toHaveLength(16);
 
     const allLinRes = await getLineage(
       new NextRequest("http://localhost:3000/api/v1/lineage?includeDisputed=true")
     );
     expect(allLinRes.status).toBe(200);
-    expect((await allLinRes.json()).edges).toHaveLength(13);
+    expect((await allLinRes.json()).edges).toHaveLength(17);
 
     const indRes = await getIndustry(
       new NextRequest("http://localhost:3000/api/v1/industry?status=mou_proposed_only")
@@ -188,7 +193,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const cnfListRes = await getConflicts(new NextRequest("http://localhost:3000/api/v1/conflicts"));
     expect(cnfListRes.status).toBe(200);
     const cnfListJson = await cnfListRes.json();
-    expect(cnfListJson.conflicts).toHaveLength(11);
+    expect(cnfListJson.conflicts).toHaveLength(13);
 
     const cnfFilterRes = await getConflicts(
       new NextRequest("http://localhost:3000/api/v1/conflicts?subjectId=sys_trishul")
@@ -222,7 +227,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(covRes.status).toBe(200);
     const covJson = await covRes.json();
     expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
-    expect(covJson.snapshots).toHaveLength(8);
+    expect(covJson.snapshots).toHaveLength(15);
 
     const covBad = await getEvidenceCoverage(
       new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
@@ -242,5 +247,80 @@ describe("Next.js Route Handler API Contracts", () => {
     );
     expect(covExp.status).toBe(200);
     expect(await covExp.text()).toContain("2026.11.v1");
+  });
+
+  it("Slice 4 API endpoints serve Countries, ResearchGaps Heatmaps, Dataset Checksums & JSONL exports", async () => {
+    const countriesRes = await getCountries(
+      new NextRequest("http://localhost:3000/api/v1/countries")
+    );
+    expect(countriesRes.status).toBe(200);
+    const countriesJson = await countriesRes.json();
+    expect(countriesJson.countries).toHaveLength(8);
+    expect(countriesJson.coverageUniverse.coverage_universe_id).toBe("universe_global_2026_11");
+
+    const indRes = await getCountryBySlug(
+      new NextRequest("http://localhost:3000/api/v1/countries/india"),
+      { params: Promise.resolve({ slug: "india" }) }
+    );
+    expect(indRes.status).toBe(200);
+    const indJson = await indRes.json();
+    expect(indJson.country.country_id).toBe("country_ind");
+    expect(indJson.verifiedSystems.length).toBeGreaterThanOrEqual(8);
+
+    const usaRes = await getCountryBySlug(
+      new NextRequest("http://localhost:3000/api/v1/countries/united-states"),
+      { params: Promise.resolve({ slug: "united-states" }) }
+    );
+    expect(usaRes.status).toBe(200);
+    expect((await usaRes.json()).verifiedSystems).toHaveLength(0);
+
+    const countryMissing = await getCountryBySlug(
+      new NextRequest("http://localhost:3000/api/v1/countries/unknown-land"),
+      { params: Promise.resolve({ slug: "unknown-land" }) }
+    );
+    expect(countryMissing.status).toBe(404);
+
+    const gapsRes = await getResearchGaps(
+      new NextRequest("http://localhost:3000/api/v1/research-gaps")
+    );
+    expect(gapsRes.status).toBe(200);
+    const gapsJson = await gapsRes.json();
+    expect(gapsJson.gaps).toHaveLength(16);
+    expect(gapsJson.countryByDecade.length).toBeGreaterThan(0);
+
+    const gapsBad = await getResearchGaps(
+      new NextRequest("http://localhost:3000/api/v1/research-gaps?priority=bad")
+    );
+    expect(gapsBad.status).toBe(422);
+
+    const dsListRes = await getDatasets();
+    expect(dsListRes.status).toBe(200);
+    const dsListJson = await dsListRes.json();
+    expect(dsListJson.releases).toHaveLength(4);
+
+    const dsDetailRes = await getDatasetById(
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v4_slice4"),
+      { params: Promise.resolve({ releaseId: "rel_2026_11_v4_slice4" }) }
+    );
+    expect(dsDetailRes.status).toBe(200);
+    const dsDetailJson = await dsDetailRes.json();
+    expect(dsDetailJson.release.files).toHaveLength(33);
+
+    const dsMissing = await getDatasetById(
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_nonexistent"),
+      { params: Promise.resolve({ releaseId: "rel_nonexistent" }) }
+    );
+    expect(dsMissing.status).toBe(404);
+
+    const jsonlExp = await getExport(
+      new NextRequest("http://localhost:3000/api/v1/exports/research_gaps?format=jsonl"),
+      { params: Promise.resolve({ dataset: "research_gaps" }) }
+    );
+    expect(jsonlExp.status).toBe(200);
+    expect(jsonlExp.headers.get("content-type")).toContain("application/x-ndjson");
+    const jsonlBody = await jsonlExp.text();
+    const lines = jsonlBody.trim().split("\n");
+    expect(lines).toHaveLength(16);
+    expect(JSON.parse(lines[0]!).gap_id).toMatch(/^GAP-/);
   });
 });

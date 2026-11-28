@@ -23,6 +23,30 @@
           "edge_type": "developed_by",
           "notes": "Lead developer of Trishul TD under 1983 IGMDP until Dec 2008 foreclosure.",
           "claim_id": "clm_trishul_005"
+        },
+        {
+          "system_id": "sys_qrsam",
+          "edge_type": "developed_by",
+          "notes": "Developed by DRDO with search/track-on-move radars, C2, and active RF seeker.",
+          "claim_id": "clm_qrsam_001"
+        },
+        {
+          "system_id": "sys_vshorads",
+          "edge_type": "developed_by",
+          "notes": "Developed by DRDO as indigenous 4th-gen MANPADS layer (IADWS + Feb 2026 trials).",
+          "claim_id": "clm_vshorads_001"
+        },
+        {
+          "system_id": "sys_barak_8",
+          "edge_type": "co_developed_by",
+          "notes": "Jointly developed by DRDO with M/s Israel Aerospace Industries (PRID=1481713).",
+          "claim_id": "clm_barak8_001"
+        },
+        {
+          "system_id": "sys_kusha",
+          "edge_type": "developed_by",
+          "notes": "Indigenous LRSAM missiles, radars, and C2 developed by DRDO with Indian industry.",
+          "claim_id": "clm_kusha_002"
         }
       ],
       "slug": "drdo",
@@ -199,6 +223,18 @@
           "edge_type": "foreclosed_by",
           "notes": "Allocated Rs 282.68 Cr under IGMDP and formally foreclosed operational induction proposal in Dec 2008.",
           "claim_id": "clm_trishul_003"
+        },
+        {
+          "system_id": "sys_spyder",
+          "edge_type": "procured_by",
+          "notes": "Signed IAF SPYDER LLQRM contract with Rafael (relid=45524) and approved Aug 2025 SAKSHAM upgrade AoN.",
+          "claim_id": "clm_spyder_001"
+        },
+        {
+          "system_id": "sys_s400",
+          "edge_type": "procured_by",
+          "notes": "Signed 05 Oct 2018 contract with Russia and Aug 2025 DAC CAMC AoN.",
+          "claim_id": "clm_s400_001"
         }
       ]
     },
@@ -208,13 +244,19 @@
       "name": "Rafael Advanced Defense Systems",
       "org_type": "foreign_oem",
       "country": "Israel",
-      "summary": "Israeli defence OEM contracted by MoD prior to December 2008 (relid=45524) to supply SPYDER LLQRM following Trishul foreclosure (SPYDER system specs queued as unverified candidate).",
+      "summary": "Israeli defence OEM contracted by MoD prior to December 2008 (relid=45524) to supply SPYDER LLQRM for the Indian Air Force.",
       "roles": [
         {
           "system_id": "sys_trishul",
           "edge_type": "replacement_contract_supplier",
           "notes": "Signed MoD contract for IAF Spyder LLQRM after Trishul operational delays and foreclosure (relid=45524).",
           "claim_id": "clm_trishul_003"
+        },
+        {
+          "system_id": "sys_spyder",
+          "edge_type": "manufactured_by",
+          "notes": "Foreign OEM contractor supplying IAF SPYDER LLQRM (relid=45524).",
+          "claim_id": "clm_spyder_001"
         }
       ]
     },
@@ -240,8 +282,47 @@
       "name": "Israel Aerospace Industries (IAI)",
       "org_type": "foreign_oem",
       "country": "Israel",
-      "summary": "Israeli aerospace partner documented in Rajya Sabha reply relid=35689 (Feb 2008) in joint LR-SAM co-development alongside DRDO (Barak-8/LRSAM queued separately in candidate register).",
-      "roles": []
+      "summary": "Israeli aerospace partner documented in Rajya Sabha relid=35689 and Lok Sabha PRID=1481713 in joint Barak-8 (LR-SAM / MR-SAM) co-development alongside DRDO.",
+      "roles": [
+        {
+          "system_id": "sys_barak_8",
+          "edge_type": "co_developed_by",
+          "notes": "Joint developer with DRDO of ship-launched LR-SAM and 70 km land MR-SAM (Barak-8 family).",
+          "claim_id": "clm_barak8_001"
+        }
+      ]
+    },
+    {
+      "org_id": "org_iaf_7brd",
+      "slug": "iaf-7-brd",
+      "name": "7 Base Repair Depot (IAF Maintenance Command)",
+      "org_type": "maintenance_command_depot",
+      "country": "India",
+      "summary": "Indian Air Force repair and indigenisation depot at AFS Tughlakabad responsible for developing the indigenous SAMAR air-defence platform and Missile Supply Vehicle (PRID=1925529).",
+      "roles": [
+        {
+          "system_id": "sys_samar",
+          "edge_type": "developed_by",
+          "notes": "In-house IAF 7 BRD indigenisation project demonstrated at AFS Tughlakabad and Exercise Vayushakti-24.",
+          "claim_id": "clm_samar_001"
+        }
+      ]
+    },
+    {
+      "org_id": "org_rosoboronexport",
+      "slug": "rosoboronexport-russia",
+      "name": "Rosoboronexport (Russian Federation Supply Agency)",
+      "org_type": "foreign_oem",
+      "country": "Russia",
+      "summary": "Russian state defence export intermediary under the October 2018 India-Russia intergovernmental S-400 Triumf delivery contract (PRID=1777612).",
+      "roles": [
+        {
+          "system_id": "sys_s400",
+          "edge_type": "manufactured_by",
+          "notes": "Russian state contracting channel under Oct 2018 bilateral S-400 delivery agreement (PRID=1777612).",
+          "claim_id": "clm_s400_001"
+        }
+      ]
     }
   ]
 }

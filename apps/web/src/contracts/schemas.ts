@@ -63,8 +63,31 @@ export const ExportDatasetSchema = z.enum([
   "industry",
   "conflicts",
   "coverage",
+  "countries",
+  "research_gaps",
 ]);
-export const ExportFormatSchema = z.enum(["json", "csv"]);
+export const ExportFormatSchema = z.enum(["json", "csv", "jsonl"]);
+
+export const ResearchGapsQuerySchema = z.object({
+  countryId: z.string().trim().max(64).optional().default(""),
+  gapType: z
+    .enum([
+      "",
+      "not_yet_researched",
+      "no_accessible_primary_source",
+      "source_conflict",
+      "media_unavailable",
+      "identity_uncertain",
+      "translation_needed",
+      "rights_blocked",
+      "public_information_limited",
+      "other",
+    ])
+    .optional()
+    .default(""),
+  category: z.string().trim().max(64).optional().default(""),
+  priority: z.enum(["", "high", "medium", "low"]).optional().default(""),
+});
 
 export const ConflictsQuerySchema = z.object({
   subjectId: z.string().trim().max(64).optional().default(""),
