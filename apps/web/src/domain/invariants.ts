@@ -135,4 +135,36 @@ export const KNOWN_CONFLICTS: Record<string, ConflictDetail> = {
     resolution:
       "Variant range bounds are shown per verified variant rather than forcing one blanket range label across Mk-1 and Akash-NG.",
   },
+  "CNF-S75-01": {
+    conflictId: "CNF-S75-01",
+    title: "1965 Delhi C-130 Wreckage Claim & 1992 Partial Wing Disbandment",
+    summary:
+      "Press claims on 8 Sep 1965 attributed wreckage west of Delhi to a downed PAF C-130, whereas photo analysis indicates self-destructed SA-2 missile debris; IAFHistory also records 24 and 31 Wings disbanding in 1992 rather than simultaneous retirement of all units.",
+    resolution:
+      "The 1965-09-08 firing is held as claimed_disputed rather than a confirmed kill, and 1992 is recorded as partial SAM wing disbandment.",
+  },
+  "CNF-PECHORA-01": {
+    conflictId: "CNF-PECHORA-01",
+    title: "ADTL Digitisation Contract Rounding & Variant Separation",
+    summary:
+      "Secondary defence outlets cite INR 591 crore (ET), INR 591.3 crore (TOI), and INR 591.34 crore (Raksha-Anirveda) for the Sep 2020 16-system ADTL Pechora upgrade contract; official PIB PRID=1685437 omits the contract figure.",
+    resolution:
+      "Tracked as rounding variance around ~INR 591.34 crore while keeping legacy 5V24/5V27 parameters separate from the ADTL digitised configuration.",
+  },
+  "CNF-SEACAT-01": {
+    conflictId: "CNF-SEACAT-01",
+    title: "Sea Cat Imperial Conversion Print Anomaly",
+    summary:
+      "NavWeaps prints '48.3 x 378.5 in (19 x 149 cm)', multiplying centimetres by 2.54 instead of dividing when printing the imperial conversion.",
+    resolution:
+      "Verified metric length (1,490 mm / 149 cm) is retained on var_seacat_gws22 while the corrupted inch string is excluded.",
+  },
+  "CNF-VOLNA-01": {
+    conflictId: "CNF-VOLNA-01",
+    title: "Rajput-Class Aft M-1 Volna Replacement During Destroyer Refits",
+    summary:
+      "The first three Rajput-class destroyers carried two M-1 Volna launchers (48 missiles), whereas the later vessels had the aft M-1 Volna launcher replaced by BrahMos VLS and Barak-1 point defence.",
+    resolution:
+      "Original dual-launcher Project 61ME armament is distinguished from mid-life BrahMos/Barak-1 VLS modernisations.",
+  },
 };

@@ -33,15 +33,11 @@ const UNVERIFIED_SYSTEM_TERMS: Array<{ pattern: RegExp; candidateId: string; lab
   { pattern: /\b(trishul)\b/i, candidateId: "sys_trishul", label: "Trishul" },
   { pattern: /\b(spyder|saksham)\b/i, candidateId: "sys_spyder", label: "SPYDER" },
   { pattern: /\b(samar)\b/i, candidateId: "sys_samar", label: "SAMAR" },
-  { pattern: /\b(pechora|s-?125|sa-?3)\b/i, candidateId: "sys_s125_pechora", label: "S-125 Pechora" },
-  { pattern: /\b(s-?75|dvina|sa-?2)\b/i, candidateId: "sys_s75_dvina", label: "S-75 Dvina" },
   { pattern: /\b(kvadrat|2k12|kub|sa-?6)\b/i, candidateId: "sys_2k12_kub", label: "2K12 Kub / Kvadrat" },
   { pattern: /\b(osa-?ak|9k33|sa-?8|osa-?m)\b/i, candidateId: "sys_9k33_osa", label: "9K33 Osa" },
   { pattern: /\b(strela-?10|9k35|sa-?13)\b/i, candidateId: "sys_9k35_strela10", label: "9K35 Strela-10" },
   { pattern: /\b(igla|igla-?s|strela-?2|sa-?18|sa-?24)\b/i, candidateId: "sys_igla_family", label: "Strela / Igla MANPADS" },
   { pattern: /\b(tunguska|2k22)\b/i, candidateId: "sys_2k22_tunguska", label: "2K22 Tunguska" },
-  { pattern: /\b(sea\s*cat|seacat)\b/i, candidateId: "sys_sea_cat", label: "Sea Cat" },
-  { pattern: /\b(volna|sa-?n-?1)\b/i, candidateId: "sys_m1_volna", label: "M-1 Volna" },
   { pattern: /\b(shtil|vl-?shtil)\b/i, candidateId: "sys_shtil", label: "Shtil / VL-Shtil" },
 ];
 
@@ -116,8 +112,23 @@ export class ExtractiveCitationAdapter implements ModelProviderPort {
       };
     }
 
-    // 3. Guard against unverified numerical parameters on newer Akash variants (Akash-NG / Akash Prime / Akash-1S)
+    // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
     const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
+    if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
+      const adtlClaims = params.hits
+        .map((h) => h.claim)
+        .filter((c) => c.variant_id === "var_s125_digitised");
+      return {
+        status: "abstained",
+        answer:
+          "Exact updated range, missile weight, speed, or warhead specifications for the ADTL-digitised Pechora firing unit are not publicly verified in MoD PIB PRID=1685437 or cited technical reporting.",
+        citations: claimsToCitations(adtlClaims.slice(0, 2)),
+        missingEvidenceNote:
+          "Available primary and secondary sources document contract scope (~INR 591.34 crore across 16 firing units) and Pokhran user trials (Nov-Dec 2025), while revised kinematic specs remain Not publicly verified.",
+        providerAdapter: this.adapterName,
+        reasoningNote: "Abstained on undisclosed ADTL digitised Pechora kinematic parameters instead of mixing legacy 5V27 numbers.",
+      };
+    }
     if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {
       const variantClaims = params.hits
         .map((h) => h.claim)
@@ -138,19 +149,51 @@ export class ExtractiveCitationAdapter implements ModelProviderPort {
       };
     }
 
-    // 4. Subsystem vs missile disambiguation (e.g., Rajendra / MFR)
-    if (/\b(rajendra|radar|mfr|command\s*and\s*control)\b/i.test(q) && /\b(missile|launcher|or)\b/i.test(q)) {
+    // 4. Subsystem vs missile disambiguation (e.g., Rajendra / MFR, Fan Song, Low Blow, Yatagan, MRS-3)
+    if (/\b(rajendra|fan\s*song|low\s*blow|yatagan|peel\s*group|mrs-?3|radar|mfr|director|command\s*and\s*control)\b/i.test(q) && /\b(missile|launcher|or)\b/i.test(q)) {
+      const targetSubIds = new Set<string>();
+      for (const s of params.subsystems) {
+        const lowerSub = `${s.name} ${s.notes}`.toLowerCase();
+        if (
+          (/\bfan\s*song|rsn-?75|s-?75|sa-?2\b/i.test(q) && s.system_id === "sys_s75_dvina") ||
+          (/\blow\s*blow|snr-?125|pechora|s-?125|sa-?3\b/i.test(q) && s.system_id === "sys_s125_pechora") ||
+          (/\byatagan|peel\s*group|4r90|volna|sa-?n-?1\b/i.test(q) && s.system_id === "sys_m1_volna") ||
+          (/\bmrs-?3|seacat|sea\s*cat|gws-?22\b/i.test(q) && s.system_id === "sys_sea_cat") ||
+          (/\brajendra|akash|mfr\b/i.test(q) && s.system_id === "sys_akash") ||
+          lowerSub.includes("radar")
+        ) {
+          if (
+            (/\bfan\s*song\b/i.test(q) && !lowerSub.includes("fan song")) ||
+            (/\blow\s*blow\b/i.test(q) && !lowerSub.includes("low blow")) ||
+            (/\byatagan|peel\s*group\b/i.test(q) && !lowerSub.includes("yatagan")) ||
+            (/\bmrs-?3\b/i.test(q) && !lowerSub.includes("mrs-3")) ||
+            (/\brajendra\b/i.test(q) && !lowerSub.includes("rajendra"))
+          ) {
+            continue;
+          }
+          targetSubIds.add(s.subsystem_id);
+        }
+      }
+
+      const matchedSubs =
+        targetSubIds.size > 0
+          ? params.subsystems.filter((s) => targetSubIds.has(s.subsystem_id))
+          : params.subsystems.filter((s) => s.system_id === "sys_akash");
+      const allowedClaimIds = new Set(matchedSubs.flatMap((s) => s.claim_ids));
       const radarClaims = params.hits
         .map((h) => h.claim)
-        .filter((c) => c.claim_id === "clm_akash_006" || c.claim_id === "clm_akash_017");
-      const subSummary = params.subsystems.map((s) => `${s.name} (${s.kind}): ${s.notes}`).join(" ");
+        .filter((c) => allowedClaimIds.has(c.claim_id));
+      const fallbackRadarClaims =
+        radarClaims.length > 0 ? radarClaims : params.hits.map((h) => h.claim).slice(0, 3);
+      const primarySubName = matchedSubs[0]?.name ?? "Rajendra / Multi-Function Radar";
+      const subSummary = matchedSubs.map((s) => `${s.name} (${s.kind}): ${s.notes}`).join(" ");
       return {
         status: "answered",
-        answer: `Rajendra / Multi-Function Radar is a sensor subsystem, not a missile or launcher. ${subSummary}`,
-        citations: claimsToCitations(radarClaims),
+        answer: `${primarySubName} is a sensor subsystem, not a missile or launcher. ${subSummary}`,
+        citations: claimsToCitations(fallbackRadarClaims),
         missingEvidenceNote: null,
         providerAdapter: this.adapterName,
-        reasoningNote: "Distinguished Sensor/C2 subsystem entities from missile airframe records.",
+        reasoningNote: "Distinguished Sensor/Director/C2 subsystem entities from missile airframe records.",
       };
     }
 

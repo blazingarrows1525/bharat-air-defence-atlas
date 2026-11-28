@@ -113,4 +113,41 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-12)", () => {
     expect(res.answer).toContain("CNF-AKASH-03");
     expect(res.citations.some((c) => c.sourceId === "src_nie_armenia_2024" || c.sourceId === "src_aft_armenia_2024")).toBe(true);
   });
+
+  it("EVAL-13: Verified Batch 2 query cites S-125 Pechora ADTL digitisation and Pokhran trials", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "When was the ADTL Pechora digitisation contract signed and where were firing trials held?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("591");
+    expect(res.answer).toContain("Pokhran");
+    expect(res.answer).toContain("CNF-PECHORA-01");
+  });
+
+  it("EVAL-14: Sea Cat naval SAM cites INS Nilgiri and metric baseline without fabricated charge weight", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "Which Indian frigate introduced Sea Cat and what is its verified length and mass?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("1,490 mm");
+    expect(res.answer).toContain("68 kg");
+    expect(res.answer).toContain("CNF-SEACAT-01");
+  });
+
+  it("EVAL-15: Batch 2 subsystem disambiguation separates SNR-125 Low Blow radar from missile airframes", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "Is SNR-125 Low Blow a missile or a radar in the Pechora system?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("SNR-125 (RSN-125) Low Blow Engagement Radar is a sensor subsystem");
+  });
+
+  it("EVAL-16: S-75 Dvina 1965 conflict nuance cites CNF-S75-01 and preserves disputed C-130 status", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What happened during the September 1965 SA-2 firing over Delhi and October 1965 RB-57F intercept?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("CNF-S75-01");
+    expect(res.citations.some((c) => c.sourceId === "src_iafhist_ads_1965_71")).toBe(true);
+  });
 });

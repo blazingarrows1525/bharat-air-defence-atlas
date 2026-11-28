@@ -11,14 +11,14 @@ export default async function TimelinePage({
 }) {
   const sp = await searchParams;
   const atlas = getAtlasService();
-  const dossier = atlas.getSystemDossier("akash");
+  const approvedClaims = atlas.listAllApprovedClaims();
   const events = atlas.listTimeline({}).events;
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
       <div className="max-w-3xl space-y-3">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
-          Verified Chronology (1983 to 2025)
+          Verified Chronology (1964 to 2026)
         </p>
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
           Historical Milestones &amp; Audit Events
@@ -31,7 +31,7 @@ export default async function TimelinePage({
 
       <TimelineClient
         events={events}
-        claims={dossier?.claims ?? []}
+        claims={approvedClaims}
         highlightEventId={sp.highlight}
       />
     </div>

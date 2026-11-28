@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default function SourcesPage() {
   const atlas = getAtlasService();
   const sources = atlas.listSources({}).sources;
-  const dossier = atlas.getSystemDossier("akash");
+  const approvedClaims = atlas.listAllApprovedClaims();
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
@@ -24,7 +24,7 @@ export default function SourcesPage() {
         </p>
       </div>
 
-      <SourcesClient sources={sources} claims={dossier?.claims ?? []} />
+      <SourcesClient sources={sources} claims={approvedClaims} />
     </div>
   );
 }

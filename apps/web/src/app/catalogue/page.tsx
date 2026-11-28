@@ -23,8 +23,9 @@ export default async function CataloguePage({
     pageSize: 20,
   });
 
+  const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
   const unverifiedCandidates = catalog.candidates.filter(
-    (c) => c.status !== "verified_published (Release 1 Anchor)" && c.candidateId !== "sys_akash"
+    (c) => !c.status.startsWith("verified_published") && !verifiedIds.has(c.candidateId)
   );
 
   return (
@@ -59,7 +60,7 @@ export default async function CataloguePage({
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="e.g., Akash, AWS, Akash Prime, Akash-NG"
+              placeholder="e.g., Akash, Pechora, S-75, Sea Cat, Volna"
               className="w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] py-2 pl-3 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
             />
             <MagnifyingGlass
@@ -126,8 +127,9 @@ export default async function CataloguePage({
               No verified dossiers match your current filters
             </h3>
             <p className="mt-1 text-xs text-[#B0BEC5]">
-              Release 1 currently contains 1 verified dossier (Akash Weapon System for IAF and Indian
-              Army). Try clearing filters or inspect the queued candidate register below.
+              Release 2 contains verified dossiers for Akash, S-75 Dvina, S-125 Pechora, Sea Cat,
+              and M-1 Volna across IAF, Indian Army, and Indian Navy service. Try clearing filters
+              or inspect the queued candidate register below.
             </p>
             <Link
               href="/catalogue"

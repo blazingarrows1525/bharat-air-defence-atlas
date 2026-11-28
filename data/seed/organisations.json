@@ -35,6 +35,53 @@
       "roles": [
         { "system_id": "sys_akash", "edge_type": "subsystem_supplied_by", "notes": "Named in May & July 2015 PIB releases alongside 19 PSUs, 5 Ordnance Factories, 3 National Labs, and 6 academic institutions.", "claim_id": "clm_akash_014" }
       ]
+    },
+    {
+      "org_id": "org_ussr_ad_design_bureaus",
+      "name": "Soviet Surface-to-Air Design Bureaus & Shipyards (Lavochkin / Almaz / Altair / 61 Kommuna Nikolaev)",
+      "org_type": "foreign_oem",
+      "country": "USSR / Russia",
+      "roles": [
+        { "system_id": "sys_s75_dvina", "edge_type": "original_developer_and_exporter", "notes": "USSR supplied S-75/SA-2 firing, technical, and training battalions post-1962 with 1968-1972 squadron follow-on deliveries.", "claim_id": "clm_s75_001" },
+        { "system_id": "sys_s125_pechora", "edge_type": "original_developer", "notes": "Developed the two-stage solid-sustainer S-125 Neva/Pechora system and SNR-125 Low Blow radar suite exported to IAF in the 1970s.", "claim_id": "clm_pechora_002" },
+        { "system_id": "sys_m1_volna", "edge_type": "original_developer_and_shipbuilder", "notes": "Derived naval M-1 Volna / SA-N-1 and built the five Project 61ME Rajput-class destroyers at 61 Kommuna Shipyard, Nikolaev.", "claim_id": "clm_volna_004" }
+      ]
+    },
+    {
+      "org_id": "org_adtl",
+      "name": "Alpha Design Technologies Ltd (ADTL)",
+      "org_type": "indian_private_industry",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_s125_pechora", "edge_type": "upgraded_and_digitised_by", "notes": "Contracted in Sep 2020 (~INR 591.34 crore) to digitise 16 IAF Pechora missile and radar systems; completed Pokhran user trials Nov-Dec 2025.", "claim_id": "clm_pechora_005" }
+      ]
+    },
+    {
+      "org_id": "org_ofb",
+      "name": "Ordnance Factories (India)",
+      "org_type": "defence_production_unit",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_s125_pechora", "edge_type": "propellant_refurbishment", "notes": "Indigenised propellant replacements supporting 10-year life extension of legacy IAF Pechora missiles (MoD Year-End Review 2017).", "claim_id": "clm_pechora_004" }
+      ]
+    },
+    {
+      "org_id": "org_short_brothers",
+      "name": "Short Brothers (UK)",
+      "org_type": "foreign_oem",
+      "country": "United Kingdom",
+      "roles": [
+        { "system_id": "sys_sea_cat", "edge_type": "designed_by", "notes": "Original designer/manufacturer of the Sea Cat point-defence SAM fitted with GWS-22 MRS-3 directors.", "claim_id": "clm_seacat_003" }
+      ]
+    },
+    {
+      "org_id": "org_mdl",
+      "name": "Mazagon Dock Shipbuilders Ltd (MDL)",
+      "org_type": "dpsu_shipyard",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_sea_cat", "edge_type": "platform_integrated_by", "notes": "Constructed Indian Navy UK-licensed Leander-class (Nilgiri-class) frigates carrying port and starboard Sea Cat launchers from 1972.", "claim_id": "clm_seacat_006" }
+      ]
     }
   ]
 }

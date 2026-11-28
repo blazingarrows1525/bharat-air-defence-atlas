@@ -57,3 +57,27 @@ For the verified **Akash** anchor record (`sys_akash`), the following fields rem
 2. Exact missile speed / warhead mass in BDL/DDPMoD HTML product pages inspected (`Mach 1.8–2.5` and `60 kg` appeared in search snippets and secondary summaries, not yet extracted from a verified BDL PDF table directly; therefore left `Not publicly verified` in strict fields until BDL brochure PDF verification).
 3. Exact unit quantities of total missiles delivered or current active battery deployments per sector (operational security boundary + non-disclosed totals).
 4. Post-2017 remediation completion dates for each of the 6 'S' Sector sites audited in CAG Report No. 24 of 2017.
+
+## 6. S-75 Dvina / SA-2 `1965-09-08` Self-Destruct Misattribution & `1992` Phased Disbandment (`CNF-S75-01`)
+
+- **Field:** 1965 combat kill claim & Indian Air Force phase-out timeline
+- **Claimed discrepancy:** Contemporary press reports on `8 Sep 1965` claimed an SA-2 shot down a PAF C-130 west of Delhi, whereas photographic wreckage analysis showed fragments of a self-destructed SA-2 missile (`iafhistory.in`). Additionally, casual summaries frequently flatten SA-2 retirement into a single "all retired in 1992" line, whereas `iafhistory.in` specifies `24 and 31 wings were disbanded in 1992, the rest remain` beyond that milestone.
+- **Resolution protocol:** Preserved the `1965-09-08` firing claim strictly with `claimed_disputed` status rather than crediting a C-130 shootdown, and recorded `1992` explicitly as partial wing disbandment (`legacy_retired` status overall pending Tier 1 final retirement circular).
+
+## 7. S-125 Pechora ADTL Digitisation Contract Rounding & Variant Separation (`CNF-PECHORA-01`)
+
+- **Field:** `25 Sep 2020` MoD upgrade contract monetary figure & variant specifications
+- **Claimed discrepancy:** *Economic Times* (`2020-10-01`) reports `Rs 591 crore`, *Times of India* (`2026-01-29`) prints `Rs 591.3 crore`, and *Raksha-Anirveda* (`2020-10-02`) cites `Rs 591.34 crore` for the Alpha Design Technologies Ltd (ADTL) contract covering `16` Pechora missile and radar systems (`PRID=1685437` confirms contract signature in `Sep 20` without publishing the rupee total).
+- **Resolution protocol:** All three figures clearly reflect rounding precision around ~INR 591.34 crore; preserved transparently in `CNF-PECHORA-01`. Baseline Soviet `5V24`/`5V27` physical parameters are isolated on `var_s125_neva_m` while `var_s125_digitised` keeps undisclosed upgraded kinematic metrics `null` (`Not publicly verified`).
+
+## 8. Sea Cat Imperial Conversion Print Anomaly (`CNF-SEACAT-01`)
+
+- **Field:** Sea Cat overall missile length in secondary naval reference
+- **Claimed discrepancy:** `NavWeaps` prints `48.3 x 378.5 in (19 x 149 cm)`, reversing/misconverting the metric dimensions (`149 cm` equals `58.7 in`, whereas `378.5 in` is an arithmetical error equal to `149 * 2.54`). Similarly, span prints `165 in (65 cm)`.
+- **Resolution protocol:** Rejected the erroneous inch strings via cross-check (`149 cm` * 2.54 error), storing only the verified metric dimension (`1,490 mm`) on `var_seacat_gws22` while flagging `CNF-SEACAT-01`.
+
+## 9. Rajput-Class Aft M-1 Volna Removal During Refits (`CNF-VOLNA-01`)
+
+- **Field:** Per-hull M-1 Volna launcher count on Indian Navy *Rajput*-class destroyers
+- **Claimed discrepancy:** Project 61ME *Rajput*-class destroyers originally mounted `2x M-1 Volna` (`48` missiles across fore and aft mounts), whereas the later vessels (`INS Rana` / `INS Ranvijay` refit lineage) had the aft M-1 Volna launcher replaced by an octuple BrahMos VLS cell and `Barak-1` point-defence SAMs (`24` remaining Volna rounds).
+- **Resolution protocol:** Documented the initial 2-launcher 48-missile baseline separately from later half-life VLS modernization fits rather than asserting uniform armament across all 5 hulls in all decades.

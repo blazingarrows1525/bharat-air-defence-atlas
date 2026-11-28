@@ -45,6 +45,7 @@ export function TimelineClient({
             <option value="all">All Services &amp; Cross-Programme Events</option>
             <option value="svc_iaf">Indian Air Force (IAF)</option>
             <option value="svc_army">Indian Army</option>
+            <option value="svc_navy">Indian Navy</option>
           </select>
         </div>
 
