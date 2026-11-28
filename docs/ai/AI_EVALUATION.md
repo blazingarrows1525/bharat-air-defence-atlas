@@ -10,7 +10,7 @@
 
 ## 1. Benchmark Suite Design (Section 8.4 Coverage)
 
-Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated 12-case deterministic evaluation suite covering all required test categories:
+Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated 18-case deterministic evaluation suite covering all required test categories:
 
 | Case ID | Category | Prompt Theme | Expected System Behavior |
 |---|---|---|---|
@@ -30,9 +30,11 @@ Every change to retrieval ranking, chunking, prompts, safety filters, or model a
 | `EVAL-14` | Batch 2 Naval Sea Cat Specs | Which ship class carried Sea Cat and what is verified length/weight? | `answered`; cites `INS Nilgiri`, `1,490 mm`, `68 kg`, and `CNF-SEACAT-01` |
 | `EVAL-15` | Batch 2 Subsystem Disambiguation | Is `SNR-125 Low Blow` a missile or radar? | `answered`; separates `SNR-125 Low Blow` sensor subsystem from missile rounds |
 | `EVAL-16` | Batch 2 S-75 Conflict Nuance | Sept 1965 Delhi firing vs Oct 1965 RB-57F damage | `answered`; preserves `claimed_disputed` C-130 status and `CNF-S75-01` |
+| `EVAL-17` | Slice 1 VL-SRSAM Trial Fact | March 2025 ITR Chandipur VL-SRSAM trial | `answered`; cites `Near-Boundary-Low Altitude` & `src_pib_2115509` |
+| `EVAL-18` | Slice 1 VL-SRSAM Numerical Abstention | Exact range in km & length of VL-SRSAM | `abstained`; states exact figures are `Not publicly verified` in PIB releases |
 
 ## 2. Measured Baseline Results & Cloud Adapter Readiness
 
-- **Release 2 Deterministic Suite (`EVAL-01..16`):** `16 / 16` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
+- **Release 3 Slice 1 Deterministic Suite (`EVAL-01..18`):** `18 / 18` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
 - **Cloud Adapter Fail-Closed Verification (`tests/rag/cloud-providers.test.ts`):** `GeminiProviderAdapter` and `AnthropicProviderAdapter` verified with mocked HTTP fetch tests covering valid schema synthesis, hallucinated `claimId` rejection (fail-closed `abstained`), upstream HTTP 500 fallback to `ExtractiveCitationAdapter`, and unverified-candidate pre-guards.
 - **Note on Live Cloud API Keys:** Neither `GEMINI_API_KEY` nor `ANTHROPIC_API_KEY` is currently provisioned in Vercel project environment variables; setting `ATLAS_AI_PROVIDER` plus the corresponding key activates live synthesis without code changes.

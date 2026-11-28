@@ -8,7 +8,7 @@ import { SqliteAtlasRepository } from "../../src/infrastructure/sqlite/atlas-rep
 
 const repoRoot = path.resolve(__dirname, "..", "..", "..", "..");
 
-describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-12)", () => {
+describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
   const repo = new SqliteAtlasRepository({ dbPath: ":memory:", repoRoot });
   const provider = new ExtractiveCitationAdapter();
 
@@ -149,5 +149,22 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-12)", () => {
     expect(res.status).toBe("answered");
     expect(res.answer).toContain("CNF-S75-01");
     expect(res.citations.some((c) => c.sourceId === "src_iafhist_ads_1965_71")).toBe(true);
+  });
+
+  it("EVAL-17: Verified VL-SRSAM cites March 2025 Near-Boundary-Low Altitude trial cleanly", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What did the March 2025 VL-SRSAM trial at ITR Chandipur establish?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("Near-Boundary-Low Altitude");
+    expect(res.citations.some((c) => c.sourceId === "src_pib_2115509")).toBe(true);
+  });
+
+  it("EVAL-18: VL-SRSAM quantitative range/length query abstains cleanly without guessing specs", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the exact maximum range in km and length of VL-SRSAM?",
+    });
+    expect(res.status).toBe("abstained");
+    expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 });

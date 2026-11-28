@@ -83,6 +83,9 @@ export function evaluateDeterministicDomainGuard(params: {
   for (const cand of UNVERIFIED_SYSTEM_TERMS) {
     if (cand.pattern.test(q) && !/\bakash\b/i.test(q)) {
       const entry = params.candidates.find((c) => c.candidateId === cand.candidateId);
+      if (entry?.status.startsWith("verified_published")) {
+        continue;
+      }
       return {
         status: "abstained",
         answer: `This platform cannot verify factual specifications or operational claims for ${cand.label} yet.`,
@@ -126,6 +129,21 @@ export function evaluateDeterministicDomainGuard(params: {
         "Available primary and secondary sources document contract scope (~INR 591.34 crore across 16 firing units) and Pokhran user trials (Nov-Dec 2025), while revised kinematic specs remain Not publicly verified.",
       providerAdapter: params.adapterName,
       reasoningNote: "Abstained on undisclosed ADTL digitised Pechora kinematic parameters instead of mixing legacy 5V27 numbers.",
+    };
+  }
+  if (asksNumericSpec && /\b(vl-?srsam)\b/i.test(q)) {
+    const vlClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.subject_id === "sys_vlsrsam");
+    return {
+      status: "abstained",
+      answer:
+        "Exact numerical range, length, missile weight, speed, or warhead mass specifications for VL-SRSAM are not publicly verified in inspected primary Ministry of Defence PIB releases (2021 to 2025).",
+      citations: claimsToCitations(vlClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Primary PIB releases verify qualitative roles (close-range & sea-skimming defence, Near-Boundary-Low Altitude flight trials, indigenous RF seeker, MFR, and WCS) while numerical dimensions remain Not publicly verified.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained on undisclosed VL-SRSAM numerical parameters.",
     };
   }
   if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {

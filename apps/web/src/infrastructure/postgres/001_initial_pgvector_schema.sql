@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS systems (
   verification_status TEXT NOT NULL,
   lead_services_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   summary TEXT NOT NULL,
+  known_highlights_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  evidence_gaps_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   last_reviewed_at TEXT NOT NULL,
   reviewer TEXT NOT NULL
 );
@@ -125,6 +127,46 @@ CREATE TABLE IF NOT EXISTS glossary (
   term_id TEXT PRIMARY KEY,
   term TEXT NOT NULL,
   definition TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS media_assets (
+  media_id TEXT PRIMARY KEY,
+  system_id TEXT NOT NULL REFERENCES systems(system_id) ON DELETE CASCADE,
+  variant_id TEXT REFERENCES variants(variant_id) ON DELETE SET NULL,
+  media_type TEXT NOT NULL,
+  evidence_role TEXT NOT NULL,
+  title TEXT NOT NULL,
+  publisher TEXT NOT NULL,
+  canonical_url TEXT NOT NULL,
+  embed_url TEXT,
+  thumbnail_url TEXT,
+  publication_date TEXT,
+  event_date TEXT,
+  video_duration_seconds INTEGER,
+  start_seconds INTEGER,
+  end_seconds INTEGER,
+  caption TEXT NOT NULL,
+  what_it_shows TEXT NOT NULL,
+  what_it_does_not_prove TEXT NOT NULL,
+  rights_status TEXT NOT NULL,
+  attribution TEXT NOT NULL,
+  source_id TEXT NOT NULL REFERENCES sources(source_id) ON DELETE RESTRICT,
+  availability_status TEXT NOT NULL,
+  review_status TEXT NOT NULL,
+  last_checked_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS media_claim_links (
+  link_id TEXT PRIMARY KEY,
+  media_id TEXT NOT NULL REFERENCES media_assets(media_id) ON DELETE CASCADE,
+  claim_id TEXT NOT NULL REFERENCES claims(claim_id) ON DELETE CASCADE,
+  relation_type TEXT NOT NULL,
+  start_seconds INTEGER,
+  end_seconds INTEGER,
+  rationale TEXT NOT NULL,
+  review_status TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
+  reviewed_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS correction_submissions (

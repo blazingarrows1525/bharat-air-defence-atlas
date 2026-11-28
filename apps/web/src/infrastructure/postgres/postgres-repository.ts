@@ -79,4 +79,8 @@ export const POSTGRES_ATLAS_SQL = {
     ) VALUES ($1, $2, $3, $4, $5, $6, 'pending')
     RETURNING correction_id, status, created_at
   `,
+  listApprovedMediaBySystem:
+    "SELECT * FROM media_assets WHERE system_id = $1 AND review_status = 'approved' ORDER BY COALESCE(event_date, publication_date, '9999') DESC, media_id ASC",
+  listApprovedMediaClaimLinks:
+    "SELECT l.* FROM media_claim_links l JOIN media_assets m ON m.media_id = l.media_id WHERE l.review_status = 'approved' AND m.review_status = 'approved'",
 } as const;

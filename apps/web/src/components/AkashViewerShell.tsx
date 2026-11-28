@@ -1,10 +1,33 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { ArrowsCounterClockwise, Blueprint, Cube, Info } from "@phosphor-icons/react";
+import { ArrowsCounterClockwise, Blueprint, Cube, Info, WarningCircle } from "@phosphor-icons/react";
 import { AKASH_EXTERIOR_ZONES, Akash2DFallback } from "./Akash2DFallback";
 import { useMotionPreference } from "./MotionProvider";
+
+class ViewerErrorBoundary extends Component<
+  { onFail: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { onFail: () => void; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onFail();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 const LazyAkash3DViewer = dynamic(() => import("./Akash3DViewer"), {
   ssr: false,
@@ -12,9 +35,10 @@ const LazyAkash3DViewer = dynamic(() => import("./Akash3DViewer"), {
     <div
       role="status"
       aria-busy="true"
-      className="flex h-[340px] w-full items-center justify-center rounded-[4px] border border-[#263244] bg-[#0B1016] font-mono text-xs text-[#8FA1B3] sm:h-[380px]"
+      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-6 font-mono text-xs text-[#8FA1B3] sm:h-[380px]"
     >
-      Loading interactive 3D exterior scene...
+      <div className="h-12 w-48 rounded-[4px] border border-dashed border-[#3B4C66] bg-[#121923]/80" />
+      <span>Initialising interactive 3D exterior scene...</span>
     </div>
   ),
 });
@@ -38,11 +62,24 @@ function getWebglSupport(): boolean {
 export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | "2d" }) {
   const { reducedMotion } = useMotionPreference();
   const [mode, setMode] = useState<"3d" | "2d">(defaultMode);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const viewerContainerRef = useRef<HTMLDivElement>(null);
   const webglAvailable = useSyncExternalStore(emptySubscribe, getWebglSupport, () => false);
   const [selectedZone, setSelectedZone] = useState<string>("guidance");
   const [resetSignal, setResetSignal] = useState(0);
 
-  const effectiveMode = reducedMotion || !webglAvailable ? "2d" : mode;
+  const effectiveMode = reducedMotion || !webglAvailable || webglFailed ? "2d" : mode;
+
+  useEffect(() => {
+    const el = viewerContainerRef.current;
+    if (!el) return;
+    const onLost = (ev: Event) => {
+      ev.preventDefault();
+      setWebglFailed(true);
+    };
+    el.addEventListener("webglcontextlost", onLost, true);
+    return () => el.removeEventListener("webglcontextlost", onLost, true);
+  }, [effectiveMode]);
 
   const activeZone =
     AKASH_EXTERIOR_ZONES.find((z) => z.id === selectedZone) ?? AKASH_EXTERIOR_ZONES[0]!;
@@ -77,7 +114,10 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
 
           <button
             type="button"
-            onClick={() => setMode("3d")}
+            onClick={() => {
+              setWebglFailed(false);
+              setMode("3d");
+            }}
             disabled={!webglAvailable || reducedMotion}
             aria-pressed={effectiveMode === "3d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
@@ -103,14 +143,26 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
         </div>
       </div>
 
+      {webglFailed && (
+        <div
+          role="status"
+          className="mb-3 flex items-center gap-2 rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-3 py-2 font-mono text-xs text-[#F3AE5C]"
+        >
+          <WarningCircle size={15} weight="bold" aria-hidden="true" />
+          <span>3D WebGL context interrupted; cleanly fell back to accessible 2D schematic.</span>
+        </div>
+      )}
+
       {effectiveMode === "3d" ? (
-        <div className="space-y-3">
-          <LazyAkash3DViewer
-            selectedZone={selectedZone}
-            onSelectZone={setSelectedZone}
-            reducedMotion={reducedMotion}
-            resetSignal={resetSignal}
-          />
+        <div ref={viewerContainerRef} className="space-y-3">
+          <ViewerErrorBoundary onFail={() => setWebglFailed(true)}>
+            <LazyAkash3DViewer
+              selectedZone={selectedZone}
+              onSelectZone={setSelectedZone}
+              reducedMotion={reducedMotion}
+              resetSignal={resetSignal}
+            />
+          </ViewerErrorBoundary>
           <div className="flex flex-wrap gap-2">
             {AKASH_EXTERIOR_ZONES.map((z) => (
               <button

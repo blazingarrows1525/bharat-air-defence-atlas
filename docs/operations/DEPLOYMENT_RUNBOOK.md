@@ -46,7 +46,8 @@ Copy `.env.example` to `.env.local` if enabling optional staging integrations:
 
 ## 4. Pre-Release Smoke Checklist
 
-1. Verify `/api/v1/systems/akash` returns `HTTP 200` with `20` approved claims and `16` sources.
-2. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range and abstains on `"Akash-NG warhead mass"`.
-3. Verify `/api/v1/exports/claims?format=csv` matches approved claim count and leaks zero pending corrections.
-4. Verify security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+1. Verify `/api/v1/systems` returns `HTTP 200` with `6` verified systems (`akash`, `s75-dvina`, `s125-pechora`, `sea-cat`, `m1-volna`, `vlsrsam`), `51` approved claims, `44` sources, and `39` events.
+2. Verify `/api/v1/media?systemId=sys_vlsrsam` returns `HTTP 200` with `3` documentary media entries and `/api/v1/media?systemId=sys_akash` returns `4` entries.
+3. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, cites `src_pib_2115509` on VL-SRSAM 26 Mar 2025 trial, and abstains cleanly on `"Akash-NG warhead mass"` or `"VL-SRSAM maximum range"`.
+4. Verify `/api/v1/exports/media?format=csv` and `/api/v1/exports/claims?format=csv` leak zero pending corrections or unapproved records.
+5. Verify security headers (`Content-Security-Policy` with scoped `youtube-nocookie.com` frame-src, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).

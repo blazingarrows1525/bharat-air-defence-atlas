@@ -101,6 +101,13 @@ export class AtlasService {
     return this.repo.listAllApprovedClaims();
   }
 
+  listMedia(filters?: { systemId?: string; mediaType?: string; evidenceRole?: string }) {
+    return {
+      media: this.repo.listMedia(filters),
+      datasetVersion: this.repo.getDatasetVersion(),
+    };
+  }
+
   submitCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -112,11 +119,30 @@ export class AtlasService {
   }
 
   exportDataset(
-    dataset: "systems" | "claims" | "sources" | "timeline",
+    dataset: "systems" | "claims" | "sources" | "timeline" | "media",
     format: "json" | "csv"
   ): { contentType: string; filename: string; body: string } {
     const version = this.repo.getDatasetVersion();
     const licenseNote = "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
+
+    if (dataset === "media") {
+      const rows = this.repo.listMedia({});
+      if (format === "csv") {
+        return {
+          contentType: "text/csv; charset=utf-8",
+          filename: `bharat-sam-media-${version}.csv`,
+          body: toCsv(
+            ["media_id", "system_id", "variant_id", "media_type", "evidence_role", "title", "publisher", "publication_date", "event_date", "canonical_url", "rights_status", "source_id", "availability_status"],
+            rows as unknown as Array<Record<string, unknown>>
+          ),
+        };
+      }
+      return {
+        contentType: "application/json; charset=utf-8",
+        filename: `bharat-sam-media-${version}.json`,
+        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
+      };
+    }
 
     if (dataset === "sources") {
       const rows = this.repo.listSources({});

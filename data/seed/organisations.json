@@ -6,7 +6,8 @@
       "org_type": "research_agency",
       "country": "India",
       "roles": [
-        { "system_id": "sys_akash", "edge_type": "developed_by", "notes": "DRDL as nodal lab alongside 13 other DRDO labs.", "claim_id": "clm_akash_014" }
+        { "system_id": "sys_akash", "edge_type": "developed_by", "notes": "DRDL as nodal lab alongside 13 other DRDO labs.", "claim_id": "clm_akash_014" },
+        { "system_id": "sys_vlsrsam", "edge_type": "developed_by", "notes": "DRDL, RCI Hyderabad, and R&D Engineers Pune developed VL-SRSAM with Indian Navy.", "claim_id": "clm_vlsrsam_001" }
       ]
     },
     {

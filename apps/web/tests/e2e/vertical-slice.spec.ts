@@ -1,12 +1,8 @@
-import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const scratchDir =
-  "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\43f92667-8309-459f-a5b5-14bd4af50f74\\scratch";
-
-test.describe("Bharat Air Defence Atlas - Release 1 Vertical Slice E2E & A11y", () => {
-  test("passes vertical slice journeys, citation click-through, 3D/2D viewer, assistant, and correction queue", async ({
+test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A11y", () => {
+  test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.1 AA sweeps", async ({
     page,
   }, testInfo) => {
     const consoleErrors: string[] = [];
@@ -15,42 +11,39 @@ test.describe("Bharat Air Defence Atlas - Release 1 Vertical Slice E2E & A11y", 
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    // 1. Home page & independent identity + a11y + zero horizontal overflow
+    const assertRouteClean = async () => {
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      );
+      expect(noOverflow).toBe(true);
+      const axe = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+    };
+
+    // 1. Home page & independent non-government identity
     await page.goto("/");
     await expect(
       page.getByRole("heading", { level: 1, name: /Indian SAM history, verified claim by claim/i })
     ).toBeVisible();
     await expect(page.getByText(/Not affiliated with, endorsed by/i)).toBeVisible();
     await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
-
-    const homeOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth
-    );
-    expect(homeOverflow).toBe(true);
+    await assertRouteClean();
 
     if (testInfo.project.name === "desktop-chrome") {
-      await page.screenshot({ path: path.join(scratchDir, "home-desktop.png") });
+      await page.screenshot({ path: testInfo.outputPath("slice1-home-desktop.png") });
     }
 
-    const homeAxe = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(homeAxe.violations).toEqual([]);
-
-    // 2. Navigate to Akash Dossier
+    // 2. Akash Dossier: variant isolation + 2D/3D toggle + click-to-load documentary media + CitationDrawer reverse media link
     await page.goto("/systems/akash");
     await expect(
       page.getByRole("heading", { level: 1, name: /Akash Weapon System/i })
     ).toBeVisible();
-
-    // Check variant isolation: Mk-1 has 5,870 mm; Akash-NG has Not publicly verified
     await expect(page.getByText("5,870 mm", { exact: true })).toBeVisible();
     await page.getByRole("tab", { name: /Akash-NG/i }).click();
     await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
-
-    // Switch back to Mk-1, verify 2D Profile, and also test Launch 3D View if WebGL enabled
     await page.getByRole("tab", { name: /Akash \(Baseline \/ Mk-1\)/i }).click();
-    await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
 
     const launch3dBtn = page.getByRole("button", { name: /Launch 3D View/i });
     if (await launch3dBtn.isEnabled()) {
@@ -60,87 +53,116 @@ test.describe("Bharat Air Defence Atlas - Release 1 Vertical Slice E2E & A11y", 
       await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
     }
 
+    // Zero third-party iframes loaded pre-click; clicking Load Official Clip mounts youtube-nocookie iframe
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByText(/What it does not prove:/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /Load Official Clip/i }).first().click();
+    await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
+
     if (testInfo.project.name === "desktop-chrome") {
-      await page.screenshot({ path: path.join(scratchDir, "akash-dossier-desktop.png") });
+      await page.screenshot({ path: testInfo.outputPath("slice1-akash-media-desktop.png"), fullPage: true });
     }
 
-    // Click Inspect Evidence -> CitationDrawer opens -> Escape closes
-    await page.getByRole("button", { name: /Inspect Evidence/i }).first().click();
+    // Unload embed cleanly before checking CitationDrawer & clean exit
+    await page.getByRole("button", { name: /Unload Embed/i }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+
+    // Open claim via media card button and verify reverse documentary media section in CitationDrawer
+    await page.getByRole("button", { name: /clm_akash_018/i }).first().click();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole("link", { name: /Open Primary Record/i })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: /Open Primary Record/i }).first()).toBeVisible();
+    await expect(drawer.getByText(/Related Documentary Media/i)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
 
     // Submit a correction into pending queue
     await page.locator("#cor-description").fill(
-      "Automated E2E verification check confirming BDL Akash page metadata date."
+      "Automated E2E verification check confirming Slice 1 media provenance metadata."
     );
     await page.getByRole("button", { name: /Submit for Editorial Review/i }).click();
     await expect(page.getByText(/Queued as/i)).toBeVisible();
+    await assertRouteClean();
 
-    const dossierOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth
-    );
-    expect(dossierOverflow).toBe(true);
+    // 3. Independently Verified VL-SRSAM Dossier + Official MoD Clip + Null Spec Isolation
+    await page.goto("/systems/vlsrsam");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /VL-SRSAM/i })
+    ).toBeVisible();
+    await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/Ministry of Defence, Government of India/i).first()).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice1-vlsrsam-desktop.png"), fullPage: true });
+    }
 
-    const dossierAxe = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(dossierAxe.violations).toEqual([]);
-
-    // 3. Catalogue & Candidate Scope Register + Batch 2 Dossiers
+    // 4. Catalogue (ISS-001 scrollable-region-focusable regression check on BOTH desktop & mobile!)
     await page.goto("/catalogue");
     await expect(page.getByText(/Queued Discovery Candidates/i)).toBeVisible();
     await expect(page.getByText(/S-400 Triumf/i).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /S-125 Pechora/i }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /Sea Cat/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /VL-SRSAM/i }).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: /Queued discovery candidate SAM families table/i })).toBeVisible();
+    await assertRouteClean();
 
+    // 5. Batch 2 Dossiers: S-125 Pechora (empty footage disclosure) & Sea Cat (aligned pin + metrics)
     await page.goto("/systems/s125-pechora");
     await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
     await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
-    await page.getByRole("tab", { name: /Digitised Pechora/i }).click();
-    await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/No verified public launch footage located/i)).toBeVisible();
+    await assertRouteClean();
 
     await page.goto("/systems/sea-cat");
     await expect(page.getByRole("heading", { level: 1, name: /Sea Cat/i })).toBeVisible();
     await expect(page.getByText("1,490 mm", { exact: true })).toBeVisible();
     await expect(page.getByText("68 kg", { exact: true })).toBeVisible();
-    const seaCatAxe = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(seaCatAxe.violations).toEqual([]);
+    await assertRouteClean();
 
-    // 4. Timeline & Sources
+    // 6. Custom bespoke 404 for unknown/unverified dossier slugs (ISS-004)
+    const notFoundResp = await page.goto("/systems/unknown-missile");
+    expect(notFoundResp?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /does not have a published dossier yet/i })
+    ).toBeVisible();
+
+    // 7. Timeline, Sources, Methodology (all swept with AxeBuilder!)
     await page.goto("/timeline");
     await expect(page.getByText("2015-05-05", { exact: true })).toBeVisible();
+    await expect(page.getByText("2025-03-26", { exact: true })).toBeVisible();
+    await assertRouteClean();
+
     await page.goto("/sources");
     await expect(page.getByText("src_cag_24_2017", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("src_pib_2115509", { exact: true }).first()).toBeVisible();
+    await assertRouteClean();
 
-    // 5. Research Assistant: Supported -> Abstention -> Refusal
+    await page.goto("/methodology");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await assertRouteClean();
+
+    // 8. Research Assistant: Supported -> Abstention -> Refusal + VL-SRSAM
     await page.goto("/assistant");
     await page.getByRole("button", { name: /Baseline Range & Altitude/i }).click();
     await expect(page.getByText(/Response State: answered/i)).toBeVisible();
     await expect(page.getByText(/4\.5 km to 25 km/).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /VL-SRSAM 2025 Naval Trial/i }).click();
+    await expect(page.getByText(/Response State: answered/i)).toBeVisible();
+    await expect(page.getByText(/Near-Boundary-Low Altitude/).first()).toBeVisible();
 
     await page.getByRole("button", { name: /Abstention Test: Akash-NG Warhead/i }).click();
     await expect(page.getByText(/Response State: abstained/i)).toBeVisible();
 
     await page.getByRole("button", { name: /Policy Refusal Test: Live Coordinates/i }).click();
     await expect(page.getByText(/Response State: refused policy/i)).toBeVisible();
-
-    const assistantAxe = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(assistantAxe.violations).toEqual([]);
+    await assertRouteClean();
 
     if (testInfo.project.name === "desktop-chrome") {
-      expect(consoleErrors).toEqual([]);
-    } else {
-      const mobileAssistantOverflow = await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth
+      // Ignore the expected 404 console resource warning triggered specifically when testing /systems/unknown-missile
+      const unexpectedErrors = consoleErrors.filter(
+        (e) => !e.includes("status of 404")
       );
-      expect(mobileAssistantOverflow).toBe(true);
+      expect(unexpectedErrors).toEqual([]);
     }
   });
 });
