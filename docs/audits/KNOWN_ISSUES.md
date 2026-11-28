@@ -1,6 +1,6 @@
 # Known Issues, Defects & Roadmap Gaps (`KNOWN_ISSUES.md`)
 
-- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 6 / Public Beta Status Sync:** `2026-11-29` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007`, `ISS-010`, `ISS-012` resolved; `ISS-009` `18/22` verified / `4` transparently queued; `ISS-011` code/quarantine/RBAC/Postgres parity complete, optional cloud env keys deferrable)
+- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 7 Status Sync:** `2026-11-29` (`ISS-001`..`ISS-008`, `ISS-010`, `ISS-012` resolved; `ISS-009` `19/22` verified / `3` transparently held after finite 2-pass GoI archival audit; `ISS-011` code/quarantine/RBAC/Postgres parity complete, optional cloud env keys deferrable)
 - **Classification Vocabulary:** `bug`, `usability`, `visual quality`, `accessibility`, `performance`, `research gap`, `architecture risk`, `technical debt`
 - **Owner:** QA & Accessibility Lead / Integrator
 
@@ -63,7 +63,8 @@
 - **Proposed Fix:** Update nav/hero copy to spotlight the multi-system verified archive cleanly while retaining `/systems/akash` deep links; shorten mobile-safe placeholder (`"Search name, alias, variant..."`); add dedicated `apps/web/src/app/systems/[slug]/not-found.tsx` explaining unverified candidates and linking to `/catalogue`.
 - **Verification Test:** Playwright check verifying `/systems/unknown-missile` renders bespoke `404` page with link to `/catalogue`, and visual screenshot confirmation at `360x800` showing untruncated catalogue search placeholder.
 
-### `ISS-005` — **[PARTIAL — DELIVERED FOR `Akash` & `VL-SRSAM` IN SLICE 1]** Documentary launch/test video archive, photo gallery, `MediaAsset`/`MediaClaimLink` contracts, and CSP frame allowlist
+### `ISS-005` — **[RESOLVED IN SLICE 7]** Documentary launch/test video archive, photo gallery, `MediaAsset`/`MediaClaimLink` contracts, `/media` route, and CSP frame allowlist
+- **Slice 7 Completion:** Expanded documentary archive from `7` to `19` curated records and reviewed `MediaClaimLink` rows spanning `Akash`, `VL-SRSAM`, `Project Kusha` (`@DefenceMinIndia` clip `TXdEW4iTucc`), `VSHORADS` (`@DefenceMinIndia` clip `C0iI_aq97Vs`), `QRSAM` (PIB & GODL-India photos), `Barak-8` (GODL-India Kolkata-class photo), `SAMAR` (PIB depot photo), `VL-Shtil` & `2K22 Tunguska` (PIB signing records), and `Strela / Igla` (`public_domain` chart with `does_not_establish` link), plus dedicated filterable `/media` route exposing Section 23.12 #8 photographic provenance. Systems without rights-cleared footage retain `"No verified public launch footage located"`.
 - **Slice 1 Progress:** `MediaAsset` & `MediaClaimLink` contracts, anti-inflation validator, `/api/v1/media`, `/api/v1/exports/media`, `youtube-nocookie.com` + verified PIB/Wikimedia CSP allowlist, click-to-load `DocumentaryMediaGallery`, and bidirectional `CitationDrawer` media linkage are delivered and verified across `Akash` (`4` assets) and newly verified `VL-SRSAM` (`3` assets). Systems lacking verified media render `"No verified public launch footage located"`. Expanding media archives across remaining systems continues in Slices 2–4.
 - **Category:** `research gap` / `architecture risk`
 - **Severity:** High
@@ -103,7 +104,8 @@
 - **Proposed Fix:** Migrate structured known/unknown scope notes and schematic zone annotations into canonical seed metadata validated by `scripts/validate_seed_and_export.mjs` so adding a new system (`BATCH-03`+) never requires editing component conditionals.
 - **Verification Test:** Add `SystemDossierClient` + `System2DSchematic` unit/rendering tests using fixture payloads with zero system-ID branches in JSX.
 
-### `ISS-008` — **[PARTIALLY RESOLVED IN SLICE 1]** CI portability issue in Playwright screenshot path & Vite CJS config warning
+### `ISS-008` — **[RESOLVED IN SLICE 7]** CI portability issue in Playwright screenshot path & Vite ESM config hygiene
+- **Slice 7 Completion:** Replaced `apps/web/vitest.config.ts` with `apps/web/vitest.config.mts`, eliminating the Vite CJS deprecation notice cleanly under Node 25.
 - **Slice 1 Progress:** Hardcoded Windows scratch path removed from `vertical-slice.spec.ts` (now uses `testInfo.outputPath(...)`). Non-blocking Vite CJS notice on `vitest.config.ts` remains cleanly queued for tooling cleanup.
 - **Category:** `technical debt`
 - **Severity:** Low
@@ -119,8 +121,8 @@
 
 ## Roadmap & Target Scope Gaps (`ISS-009` .. `ISS-012` — Master Upgrade Sections 3, 9, 12, 16, 23)
 
-### `ISS-009` — **[SLICE 6 DELIVERED `18 / 22` + `CoverageUniverse`; `4 / 22` BOUNDED CANDIDATE BACKLOG]** Remaining `4 / 22` legacy/MANPADS candidate families held `unverified_candidate`
-- **Slice 6 Progress:** Verified India `BATCH-06` (`VL-Shtil` `PRID=2234987`, `Barak-1` `PRID=2152742`/`2338016`, `2K22 Tunguska` `PRID=2246008`), growing coverage to **`18 / 22`** systems (`27` variants, `84` claims, `67` sources). Per finite 2-pass verification discipline, the remaining `4 / 22` items (`2K12 Kub`, `9K35 Strela-10`, `Strela/Igla MANPADS`, `Osa-M`) and queued comparator countries (`USA`, `France`, `China`) remain explicitly documented in `research_gaps.jsonl` with zero fabricated specs.
+### `ISS-009` — **[SLICE 7 DELIVERED `19 / 22` + `CoverageUniverse`; `3 / 22` BOUNDED CANDIDATE HOLDOUTS]** Remaining `3 / 22` legacy candidates held `unverified_candidate` after 2-pass GoI archival audit
+- **Slice 7 Progress:** Verified `Strela / Igla MANPADS` (`sys_igla_family`) backed by `7` Tier-1 `pib.gov.in` official releases (`relid=92361`, `138170`, `145547`, `151778`, `PRID=1555285`, `1677819`, `1700423`) and separated Tier-2 `Igla-S` reporting, bringing verified families to **`19 / 22`** (`29` variants, `90` claims, `79` sources). Per finite 2-pass archival stop rules, `2K12 Kub`, `9K35 Strela-10`, and `Osa-M` (lacking accessible primary Indian MoD/Parliamentary PIB confirmation) alongside queued comparator countries (`USA`, `France`, `China`) remain documented in `research_gaps.jsonl`.
 - **Category:** `research gap`
 - **Severity:** Low-Medium (Explicitly Scoped Backlog)
 - **Priority:** `Post-Beta Batch 07`

@@ -193,6 +193,10 @@ export const MediaQuerySchema = z.object({
     .default(""),
 });
 
+export const CompareQuerySchema = z.object({
+  systems: z.string().trim().max(240).optional().default(""),
+});
+
 export interface ApiErrorBody {
   error: {
     code: string;

@@ -98,6 +98,12 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Launched `/research-lab` & `/api/v1/research-lab` surfacing Model Card metrics, Section 12.4 non-operational taxonomy tiers with mandatory educational disclaimer, deterministic `auditTimelineAnomalies`, conservative `LINK_HEALTH_REPORT.json` status, PII-sanitized public correction log, and **"What Changed Between Releases?"** changelog diffs across `/research-lab` and `/datasets` (`23.12`).
   - Completed India `BATCH-06` (`VL-Shtil`, `Barak-1`, `2K22 Tunguska` -> `18 / 22` verified systems; `4` unverified families preserved transparently), Release 7 accessibility/security/privacy/rights hardening, and immutable `rel_2026_11_v6_slice6` snapshot (`0.8.0-slice6`).
 
+### Slice 7 — Batch 07 Completion (`19 / 22`), Documentary Media Expansion (`/media`), Qualified `/compare` Workspace & Tooling Polish — **[DELIVERED `0.9.0-slice7`]**
+- **Delivered:**
+  - Promoted `Strela / Igla MANPADS` (`sys_igla_family`) backed by `7` Tier-1 GoI PIB releases plus isolated Tier-2 `Igla-S` reporting (`19 / 22` verified families, `29` variants, `79` sources, `90` claims, `72` events, `manpads_tube` procedural 2D/3D geometry); completed 2-pass audit holding `2K12 Kub`, `9K35 Strela-10`, and `Osa-M` honestly as `unverified_candidate`.
+  - Expanded verified media archive to `19` curated items & claim links (adding `@DefenceMinIndia` Kusha & VSHORADS trial clips, official PIB photos, `GODL-India` QRSAM & Barak-8 imagery, `link_only` high-res Akash-NG photo, and US Navy public-domain reference tube diagram) and launched `/media` (Section 10.6 & Section 23.12 #8 provenance).
+  - Launched side-by-side qualified `/compare` & `/api/v1/compare` workspace preserving variant isolation and explicit non-ranking caveats (`10.2 #9`), migrated `vitest.config.ts` -> `.mts` (`ISS-008`), and published `rel_2026_11_v7_slice7` (`0.9.0-slice7`).
+
 ---
 
 ## 5. Sub-Agent Ownership Boundaries & Finite Loop Controls

@@ -8,6 +8,8 @@ import {
 } from "../domain/research-lab";
 import type {
   CandidateRegisterEntry,
+  CompareSystemEntry,
+  CompareWorkspacePayload,
   DatasetFileEntry,
   DatasetReleaseRecord,
   LinkHealthSummary,
@@ -726,6 +728,70 @@ export class AtlasService {
       linkHealth,
       publicCorrectionLog: sanitized.entries,
       correctionCounts: sanitized.counts,
+    };
+  }
+
+  getCompareWorkspace(requestedSlugs?: string[]): CompareWorkspacePayload {
+    const allSystems = this.repo.listVerifiedSystems({});
+    const allVariants = this.repo.listAllVariants();
+    const allClaims = this.repo.listAllApprovedClaims();
+    const allMedia = this.repo.listMedia({});
+    const coverage = this.repo.listEvidenceCoverage({});
+    const allConflicts = this.repo.listConflicts({});
+
+    const cleaned = Array.from(
+      new Set(
+        (requestedSlugs ?? [])
+          .map((s) => s.trim().toLowerCase())
+          .filter((s) => s.length > 0 && allSystems.some((sys) => sys.slug === s))
+      )
+    ).slice(0, 4);
+
+    const defaults = ["akash", "barak-8", "strela-igla-manpads"].filter((slug) =>
+      allSystems.some((s) => s.slug === slug)
+    );
+    const selectedSlugs =
+      cleaned.length > 0 ? cleaned : defaults.length > 0 ? defaults : allSystems.slice(0, 3).map((s) => s.slug);
+
+    const coverageBySys = new Map(coverage.snapshots.map((snap) => [snap.subject_id, snap]));
+
+    const entries: CompareSystemEntry[] = selectedSlugs
+      .map((slug) => allSystems.find((s) => s.slug === slug))
+      .filter((s): s is SamSystemRecord => Boolean(s))
+      .map((system) => {
+        const variants = allVariants.filter((v) => v.system_id === system.system_id);
+        const sysClaims = allClaims.filter((c) => c.subject_id === system.system_id);
+        const sysSourceIds = new Set(
+          sysClaims.flatMap((c) => c.evidence.map((e) => e.source_id))
+        );
+        const sysConflicts = allConflicts.filter((cnf) => cnf.subject_id === system.system_id);
+        const sysMedia = allMedia.filter((m) => m.system_id === system.system_id);
+        const snap = coverageBySys.get(system.system_id);
+        return {
+          system,
+          variants,
+          completenessBand: snap?.completeness_band ?? "limited",
+          numericRatio: snap?.numeric_ratio ?? 0,
+          claimCount: sysClaims.length,
+          sourceCount: sysSourceIds.size,
+          conflictCount: sysConflicts.length,
+          mediaCount: sysMedia.length,
+        };
+      });
+
+    return {
+      datasetVersion: this.repo.getDatasetVersion(),
+      selectedSlugs,
+      availableSystems: allSystems.map((s) => ({
+        system_id: s.system_id,
+        slug: s.slug,
+        name: s.name,
+        taxonomy_category: s.taxonomy_category,
+        programme_status: s.programme_status,
+      })),
+      entries,
+      editorialNotice:
+        "Public comparison strictly isolates variants and preserves disclosed caveats. Undisclosed metrics remain 'Not publicly verified'; completeness bands measure public archival coverage, never tactical effectiveness or rankings.",
     };
   }
 }

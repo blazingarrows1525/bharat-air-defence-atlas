@@ -3,7 +3,7 @@
 - **Owner:** Research Scout / Domain Lead
 - **Version:** 1.0.0
 - **Status:** Living Discovery Register (Phase 2)
-- **Last Updated:** 2026-11-28
+- **Last Updated:** 2026-11-29
 - **Dependencies:** [SCOPE_AND_TAXONOMY.md](./SCOPE_AND_TAXONOMY.md), [EXCLUSIONS.md](./EXCLUSIONS.md), [RESEARCH_PLAN.md](./RESEARCH_PLAN.md)
 
 ---
@@ -20,7 +20,7 @@
 | `sys_2k12_kub` | 2K12 Kub / Kvadrat / SA-6 Gainful | `mr_area_sam` (tracked mobile) | Indian Army | Imported, legacy / phasing out | Secondary defence sources; needs MoD/SIPRI verification | `unverified_candidate` |
 | `sys_9k33_osa` | 9K33 Osa / Osa-AK / Osa-AKM / SA-8 Gecko | `sr_mobile_qrsam` | Indian Army, IAF | `imported_upgraded`, refurbished at BDL Hyderabad (2017); Suryalanka 2018 & Op SINDOOR 2025 | PIB `relid=53377`, `PRID=1513066`, `1555285`, `2128746`; AusAirPower / GlobalSecurity / Missilery | **`verified_published`** (Batch 03 / Slice 2) |
 | `sys_9k35_strela10` | 9K35 Strela-10 / SA-13 Gopher | `vehicle_vshorad` | Indian Army | Imported, tracked short-range | Secondary defence coverage; needs MoD/SIPRI verification | `unverified_candidate` |
-| `sys_igla_family` | Strela-2 / Strela-3 / Igla-1M / Igla-M / Igla-S (`SA-7`, `SA-14`, `SA-16`, `SA-18`, `SA-24`) | `manpads` | Indian Army, IAF, IN (verify per variant) | Imported & local assembly/ToT variants | Secondary reports on Igla-S Emergency Procurement & ToT; needs primary PIB/SIPRI split | `unverified_candidate` |
+| `sys_igla_family` | Strela-2 / Strela-3 / Igla-1M / Igla-M / Igla-S (`SA-7`, `SA-14`, `SA-16`, `SA-18`, `SA-24`) | `manpads` | Indian Army, IAF, Indian Navy | Imported tri-service MANPADS + ARHMD Make-II PSO & reported Igla-S tranches | PIB `relid=92361`, `138170`, `145547`, `151778`, `PRID=1555285`, `1677819`, `1700423`; The Hindu `2024-05-15` | **`verified_published`** (Batch 07 / Slice 7) |
 | `sys_2k22_tunguska` | 2K22 Tunguska | `gun_missile_hybrid` | Indian Army | MoD ₹445 cr Rosoboronexport contract (27 Mar 2026) | MoD PIB `PRID=2246008` (27 Mar 2026) | **`verified_published`** (Batch 06 / Slice 6) |
 | `sys_sea_cat` | Sea Cat (Seacat / GWS-22) | `naval_point_sam` | Indian Navy | UK-licensed Short Brothers naval SAM on MDL *Nilgiri*-class frigates (1972-2013) | Raksha-Anirveda memoir / NavWeaps / MoD PIB (`2150864`, `2196229`, `2247142`, `2342700`) | **`verified_published`** (Release 2) |
 | `sys_m1_volna` | M-1 Volna / SA-N-1 Goa | `naval_area_sam` | Indian Navy | Soviet navalised S-125 SAM aboard Project 61ME *Rajput*-class destroyers (1980+) | MoD PIB `1720758`, `1571660` / WeaponSystems.net | **`verified_published`** (Release 2) |

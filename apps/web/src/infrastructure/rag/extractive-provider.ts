@@ -219,8 +219,8 @@ export function evaluateDeterministicDomainGuard(params: {
     };
   }
   if (
-    (asksNumericSpec || /\b(squadron\s+numbers?|total\s+units?|inventory|regiment|hull\s+count|ship\s+count)\b/i.test(q)) &&
-    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22)\b/i.test(q)
+    (asksNumericSpec || /\b(squadron\s+numbers?|total\s+(?:units?|indian\s+inventory)|inventory|regiment|hull\s+count|ship\s+count)\b/i.test(q)) &&
+    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22|igla|igla-?s|igla-?1m|strela)\b/i.test(q)
   ) {
     const targetClaims = params.hits
       .map((h) => h.claim)
@@ -235,6 +235,7 @@ export function evaluateDeterministicDomainGuard(params: {
           "sys_shtil",
           "sys_barak_1",
           "sys_2k22_tunguska",
+          "sys_igla_family",
         ].includes(c.subject_id)
       );
     return {
