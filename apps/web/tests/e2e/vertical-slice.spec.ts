@@ -472,6 +472,48 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     ).toBeVisible();
     await assertRouteClean();
 
+    // 13. Slice 6 ML Research Lab, Section 12.4 Disclaimer, Release Changelog Diffs & Batch 06 Dossiers
+    await page.goto("/research-lab");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /ML Research Lab, Model Cards & Release Diffs/i })
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Educational schematic only\. Not a physical, aerodynamic, guidance, targeting or operational simulation\./i)
+    ).toBeVisible();
+    await expect(page.getByText(/atlas-procedural-silhouette-mlp-v1/i)).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice6-research-lab-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice6-research-lab-mobile.png"), fullPage: true });
+    }
+
+    await page.getByRole("tab", { name: /Dedupe & Air-Defence Tiers/i }).click();
+    await expect(
+      page.getByRole("heading", { name: /Conceptual Non-Operational Air-Defence Taxonomy Diagram/i })
+    ).toBeVisible();
+    await assertRouteClean();
+
+    await page.getByRole("tab", { name: /Link Health & Correction Log/i }).click();
+    await expect(
+      page.getByRole("heading", { name: /PII-Sanitized Public Correction Log/i })
+    ).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/datasets");
+    await expect(
+      page.getByRole("heading", { name: /What Changed Between Releases\?/i })
+    ).toBeVisible();
+    await assertRouteClean();
+
+    for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska"]) {
+      await page.goto(`/systems/${slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await assertRouteClean();
+    }
+
     if (testInfo.project.name === "desktop-chrome") {
       expect(consoleErrors).toEqual([]);
     }

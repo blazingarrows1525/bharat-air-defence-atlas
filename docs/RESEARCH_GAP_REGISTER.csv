@@ -2,10 +2,10 @@ gap_id,coverage_universe_id,subject_type,subject_id,country_id,category,decade_s
 GAP-IND-KUB-01,universe_global_2026_11,system_family,sys_2k12_kub,country_ind,mr_area_sam,1970,2020,no_accessible_primary_source,high,held_unverified_candidate,2026-11-28
 GAP-IND-IGLA-01,universe_global_2026_11,system_family,sys_igla_family,country_ind,manpads,1980,2020,identity_uncertain,high,queued_batch_04_followup,2026-11-28
 GAP-IND-STRELA10-01,universe_global_2026_11,system_family,sys_9k35_strela10,country_ind,vehicle_vshorad,1980,2020,not_yet_researched,medium,queued_batch_06,2026-11-28
-GAP-IND-TUNGUSKA-01,universe_global_2026_11,system_family,sys_2k22_tunguska,country_ind,gun_missile_hybrid,1990,2020,public_information_limited,medium,queued_batch_06,2026-11-28
-GAP-IND-OSAM-01,universe_global_2026_11,system_family,sys_osa_m,country_ind,naval_point_sam,1970,2010,not_yet_researched,medium,queued_batch_06,2026-11-28
-GAP-IND-SHTIL-01,universe_global_2026_11,system_family,sys_shtil,country_ind,naval_area_sam,2000,2020,not_yet_researched,high,queued_batch_06,2026-11-28
-GAP-IND-BARAK1-01,universe_global_2026_11,system_family,sys_barak_1,country_ind,naval_point_sam,2000,2020,not_yet_researched,high,queued_batch_06,2026-11-28
+GAP-IND-TUNGUSKA-01,universe_global_2026_11,system_family,sys_2k22_tunguska,country_ind,gun_missile_hybrid,1990,2020,public_information_limited,low,active_batch_06,2026-11-29
+GAP-IND-OSAM-01,universe_global_2026_11,system_family,sys_osa_m,country_ind,naval_point_sam,1970,2010,not_yet_researched,medium,held_unverified_candidate,2026-11-28
+GAP-IND-SHTIL-01,universe_global_2026_11,system_family,sys_shtil,country_ind,naval_area_sam,2000,2020,public_information_limited,low,active_batch_06,2026-11-29
+GAP-IND-BARAK1-01,universe_global_2026_11,system_family,sys_barak_1,country_ind,naval_point_sam,2000,2020,public_information_limited,low,active_batch_06,2026-11-29
 GAP-IND-SPECS-01,universe_global_2026_11,claim_domain,sys_kusha,country_ind,lr_area_sam,2020,2020,public_information_limited,medium,active_batch_05,2026-11-28
 GAP-IND-S75-MEDIA-01,universe_global_2026_11,claim_domain,sys_s75_dvina,country_ind,lr_area_sam,1960,1990,media_unavailable,low,legacy_review,2026-11-28
 GAP-ARM-EXPORT-01,universe_global_2026_11,country,country_arm,country_arm,sr_point_sam,2020,2020,source_conflict,high,active_dispute,2026-11-28

@@ -49,7 +49,7 @@
       "in_coverage_universe": true,
       "map_point": { "x_pct": 71.5, "y_pct": 45.0 },
       "relationship_summary": "Primary research focus covering indigenous DRDO/IGMDP development (Akash, Trishul, QRSAM, VSHORADS, VL-SRSAM, Kusha), domestic IAF refurbishment/adaptation (SAMAR, ADTL Pechora, BDL OSA-AK), co-developed (Barak-8), and imported legacy/modern air-defence platforms.",
-      "notes": "15 of 22 tracked candidate SAM families verified & published through Batch 05 (Slice 4); 7 remaining legacy/naval/MANPADS candidates explicitly tracked in ResearchGap register.",
+      "notes": "18 of 22 tracked candidate SAM families verified & published through Batch 06 (Slice 6); 4 remaining legacy/MANPADS candidates explicitly tracked in ResearchGap register.",
       "origin_or_joint_system_ids": [
         "sys_akash",
         "sys_vlsrsam",
@@ -101,16 +101,18 @@
       "in_coverage_universe": true,
       "map_point": { "x_pct": 71.0, "y_pct": 21.5 },
       "relationship_summary": "Origin country of India's Cold War land and naval SAM architecture (S-75 Dvina, S-125 Pechora, M-1 Volna, 9K33 Osa) and post-2018 long-range S-400 Triumf deliveries via Rosoboronexport.",
-      "notes": "5 verified India-operated origin systems published; legacy 2K12 Kub, Strela-10, Igla family, 2K22 Tunguska, Osa-M, and VL-Shtil queued with documented ResearchGap items.",
+      "notes": "7 verified India-operated origin systems published (S-75, S-125, M-1 Volna, 9K33 Osa, S-400, VL-Shtil, 2K22 Tunguska); 2K12 Kub, Strela-10, Igla family, and Osa-M remain tracked in ResearchGap register.",
       "origin_or_joint_system_ids": [
         "sys_s75_dvina",
         "sys_s125_pechora",
         "sys_m1_volna",
         "sys_9k33_osa",
-        "sys_s400"
+        "sys_s400",
+        "sys_shtil",
+        "sys_2k22_tunguska"
       ],
       "safe_public_sites": [],
-      "last_reviewed_at": "2026-11-28"
+      "last_reviewed_at": "2026-11-29"
     },
     {
       "country_id": "country_isr",
@@ -121,9 +123,9 @@
       "atlas_role": "verified_origin_partner",
       "in_coverage_universe": true,
       "map_point": { "x_pct": 58.2, "y_pct": 37.8 },
-      "relationship_summary": "Strategic air-defence development and supply partner: Rafael Advanced Defense Systems (SPYDER LLQRM contract, 2008 & 2025 SAKSHAM upgrade AoN) and Israel Aerospace Industries (joint Barak-8 LR-SAM/MR-SAM co-development with DRDO).",
-      "notes": "2 verified India systems published; earlier Barak-1 naval point-defence system queued cleanly in ResearchGap register.",
-      "origin_or_joint_system_ids": ["sys_spyder", "sys_barak_8"],
+      "relationship_summary": "Strategic air-defence development and supply partner: Rafael Advanced Defense Systems (SPYDER LLQRM contract, 2008 & 2025 SAKSHAM upgrade AoN) and Israel Aerospace Industries (joint Barak-8 LR-SAM/MR-SAM co-development with DRDO and 2026 Barak-1 upgrade).",
+      "notes": "3 verified India systems published (SPYDER, Barak-8, and Barak-1).",
+      "origin_or_joint_system_ids": ["sys_spyder", "sys_barak_8", "sys_barak_1"],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-28"
     },

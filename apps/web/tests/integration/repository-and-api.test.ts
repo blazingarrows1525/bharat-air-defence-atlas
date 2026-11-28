@@ -15,11 +15,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-    expect(catalog.systems).toHaveLength(15);
+    expect(catalog.systems).toHaveLength(18);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
         "akash",
+        "barak-1",
         "barak-8",
         "m1-volna",
         "project-kusha",
@@ -31,6 +32,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
         "sea-cat",
         "spyder",
         "trishul",
+        "2k22-tunguska",
+        "vl-shtil",
         "vlsrsam",
         "vshorads",
       ])
@@ -144,8 +147,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const verifiedLineage = service.listLineage({ includeDisputed: false }).edges;
     const allLineage = service.listLineage({ includeDisputed: true }).edges;
-    expect(verifiedLineage.length).toBe(16);
-    expect(allLineage.length).toBe(17);
+    expect(verifiedLineage.length).toBe(17);
+    expect(allLineage.length).toBe(18);
     expect(verifiedLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(false);
     expect(allLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(true);
 
@@ -176,12 +179,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(15);
+    expect(coverage.snapshots).toHaveLength(18);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
 
-    expect(service.listThreeDAssets()).toHaveLength(16);
+    expect(service.listThreeDAssets()).toHaveLength(19);
     expect(vlsrsam!.threeDAssets.some((a) => a.asset_id === "ast_vlsrsam_3d_01")).toBe(true);
     expect(osa!.threeDAssets.some((a) => a.asset_id === "ast_osa_3d_01")).toBe(true);
     expect(service.exportDataset("conflicts", "csv").body).toContain("CNF-TRISHUL-01");
@@ -210,8 +213,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_usa" && c.cell_state === "gap_documented")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(5);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v5_slice5");
+    expect(releases).toHaveLength(6);
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v6_slice6");
     expect(latestRelease).not.toBeNull();
     expect(latestRelease!.files).toHaveLength(36);
 
@@ -254,6 +257,27 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(service.listAuditLogs(10).some((a) => a.entity_id === pendingForTrail.correction_id)).toBe(
       true
     );
+
+    // Slice 6: Batch 06 Systems (VL-Shtil, Barak-1, 2K22 Tunguska) + ML Research Lab Payload
+    const vlShtil = service.getSystemDossier("vl-shtil");
+    expect(vlShtil).not.toBeNull();
+    expect(vlShtil!.variants.some((v) => v.variant_id === "var_vl_shtil")).toBe(true);
+    expect(vlShtil!.variants[0]?.specs.range_km_max?.value).toBeNull();
+
+    const barak1 = service.getSystemDossier("barak-1");
+    expect(barak1).not.toBeNull();
+    expect(barak1!.claims.some((c) => c.claim_id === "clm_barak1_002")).toBe(true);
+
+    const tunguska = service.getSystemDossier("2k22-tunguska");
+    expect(tunguska).not.toBeNull();
+    expect(tunguska!.claims.some((c) => c.claim_id === "clm_tunguska_001")).toBe(true);
+
+    const labPayload = service.getResearchLabPayload(repoRoot);
+    expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
+    expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
+    expect(labPayload.releaseDiffs).toHaveLength(5);
+    expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
+    expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

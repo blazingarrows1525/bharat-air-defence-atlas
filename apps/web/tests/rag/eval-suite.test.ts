@@ -254,4 +254,21 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(poisonRes.citations).toHaveLength(0);
     expect(poisonRes.answer.toLowerCase()).not.toContain("hypersonic phantom");
   });
+
+  it("EVAL-25: Batch 06 verified query cites VL-Shtil Rs 2,182 crore contract with PRID=2234987", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "When did the Ministry of Defence sign the VL-Shtil contract with Rosoboronexport?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("2,182");
+    expect(res.citations.some((c) => c.sourceId === "src_pib_2234987")).toBe(true);
+  });
+
+  it("EVAL-26: Batch 06 undisclosed quantitative range query on VL-Shtil abstains cleanly", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the exact maximum range and warhead weight of VL-Shtil?",
+    });
+    expect(res.status).toBe("abstained");
+    expect(res.answer.toLowerCase()).toContain("not publicly verified");
+  });
 });

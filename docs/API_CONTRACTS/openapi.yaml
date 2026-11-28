@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.5.0
+  version: 1.6.0
   description: >
     Read-only public research API, multilingual EN/HI terminology glossary, kiosk-safe museum trails,
     global CoverageUniverse & country profiles, research gap heatmaps, immutable SHA-256 dataset release
@@ -600,6 +600,16 @@ paths:
         "403":
           description: Insufficient role or CSRF failure
 
+  /research-lab:
+    get:
+      summary: Retrieve offline ML Research Lab model-card metrics, deterministic timeline anomaly audits, release changelog diffs, link health summary, and PII-sanitized correction log
+      responses:
+        "200":
+          description: Read-only ML research lab and public provenance analytics payload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchLabResponse" }
+
 components:
   schemas:
     APIError:
@@ -784,3 +794,14 @@ components:
         trail: { type: object }
         bundle: { type: object }
         datasetVersion: { type: string }
+    ResearchLabResponse:
+      type: object
+      required: [datasetVersion, timelineAnomalies, releaseDiffs, publicCorrectionLog, correctionCounts]
+      properties:
+        datasetVersion: { type: string }
+        mlLabReport: { type: [object, "null"] }
+        timelineAnomalies: { type: array, items: { type: object } }
+        releaseDiffs: { type: array, items: { type: object } }
+        linkHealth: { type: [object, "null"] }
+        publicCorrectionLog: { type: array, items: { type: object } }
+        correctionCounts: { type: object }

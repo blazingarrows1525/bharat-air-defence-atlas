@@ -235,6 +235,24 @@
           "edge_type": "procured_by",
           "notes": "Signed 05 Oct 2018 contract with Russia and Aug 2025 DAC CAMC AoN.",
           "claim_id": "clm_s400_001"
+        },
+        {
+          "system_id": "sys_shtil",
+          "edge_type": "procured_by",
+          "notes": "Signed Rs 2,182 crore VL-Shtil naval missile contract with Rosoboronexport on 03 Mar 2026 (PRID=2234987).",
+          "claim_id": "clm_shtil_001"
+        },
+        {
+          "system_id": "sys_barak_1",
+          "edge_type": "procured_by",
+          "notes": "Approved Aug 2025 DAC upgradation AoN and signed Rs 1,976.40 crore IAI upgrade contract on 18 Nov 2026 (PRID=2338016).",
+          "claim_id": "clm_barak1_002"
+        },
+        {
+          "system_id": "sys_2k22_tunguska",
+          "edge_type": "procured_by",
+          "notes": "Signed Rs 445 crore Tunguska procurement contract for Indian Army on 27 Mar 2026 (PRID=2246008).",
+          "claim_id": "clm_tunguska_001"
         }
       ]
     },
@@ -289,6 +307,12 @@
           "edge_type": "co_developed_by",
           "notes": "Joint developer with DRDO of ship-launched LR-SAM and 70 km land MR-SAM (Barak-8 family).",
           "claim_id": "clm_barak8_001"
+        },
+        {
+          "system_id": "sys_barak_1",
+          "edge_type": "upgraded_by",
+          "notes": "Contracted on 18 Nov 2026 (Rs 1,976.40 crore, PRID=2338016) for hardware/software upgrade and obsolescence management of Indian Navy Barak Point Defence Missile Systems.",
+          "claim_id": "clm_barak1_002"
         }
       ]
     },
@@ -321,6 +345,18 @@
           "edge_type": "manufactured_by",
           "notes": "Russian state contracting channel under Oct 2018 bilateral S-400 delivery agreement (PRID=1777612).",
           "claim_id": "clm_s400_001"
+        },
+        {
+          "system_id": "sys_shtil",
+          "edge_type": "manufactured_by",
+          "notes": "Russian counterparty to 03 Mar 2026 MoD Rs 2,182 crore VL-Shtil naval missile contract (PRID=2234987).",
+          "claim_id": "clm_shtil_001"
+        },
+        {
+          "system_id": "sys_2k22_tunguska",
+          "edge_type": "manufactured_by",
+          "notes": "Russian counterparty to 27 Mar 2026 MoD Rs 445 crore Indian Army Tunguska procurement contract (PRID=2246008).",
+          "claim_id": "clm_tunguska_001"
         }
       ]
     }

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Certificate, Database, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { buildReleaseChangelogDiffs } from "@/domain/research-lab";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ export default function DatasetsPage() {
   const service = getAtlasService();
   const releases = service.listDatasetReleases();
   const latest = releases[0];
+  const diffs = buildReleaseChangelogDiffs(releases);
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
@@ -154,6 +156,35 @@ export default function DatasetsPage() {
           ))}
         </div>
       </section>
+
+      {/* Section 23.12 #2: "What Changed Between Releases?" Comparison */}
+      {diffs.length > 0 && (
+        <section aria-labelledby="release-diffs-heading" className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="release-diffs-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+              What Changed Between Releases? (Cumulative Ledger Diffs)
+            </h2>
+            <Link href="/research-lab" className="font-mono text-xs text-[#F3AE5C] hover:underline">
+              Open ML Research Lab &amp; Timeline Audits →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {diffs.map((d) => (
+              <div
+                key={`${d.from_release_id}-${d.to_release_id}`}
+                className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 text-xs"
+              >
+                <p className="font-mono font-semibold text-[#F3AE5C]">
+                  v{d.from_version} → v{d.to_version} ({d.to_release_id})
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#B0BEC5]">
+                  {d.deltas.map((item) => `${item.metric}: ${item.before} → ${item.after} (+${item.delta})`).join(" · ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

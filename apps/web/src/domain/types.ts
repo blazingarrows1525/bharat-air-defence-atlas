@@ -839,3 +839,147 @@ export interface DatasetReleaseRecord {
   checksums?: Record<string, string>;
   files?: DatasetFileEntry[];
 }
+
+export interface MlLabRuntimeInfo {
+  runtime_mode: string;
+  device_label: string;
+  cuda_available: boolean;
+  mps_available: boolean;
+  torch_version: string;
+  numpy_version: string;
+  sklearn_version: string;
+  python_version: string;
+}
+
+export interface MlLabClassMetric {
+  class_name: string;
+  support: number;
+  precision: number;
+  recall: number;
+}
+
+export interface MlLabClassifierExperiment {
+  task_id: string;
+  title: string;
+  runtime: MlLabRuntimeInfo;
+  random_seed: number;
+  dataset_provenance: string;
+  train_samples: number;
+  eval_samples: number;
+  eval_accuracy: number;
+  execution_ms: number;
+  classes: string[];
+  confusion_matrix: number[][];
+  per_class_metrics: MlLabClassMetric[];
+  human_review_boundary: string;
+}
+
+export interface MlLabDedupePair {
+  anchor_id: string;
+  documentary_class: string;
+  near_duplicate_dhash_distance: number;
+  near_duplicate_cosine_sim: number;
+  distinct_class_dhash_distance: number;
+  distinct_class_cosine_sim: number;
+  triage_status: string;
+}
+
+export interface MlLabDedupeExperiment {
+  task_id: string;
+  title: string;
+  threshold_dhash_bits: number;
+  precision: number;
+  recall: number;
+  evaluated_pairs: number;
+  sample_results: MlLabDedupePair[];
+  human_review_boundary: string;
+}
+
+export interface MlLabReportRecord {
+  report_id: string;
+  generated_at: string;
+  model_card: {
+    model_id: string;
+    revision_hash: string;
+    licence: string;
+    training_data_policy: string;
+    intended_use: string;
+    prohibited_uses: string[];
+    known_limitations: string[];
+  };
+  corpus_snapshot: {
+    dataset_version: string;
+    verified_systems: number;
+    variants: number;
+    approved_claims: number;
+    timeline_events: number;
+    research_gaps: number;
+    evidence_status_distribution: Record<string, number>;
+  };
+  classifier_experiment: MlLabClassifierExperiment;
+  dedupe_experiment: MlLabDedupeExperiment;
+}
+
+export interface TimelineAnomalyFinding {
+  anomaly_id: string;
+  severity: "info" | "warning";
+  category: "conflict_linked" | "programme_foreclosure" | "precision_caveat" | "procurement_distinction";
+  system_id: string;
+  event_id: string;
+  title: string;
+  explanation: string;
+  source_conflict_id: string | null;
+}
+
+export interface DatasetReleaseDiffMetric {
+  metric: string;
+  before: number;
+  after: number;
+  delta: number;
+}
+
+export interface DatasetReleaseDiffRecord {
+  from_release_id: string;
+  to_release_id: string;
+  from_version: string;
+  to_version: string;
+  deltas: DatasetReleaseDiffMetric[];
+}
+
+export interface PublicCorrectionSummaryEntry {
+  correction_id: string;
+  target_type: "system" | "claim" | "source" | "timeline_event";
+  target_id: string;
+  status: "pending" | "approved_noted" | "rejected";
+  created_at: string;
+}
+
+export interface LinkHealthSummary {
+  generated_at: string;
+  policy: string;
+  mode: string;
+  counts: {
+    total_checked: number;
+    ok: number;
+    redirected: number;
+    broken_404_410: number;
+    rate_limited_or_blocked: number;
+    timeout_or_network_error: number;
+  };
+  review_queue: Array<{ record_id: string; url: string; classification: string; note: string | null }>;
+}
+
+export interface ResearchLabPayload {
+  datasetVersion: string;
+  mlLabReport: MlLabReportRecord | null;
+  timelineAnomalies: TimelineAnomalyFinding[];
+  releaseDiffs: DatasetReleaseDiffRecord[];
+  linkHealth: LinkHealthSummary | null;
+  publicCorrectionLog: PublicCorrectionSummaryEntry[];
+  correctionCounts: {
+    total: number;
+    pending: number;
+    approved_noted: number;
+    rejected: number;
+  };
+}

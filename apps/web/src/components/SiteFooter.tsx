@@ -15,7 +15,7 @@ export function SiteFooter() {
             Forces, BDL, or BEL.
           </p>
           <p className="font-mono text-[11px] text-[#8FA1B3]">
-            Baseline verified cut-off: 28 November 2026 · Compilation CC BY 4.0 · Public non-operational scope only
+            Baseline verified cut-off: 29 November 2026 · Compilation CC BY 4.0 · Public non-operational scope only
           </p>
         </div>
 
@@ -23,10 +23,11 @@ export function SiteFooter() {
           <div className="space-y-1.5">
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
-              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (15)</Link></li>
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (18)</Link></li>
               <li><Link href="/museum" className="hover:text-[#F3AE5C]">Museum Exhibition Mode</Link></li>
               <li><Link href="/museum/trails" className="hover:text-[#F3AE5C]">Curated Museum Trails</Link></li>
               <li><Link href="/glossary" className="hover:text-[#F3AE5C]">Multilingual Glossary (EN/HI)</Link></li>
+              <li><Link href="/research-lab" className="hover:text-[#F3AE5C]">ML Research Lab &amp; Model Card</Link></li>
               <li><Link href="/countries" className="hover:text-[#F3AE5C]">Global Countries &amp; Map</Link></li>
               <li><Link href="/research-gaps" className="hover:text-[#F3AE5C]">Research Gap Heatmap</Link></li>
               <li><Link href="/lineage" className="hover:text-[#F3AE5C]">Lineage &amp; Families</Link></li>
