@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.7.0-slice5] - 2026-11-29 (Master Upgrade Slice 5)
+
+### Added
+- **Section 23.9 Multilingual Glossary (`/glossary`, `/glossary/[termId]`, `/api/v1/glossary`, `/api/v1/glossary/[termId]`, `/api/v1/exports/glossary`):** Upgraded `data/seed/glossary.json` (`14` canonical terms exported to `docs/GLOSSARY_REGISTER.csv`) with English canonical designations paired with human-reviewed Hindi translations, Devanagari & Latin transliteration search, strict exclusion of `machine_draft` / `rejected` translations (`gls_hypergolic` fallback & `gls_eccm` draft isolation), and sanitized `glossary` dataset export (`rel_2026_11_v5_slice5`, `12` datasets × `3` formats = `36` SHA-256 artifacts), closing `ISS-010` (`9 / 9`).
+- **Section 23.7 Kiosk-Safe Museum & Classroom Mode (`/museum`, `/museum/trails`, `/api/v1/museum/trails`, `/api/v1/museum/trails/[trailId]`):** Authored `3` curated guided exhibition trails (`data/seed/museum_trails.json`, exported to `docs/MUSEUM_TRAILS.csv`) referencing strictly approved `systems`, `claims`, `events`, `media`, `conflicts`, and `glossary` IDs, computing live `review_health` (`verified_clean` | `needs_review_pending_correction` | `needs_review_missing_reference`), supporting `ArrowLeft`/`ArrowRight`/`Escape`, Pause, Session Reset (local UI state only), EN/HI glossary toggle, `Low-Bandwidth / No-WebGL` fallback (`System2DSchematic`), zero autoplay media, and strict kiosk modal isolation.
+- **Section 13.3 Authenticated RBAC Editorial Workspace & Isolated Python `pypdf` Quarantine (`/editorial`, `/api/v1/editorial/*`, `scripts/quarantine_extract.py`, `quarantine-worker.ts`):** Delivered role-based access control (`researcher`, `reviewer`, `editor`, `admin`) over HMAC-SHA256 `HttpOnly` cookies (`503` fail-closed when `ATLAS_SESSION_SECRET` / `ATLAS_ADMIN_CREDENTIALS` unset, `401` unauthenticated, `403` insufficient role or cross-origin CSRF), isolated `shell: false` Python `pypdf` upload quarantine rejecting spoofed `MZ`/`ELF`/`ZIP`/`<script>` payloads (`THR-02`, `THR-07`), and human editorial promotion / correction / translation audit logs (`audit_logs`).
+- **Section 11 / `ISS-011` Live Async `PostgresAtlasRepository` Driver Parity:** Installed `pg` (`8.23.1`), expanded `001_initial_pgvector_schema.sql` (`glossary`, `museum_trails`, `quarantined_uploads`), implemented full async `PostgresAtlasRepository` with `pgvector` hybrid search + `scripts/postgres_migrate_and_seed.mjs`, updated `.github/workflows/ci.yml` with Python `pypdf`, and added `tests/golden/slice5-fixtures.test.ts`, `EVAL-23..24`, Slice 5 API tests, and Playwright E2E + Axe sweeps (`62 / 62` Vitest, `6 / 6` Playwright).
+
 ## [0.6.0-slice4] - 2026-11-28 (Master Upgrade Slice 4)
 
 ### Added

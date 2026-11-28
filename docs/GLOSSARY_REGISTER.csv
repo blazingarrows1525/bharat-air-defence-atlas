@@ -1,0 +1,15 @@
+term_id,canonical_term,acronym,language_tag,approved_languages,machine_draft_languages,related_system_ids,source_evidence_ids
+gls_sam,Surface-to-Air Missile (SAM),SAM,en,hi,,sys_akash; sys_vlsrsam; sys_qrsam; sys_s75_dvina,src_ddp_akash; src_pib_104204
+gls_igmdp,Integrated Guided Missile Development Programme (IGMDP),IGMDP,en,hi,,sys_akash; sys_trishul,src_pib_45524; src_cag_24_2017
+gls_command_guidance,Command Guidance,,en,hi,,sys_akash; sys_s75_dvina; sys_s125_pechora; sys_9k33_osa,src_bdl_akash; src_iafhist_ads_1965_71
+gls_active_rf_seeker,Active RF Seeker,RF,en,hi,,sys_akash; sys_vlsrsam; sys_qrsam,src_pib_1597212; src_pib_2115509
+gls_eccm,Electronic Counter-Counter Measures (ECCM),ECCM,en,hi,fr,sys_akash; sys_s125_pechora,src_bdl_akash; src_ddp_akash
+gls_fopm,First of Production Model (FOPM),FOPM,en,hi,,sys_akash,src_pib_104204; src_cag_24_2017
+gls_uet,User Evaluation Trials (UET),UET,en,hi,,sys_akash; sys_vshorads; sys_qrsam,src_pib_2207971; src_pib_2233776
+gls_clos_radio,Command to Line of Sight (CLOS) Radio Uplink,CLOS,en,hi,,sys_s75_dvina; sys_s125_pechora; sys_sea_cat; sys_m1_volna,src_ausair_s125_neva; src_navweaps_seacat
+gls_hypergolic,Hypergolic Liquid Propellant,,en,,hi,sys_s75_dvina,src_ausair_rus_sam_configs
+gls_vls,Vertical Launching System (VLS) & Magazine Reloads,VLS,en,hi,,sys_vlsrsam; sys_m1_volna; sys_barak_8; sys_s400,src_pib_2115509; src_ws_m1_volna
+gls_manpads,Man-Portable Air Defence System (MANPADS),MANPADS,en,hi,,sys_vshorads,src_pib_2233776; src_pib_2160257
+gls_mfr,Multi-Function Radar (MFR),MFR,en,hi,,sys_akash; sys_qrsam; sys_vlsrsam; sys_barak_8,src_pib_1597212; src_pib_2115509
+gls_iaccs,Integrated Air Command and Control System (IACCS),IACCS,en,hi,,sys_spyder; sys_akash; sys_samar; sys_s400,src_pib_2152742; src_pib_2128746
+gls_aon,Acceptance of Necessity (AoN),AoN,en,hi,,sys_spyder; sys_s400; sys_akash,src_pib_2152742; src_pib_124003

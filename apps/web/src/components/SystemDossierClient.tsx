@@ -241,7 +241,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                 type="button"
                 aria-selected={active}
                 onClick={() => setSelectedVariantId(v.variant_id)}
-                className={`rounded-[4px] border px-4 py-2 font-mono text-xs font-medium transition ${
+                className={`rounded-[4px] border px-4 py-2 font-mono text-xs font-medium ${
                   active
                     ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
                     : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
@@ -282,9 +282,8 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                       {row.label}
                     </p>
                     <p
-                      className={`mt-1.5 font-mono text-base font-semibold ${
-                        formatted.verified ? "text-[#F1F5F9]" : "text-[#F3AE5C]"
-                      }`}
+                      className={`mt-1.5 font-mono text-base font-semibold ${formatted.verified ? "text-[#F1F5F9]" : "text-[#F3AE5C]"
+                        }`}
                     >
                       {formatted.display}
                     </p>
@@ -414,11 +413,10 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
             <button
               type="button"
               onClick={() => setServiceFilter("all")}
-              className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${
-                serviceFilter === "all"
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
-              }`}
+              className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${serviceFilter === "all"
+                ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
+                : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+                }`}
             >
               All Services
             </button>
@@ -427,11 +425,10 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                 key={svc.service_id}
                 type="button"
                 onClick={() => setServiceFilter(svc.service_id)}
-                className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${
-                  serviceFilter === svc.service_id
-                    ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                    : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
-                }`}
+                className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${serviceFilter === svc.service_id
+                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
+                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  }`}
               >
                 {svc.short_name}
               </button>

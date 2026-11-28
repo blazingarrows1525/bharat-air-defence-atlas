@@ -45,6 +45,8 @@ const conflicts = readJsonl(path.join(seedDir, 'conflicts.jsonl'));
 const researchGaps = readJsonl(path.join(seedDir, 'research_gaps.jsonl'));
 const releases = readJsonl(path.join(seedDir, 'releases.jsonl'));
 const countriesData = JSON.parse(fs.readFileSync(path.join(seedDir, 'countries.json'), 'utf8'));
+const glossaryData = JSON.parse(fs.readFileSync(path.join(seedDir, 'glossary.json'), 'utf8'));
+const museumData = JSON.parse(fs.readFileSync(path.join(seedDir, 'museum_trails.json'), 'utf8'));
 const orgData = JSON.parse(fs.readFileSync(path.join(seedDir, 'organisations.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(seedDir, 'systems.json'), 'utf8'));
 
@@ -441,6 +443,81 @@ for (const rel of releases) {
   releaseIds.add(rel.release_id);
 }
 
+const ALLOWED_TRANSLATION_STATES = new Set(['machine_draft', 'human_reviewed', 'approved', 'rejected']);
+const termIds = new Set();
+for (const g of glossaryData.terms || []) {
+  if (!g.term_id || termIds.has(g.term_id)) {
+    throw new Error(`Duplicate or missing glossary term_id: ${g.term_id}`);
+  }
+  if (!g.canonical_term || !g.definition) {
+    throw new Error(`Glossary term ${g.term_id} missing canonical_term or definition`);
+  }
+  for (const sid of g.related_system_ids || []) {
+    if (!systemIds.has(sid)) {
+      throw new Error(`Glossary term ${g.term_id} references unknown system_id ${sid}`);
+    }
+  }
+  for (const srcId of g.source_evidence_ids || []) {
+    if (!sourceIds.has(srcId)) {
+      throw new Error(`Glossary term ${g.term_id} references unknown source_id ${srcId}`);
+    }
+  }
+  for (const tr of g.translations || []) {
+    if (!ALLOWED_TRANSLATION_STATES.has(tr.status)) {
+      throw new Error(`Glossary term ${g.term_id} has invalid translation status ${tr.status}`);
+    }
+    if (!tr.language_tag || !tr.term || !tr.definition) {
+      throw new Error(`Glossary term ${g.term_id} translation incomplete`);
+    }
+    if ((tr.status === 'approved' || tr.status === 'human_reviewed') && !tr.translator_or_reviewer) {
+      throw new Error(`Approved/human_reviewed translation on ${g.term_id} (${tr.language_tag}) requires translator_or_reviewer`);
+    }
+  }
+  termIds.add(g.term_id);
+}
+
+const trailIds = new Set();
+const trailMediaIds = new Set(media.map((m) => m.media_id));
+const trailConflictIds = new Set(conflicts.map((c) => c.conflict_id));
+const trailEventIds = new Set(events.map((e) => e.event_id));
+for (const trl of museumData.trails || []) {
+  if (!trl.trail_id || trailIds.has(trl.trail_id)) {
+    throw new Error(`Duplicate or missing trail_id: ${trl.trail_id}`);
+  }
+  if (!Array.isArray(trl.steps) || trl.steps.length === 0) {
+    throw new Error(`MuseumTrail ${trl.trail_id} has zero curated steps`);
+  }
+  for (const step of trl.steps) {
+    if (!systemIds.has(step.system_id)) {
+      throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown system ${step.system_id}`);
+    }
+    if (step.variant_id && !variantIds.has(step.variant_id)) {
+      throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown variant ${step.variant_id}`);
+    }
+    for (const cid of step.claim_ids || []) {
+      const clm = claimMap.get(cid);
+      if (!clm || clm.review_status !== 'approved') {
+        throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unapproved/unknown claim ${cid}`);
+      }
+    }
+    if (step.event_id && !trailEventIds.has(step.event_id)) {
+      throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown event ${step.event_id}`);
+    }
+    if (step.media_id && !trailMediaIds.has(step.media_id)) {
+      throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown media ${step.media_id}`);
+    }
+    if (step.conflict_id && !trailConflictIds.has(step.conflict_id)) {
+      throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown conflict ${step.conflict_id}`);
+    }
+    for (const tid of step.glossary_term_ids || []) {
+      if (!termIds.has(tid)) {
+        throw new Error(`MuseumTrail ${trl.trail_id} step ${step.step_id} references unknown glossary term ${tid}`);
+      }
+    }
+  }
+  trailIds.add(trl.trail_id);
+}
+
 writeCsv(
   path.join(docsDir, 'COUNTRY_PROFILES.csv'),
   ['country_id', 'iso_alpha3', 'name', 'slug', 'region_band', 'atlas_role', 'origin_or_joint_system_ids', 'last_reviewed_at'],
@@ -457,9 +534,33 @@ writeCsv(
 );
 
 writeCsv(
+  path.join(docsDir, 'GLOSSARY_REGISTER.csv'),
+  ['term_id', 'canonical_term', 'acronym', 'language_tag', 'approved_languages', 'machine_draft_languages', 'related_system_ids', 'source_evidence_ids'],
+  (glossaryData.terms || []).map((g) => ({
+    term_id: g.term_id,
+    canonical_term: g.canonical_term,
+    acronym: g.acronym ?? '',
+    language_tag: g.language_tag,
+    approved_languages: (g.translations || []).filter((t) => t.status === 'approved' || t.status === 'human_reviewed').map((t) => t.language_tag).join('; '),
+    machine_draft_languages: (g.translations || []).filter((t) => t.status === 'machine_draft').map((t) => t.language_tag).join('; '),
+    related_system_ids: (g.related_system_ids || []).join('; '),
+    source_evidence_ids: (g.source_evidence_ids || []).join('; '),
+  }))
+);
+
+writeCsv(
+  path.join(docsDir, 'MUSEUM_TRAILS.csv'),
+  ['trail_id', 'slug', 'title', 'theme', 'estimated_minutes', 'step_count', 'approval_status', 'curator', 'last_reviewed_at'],
+  (museumData.trails || []).map((t) => ({
+    ...t,
+    step_count: (t.steps || []).length,
+  }))
+);
+
+writeCsv(
   path.join(docsDir, 'RELEASE_REGISTER.csv'),
   ['release_id', 'version', 'schema_version', 'created_at', 'data_cutoff', 'approval_status', 'summary'],
   releases
 );
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${releases.length} release(s).`);
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s).`);
