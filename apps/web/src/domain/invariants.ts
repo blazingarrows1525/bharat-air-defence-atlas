@@ -13,6 +13,8 @@ import type {
   ProcurementMilestoneStatus,
   ProcurementQuantity,
   ProcurementSwimlane,
+  SourceConflictStatus,
+  SourceConflictType,
   VariantSpecValue,
 } from "./types";
 
@@ -473,3 +475,72 @@ export const PROCUREMENT_STAGE_DEFINITIONS: Array<{
       "Ordered squadrons, delivered squadrons, single batteries, firing units, and individual missiles measure non-comparable stages across different years; similarly nominal rupee figures (e.g., 2008 R&D Rs 282.68 Cr vs 2010 BEL Rs 3,619.25 Cr vs 2020 ADTL Rs 591.34 Cr) are never inflation-converted or summed into a single total.",
   },
 ];
+
+export function formatConflictTypeLabel(type: SourceConflictType): string {
+  switch (type) {
+    case "date_definition":
+      return "Date / Milestone Definition";
+    case "variant_identity":
+      return "Variant / Refit Identity";
+    case "specification":
+      return "Technical Specification";
+    case "operator_status":
+      return "Operator Allocation";
+    case "procurement_status":
+      return "Procurement Status";
+    case "quantity_or_cost":
+      return "Quantity / Cost Figure";
+    case "combat_claim":
+      return "Combat Outcome Dispute";
+    case "translation":
+      return "Terminology / Translation";
+    case "other":
+    default:
+      return "Audit / Naming Discrepancy";
+  }
+}
+
+export function formatConflictStatusLabel(status: SourceConflictStatus): string {
+  switch (status) {
+    case "open":
+      return "Open";
+    case "partially_resolved":
+      return "Partially Resolved";
+    case "editorially_resolved":
+      return "Editorially Resolved";
+    case "unresolved":
+      return "Unresolved (Disputed)";
+    case "superseded":
+    default:
+      return "Superseded";
+  }
+}
+
+export function formatCompletenessBandLabel(
+  band: "substantial" | "moderate" | "limited" | "insufficient"
+): string {
+  switch (band) {
+    case "substantial":
+      return "Substantial Coverage";
+    case "moderate":
+      return "Moderate Coverage";
+    case "limited":
+      return "Limited Coverage";
+    case "insufficient":
+    default:
+      return "Insufficient Coverage";
+  }
+}
+
+/**
+ * Validates auditable SourceConflict editorial workflow state transitions
+ * including reopen (editorially_resolved -> open) and supersede flows (Section 23.10).
+ */
+export function canTransitionConflictStatus(
+  fromStatus: SourceConflictStatus,
+  toStatus: SourceConflictStatus
+): boolean {
+  if (fromStatus === toStatus) return false;
+  if (fromStatus === "superseded") return false;
+  return true;
+}

@@ -61,8 +61,46 @@ export const ExportDatasetSchema = z.enum([
   "media",
   "lineage",
   "industry",
+  "conflicts",
+  "coverage",
 ]);
 export const ExportFormatSchema = z.enum(["json", "csv"]);
+
+export const ConflictsQuerySchema = z.object({
+  subjectId: z.string().trim().max(64).optional().default(""),
+  conflictType: z
+    .enum([
+      "",
+      "date_definition",
+      "variant_identity",
+      "specification",
+      "operator_status",
+      "procurement_status",
+      "quantity_or_cost",
+      "combat_claim",
+      "translation",
+      "other",
+    ])
+    .optional()
+    .default(""),
+  status: z
+    .enum([
+      "",
+      "open",
+      "partially_resolved",
+      "editorially_resolved",
+      "unresolved",
+      "superseded",
+    ])
+    .optional()
+    .default(""),
+  q: z.string().trim().max(120).optional().default(""),
+});
+
+export const EvidenceCoverageQuerySchema = z.object({
+  systemId: z.string().trim().max(64).optional().default(""),
+  band: z.enum(["", "substantial", "moderate", "limited", "insufficient"]).optional().default(""),
+});
 
 export const LineageQuerySchema = z.object({
   entityId: z.string().trim().max(64).optional().default(""),

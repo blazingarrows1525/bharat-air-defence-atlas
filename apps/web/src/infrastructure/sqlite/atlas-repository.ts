@@ -9,10 +9,15 @@ import {
   isVerifiedLineageEdge,
   validateMediaClaimAntiInflation,
 } from "../../domain/invariants";
+import {
+  computeSystemCoverageSnapshot,
+  RUBRIC_DEFINITION_SUMMARY,
+} from "../../domain/coverage-rubric";
 import type {
   AtomicClaimRecord,
   CandidateRegisterEntry,
   CorrectionSubmissionRecord,
+  EvidenceCoverageSnapshot,
   EvidenceRecord,
   GlossaryTermRecord,
   LineageRelationshipRecord,
@@ -25,14 +30,18 @@ import type {
   ProcurementMilestoneStatus,
   ProcurementMilestoneView,
   ProcurementSwimlane,
+  RubricDefinitionSummary,
   SamSystemRecord,
   ServiceRecord,
+  SourceConflictRecord,
   SourceRecord,
   SubsystemRecord,
   SystemSchematicProfile,
+  ThreeDAssetMetadata,
   TimelineEventRecord,
   VariantRecord,
 } from "../../domain/types";
+import { loadThreeDAssetRegister } from "../seed/asset-register-parser";
 import { loadCandidateRegisterEntries } from "../seed/candidate-parser";
 
 export interface SystemDetailPayload {
@@ -47,6 +56,9 @@ export interface SystemDetailPayload {
   glossary: GlossaryTermRecord[];
   media: MediaAssetWithLinks[];
   lineage: LineageRelationshipRecord[];
+  conflicts: SourceConflictRecord[];
+  coverageSnapshot: EvidenceCoverageSnapshot;
+  threeDAssets: ThreeDAssetMetadata[];
 }
 
 export interface SearchHit {
@@ -110,6 +122,27 @@ export interface AtlasRepository {
     milestoneStatus?: string;
     q?: string;
   }): ProcurementMilestoneView[];
+  listConflicts(filters?: {
+    subjectId?: string;
+    conflictType?: string;
+    status?: string;
+    q?: string;
+  }): SourceConflictRecord[];
+  getConflictDetail(conflictId: string): {
+    conflict: SourceConflictRecord;
+    competingClaims: AtomicClaimRecord[];
+    sources: SourceRecord[];
+    relatedEvents: TimelineEventRecord[];
+  } | null;
+  listEvidenceCoverage(filters?: {
+    systemId?: string;
+    band?: string;
+  }): {
+    rubric: RubricDefinitionSummary;
+    snapshots: EvidenceCoverageSnapshot[];
+    datasetVersion: string;
+  };
+  listThreeDAssets(systemId?: string): ThreeDAssetMetadata[];
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -187,6 +220,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
   private readonly repoRoot: string;
   private readonly datasetVersion: string;
   private readonly candidates: CandidateRegisterEntry[];
+  private readonly threeDAssets: ThreeDAssetMetadata[];
 
   constructor(options?: { dbPath?: string; repoRoot?: string }) {
     this.repoRoot = options?.repoRoot ?? resolveRepoRoot();
@@ -195,6 +229,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
     this.db = new DatabaseSync(dbPath);
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.candidates = loadCandidateRegisterEntries(this.repoRoot);
+    this.threeDAssets = loadThreeDAssetRegister(this.repoRoot);
     this.datasetVersion = this.initializeAndSeed();
   }
 
@@ -415,6 +450,24 @@ export class SqliteAtlasRepository implements AtlasRepository {
         actor TEXT NOT NULL,
         created_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS source_conflicts (
+        conflict_id TEXT PRIMARY KEY,
+        subject_id TEXT NOT NULL REFERENCES systems(system_id),
+        topic TEXT NOT NULL,
+        conflict_type TEXT NOT NULL,
+        status TEXT NOT NULL,
+        nature_of_difference TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        editorial_disposition TEXT NOT NULL,
+        competing_claim_ids_json TEXT NOT NULL,
+        source_ids_json TEXT NOT NULL,
+        resolution_evidence_ids_json TEXT NOT NULL,
+        competing_claims_side_a_json TEXT NOT NULL,
+        competing_claims_side_b_json TEXT NOT NULL,
+        reviewed_at TEXT NOT NULL,
+        reviewer_id TEXT NOT NULL,
+        disposition_history_json TEXT NOT NULL
+      );
       CREATE VIRTUAL TABLE IF NOT EXISTS claims_fts USING fts5(
         claim_id UNINDEXED,
         subject_id UNINDEXED,
@@ -456,6 +509,10 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const orgRelPath = path.join(seedDir, "organisation_relationships.jsonl");
     const orgRelData = fs.existsSync(orgRelPath)
       ? parseJsonl<OrganisationRelationshipRecord>(orgRelPath)
+      : [];
+    const conflictsPath = path.join(seedDir, "conflicts.jsonl");
+    const conflictsData = fs.existsSync(conflictsPath)
+      ? parseJsonl<SourceConflictRecord>(conflictsPath)
       : [];
 
     assertNoTransitiveLineageInference(lineageData);
@@ -512,6 +569,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
         DELETE FROM media_assets;
         DELETE FROM organisation_relationships;
         DELETE FROM lineage_relationships;
+        DELETE FROM source_conflicts;
         DELETE FROM evidence;
         DELETE FROM claims;
         DELETE FROM timeline_events;
@@ -862,9 +920,38 @@ export class SqliteAtlasRepository implements AtlasRepository {
         );
       }
 
+      const insConflict = this.db.prepare(`
+        INSERT INTO source_conflicts (
+          conflict_id, subject_id, topic, conflict_type, status, nature_of_difference,
+          summary, editorial_disposition, competing_claim_ids_json, source_ids_json,
+          resolution_evidence_ids_json, competing_claims_side_a_json, competing_claims_side_b_json,
+          reviewed_at, reviewer_id, disposition_history_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const cnf of conflictsData) {
+        insConflict.run(
+          cnf.conflict_id,
+          cnf.subject_id,
+          cnf.topic,
+          cnf.conflict_type,
+          cnf.status,
+          cnf.nature_of_difference,
+          cnf.summary,
+          cnf.editorial_disposition,
+          JSON.stringify(cnf.competing_claim_ids ?? []),
+          JSON.stringify(cnf.source_ids ?? []),
+          JSON.stringify(cnf.resolution_evidence_ids ?? []),
+          JSON.stringify(cnf.competing_claims_side_a ?? {}),
+          JSON.stringify(cnf.competing_claims_side_b ?? {}),
+          cnf.reviewed_at,
+          cnf.reviewer_id,
+          JSON.stringify(cnf.disposition_history ?? [])
+        );
+      }
+
       this.db
         .prepare("INSERT OR REPLACE INTO schema_versions (version, applied_at) VALUES (?, ?)")
-        .run("1.2.0", new Date().toISOString());
+        .run("1.3.0", new Date().toISOString());
 
       this.db.exec("COMMIT;");
     } catch (err) {
@@ -1116,6 +1203,22 @@ export class SqliteAtlasRepository implements AtlasRepository {
         edge.to_entity_id === system.system_id ||
         variants.some((v) => v.variant_id === edge.from_entity_id || v.variant_id === edge.to_entity_id)
     );
+    const conflicts = this.listConflicts({ subjectId: system.system_id });
+    const threeDAssets = this.listThreeDAssets(system.system_id);
+    const orgRelationships = this.listIndustryGraph({ systemId: system.system_id }).relationships;
+    const coverageSnapshot = computeSystemCoverageSnapshot({
+      system,
+      variants,
+      claims,
+      sources,
+      events,
+      media,
+      conflicts,
+      lineage,
+      organisations,
+      orgRelationships,
+      datasetVersion: this.datasetVersion,
+    });
 
     return {
       system,
@@ -1129,6 +1232,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
       glossary,
       media,
       lineage,
+      conflicts,
+      coverageSnapshot,
+      threeDAssets,
     };
   }
 
@@ -1556,6 +1662,178 @@ export class SqliteAtlasRepository implements AtlasRepository {
         }
         return true;
       });
+  }
+
+  listThreeDAssets(systemId?: string): ThreeDAssetMetadata[] {
+    if (!systemId) return this.threeDAssets;
+    return this.threeDAssets.filter((a) => a.system_id === systemId);
+  }
+
+  private mapConflictRow(
+    r: Record<string, unknown>,
+    sysLookup: Map<string, { slug: string; name: string }>
+  ): SourceConflictRecord {
+    const subjectId = String(r.subject_id);
+    const sysInfo = sysLookup.get(subjectId);
+    return {
+      conflict_id: String(r.conflict_id),
+      subject_id: subjectId,
+      subject_slug: sysInfo?.slug,
+      subject_name: sysInfo?.name,
+      topic: String(r.topic),
+      conflict_type: String(r.conflict_type) as SourceConflictRecord["conflict_type"],
+      status: String(r.status) as SourceConflictRecord["status"],
+      nature_of_difference: String(r.nature_of_difference),
+      summary: String(r.summary),
+      editorial_disposition: String(r.editorial_disposition),
+      competing_claim_ids: JSON.parse(String(r.competing_claim_ids_json)) as string[],
+      source_ids: JSON.parse(String(r.source_ids_json)) as string[],
+      resolution_evidence_ids: JSON.parse(String(r.resolution_evidence_ids_json)) as string[],
+      competing_claims_side_a: JSON.parse(
+        String(r.competing_claims_side_a_json)
+      ) as SourceConflictRecord["competing_claims_side_a"],
+      competing_claims_side_b: JSON.parse(
+        String(r.competing_claims_side_b_json)
+      ) as SourceConflictRecord["competing_claims_side_b"],
+      reviewed_at: String(r.reviewed_at),
+      reviewer_id: String(r.reviewer_id),
+      disposition_history: JSON.parse(
+        String(r.disposition_history_json)
+      ) as SourceConflictRecord["disposition_history"],
+    };
+  }
+
+  listConflicts(filters?: {
+    subjectId?: string;
+    conflictType?: string;
+    status?: string;
+    q?: string;
+  }): SourceConflictRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM source_conflicts ORDER BY conflict_id ASC")
+      .all() as Array<Record<string, unknown>>;
+    const systems = this.listVerifiedSystems({});
+    const sysLookup = new Map(
+      systems.map((s) => [s.system_id, { slug: s.slug, name: s.name }])
+    );
+
+    const qLower = (filters?.q ?? "").trim().toLowerCase();
+    return rows
+      .map((r) => this.mapConflictRow(r, sysLookup))
+      .filter((cnf) => {
+        if (filters?.subjectId && cnf.subject_id !== filters.subjectId) return false;
+        if (filters?.conflictType && cnf.conflict_type !== filters.conflictType) return false;
+        if (filters?.status && cnf.status !== filters.status) return false;
+        if (qLower) {
+          const hay = [
+            cnf.conflict_id,
+            cnf.topic,
+            cnf.summary,
+            cnf.editorial_disposition,
+            cnf.subject_name ?? "",
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+  }
+
+  getConflictDetail(conflictId: string): {
+    conflict: SourceConflictRecord;
+    competingClaims: AtomicClaimRecord[];
+    sources: SourceRecord[];
+    relatedEvents: TimelineEventRecord[];
+  } | null {
+    const row = this.db
+      .prepare("SELECT * FROM source_conflicts WHERE conflict_id = ? LIMIT 1")
+      .get(conflictId) as Record<string, unknown> | undefined;
+    if (!row) return null;
+
+    const systems = this.listVerifiedSystems({});
+    const sysLookup = new Map(
+      systems.map((s) => [s.system_id, { slug: s.slug, name: s.name }])
+    );
+    const conflict = this.mapConflictRow(row, sysLookup);
+
+    const claimSet = new Set(conflict.competing_claim_ids);
+    const competingClaims = this.listAllApprovedClaims().filter((c) => claimSet.has(c.claim_id));
+    const sourceSet = new Set(conflict.source_ids);
+    const sources = this.listSources({}).filter((s) => sourceSet.has(s.source_id));
+    const relatedEvents = this.listTimeline({}).filter(
+      (ev) =>
+        (ev.conflict_ids ?? []).includes(conflict.conflict_id) ||
+        ev.claim_ids.some((cid) => claimSet.has(cid))
+    );
+
+    return { conflict, competingClaims, sources, relatedEvents };
+  }
+
+  listEvidenceCoverage(filters?: {
+    systemId?: string;
+    band?: string;
+  }): {
+    rubric: RubricDefinitionSummary;
+    snapshots: EvidenceCoverageSnapshot[];
+    datasetVersion: string;
+  } {
+    const systems = this.listVerifiedSystems({});
+    const allVariants = this.listAllVariants();
+    const allClaims = this.listAllApprovedClaims();
+    const allSources = this.listSources({});
+    const allEvents = this.listTimeline({});
+    const allMedia = this.listMedia({});
+    const allConflicts = this.listConflicts({});
+    const allLineage = this.listLineage({ includeDisputed: false });
+    const allIndustry = this.listIndustryGraph({});
+
+    const snapshots = systems
+      .filter((sys) => !filters?.systemId || sys.system_id === filters.systemId)
+      .map((sys) => {
+        const variants = allVariants.filter((v) => v.system_id === sys.system_id);
+        const claims = allClaims.filter((c) => c.subject_id === sys.system_id);
+        const events = allEvents.filter((e) => e.system_id === sys.system_id);
+        const media = allMedia.filter((m) => m.system_id === sys.system_id);
+        const conflicts = allConflicts.filter((cnf) => cnf.subject_id === sys.system_id);
+        const lineage = allLineage.filter(
+          (edge) =>
+            edge.from_entity_id === sys.system_id ||
+            edge.to_entity_id === sys.system_id ||
+            variants.some((v) => v.variant_id === edge.from_entity_id || v.variant_id === edge.to_entity_id)
+        );
+        const orgRelationships = allIndustry.relationships.filter(
+          (rel) => rel.system_id === sys.system_id
+        );
+        const organisations = allIndustry.organisations.filter(
+          (org) =>
+            org.roles.some((r) => r.system_id === sys.system_id) ||
+            orgRelationships.some(
+              (rel) => rel.from_organisation_id === org.org_id || rel.to_organisation_id === org.org_id
+            )
+        );
+
+        return computeSystemCoverageSnapshot({
+          system: sys,
+          variants,
+          claims,
+          sources: allSources,
+          events,
+          media,
+          conflicts,
+          lineage,
+          organisations,
+          orgRelationships,
+          datasetVersion: this.datasetVersion,
+        });
+      })
+      .filter((snap) => !filters?.band || snap.completeness_band === filters.band);
+
+    return {
+      rubric: RUBRIC_DEFINITION_SUMMARY,
+      snapshots,
+      datasetVersion: this.datasetVersion,
+    };
   }
 
   listSources(filters: { tier?: number | ""; q?: string }): SourceRecord[] {

@@ -10,6 +10,9 @@ import { GET as getLineage } from "../../src/app/api/v1/lineage/route";
 import { GET as getIndustry } from "../../src/app/api/v1/industry/route";
 import { GET as getOrganisationBySlug } from "../../src/app/api/v1/organisations/[slug]/route";
 import { GET as getProcurement } from "../../src/app/api/v1/procurement/route";
+import { GET as getConflicts } from "../../src/app/api/v1/conflicts/route";
+import { GET as getConflictById } from "../../src/app/api/v1/conflicts/[conflictId]/route";
+import { GET as getEvidenceCoverage } from "../../src/app/api/v1/evidence/coverage/route";
 
 describe("Next.js Route Handler API Contracts", () => {
   it("GET /api/v1/systems returns paginated verified systems and rejects invalid service filter with 422", async () => {
@@ -179,5 +182,65 @@ describe("Next.js Route Handler API Contracts", () => {
     );
     expect(linExp.status).toBe(200);
     expect(await linExp.text()).toContain("lin_trishul_akash_igmdp");
+  });
+
+  it("Slice 3 API endpoints serve SourceConflicts, Conflict Detail, EvidenceCoverage & Exports cleanly", async () => {
+    const cnfListRes = await getConflicts(new NextRequest("http://localhost:3000/api/v1/conflicts"));
+    expect(cnfListRes.status).toBe(200);
+    const cnfListJson = await cnfListRes.json();
+    expect(cnfListJson.conflicts).toHaveLength(11);
+
+    const cnfFilterRes = await getConflicts(
+      new NextRequest("http://localhost:3000/api/v1/conflicts?subjectId=sys_trishul")
+    );
+    expect(cnfFilterRes.status).toBe(200);
+    expect((await cnfFilterRes.json()).conflicts).toHaveLength(1);
+
+    const cnfBadRes = await getConflicts(
+      new NextRequest("http://localhost:3000/api/v1/conflicts?status=invalid_state")
+    );
+    expect(cnfBadRes.status).toBe(422);
+
+    const cnfOk = await getConflictById(
+      new NextRequest("http://localhost:3000/api/v1/conflicts/CNF-AKASH-01"),
+      { params: Promise.resolve({ conflictId: "CNF-AKASH-01" }) }
+    );
+    expect(cnfOk.status).toBe(200);
+    const cnfDetail = await cnfOk.json();
+    expect(cnfDetail.conflict.conflict_id).toBe("CNF-AKASH-01");
+    expect(cnfDetail.conflict.disposition_history.length).toBeGreaterThanOrEqual(2);
+
+    const cnfNotFound = await getConflictById(
+      new NextRequest("http://localhost:3000/api/v1/conflicts/CNF-UNKNOWN"),
+      { params: Promise.resolve({ conflictId: "CNF-UNKNOWN" }) }
+    );
+    expect(cnfNotFound.status).toBe(404);
+
+    const covRes = await getEvidenceCoverage(
+      new NextRequest("http://localhost:3000/api/v1/evidence/coverage")
+    );
+    expect(covRes.status).toBe(200);
+    const covJson = await covRes.json();
+    expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
+    expect(covJson.snapshots).toHaveLength(8);
+
+    const covBad = await getEvidenceCoverage(
+      new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
+    );
+    expect(covBad.status).toBe(422);
+
+    const cnfExp = await getExport(
+      new NextRequest("http://localhost:3000/api/v1/exports/conflicts?format=csv"),
+      { params: Promise.resolve({ dataset: "conflicts" }) }
+    );
+    expect(cnfExp.status).toBe(200);
+    expect(await cnfExp.text()).toContain("CNF-SEACAT-01");
+
+    const covExp = await getExport(
+      new NextRequest("http://localhost:3000/api/v1/exports/coverage?format=json"),
+      { params: Promise.resolve({ dataset: "coverage" }) }
+    );
+    expect(covExp.status).toBe(200);
+    expect(await covExp.text()).toContain("2026.11.v1");
   });
 });

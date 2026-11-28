@@ -32,8 +32,9 @@
 - **Proposed Fix:** Parameterize callout pin coordinates per `silhouetteType` inside `System2DSchematic.tsx` (placing Sea Cat's pin `4` over the rear stabilizer polygon around `cx: 632, cy: 82`, and aligning guidance/midbody/propulsion pins squarely within `naval_short` body bounds).
 - **Verification Test:** Playwright screenshot visual inspection of `/systems/sea-cat` plus unit assertion checking callout pin coordinates fall inside each silhouette's bounding polygon box.
 
-### `ISS-003` — **[PARTIALLY RESOLVED IN SLICE 1 — GLB Pipeline Deferred to Slice 3]** 3D viewer transition state lacks skeleton dimensions, error recovery fallback, and coverage beyond Akash
-- **Resolution Note (Slice 1):** Added `ViewerErrorBoundary`, `webglcontextlost` capture listener reverting to `2D Profile`, and wireframe schematic loading box in `AkashViewerShell.tsx`. Generalized multi-system procedural/GLB models remain scoped for Slice 3.
+### `ISS-003` — **[RESOLVED IN SLICE 3]** Generalized multi-system exterior 3D viewer, WebGL recovery, and asset provenance register
+- **Resolution Note (Slice 3):** Expanded `docs/3D_ASSET_REGISTER.csv` (`9` entries covering all `8` verified SAMs) parsed cleanly via `asset-register-parser.ts`, built reusable `System3DViewerShell` & `System3DScene` with WebGL error boundary / `webglcontextlost` 2D recovery, non-sensitive exterior-only `"Explode Exterior"` separation, and `"Model Provenance"` disclosures across all verified system dossiers.
+- **Resolution Note (Slice 1):** Added `ViewerErrorBoundary`, `webglcontextlost` capture listener reverting to `2D Profile`, and wireframe schematic loading box in `AkashViewerShell.tsx`.
 - **Category:** `performance` / `usability`
 - **Severity:** Medium
 - **Priority:** `P1`
@@ -127,14 +128,12 @@
 - **Proposed Fix:** Execute sequential, bounded primary-source research batches (`BATCH-04..05`) and define an explicit `CoverageUniverse` before adding global country modules in Slice 4.
 - **Verification Test:** `validate_seed_and_export.mjs` clean pass + zero unverified specs in `CataloguePage` or API outputs.
 
-### `ISS-010` — Remaining `6 / 9` Section 23 signature models and views queued after Slice 2 (`23.1`–`23.3` DELIVERED IN SLICE 2)
+### `ISS-010` — Remaining `4 / 9` Section 23 signature models and views queued after Slice 3 (`23.1`–`23.4`, `23.10` DELIVERED IN SLICES 2–3)
 - **Category:** `architecture risk` / `research gap`
 - **Severity:** High
-- **Priority:** `P1`–`P2` (Slices 3–5)
+- **Priority:** `P1`–`P2` (Slices 4–5)
 - **Affected Location:** `apps/web/src/domain/types.ts`, `apps/web/src/app/`, `apps/web/src/app/api/v1/`
-- **Reproducible Evidence:** Items 1–3 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`) are delivered and tested in Slice 2; remaining items queued:
-  4. Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage` (`23.4` — Slice 3)
-  5. First-class `SourceConflict` route `/conflicts` & `/conflicts/[conflictId]` (`23.10` — Slice 3)
+- **Reproducible Evidence:** Items 1–5 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`, Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage`, and first-class `SourceConflict` + `/conflicts` + `/conflicts/[conflictId]`) are delivered and tested across Slices 2–3; remaining items queued:
   6. `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` (`23.6` — Slice 4)
   7. Immutable versioned `DatasetRelease` `/datasets` & checksum manifests (`23.8` — Slice 4)
   8. Multilingual `GlossaryTerm` `/glossary` EN + HI (`23.9` — Slice 5)

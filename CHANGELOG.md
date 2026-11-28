@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.5.0-slice3] - 2026-11-28 (Master Upgrade Slice 3)
+
+### Added
+- **Section 23.10 Canonical Source Conflict Explorer (`data/seed/conflicts.jsonl`, `/conflicts`, `/conflicts/[conflictId]`, `/api/v1/conflicts`, `/api/v1/conflicts/[conflictId]`, `/api/v1/exports/conflicts`):** Promoted `KNOWN_CONFLICTS` into `11` first-class SQLite & Postgres-ready `SourceConflict` records preserving Side A vs Side B assertions without averaging, complete `disposition_history` logs, and auditable workflow state transitions (`open`, `partially_resolved`, `editorially_resolved`, `unresolved`, `superseded`).
+- **Section 23.4 Versioned Evidence Coverage Rubric (`coverage-rubric.ts`, `/evidence/coverage`, `/api/v1/evidence/coverage`, `/api/v1/exports/coverage`):** Implemented `RUBRIC_VERSION = "2026.11.v1"` evaluating deduplicated approved claims/sources across `14` weighted dimensions, excluding `not_applicable` dimensions on closed programmes, surfacing completeness bands, Tier-1 source share, freshness, and explicit hard-stop warnings separately without single-number reductionism, plus compact dossier coverage strips.
+- **Section 6 Generalized 8-System Exterior 3D Viewer & Provenance (`System3DViewerShell`, `System3DScene`, `asset-register-parser.ts`, `docs/3D_ASSET_REGISTER.csv`):** Expanded `3D_ASSET_REGISTER.csv` across all `8 / 8` verified SAMs (`9` CC BY 4.0 records), enabled interactive WebGL 3D across every verified dossier with safe `2D Profile` defaults, non-operational exterior-only `"Explode Exterior"` longitudinal separation, GPU disposal, and `"Model Provenance"` disclosures, closing `ISS-003`.
+- **Golden Fixture & Verification Tests:** Added isolated synthetic Section 17.2B fixtures (`tests/golden/slice3-fixtures.test.ts`), expanded integration/API contract checks, and Playwright + Axe WCAG 2.1 AA sweeps across all Slice 3 routes and multi-system 3D toggles.
+
 ## [0.4.0-slice2] - 2026-11-28 (Master Upgrade Slice 2)
 
 ### Added

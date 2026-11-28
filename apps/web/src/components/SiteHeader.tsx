@@ -12,6 +12,8 @@ const NAV_LINKS = [
   { href: "/lineage", label: "Lineage" },
   { href: "/industry", label: "Industry" },
   { href: "/procurement", label: "Procurement" },
+  { href: "/conflicts", label: "Conflicts" },
+  { href: "/evidence/coverage", label: "Coverage" },
   { href: "/timeline", label: "Timeline" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },
@@ -36,7 +38,7 @@ export function SiteHeader() {
           <span className="font-display whitespace-nowrap">Bharat Air Defence Atlas</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 xl:flex">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -44,7 +46,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-[4px] px-2 py-1.5 text-xs transition xl:px-2.5 xl:text-sm ${
+                className={`whitespace-nowrap rounded-[4px] px-2 py-1.5 text-xs transition 2xl:px-2.5 2xl:text-sm ${
                   active
                     ? "bg-[#172130] font-medium text-[#F3AE5C]"
                     : "text-[#B0BEC5] hover:bg-[#121923] hover:text-[#F1F5F9]"
@@ -81,7 +83,7 @@ export function SiteHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#263244] bg-[#121923] text-[#F1F5F9] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#263244] bg-[#121923] text-[#F1F5F9] xl:hidden"
           >
             {mobileOpen ? (
               <X size={18} weight="bold" aria-hidden="true" />
@@ -93,7 +95,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-[#263244] bg-[#0B1016] px-4 py-4 lg:hidden">
+        <div className="border-b border-[#263244] bg-[#0B1016] px-4 py-4 xl:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active =
