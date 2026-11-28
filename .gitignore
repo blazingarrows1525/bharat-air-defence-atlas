@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Build & runtime outputs
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases & quarantine
+*.db
+*.sqlite
+*.sqlite3
+data/quarantine/
+uploads/quarantine/
+
+# Editor & OS artifacts
+.vscode/
+.DS_Store
+Thumbs.db
