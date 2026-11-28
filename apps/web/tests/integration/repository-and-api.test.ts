@@ -1,7 +1,10 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AtlasService } from "../../src/application/atlas-service";
-import { SqliteAtlasRepository } from "../../src/infrastructure/sqlite/atlas-repository";
+import {
+  resolveWritableDbPath,
+  SqliteAtlasRepository,
+} from "../../src/infrastructure/sqlite/atlas-repository";
 
 const repoRoot = path.resolve(__dirname, "..", "..", "..", "..");
 
@@ -76,5 +79,18 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     // Ensure unapproved correction text never leaks into approved search corpus
     const searchHits = repo.searchApprovedClaims("999 km synthetic fictional");
     expect(searchHits).toHaveLength(0);
+  });
+
+  it("falls back to OS temp directory when serverless bundle is read-only", () => {
+    const prevVercel = process.env.VERCEL;
+    process.env.VERCEL = "1";
+    try {
+      const dbPath = resolveWritableDbPath(repoRoot);
+      expect(dbPath).toContain("bharat-air-defence-atlas");
+      expect(dbPath.endsWith("atlas.sqlite")).toBe(true);
+    } finally {
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+    }
   });
 });

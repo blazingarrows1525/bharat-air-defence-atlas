@@ -1,0 +1,10 @@
+node_modules
+apps/web/node_modules
+apps/web/.next
+apps/web/.data
+apps/web/playwright-report
+apps/web/test-results
+*.sqlite
+*.sqlite3
+.vscode
+.git

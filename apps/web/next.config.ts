@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 // Security headers grounded in OWASP / Next.js official configuration docs
@@ -38,6 +39,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingRoot: path.join(__dirname, "..", ".."),
+  outputFileTracingIncludes: {
+    "/*": ["./../../data/seed/**/*", "./../../docs/SYSTEM_CANDIDATES.md"],
+  },
   async headers() {
     return [
       {

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -70,16 +71,56 @@ export interface AtlasRepository {
   getDatasetVersion(): string;
 }
 
+function findSeedRootFrom(startDir: string): string | null {
+  let current = path.resolve(startDir);
+  for (let depth = 0; depth < 7; depth += 1) {
+    if (fs.existsSync(path.join(current, "data", "seed", "systems.json"))) {
+      return current;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return null;
+}
+
 function resolveRepoRoot(): string {
-  const cwd = process.cwd();
-  if (fs.existsSync(path.join(cwd, "data", "seed", "systems.json"))) {
-    return cwd;
+  const candidates = [process.cwd(), __dirname];
+  for (const startDir of candidates) {
+    const found = findSeedRootFrom(startDir);
+    if (found) return found;
   }
-  const parentTwo = path.resolve(cwd, "..", "..");
-  if (fs.existsSync(path.join(parentTwo, "data", "seed", "systems.json"))) {
-    return parentTwo;
+  throw new Error(`Unable to locate data/seed directory from cwd=${process.cwd()}`);
+}
+
+export function resolveWritableDbPath(repoRoot: string, explicitPath?: string): string {
+  const overridePath = explicitPath ?? process.env.ATLAS_DB_PATH;
+  if (overridePath) {
+    if (overridePath !== ":memory:") {
+      fs.mkdirSync(path.dirname(overridePath), { recursive: true });
+    }
+    return overridePath;
   }
-  throw new Error(`Unable to locate data/seed directory from cwd=${cwd}`);
+
+  const isReadOnlyServerless =
+    process.env.VERCEL === "1" ||
+    process.env.NETLIFY === "true" ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+  if (!isReadOnlyServerless) {
+    const localDbPath = path.join(repoRoot, "apps", "web", ".data", "atlas.sqlite");
+    try {
+      fs.mkdirSync(path.dirname(localDbPath), { recursive: true });
+      fs.accessSync(path.dirname(localDbPath), fs.constants.W_OK);
+      return localDbPath;
+    } catch {
+      // Fall through cleanly to OS temp directory when deployment bundle is read-only.
+    }
+  }
+
+  const tmpDbPath = path.join(os.tmpdir(), "bharat-air-defence-atlas", "atlas.sqlite");
+  fs.mkdirSync(path.dirname(tmpDbPath), { recursive: true });
+  return tmpDbPath;
 }
 
 function parseJsonl<T>(filePath: string): T[] {
@@ -100,14 +141,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
 
   constructor(options?: { dbPath?: string; repoRoot?: string }) {
     this.repoRoot = options?.repoRoot ?? resolveRepoRoot();
-    const dbPath =
-      options?.dbPath ??
-      process.env.ATLAS_DB_PATH ??
-      path.join(this.repoRoot, "apps", "web", ".data", "atlas.sqlite");
-
-    if (dbPath !== ":memory:") {
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    }
+    const dbPath = resolveWritableDbPath(this.repoRoot, options?.dbPath);
 
     this.db = new DatabaseSync(dbPath);
     this.db.exec("PRAGMA foreign_keys = ON;");
