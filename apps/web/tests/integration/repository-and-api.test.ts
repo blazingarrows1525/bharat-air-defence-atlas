@@ -151,6 +151,31 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     expect(service.exportDataset("lineage", "csv").body).toContain("lin_pechora_to_volna");
     expect(service.exportDataset("industry", "csv").body).toContain("orgrel_mod_adtl_pechora");
+
+    // Slice 3: Canonical SourceConflicts, Versioned Evidence Coverage Rubric & Multi-System 3D Register
+    const conflicts = service.listConflicts({}).conflicts;
+    expect(conflicts).toHaveLength(11);
+    expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-01")?.status).toBe("editorially_resolved");
+    expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-03")?.status).toBe("unresolved");
+
+    const pechoraConflict = service.getConflictDetail("CNF-PECHORA-01");
+    expect(pechoraConflict).not.toBeNull();
+    expect(pechoraConflict!.competingClaims.some((c) => c.claim_id === "clm_pechora_005")).toBe(true);
+    expect(pechoraConflict!.sources.length).toBeGreaterThanOrEqual(3);
+    expect(service.getConflictDetail("CNF-NONEXISTENT")).toBeNull();
+
+    const coverage = service.listEvidenceCoverage({});
+    expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
+    expect(coverage.snapshots).toHaveLength(8);
+    const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
+    expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
+    expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
+
+    expect(service.listThreeDAssets()).toHaveLength(9);
+    expect(vlsrsam!.threeDAssets.some((a) => a.asset_id === "ast_vlsrsam_3d_01")).toBe(true);
+    expect(osa!.threeDAssets.some((a) => a.asset_id === "ast_osa_3d_01")).toBe(true);
+    expect(service.exportDataset("conflicts", "csv").body).toContain("CNF-TRISHUL-01");
+    expect(service.exportDataset("coverage", "json").body).toContain("2026.11.v1");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

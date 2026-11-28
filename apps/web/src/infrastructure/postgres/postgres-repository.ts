@@ -91,4 +91,8 @@ export const POSTGRES_ATLAS_SQL = {
     "SELECT * FROM organisations WHERE slug = $1 LIMIT 1",
   listProcurementMilestones:
     "SELECT t.*, s.slug AS system_slug, s.name AS system_name FROM timeline_events t JOIN systems s ON s.system_id = t.system_id WHERE s.verification_status = 'verified_published' ORDER BY t.event_date ASC, t.event_id ASC",
+  listSourceConflicts:
+    "SELECT c.*, s.slug AS subject_slug, s.name AS subject_name FROM source_conflicts c JOIN systems s ON s.system_id = c.subject_id ORDER BY c.conflict_id ASC",
+  getSourceConflictById:
+    "SELECT c.*, s.slug AS subject_slug, s.name AS subject_name FROM source_conflicts c JOIN systems s ON s.system_id = c.subject_id WHERE c.conflict_id = $1 LIMIT 1",
 } as const;

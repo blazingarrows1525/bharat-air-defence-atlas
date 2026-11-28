@@ -17,6 +17,7 @@ export default function HomePage() {
   const service = getAtlasService();
   const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
   const totalMedia = service.listMedia({}).media.length;
+  const totalConflicts = service.listConflicts({}).conflicts.length;
   const allApprovedClaims = service.listAllApprovedClaims();
   const totalSources = service.listSources({}).sources.length;
   const allTimelineEvents = service.listTimeline({}).events;
@@ -80,12 +81,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 3 Slice 2 Coverage & Analytical Views Strip */}
+      {/* Section 2: Release 3 Slice 3 Coverage, 3D Exterior & Conflict Ledger Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 2) Coverage, Lineage &amp; Procurement Ledger
+              Release 3 (Slice 3) Coverage Rubric, 3D Exterior &amp; Conflict Ledger
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -93,26 +94,31 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Verified Published Systems</p>
-              <p className="mt-2 font-display text-3xl font-bold text-[#F3AE5C]">
+            <Link
+              href="/evidence/coverage"
+              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+            >
+              <p className="font-mono text-xs text-[#F3AE5C]">14-Dimension Evidence Coverage</p>
+              <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Akash, VL-SRSAM, Trishul (TD), 9K33 Osa, S-75, Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
-                {queuedCandidates} candidates queued.
+                Inspect completeness bands, Tier-1 share &amp; hard-stops across all 8 verified SAMs ({queuedCandidates} queued).
               </p>
-            </div>
+            </Link>
 
-            <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Sources, Claims &amp; Media</p>
+            <Link
+              href="/conflicts"
+              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+            >
+              <p className="font-mono text-xs text-[#F3AE5C]">Source Conflict Explorer</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {totalSources} / {allApprovedClaims.length} / {totalMedia}
+                {totalConflicts} Conflicts
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Verified primary/technical sources, atomic claims, and rights-labelled media assets.
+                {totalSources} sources · {allApprovedClaims.length} claims · {totalMedia} media assets. Side-by-side non-averaged audit trails.
               </p>
-            </div>
+            </Link>
 
             <Link
               href="/lineage"

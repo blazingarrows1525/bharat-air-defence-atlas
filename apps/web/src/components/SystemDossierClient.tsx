@@ -3,20 +3,22 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { DownloadSimple, GitBranch, Info, WarningCircle } from "@phosphor-icons/react";
-import { formatSpecValue, KNOWN_CONFLICTS } from "@/domain/invariants";
+import {
+  formatCompletenessBandLabel,
+  formatConflictStatusLabel,
+  formatSpecValue,
+} from "@/domain/invariants";
 import type {
   AtomicClaimRecord,
-  ConflictDetail,
   EvidenceStatus,
   SamSystemRecord,
 } from "@/domain/types";
 import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-repository";
-import { AkashViewerShell } from "./AkashViewerShell";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
 import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
-import { System2DSchematic } from "./System2DSchematic";
+import { System3DViewerShell } from "./System3DViewerShell";
 
 function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPayload["services"]) {
   const relevant = new Set(system.lead_services);
@@ -42,11 +44,9 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     return true;
   });
 
-  const referencedConflicts = Array.from(
-    new Set(dossier.claims.flatMap((c) => c.contradiction_ids))
-  )
-    .map((id) => KNOWN_CONFLICTS[id])
-    .filter((c): c is ConflictDetail => Boolean(c));
+  const referencedConflicts = dossier.conflicts;
+  const coverage = dossier.coverageSnapshot;
+  const coveragePct = Math.round(coverage.numeric_ratio * 100);
 
   const knownBullets = dossier.system.known_highlights ?? [];
   const unknownBullets = dossier.system.evidence_gaps ?? [];
@@ -62,8 +62,6 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     { label: "Warhead Class", key: "warhead_kg" },
     { label: "Cruise / Max Speed", key: "speed_mach" },
   ];
-
-  const isAkash = dossier.system.system_id === "sys_akash";
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-10 sm:px-6">
@@ -123,16 +121,71 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           >
             <span>Procurement Swimlanes ({dossier.events.length} milestones)</span>
           </Link>
+          <Link
+            href={`/evidence/coverage?system=${dossier.system.system_id}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] transition hover:border-[#F3AE5C]"
+          >
+            <span>
+              Coverage: {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
+            </span>
+          </Link>
+          <Link
+            href={`/conflicts?subject=${dossier.system.system_id}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] transition hover:border-[#F3AE5C]"
+          >
+            <span>Source Conflicts ({referencedConflicts.length})</span>
+          </Link>
         </nav>
+
+        {/* Compact Non-Conflated Evidence Coverage Summary */}
+        <div
+          role="region"
+          aria-label="Evidence coverage rubric summary"
+          className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+              Completeness ({coverage.rubric_version})
+            </p>
+            <p className="mt-1 font-display text-sm font-semibold text-[#F1F5F9]">
+              {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+              Tier-1 Primary Share
+            </p>
+            <p className="mt-1 font-display text-sm font-semibold text-[#F1F5F9]">
+              {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} Tier-1)
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+              Dedup Approved Claims
+            </p>
+            <p className="mt-1 font-display text-sm font-semibold text-[#F1F5F9]">
+              {coverage.evidence_confidence.total_dedup_claims} ({coverage.evidence_confidence.officially_documented} Official)
+            </p>
+          </div>
+          <div className="flex flex-col justify-between">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+              Hard-Stops &amp; Audit
+            </p>
+            <Link
+              href={`/evidence/coverage?system=${dossier.system.system_id}`}
+              className="mt-1 font-mono text-xs text-[#F3AE5C] hover:underline"
+            >
+              {coverage.hard_stops.length} warning(s) · Inspect 14 dimensions →
+            </Link>
+          </div>
+        </div>
       </header>
 
-      {/* Primary Visual Showcase */}
+      {/* Primary Visual Showcase (Multi-System 2D Default + Interactive 3D Exterior + Provenance) */}
       <section aria-labelledby="visual-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="visual-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
-            {isAkash
-              ? "Illustrative Exterior Profile & Spatial Inspection"
-              : "Illustrative 2D Technical Profile"}
+            Illustrative Exterior Profile &amp; Spatial Inspection
           </h2>
           <div className="flex flex-wrap gap-2">
             <a
@@ -153,11 +206,12 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           </div>
         </div>
 
-        {isAkash ? (
-          <AkashViewerShell defaultMode="2d" />
-        ) : (
-          <System2DSchematic system={dossier.system} variants={dossier.variants} />
-        )}
+        <System3DViewerShell
+          system={dossier.system}
+          variants={dossier.variants}
+          threeDAssets={dossier.threeDAssets}
+          defaultMode="2d"
+        />
       </section>
 
       {/* Variant Selector & Non-Fabrication Matrix */}
@@ -437,23 +491,45 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
       {/* Conflict Reconciliation Log */}
       {referencedConflicts.length > 0 && (
         <section aria-labelledby="conflicts-heading" className="space-y-4">
-          <h2 id="conflicts-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
-            Source Discrepancy &amp; Conflict Register
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="conflicts-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+              Source Discrepancy &amp; Conflict Register ({referencedConflicts.length})
+            </h2>
+            <Link
+              href={`/conflicts?subject=${dossier.system.system_id}`}
+              className="font-mono text-xs text-[#F3AE5C] hover:underline"
+            >
+              Open Full Conflict Explorer →
+            </Link>
+          </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {referencedConflicts.map((cnf) => (
               <div
-                key={cnf.conflictId}
-                className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-4 space-y-2"
+                key={cnf.conflict_id}
+                className="space-y-2 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-4"
               >
-                <div className="font-mono text-xs font-semibold text-[#F3AE5C]">
-                  {cnf.conflictId} · {cnf.title}
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span className="font-semibold text-[#F3AE5C]">{cnf.conflict_id}</span>
+                  <span className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-2 py-0.5 text-[#F1F5F9]">
+                    {formatConflictStatusLabel(cnf.status)}
+                  </span>
                 </div>
+                <p className="font-display text-sm font-semibold text-[#F1F5F9]">
+                  <Link href={`/conflicts/${cnf.conflict_id}`} className="hover:text-[#F3AE5C]">
+                    {cnf.topic}
+                  </Link>
+                </p>
                 <p className="text-xs leading-relaxed text-[#B0BEC5]">{cnf.summary}</p>
                 <p className="text-xs leading-relaxed text-[#F1F5F9]">
-                  <span className="font-semibold text-[#F3AE5C]">Resolution:</span>{" "}
-                  {cnf.resolution}
+                  <span className="font-semibold text-[#F3AE5C]">Editorial Disposition:</span>{" "}
+                  {cnf.editorial_disposition}
                 </p>
+                <Link
+                  href={`/conflicts/${cnf.conflict_id}`}
+                  className="inline-block font-mono text-xs text-[#F3AE5C] hover:underline"
+                >
+                  Inspect Competing Sides &amp; History →
+                </Link>
               </div>
             ))}
           </div>
