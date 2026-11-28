@@ -147,8 +147,8 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.getByText(/4\.5 km to 25 km/).first()).toBeVisible();
 
     await page.getByRole("button", { name: /VL-SRSAM 2025 Naval Trial/i }).click();
-    await expect(page.getByText(/Response State: answered/i)).toBeVisible();
     await expect(page.getByText(/Near-Boundary-Low Altitude/).first()).toBeVisible();
+    await expect(page.getByText(/Response State: answered/i)).toBeVisible();
 
     await page.getByRole("button", { name: /Abstention Test: Akash-NG Warhead/i }).click();
     await expect(page.getByText(/Response State: abstained/i)).toBeVisible();

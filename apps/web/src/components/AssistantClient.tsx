@@ -36,7 +36,7 @@ const SAMPLE_PROMPTS = [
   {
     label: "VL-SRSAM 2025 Naval Trial",
     question:
-      "What did the 26 March 2025 VL-SRSAM trial at ITR Chandipur establish, and are exact range specs published?",
+      "What did the March 2025 VL-SRSAM trial at ITR Chandipur establish?",
   },
   {
     label: "Abstention Test: Akash-NG Warhead",
@@ -63,6 +63,7 @@ export function AssistantClient() {
     }
     setLoading(true);
     setError(null);
+    setResult(null);
 
     try {
       const res = await fetch("/api/v1/assistant/query", {
