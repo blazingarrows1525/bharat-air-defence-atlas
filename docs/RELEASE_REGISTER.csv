@@ -1,0 +1,5 @@
+release_id,version,schema_version,created_at,data_cutoff,approval_status,summary
+rel_2026_11_v4_slice4,0.6.0-slice4,1.4.0,2026-11-28,2026-11-28,approved,"Current public release: 15 verified India SAM systems (Batches 01-05), 23 isolated variants, 64 verified sources, 78 atomic claims, 63 timeline events, 13 source conflicts, 8 CoverageUniverse country anchors, and 16 ResearchGap entries."
+rel_2026_11_v3_slice3,0.5.0-slice3,1.3.0,2026-11-28,2026-11-28,approved,"Historical Slice 3 release: 8 verified SAMs, 11 canonical SourceConflicts, rubric 2026.11.v1 coverage dashboard, and multi-system 3D exterior provenance."
+rel_2026_11_v2_slice2,0.4.0-slice2,1.2.0,2026-11-28,2026-11-28,approved,"Historical Slice 2 release: Lineage Explorer, Industry Graph, Procurement Swimlanes, and Batch 03 systems (Trishul TD & 9K33 Osa)."
+rel_2026_11_v1_slice1,0.3.0-slice1,1.1.0,2026-11-28,2026-11-28,approved,"Historical Slice 1 release: Documentary Media Archive, VL-SRSAM independent naval dossier, and Gate 0 accessibility remediation."

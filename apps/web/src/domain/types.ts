@@ -610,3 +610,129 @@ export interface ThreeDAssetMetadata {
   status: string;
   last_reviewed_at: string;
 }
+
+export type CountryAtlasRole =
+  | "primary_focus"
+  | "verified_origin_partner"
+  | "export_recipient"
+  | "universe_queued";
+
+export interface CountrySafeSite {
+  site_name: string;
+  region: string;
+  note: string;
+}
+
+export interface CountryProfileRecord {
+  country_id: string;
+  iso_alpha3: string;
+  name: string;
+  slug: string;
+  region_band: string;
+  atlas_role: CountryAtlasRole;
+  in_coverage_universe: boolean;
+  map_point: { x_pct: number; y_pct: number };
+  relationship_summary: string;
+  notes: string;
+  origin_or_joint_system_ids: string[];
+  safe_public_sites: CountrySafeSite[];
+  last_reviewed_at: string;
+}
+
+export interface CoverageUniverseRecord {
+  coverage_universe_id: string;
+  version: string;
+  defined_at: string;
+  data_cutoff: string;
+  scope_note: string;
+  country_ids: string[];
+  decades: number[];
+  categories: string[];
+  candidate_register_version: string;
+  inclusion_rules: string[];
+  exclusions: string[];
+}
+
+export type ResearchGapType =
+  | "not_yet_researched"
+  | "no_accessible_primary_source"
+  | "source_conflict"
+  | "media_unavailable"
+  | "identity_uncertain"
+  | "translation_needed"
+  | "rights_blocked"
+  | "public_information_limited"
+  | "other";
+
+export type ResearchGapSubjectType =
+  | "country"
+  | "system_family"
+  | "variant"
+  | "decade"
+  | "category"
+  | "claim_domain";
+
+export interface ResearchGapRecord {
+  gap_id: string;
+  coverage_universe_id: string;
+  subject_type: ResearchGapSubjectType;
+  subject_id: string;
+  country_id: string | null;
+  category: string | null;
+  decade_start: number | null;
+  decade_end: number | null;
+  domain: string;
+  gap_type: ResearchGapType;
+  batch_status: string;
+  priority_tier: "high" | "medium" | "low";
+  description: string;
+  search_log_ids: string[];
+  last_reviewed_at: string;
+  review_status: ReviewStatus;
+}
+
+export type HeatmapCellState =
+  | "verified"
+  | "candidate_only"
+  | "gap_documented"
+  | "no_known_candidate";
+
+export interface CoverageHeatmapCell {
+  row_key: string;
+  row_label: string;
+  decade: number;
+  cell_state: HeatmapCellState;
+  verified_count: number;
+  candidate_count: number;
+  gap_count: number;
+  verified_system_slugs: string[];
+  gap_ids: string[];
+  denominator_note: string;
+}
+
+export interface DatasetFileEntry {
+  dataset: string;
+  format: "json" | "csv" | "jsonl";
+  record_count: number;
+  sha256: string;
+  download_path: string;
+}
+
+export interface DatasetReleaseRecord {
+  release_id: string;
+  version: string;
+  schema_version: string;
+  created_at: string;
+  data_cutoff: string;
+  summary: string;
+  record_counts: Record<string, number>;
+  excluded_record_counts: Record<string, number>;
+  included_record_ids_sample: string[];
+  licence_statement: string;
+  third_party_rights_caveat: string;
+  citation_text: string;
+  changelog_url: string;
+  approval_status: ReviewStatus;
+  checksums?: Record<string, string>;
+  files?: DatasetFileEntry[];
+}

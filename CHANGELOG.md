@@ -2,6 +2,16 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.6.0-slice4] - 2026-11-28 (Master Upgrade Slice 4)
+
+### Added
+- **India `BATCH-04` & `BATCH-05` (`15 / 22` Verified SAMs):** Promoted `QRSAM`, `VSHORADS`, `SPYDER / SAKSHAM`, `SAMAR`, `Barak-8 (LR-SAM & MR-SAM)`, `S-400 Triumf`, and `Project Kusha` backed strictly by verified `pib.gov.in` official disclosures while holding `7` legacy/naval/MANPADS candidates (`2K12 Kub`, `9K35 Strela-10`, `Strela/Igla`, `2K22 Tunguska`, `Osa-M`, `Shtil/VL-Shtil`, `Barak-1`) as `unverified_candidate`, adding `CNF-SAMAR-01` & `CNF-BARAK8-01` (`13` conflicts), `16` verified lineage edges (`17` total), `17` industry links across `15` organisations, `64` sources, `78` claims, `63` events, and `16` 3D exterior register entries (`docs/3D_ASSET_REGISTER.csv`) across all `15` published systems.
+- **Section 23.6 `CoverageUniverse` & `ResearchGap` Heatmap (`data/seed/research_gaps.jsonl`, `/research-gaps`, `/api/v1/research-gaps`):** Locked `universe_global_2026_11` (`v2026.11.v1`), `16` documented gaps with typed reason codes (`not_yet_researched`, `no_accessible_primary_source`, `source_conflict`, `media_unavailable`, `identity_uncertain`, `translation_needed`, `public_information_limited`), interactive `Country × Decade` & `Category × Decade` heatmaps preserving `unknown !== 0`, and filterable gap register cards.
+- **Section 8 Global Origin Countries & Safe Geography (`/countries`, `/countries/[slug]`, `/api/v1/countries`, `/api/v1/countries/[slug]`):** Added `data/seed/countries.json` (`8` country anchors: `India`, `Russia / USSR`, `Israel`, `United Kingdom`, `Armenia` export clearance link, plus queued comparator anchors `United States`, `France`, `China` showing `0` verified dossiers paired with `ResearchGap` records), stylised non-operational transfer map (`SafeAtlasMap`), and public test/industrial site references strictly omitting operational battery coordinates.
+- **Section 23.8 Immutable `DatasetRelease` Manifests & JSONL Exports (`/datasets`, `/datasets/[releaseId]`, `/api/v1/datasets`, `/api/v1/datasets/[releaseId]`, `/api/v1/exports/[dataset]`):** Added `data/seed/releases.jsonl` (`4` releases), deterministic `json | csv | jsonl` exports across `11` datasets (`33` downloadable artifacts on `rel_2026_11_v4_slice4`) paired with live SHA-256 verification checksums and explicit CC BY 4.0 vs underlying publisher rights caveats.
+- **Conservative Source Link-Health Monitor (`scripts/check_source_links.mjs`, `RSK-15` / `ISS-012`):** Implemented rate-limited link auditing separating `ok`, `redirected`, `rate_limited_or_blocked`, timeouts, and `404/410` editorial tombstone review queues without deleting historical provenance (`LINK_HEALTH_REPORT.json`).
+- **Verification & Accessibility Remediation:** Added `tests/golden/slice4-fixtures.test.ts`, expanded `EVAL-01..22`, integration/API route tests (`8` suites, `54/54`), fixed WCAG 2.1 `label-content-name-mismatch` on heatmap cells, fixed `.sr-only` containing-block mobile layout overflow and sticky header scroll clearance (`globals.css`), and synced documentation (`RELEASE_3_SLICE_4_REPORT.md`, `openapi.yaml` `1.4.0`).
+
 ## [0.5.0-slice3] - 2026-11-28 (Master Upgrade Slice 3)
 
 ### Added

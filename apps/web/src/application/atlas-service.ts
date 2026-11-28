@@ -1,5 +1,8 @@
+import { createHash } from "node:crypto";
 import type {
   CandidateRegisterEntry,
+  DatasetFileEntry,
+  DatasetReleaseRecord,
   SamSystemRecord,
   SourceRecord,
   TimelineEventRecord,
@@ -22,6 +25,15 @@ function toCsv(headers: string[], rows: Array<Record<string, unknown>>): string 
     lines.push(headers.map((h) => csvCell(row[h])).join(","));
   }
   return lines.join("\n") + "\n";
+}
+
+function toJsonl(rows: unknown[]): string {
+  if (rows.length === 0) return "";
+  return rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+}
+
+function sha256Hex(content: string): string {
+  return createHash("sha256").update(content, "utf8").digest("hex");
 }
 
 export class AtlasService {
@@ -172,6 +184,74 @@ export class AtlasService {
     return this.repo.listThreeDAssets(systemId);
   }
 
+  listCountries(filters?: { role?: string; q?: string }) {
+    return this.repo.listCountries(filters);
+  }
+
+  getCountryDetail(slug: string) {
+    return this.repo.getCountryBySlug(slug);
+  }
+
+  listResearchGaps(filters?: {
+    countryId?: string;
+    gapType?: string;
+    category?: string;
+    priority?: string;
+  }) {
+    return this.repo.listResearchGaps(filters);
+  }
+
+  listDatasetReleases(): DatasetReleaseRecord[] {
+    const raw = this.repo.listDatasetReleases();
+    const version = this.repo.getDatasetVersion();
+    const currentId = raw[0]?.release_id;
+    const exportDatasets = [
+      "systems",
+      "claims",
+      "sources",
+      "timeline",
+      "media",
+      "lineage",
+      "industry",
+      "conflicts",
+      "coverage",
+      "countries",
+      "research_gaps",
+    ] as const;
+
+    return raw.map((rel) => {
+      if (rel.release_id !== currentId) {
+        return rel;
+      }
+      const files: DatasetFileEntry[] = [];
+      const checksums: Record<string, string> = {};
+      for (const ds of exportDatasets) {
+        for (const fmt of ["json", "csv", "jsonl"] as const) {
+          const exp = this.exportDataset(ds, fmt);
+          const digest = sha256Hex(exp.body);
+          const key = `${ds}.${fmt}`;
+          checksums[key] = digest;
+          files.push({
+            dataset: ds,
+            format: fmt,
+            record_count: exp.recordCount,
+            sha256: digest,
+            download_path: `/api/v1/exports/${ds}?format=${fmt}`,
+          });
+        }
+      }
+      return {
+        ...rel,
+        checksums: { ...checksums, manifest_dataset_version: sha256Hex(version) },
+        files,
+      };
+    });
+  }
+
+  getDatasetReleaseDetail(releaseId: string): DatasetReleaseRecord | null {
+    return this.listDatasetReleases().find((r) => r.release_id === releaseId) ?? null;
+  }
+
   submitCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -183,180 +263,257 @@ export class AtlasService {
   }
 
   exportDataset(
-    dataset: "systems" | "claims" | "sources" | "timeline" | "media" | "lineage" | "industry" | "conflicts" | "coverage",
-    format: "json" | "csv"
-  ): { contentType: string; filename: string; body: string } {
+    dataset:
+      | "systems"
+      | "claims"
+      | "sources"
+      | "timeline"
+      | "media"
+      | "lineage"
+      | "industry"
+      | "conflicts"
+      | "coverage"
+      | "countries"
+      | "research_gaps",
+    format: "json" | "csv" | "jsonl"
+  ): { contentType: string; filename: string; body: string; recordCount: number } {
     const version = this.repo.getDatasetVersion();
-    const licenseNote = "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
+    const licenseNote =
+      "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
 
-    if (dataset === "conflicts") {
-      const rows = this.repo.listConflicts({});
-      if (format === "csv") {
-        return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-conflicts-${version}.csv`,
-          body: toCsv(
-            ["conflict_id", "subject_id", "topic", "conflict_type", "status", "nature_of_difference", "reviewed_at", "reviewer_id"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
-        };
+    const configMap: Record<
+      typeof dataset,
+      {
+        filePrefix: string;
+        headers: string[];
+        rows: unknown[];
+        extraJson?: Record<string, unknown>;
       }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-conflicts-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
-
-    if (dataset === "coverage") {
-      const cov = this.repo.listEvidenceCoverage({});
-      if (format === "csv") {
+    > = {
+      systems: {
+        filePrefix: "systems",
+        headers: [
+          "system_id",
+          "slug",
+          "name",
+          "taxonomy_category",
+          "programme_status",
+          "verification_status",
+          "last_reviewed_at",
+        ],
+        rows: this.repo.listVerifiedSystems({}),
+      },
+      claims: {
+        filePrefix: "claims",
+        headers: [
+          "claim_id",
+          "subject_id",
+          "variant_id",
+          "service_id",
+          "category",
+          "predicate",
+          "object_value",
+          "event_date",
+          "date_precision",
+          "evidence_status",
+          "review_status",
+        ],
+        rows: this.repo.listAllApprovedClaims(),
+      },
+      sources: {
+        filePrefix: "sources",
+        headers: [
+          "source_id",
+          "tier",
+          "source_type",
+          "title",
+          "publisher",
+          "publication_date",
+          "accessed_date",
+          "canonical_url",
+        ],
+        rows: this.repo.listSources({}),
+      },
+      timeline: {
+        filePrefix: "timeline",
+        headers: [
+          "event_id",
+          "system_id",
+          "variant_id",
+          "service_id",
+          "event_type",
+          "event_date",
+          "date_precision",
+          "title",
+          "evidence_status",
+        ],
+        rows: this.repo.listTimeline({}),
+      },
+      media: {
+        filePrefix: "media",
+        headers: [
+          "media_id",
+          "system_id",
+          "variant_id",
+          "media_type",
+          "evidence_role",
+          "title",
+          "publisher",
+          "publication_date",
+          "event_date",
+          "canonical_url",
+          "rights_status",
+          "source_id",
+          "availability_status",
+        ],
+        rows: this.repo.listMedia({}),
+      },
+      lineage: {
+        filePrefix: "lineage",
+        headers: [
+          "relationship_id",
+          "from_entity_id",
+          "to_entity_id",
+          "from_label",
+          "to_label",
+          "relation_type",
+          "valid_from",
+          "valid_to",
+          "evidence_status",
+          "confidence_label",
+          "review_status",
+        ],
+        rows: this.repo.listLineage({ includeDisputed: false }),
+      },
+      industry: {
+        filePrefix: "industry",
+        headers: [
+          "relationship_id",
+          "from_organisation_id",
+          "to_organisation_id",
+          "relationship_type",
+          "from_role",
+          "to_role",
+          "system_id",
+          "agreement_type",
+          "start_date",
+          "end_date",
+          "status",
+          "review_status",
+        ],
+        rows: this.repo.listIndustryGraph({}).relationships,
+      },
+      conflicts: {
+        filePrefix: "conflicts",
+        headers: [
+          "conflict_id",
+          "subject_id",
+          "topic",
+          "conflict_type",
+          "status",
+          "nature_of_difference",
+          "reviewed_at",
+          "reviewer_id",
+        ],
+        rows: this.repo.listConflicts({}),
+      },
+      coverage: (() => {
+        const cov = this.repo.listEvidenceCoverage({});
         return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-evidence-coverage-${version}.csv`,
-          body: toCsv(
-            ["snapshot_id", "subject_id", "rubric_version", "completeness_band", "numeric_ratio", "applicable_denominator_weight", "explanation", "generated_at"],
-            cov.snapshots as unknown as Array<Record<string, unknown>>
-          ),
+          filePrefix: "evidence-coverage",
+          headers: [
+            "snapshot_id",
+            "subject_id",
+            "rubric_version",
+            "completeness_band",
+            "numeric_ratio",
+            "applicable_denominator_weight",
+            "explanation",
+            "generated_at",
+          ],
+          rows: cov.snapshots,
+          extraJson: { rubric: cov.rubric },
         };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-evidence-coverage-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, rubric: cov.rubric, records: cov.snapshots }, null, 2),
-      };
-    }
-
-    if (dataset === "lineage") {
-      const rows = this.repo.listLineage({ includeDisputed: false });
-      if (format === "csv") {
+      })(),
+      countries: (() => {
+        const c = this.repo.listCountries({});
         return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-lineage-${version}.csv`,
-          body: toCsv(
-            ["relationship_id", "from_entity_id", "to_entity_id", "from_label", "to_label", "relation_type", "valid_from", "valid_to", "evidence_status", "confidence_label", "review_status"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
+          filePrefix: "countries",
+          headers: [
+            "country_id",
+            "iso_alpha3",
+            "name",
+            "slug",
+            "region_band",
+            "atlas_role",
+            "in_coverage_universe",
+            "last_reviewed_at",
+          ],
+          rows: c.countries,
+          extraJson: { coverage_universe: c.coverageUniverse },
         };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-lineage-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
-
-    if (dataset === "industry") {
-      const rows = this.repo.listIndustryGraph({}).relationships;
-      if (format === "csv") {
+      })(),
+      research_gaps: (() => {
+        const g = this.repo.listResearchGaps({});
         return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-industry-${version}.csv`,
-          body: toCsv(
-            ["relationship_id", "from_organisation_id", "to_organisation_id", "relationship_type", "from_role", "to_role", "system_id", "agreement_type", "start_date", "end_date", "status", "review_status"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
+          filePrefix: "research-gaps",
+          headers: [
+            "gap_id",
+            "coverage_universe_id",
+            "subject_type",
+            "subject_id",
+            "country_id",
+            "category",
+            "decade_start",
+            "decade_end",
+            "gap_type",
+            "priority_tier",
+            "batch_status",
+            "last_reviewed_at",
+          ],
+          rows: g.gaps,
+          extraJson: { coverage_universe: g.coverageUniverse },
         };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-industry-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
+      })(),
+    };
 
-    if (dataset === "media") {
-      const rows = this.repo.listMedia({});
-      if (format === "csv") {
-        return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-media-${version}.csv`,
-          body: toCsv(
-            ["media_id", "system_id", "variant_id", "media_type", "evidence_role", "title", "publisher", "publication_date", "event_date", "canonical_url", "rights_status", "source_id", "availability_status"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
-        };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-media-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
+    const cfg = configMap[dataset];
+    const recordCount = cfg.rows.length;
 
-    if (dataset === "sources") {
-      const rows = this.repo.listSources({});
-      if (format === "csv") {
-        return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-sources-${version}.csv`,
-          body: toCsv(
-            ["source_id", "tier", "source_type", "title", "publisher", "publication_date", "accessed_date", "canonical_url"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
-        };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-sources-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
-
-    if (dataset === "timeline") {
-      const rows = this.repo.listTimeline({});
-      if (format === "csv") {
-        return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-timeline-${version}.csv`,
-          body: toCsv(
-            ["event_id", "system_id", "variant_id", "service_id", "event_type", "event_date", "date_precision", "title", "evidence_status"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
-        };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-timeline-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
-
-    if (dataset === "systems") {
-      const rows = this.repo.listVerifiedSystems({});
-      if (format === "csv") {
-        return {
-          contentType: "text/csv; charset=utf-8",
-          filename: `bharat-sam-systems-${version}.csv`,
-          body: toCsv(
-            ["system_id", "slug", "name", "taxonomy_category", "programme_status", "verification_status", "last_reviewed_at"],
-            rows as unknown as Array<Record<string, unknown>>
-          ),
-        };
-      }
-      return {
-        contentType: "application/json; charset=utf-8",
-        filename: `bharat-sam-systems-${version}.json`,
-        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
-      };
-    }
-
-    // Approved claims only (never leaks pending corrections or unverified drafts)
-    const claims = this.repo.listAllApprovedClaims();
     if (format === "csv") {
       return {
         contentType: "text/csv; charset=utf-8",
-        filename: `bharat-sam-claims-${version}.csv`,
-        body: toCsv(
-          ["claim_id", "subject_id", "variant_id", "service_id", "category", "predicate", "object_value", "event_date", "date_precision", "evidence_status", "review_status"],
-          claims as unknown as Array<Record<string, unknown>>
-        ),
+        filename: `bharat-sam-${cfg.filePrefix}-${version}.csv`,
+        body: toCsv(cfg.headers, cfg.rows as Array<Record<string, unknown>>),
+        recordCount,
       };
     }
+
+    if (format === "jsonl") {
+      return {
+        contentType: "application/x-ndjson; charset=utf-8",
+        filename: `bharat-sam-${cfg.filePrefix}-${version}.jsonl`,
+        body: toJsonl(cfg.rows),
+        recordCount,
+      };
+    }
+
     return {
       contentType: "application/json; charset=utf-8",
-      filename: `bharat-sam-claims-${version}.json`,
-      body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: claims }, null, 2),
+      filename: `bharat-sam-${cfg.filePrefix}-${version}.json`,
+      body: JSON.stringify(
+        {
+          dataset,
+          datasetVersion: version,
+          license: licenseNote,
+          recordCount,
+          ...(cfg.extraJson ?? {}),
+          records: cfg.rows,
+        },
+        null,
+        2
+      ),
+      recordCount,
     };
   }
 }

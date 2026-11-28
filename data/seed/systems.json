@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.2.0",
-  "dataset_version": "2026.11.28-r3-slice2",
+  "schema_version": "1.3.0",
+  "dataset_version": "2026.11.28-r3-slice4",
   "families": [
     {
       "family_id": "fam_akash",
@@ -57,6 +57,55 @@
       "origin_type": "imported_upgraded",
       "country_of_origin": "USSR / India (BDL Refurbishment)",
       "summary": "Soviet self-propelled 6x6 amphibious short-range mobile SAM (Osa-AK / Osa-AK-M) operated by IAF and Indian Army and domestically refurbished by BDL Hyderabad."
+    },
+    {
+      "family_id": "fam_qrsam",
+      "name": "Quick Reaction Surface-to-Air Missile (QRSAM) Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "Indigenous DRDO high-mobility search-on-move / track-on-move mobile air defence family developed for the Indian Army and integrated into IADWS."
+    },
+    {
+      "family_id": "fam_vshorads",
+      "name": "DRDO Very Short-Range Air Defence System (VSHORADS) Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "Indigenous DRDO 4th-generation man-portable very short-range air defence system trialled at ITR Chandipur and integrated in IADWS."
+    },
+    {
+      "family_id": "fam_spyder",
+      "name": "SPYDER / SAKSHAM LLQRM Family",
+      "origin_type": "imported",
+      "country_of_origin": "Israel",
+      "summary": "Rafael Advanced Defense Systems low-level quick reaction mobile SAM acquired for the IAF (relid=45524) with SAKSHAM IACCS upgrade AoN (Aug 2025)."
+    },
+    {
+      "family_id": "fam_samar",
+      "name": "SAMAR Air-to-Air Adapted SAM Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "IAF 7 Base Repair Depot indigenised Surface to Air Missile with Assured Retaliation (SAMAR) fielded at AFS Tughlakabad and Pokhran Vayushakti-24."
+    },
+    {
+      "family_id": "fam_barak_8",
+      "name": "Barak-8 (LR-SAM & MR-SAM) Co-Developed Family",
+      "origin_type": "co_developed",
+      "country_of_origin": "India / Israel",
+      "summary": "Ship-launched LR-SAM and land-launched 70 km MR-SAM family jointly developed by DRDO (India) and Israel Aerospace Industries (IAI)."
+    },
+    {
+      "family_id": "fam_s400",
+      "name": "S-400 Triumf Long-Range Air Defence Family",
+      "origin_type": "imported",
+      "country_of_origin": "Russia",
+      "summary": "Russian long-range surface-to-air defence missile system contracted in October 2018 (PRID=1777612) with 2025 CAMC sustainment AoN for IAF."
+    },
+    {
+      "family_id": "fam_kusha",
+      "name": "Project Kusha Long-Range SAM (LRSAM) Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "Indigenous long-range surface-to-air missile, radar, and command-and-control system maiden flight-tested by DRDO in July 2026 (PRID=2288526)."
     }
   ],
   "systems": [
@@ -572,6 +621,431 @@
             "label": "4. Folding Stabilisers & RF Uplink Antennas",
             "summary": "Command-guided via twin missile capture and uplink dishes on the Land Roll turret; fired alongside Akash and Spyder at Suryalanka (Dec 2018).",
             "source_ref": "src_ausair_9k33_osa · src_pib_1555285"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_qrsam",
+      "slug": "qrsam",
+      "family_id": "fam_qrsam",
+      "name": "QRSAM (Quick Reaction Surface-to-Air Missile)",
+      "aliases": [
+        "Quick Reaction SAM",
+        "DRDO QRSAM"
+      ],
+      "taxonomy_category": "sr_mobile_qrsam",
+      "secondary_taxonomy": null,
+      "programme_status": "under_development_trial",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_army"
+      ],
+      "summary": "Indigenous high-mobility quick-reaction air defence missile system developed by DRDO with search-on-move / track-on-move four-walled 360-degree phased array radars, automated C2, two-way datalink, and indigenous active RF terminal seeker.",
+      "known_highlights": [
+        "Full-configuration developmental flight trials completed at ITR Chandipur on 23 Dec 2019 (PIB PRID=1597212).",
+        "Employs four-walled 360-degree Active Array Battery Surveillance & Multifunction Radars on mobile vehicles.",
+        "Single-stage solid propellant, mid-course INS + two-way datalink, and indigenous active RF seeker.",
+        "Integrated within multi-layered Integrated Air Defence Weapon System (IADWS) trials on 24 Aug 2025 (PRID=2160257)."
+      ],
+      "evidence_gaps": [
+        "Exact interceptor length, launch weight, warhead mass, and numeric max engagement range remain omitted from Tier 1 GoI PIB disclosures (Not publicly verified).",
+        "Formal induction unit quantities and delivery schedules remain undisclosed."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 04 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Canisterised Mobile Launcher (Exact Numeric Length Undisclosed)",
+        "guidance_label": "Mid-Course INS + Two-Way Datalink + Indigenous Active RF Seeker",
+        "propulsion_label": "Single-Stage Solid Propellant Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Indigenous Active RF Terminal Seeker",
+            "summary": "Mid-course inertial guidance supported by two-way datalink transitioning to indigenous DRDO active RF seeker.",
+            "source_ref": "src_pib_1597212"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Mobile Canisterised Interceptor Envelope",
+            "summary": "Compact battery footprint carrying automated C2 and high-agility airframe (numeric length/weight omitted per PRID=1597212).",
+            "source_ref": "src_pib_1597212"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Single-Stage Solid Rocket Motor",
+            "summary": "Powered by a single-stage solid propellant motor launched from mobile canisterised deployment vehicles.",
+            "source_ref": "src_pib_1597212"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail Control & Four-Walled 360° Radar Link",
+            "summary": "Paired with four-walled 360-degree Active Array Surveillance and Multifunction Radars supporting search/track-on-move.",
+            "source_ref": "src_pib_1597212 · src_pib_2160257"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_vshorads",
+      "slug": "vshorads",
+      "family_id": "fam_vshorads",
+      "name": "VSHORADS (Very Short-Range Air Defence System)",
+      "aliases": [
+        "DRDO VSHORADS",
+        "4th-Generation MANPADS"
+      ],
+      "taxonomy_category": "manpads",
+      "secondary_taxonomy": null,
+      "programme_status": "under_development_trial",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_army",
+        "svc_iaf",
+        "svc_navy"
+      ],
+      "summary": "Indigenous fourth-generation man-portable very short-range air defence missile system developed by DRDO; validated across IADWS (Aug 2025) and three field-personnel user-validation trials at ITR Chandipur (Feb 2026).",
+      "known_highlights": [
+        "Three successive user-validation flight-trials completed at ITR Chandipur on 27 Feb 2026 in final field-personnel deployment configuration (PRID=2233776).",
+        "Integrated as the very-short-range layer inside DRDO's multi-layered IADWS tests on 24 Aug 2025 (PRID=2160257).",
+        "Engaged high-speed aerial targets at varying speeds, ranges, and altitudes."
+      ],
+      "evidence_gaps": [
+        "Exact seeker band specifications, max range km, missile mass, and serial induction quantities remain Not publicly verified in Tier 1 PIB releases."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 04 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "naval_short",
+        "dimension_callout": "Portable Launch Tube & Interceptor (Numeric Lengths Undisclosed)",
+        "guidance_label": "Indigenous VSHORADS Terminal Homing (Details Undisclosed)",
+        "propulsion_label": "Compact Solid Propulsion (Details Undisclosed)",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Forward Seeker & Optical Assembly",
+            "summary": "Compact seeker assembly neutralising low-altitude high-speed targets in portable field configuration.",
+            "source_ref": "src_pib_2233776"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Compact MANPADS Tube Interface",
+            "summary": "Man-portable launcher/interceptor configuration operated directly by field personnel during Feb 2026 trials.",
+            "source_ref": "src_pib_2233776"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Compact Booster / Sustainer Section",
+            "summary": "Provides rapid launch acceleration for close-in targets; exact thrust/propellant grain omitted in PIB texts.",
+            "source_ref": "src_pib_2233776 · src_pib_2160257"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Control & Stabiliser Section",
+            "summary": "Aerodynamic surfaces guiding final engagement alongside multi-layered IADWS C2 cueing.",
+            "source_ref": "src_pib_2160257"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_spyder",
+      "slug": "spyder",
+      "family_id": "fam_spyder",
+      "name": "SPYDER / SAKSHAM LLQRM",
+      "aliases": [
+        "SPYDER LLQRM",
+        "SAKSHAM"
+      ],
+      "taxonomy_category": "sr_mobile_qrsam",
+      "secondary_taxonomy": null,
+      "programme_status": "imported_inducted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf"
+      ],
+      "summary": "Low-Level Quick Reaction Missile (LLQRM) system supplied by Rafael (Israel) for the Indian Air Force following Trishul foreclosure (contract confirmed 11 Dec 2008 in Rajya Sabha relid=45524); upgraded under August 2025 DAC Acceptance of Necessity for IACCS integration.",
+      "known_highlights": [
+        "IAF LLQRM acquisition contract signed with M/s Rafael, Israel confirmed in Rajya Sabha reply relid=45524 (11 Dec 2008).",
+        "Executed integrated day/night live firings alongside Akash, OSA-AK-M, and Igla at AFS Suryalanka on 05-08 Dec 2018 (PRID=1555285).",
+        "DAC granted Acceptance of Necessity (AoN) on 05 Aug 2025 to upgrade SAKSHAM / SPYDER Weapon System for IACCS connectivity (PRID=2152742)."
+      ],
+      "evidence_gaps": [
+        "Unit counts, Indian-specific Python-5 vs Derby round inventory split, and IACCS upgrade contract execution dates remain outside retrieved Tier 1 disclosures."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 04 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Israeli LLQRM Mobile Suite (Indian Numeric Split Undisclosed)",
+        "guidance_label": "Quick-Reaction Electro-Optical / RF Interceptor Suite (IACCS Upgrade AoN)",
+        "propulsion_label": "Solid Rocket Propellant Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Interceptor Seeker Section",
+            "summary": "Rapid-reaction target engagement; IAF operates SAKSHAM/SPYDER with Aug 2025 IACCS upgrade AoN.",
+            "source_ref": "src_pib_2152742"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe & Forward Aerodynamic Surfaces",
+            "summary": "Mobile slant/quick-reaction firing unit deployed in IAF integrated networked firing exercises (Suryalanka 2018).",
+            "source_ref": "src_pib_1555285"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Mobile Canister Launcher Frame",
+            "summary": "Contracted from M/s Rafael, Israel prior to Dec 2008 (relid=45524) for IAF quick-reaction point defence.",
+            "source_ref": "src_pib_45524"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail Control & Datalink Integration",
+            "summary": "Integrated command/radar datalink scheduled for SAKSHAM / IACCS modernisations.",
+            "source_ref": "src_pib_2152742"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_samar",
+      "slug": "samar",
+      "family_id": "fam_samar",
+      "name": "SAMAR (Surface to Air Missile with Assured Retaliation)",
+      "aliases": [
+        "SAMAR-1",
+        "Surface to Air Missile for Assured Retaliation"
+      ],
+      "taxonomy_category": "air_to_air_adapted",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "indigenous_inducted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf"
+      ],
+      "summary": "Indigenous surface-to-air missile system engineered in-house by Indian Air Force 7 Base Repair Depot (BRD), AFS Tughlakabad; verified during CAS May 2023 inspection and fired at Pokhran Exercise Vayushakti-24.",
+      "known_highlights": [
+        "Official PIB PRID=1925529 (19 May 2023) records CAS inspection at 7 BRD AFS Tughlakabad alongside Missile Supply Vehicle (MSV).",
+        "Demonstrated live target engagement alongside Akash during Exercise Vayushakti-24 at Pokhran (02 Feb 2024, PRID=2001820).",
+        "Preposition divergence ('with' in Tier-1 PIB vs 'for' in press) preserved cleanly in CNF-SAMAR-01."
+      ],
+      "evidence_gaps": [
+        "Exact range/altitude engagement bounds and modified airframe dimensions remain undisclosed in inspected GoI PIB releases (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 04 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "naval_short",
+        "dimension_callout": "IAF 7 BRD Adapted Interceptor (Numeric Envelope Undisclosed)",
+        "guidance_label": "Surface-Adapted Terminal Homing (IAF 7 BRD Indigenisation)",
+        "propulsion_label": "Solid Rocket Propulsion (Twin-Rail Ground Launcher)",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Forward Seeker & Tracking Mount",
+            "summary": "Surface-to-air tracking and terminal acquisition inspected at AFS Tughlakabad (May 2023).",
+            "source_ref": "src_pib_1925529"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Air-to-Air Adapted Airframe & Wings",
+            "summary": "Adapted in-house by IAF Maintenance Command's 7 Base Repair Depot (exact internal modifications omitted).",
+            "source_ref": "src_pib_1925529"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Ground Launcher & Missile Supply Vehicle",
+            "summary": "Operates alongside custom indigenous Missile Supply Vehicle (MSV); fired live during Vayushakti-24.",
+            "source_ref": "src_pib_1925529 · src_pib_2001820"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Stabilisers & Rail Detents",
+            "summary": "Ground-rail interface supporting rapid firing during air-defence firepower demonstrations.",
+            "source_ref": "src_pib_2001820"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_barak_8",
+      "slug": "barak-8",
+      "family_id": "fam_barak_8",
+      "name": "Barak-8 (LR-SAM & MR-SAM)",
+      "aliases": [
+        "LR-SAM",
+        "MR-SAM"
+      ],
+      "taxonomy_category": "naval_area_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "co_developed",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_navy",
+        "svc_iaf",
+        "svc_army"
+      ],
+      "summary": "Jointly developed by DRDO (India) and Israel Aerospace Industries (IAI); explicitly partitioned in Lok Sabha PRID=1481713 (03 Feb 2017) into ship-launched LR-SAM naval air defence and land-launched MR-SAM (70 km intercept range, >100 km detection).",
+      "known_highlights": [
+        "Rajya Sabha relid=35689 (27 Feb 2008) confirms joint LR-SAM co-development between DRDO and M/s IAI, Israel.",
+        "Lok Sabha PRID=1481713 (03 Feb 2017) establishes MR-SAM (>100 km target detection, up to 70 km destruction range) vs naval ship-launched LR-SAM.",
+        "Distinguished strictly from earlier Barak-1 naval point-defence system (CNF-BARAK8-01)."
+      ],
+      "evidence_gaps": [
+        "Exact shipborne LR-SAM upper km bound, missile length/weight, and Indian Armed Forces batch production totals remain outside inspected Tier 1 PIB releases (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 05 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Land MR-SAM Intercept Range: Up to 70 km (Lok Sabha PRID=1481713)",
+        "guidance_label": "Co-Developed DRDO / IAI Active Seeker & Multi-Function Radar",
+        "propulsion_label": "Vertical-Launch Dual-Mode / Surface-to-Air Solid Propulsion",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Active RF Seeker Dome",
+            "summary": "Supports both naval sea-skimming interceptions (LR-SAM) and land area targets (MR-SAM up to 70 km).",
+            "source_ref": "src_pib_1481713"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe & Co-Developed Electronics",
+            "summary": "Joint DRDO-IAI programme integrating >100 km early detection radar with canisterised rounds.",
+            "source_ref": "src_pib_1481713 · src_pib_35689"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Vertical Launch Canister Assembly",
+            "summary": "Vertical cold/hot canister housings adapted distinctly across naval ships (LR-SAM) and land units (MR-SAM).",
+            "source_ref": "src_pib_1481713"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Control & Stabiliser Assembly",
+            "summary": "Enables agile terminal manoeuvring against subsonic, supersonic, and sea-skimming threats.",
+            "source_ref": "src_pib_1481713 · CNF-BARAK8-01"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_s400",
+      "slug": "s400-triumf",
+      "family_id": "fam_s400",
+      "name": "S-400 Triumf",
+      "aliases": [
+        "Sudarshan Chakra",
+        "S-400 Long Range Air Defence System"
+      ],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "imported_inducted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf"
+      ],
+      "summary": "Russian long-range surface-to-air missile system contracted by India on 05 October 2018 (Lok Sabha PRID=1777612) for continuous wide-area IAF air-defence coverage, supported by August 2025 DAC Acceptance of Necessity for Comprehensive Annual Maintenance Contract (CAMC).",
+      "known_highlights": [
+        "Contract signed with Russia on 05 Oct 2018; deliveries confirmed progressing per contractual timeline in Dec 2021 Lok Sabha reply (PRID=1777612).",
+        "DAC accorded Acceptance of Necessity (AoN) on 05 Aug 2025 for IAF S-400 Comprehensive Annual Maintenance Contract (CAMC, PRID=2152742)."
+      ],
+      "evidence_gaps": [
+        "Specific interceptor missile variant mix, Tier-1 verified km/altitude envelopes, squadron locations, and unit totals are omitted by policy and Tier-1 disclosure bounds."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 05 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Vertical Cold-Launch Long-Range Canister (Indian Interceptor Metrics Undisclosed)",
+        "guidance_label": "Long-Range Phased-Array Fire Control & Command Link",
+        "propulsion_label": "Vertical-Launch Multi-Tier Solid Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Interceptor Nosecone & Seeker",
+            "summary": "Long-range wide-area interception architecture contracted 05 Oct 2018 with Russia.",
+            "source_ref": "src_pib_1777612"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Vertical Cold-Launch Canister Frame",
+            "summary": "Heavy mobile launcher tubes supporting continuous wide-area defence (operational sites excluded).",
+            "source_ref": "src_pib_1777612"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Sustainer Motor Housing",
+            "summary": "Long-range airframe sustained under Aug 2025 DAC CAMC maintenance framework.",
+            "source_ref": "src_pib_2152742"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Vector / Control Assembly",
+            "summary": "Illustrative tail section only; exact interceptor aerodynamics and ECCM parameters omitted.",
+            "source_ref": "src_pib_1777612"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_kusha",
+      "slug": "project-kusha",
+      "family_id": "fam_kusha",
+      "name": "Project Kusha (Indigenous LRSAM)",
+      "aliases": [
+        "Kusha",
+        "Project Kusha LRSAM"
+      ],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "under_development_trial",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf"
+      ],
+      "summary": "Indigenous Long-Range Surface-to-Air Missile (LRSAM) system comprising domestically developed missiles, radars, and command-and-control centres built by DRDO and Indian industry; completed maiden flight-test on 23 July 2026 from APJ Abdul Kalam Island.",
+      "known_highlights": [
+        "Successful maiden flight-test conducted 23 Jul 2026 from APJ Abdul Kalam Island off Odisha coast (PIB PRID=2288526).",
+        "Intercepted an electronically simulated high-speed, high-altitude aerial threat.",
+        "Missiles, radars, and C2 centres developed indigenously by DRDO laboratories with Indian industry."
+      ],
+      "evidence_gaps": [
+        "All numeric interception range tiers, altitude ceilings, missile dimensions, and production timelines remain undisclosed in PIB PRID=2288526 (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 05 / Slice 4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Maiden Flight-Test July 2026 (All Numeric Specs Undisclosed)",
+        "guidance_label": "Indigenous DRDO Radar Suite & Long-Range C2 Network",
+        "propulsion_label": "Indigenous Long-Range Multi-Stage Solid Propulsion",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Terminal Interceptor Nosecone",
+            "summary": "Designed to counter fighters, missiles, UAVs, and large aerial threats at long range and high altitude.",
+            "source_ref": "src_pib_2288526"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe & Indigenous Data Architecture",
+            "summary": "Integrated with indigenous DRDO-developed radar and C2 centres tested 23 Jul 2026.",
+            "source_ref": "src_pib_2288526"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Long-Range Booster Section",
+            "summary": "Two-stage illustrative profile representing long-range launch configuration from APJ Abdul Kalam Island.",
+            "source_ref": "src_pib_2288526"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Stabilisers & Steering Fins",
+            "summary": "High-altitude control surfaces; exact geometric dimensions omitted pending official spec release.",
+            "source_ref": "src_pib_2288526"
           }
         ]
       }
@@ -1341,6 +1815,198 @@
           "status_note": "Not publicly verified uniformly across conflicting Osa-AKM tables"
         }
       }
+    },
+    {
+      "variant_id": "var_qrsam",
+      "system_id": "sys_qrsam",
+      "name": "QRSAM (Quick Reaction Surface-to-Air Missile)",
+      "guidance_type": "Mid-Course INS + Two-Way Datalink + Indigenous Active RF Seeker",
+      "launcher_type": "High-Mobility Canisterised Wheeled Vehicle with Automated C2 & 4-Wall MFR/SR",
+      "status": "under_development_trial",
+      "services": [
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1597212" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1597212" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_vshorads",
+      "system_id": "sys_vshorads",
+      "name": "VSHORADS (DRDO 4th-Gen MANPADS)",
+      "guidance_type": "Indigenous Very-Short-Range Terminal Homing",
+      "launcher_type": "Man-Portable Field-Personnel Launch Tube",
+      "status": "under_development_trial",
+      "services": [
+        "svc_army",
+        "svc_iaf",
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2233776" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2233776" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_spyder_iaf",
+      "system_id": "sys_spyder",
+      "name": "SPYDER LLQRM (IAF Inducted Suite)",
+      "guidance_type": "Quick-Reaction Mobile Engagement Suite (Israeli Rafael Supply)",
+      "launcher_type": "Wheeled Mobile Firing Unit",
+      "status": "imported_inducted",
+      "services": [
+        "svc_iaf"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Variant split not publicly verified in GoI PIB disclosures" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Variant split not publicly verified in GoI PIB disclosures" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_spyder_upgrade_aon",
+      "system_id": "sys_spyder",
+      "name": "SAKSHAM / SPYDER IACCS Upgrade (Aug 2025 AoN)",
+      "guidance_type": "Upgraded Weapon Suite Integrated with IAF IACCS",
+      "launcher_type": "Modernised Mobile Launcher Unit (AoN Stage)",
+      "status": "approved_aon",
+      "services": [
+        "svc_iaf"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_samar_1",
+      "system_id": "sys_samar",
+      "name": "SAMAR (IAF 7 BRD Indigenised Suite)",
+      "guidance_type": "Surface-to-Air Adapted Terminal Homing (IAF 7 BRD)",
+      "launcher_type": "Twin-Rail Ground Launcher + Missile Supply Vehicle (MSV)",
+      "status": "indigenous_inducted",
+      "services": [
+        "svc_iaf"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_barak8_lrsam",
+      "system_id": "sys_barak_8",
+      "name": "LR-SAM (Shipborne Barak-8 Naval Variant)",
+      "guidance_type": "Co-Developed DRDO / IAI Shipborne Active Seeker",
+      "launcher_type": "Shipborne Naval Vertical Launch System (VLS)",
+      "status": "co_developed",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in Lok Sabha PRID 1481713" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not borrowed from land MR-SAM 70 km bound (variant-isolated)" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_barak8_mrsam",
+      "system_id": "sys_barak_8",
+      "name": "MR-SAM (Land-Launched Barak-8 Variant)",
+      "guidance_type": "Co-Developed DRDO / IAI Active Seeker with >100 km Early Detection",
+      "launcher_type": "Mobile Vertical Canisterised Land Launcher",
+      "status": "co_developed",
+      "services": [
+        "svc_iaf",
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in Lok Sabha PRID 1481713" },
+        "range_km_max": { "value": 70, "unit": "km", "claim_id": "clm_barak8_002", "status_note": "Up to 70 km verified directly in Lok Sabha reply PRID=1481713" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_s400_iaf",
+      "system_id": "sys_s400",
+      "name": "S-400 Triumf (IAF Contracted Fleet)",
+      "guidance_type": "Long-Range Multi-Function Phased-Array Radar & Command Link",
+      "launcher_type": "Mobile Vertical Cold-Launch Transporter Erector Launcher",
+      "status": "imported_inducted",
+      "services": [
+        "svc_iaf"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_kusha_lrsam",
+      "system_id": "sys_kusha",
+      "name": "Project Kusha LRSAM (Maiden Trial Configuration)",
+      "guidance_type": "Indigenous DRDO Radars & Command-and-Control Centres",
+      "launcher_type": "APJ Abdul Kalam Island Flight-Test Launcher Rig",
+      "status": "under_development_trial",
+      "services": [
+        "svc_iaf"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2288526" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2288526" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
     }
   ],
   "services": [
@@ -1531,6 +2197,79 @@
       "claim_ids": [
         "clm_osa_003",
         "clm_osa_004"
+      ]
+    },
+    {
+      "subsystem_id": "sub_qrsam_radars",
+      "system_id": "sys_qrsam",
+      "kind": "Sensor / Search & Track-on-Move Radars",
+      "name": "4-Walled 360-Degree Active Array Battery Surveillance & Multifunction Radars",
+      "notes": "Mounted on mobile vehicles alongside an automated Command & Control System enabling search-on-move and track-on-move engagement (PRID=1597212).",
+      "claim_ids": [
+        "clm_qrsam_001"
+      ]
+    },
+    {
+      "subsystem_id": "sub_vshorads_launcher",
+      "system_id": "sys_vshorads",
+      "kind": "Portable Launcher Assembly",
+      "name": "Field-Personnel Portable Launch Tube & Trigger Unit",
+      "notes": "Indigenously developed compact MANPADS launch unit operated directly by field personnel during Feb 2026 validation trials (PRID=2233776).",
+      "claim_ids": [
+        "clm_vshorads_001"
+      ]
+    },
+    {
+      "subsystem_id": "sub_spyder_iaccs",
+      "system_id": "sys_spyder",
+      "kind": "Sensor & Network Control (Upgrade AoN)",
+      "name": "SAKSHAM / SPYDER IAF Mobile Radar & IACCS Interface",
+      "notes": "Verified at Suryalanka Dec 2018 integrated networked firing (PRID=1555285); granted DAC AoN on 05 Aug 2025 for IACCS upgradation.",
+      "claim_ids": [
+        "clm_spyder_002",
+        "clm_spyder_003"
+      ]
+    },
+    {
+      "subsystem_id": "sub_samar_msv",
+      "system_id": "sys_samar",
+      "kind": "Support & Supply Vehicle",
+      "name": "Missile Supply Vehicle (MSV) & 7 BRD Launcher",
+      "notes": "Inspected alongside SAMAR at IAF 7 Base Repair Depot, AFS Tughlakabad on 19 May 2023 (PRID=1925529).",
+      "claim_ids": [
+        "clm_samar_001"
+      ]
+    },
+    {
+      "subsystem_id": "sub_barak8_mfstar_launcher",
+      "system_id": "sys_barak_8",
+      "kind": "Sensor & Vertical Launch Architecture",
+      "name": "Shipborne / Land Multi-Function Surveillance & Vertical Launch Suite",
+      "notes": "Detects incoming hostile aircraft beyond 100 km in MR-SAM configuration and cues vertical launches across shipborne LR-SAM and land MR-SAM units (PRID=1481713).",
+      "claim_ids": [
+        "clm_barak8_002",
+        "clm_barak8_003"
+      ]
+    },
+    {
+      "subsystem_id": "sub_s400_launcher",
+      "system_id": "sys_s400",
+      "kind": "Launcher & Sustainment Framework",
+      "name": "Long-Range Mobile Vertical Cold-Launch System & CAMC Suite",
+      "notes": "Contracted in Oct 2018 for continuous wide-area coverage and covered by the August 2025 DAC AoN for Comprehensive Annual Maintenance Contract (CAMC).",
+      "claim_ids": [
+        "clm_s400_001",
+        "clm_s400_002"
+      ]
+    },
+    {
+      "subsystem_id": "sub_kusha_c2_radars",
+      "system_id": "sys_kusha",
+      "kind": "Indigenous Radars & Command-and-Control",
+      "name": "DRDO Project Kusha Radars & Command-and-Control Centres",
+      "notes": "Domestically engineered sensor and C2 network validated during 23 July 2026 maiden flight-test from APJ Abdul Kalam Island (PRID=2288526).",
+      "claim_ids": [
+        "clm_kusha_002"
       ]
     }
   ]
