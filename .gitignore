@@ -17,6 +17,7 @@ build/
 coverage/
 playwright-report/
 test-results/
+*.tsbuildinfo
 
 # Environment & secrets
 .env
@@ -29,6 +30,7 @@ test-results/
 *.db
 *.sqlite
 *.sqlite3
+**/.data/
 data/quarantine/
 uploads/quarantine/
 
