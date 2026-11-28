@@ -1,0 +1,39 @@
+{
+  "terms": [
+    {
+      "term_id": "gls_sam",
+      "term": "Surface-to-Air Missile (SAM)",
+      "definition": "A guided missile launched from a ground vehicle, fixed site, or naval vessel to intercept aerial threats such as aircraft, helicopters, UAVs, or missiles."
+    },
+    {
+      "term_id": "gls_igmdp",
+      "term": "Integrated Guided Missile Development Programme (IGMDP)",
+      "definition": "Indian Ministry of Defence / DRDO programme initiated in 1983 to build indigenous missile technologies across five core families, including Akash and Trishul."
+    },
+    {
+      "term_id": "gls_command_guidance",
+      "term": "Command Guidance",
+      "definition": "Guidance architecture in which ground-based tracking radars measure target and missile trajectories and transmit steering commands to the missile in flight."
+    },
+    {
+      "term_id": "gls_active_rf_seeker",
+      "term": "Active RF Seeker",
+      "definition": "An onboard radar transceiver mounted inside the missile nosecone that transmits radio-frequency energy and autonomously tracks a target during terminal homing."
+    },
+    {
+      "term_id": "gls_eccm",
+      "term": "Electronic Counter-Counter Measures (ECCM)",
+      "definition": "Technical features designed into radars, datalinks, and guidance units to resist active and passive electronic jamming."
+    },
+    {
+      "term_id": "gls_fopm",
+      "term": "First of Production Model (FOPM)",
+      "definition": "Initial series-production weapon-system unit undergoing formal firing validation before full batch delivery."
+    },
+    {
+      "term_id": "gls_uet",
+      "term": "User Evaluation Trials (UET)",
+      "definition": "Acceptance flight and operational trials conducted with armed-service representatives prior to formal procurement or induction."
+    }
+  ]
+}
