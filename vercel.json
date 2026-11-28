@@ -1,7 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "installCommand": "(command -v pnpm >/dev/null 2>&1 || npm install -g pnpm@9.15.9) && pnpm -C apps/web install --frozen-lockfile",
-  "buildCommand": "pnpm -C apps/web build",
-  "outputDirectory": "apps/web/.next"
-}
