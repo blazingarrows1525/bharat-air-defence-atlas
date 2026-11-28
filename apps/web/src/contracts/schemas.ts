@@ -1,0 +1,69 @@
+import { z } from "zod";
+import { sanitizeExternalUrl } from "../domain/invariants";
+
+export const SystemsQuerySchema = z.object({
+  q: z.string().trim().max(120).optional().default(""),
+  service: z.enum(["", "svc_iaf", "svc_army", "svc_navy"]).optional().default(""),
+  status: z.string().trim().max(64).optional().default(""),
+  category: z.string().trim().max(64).optional().default(""),
+  page: z.coerce.number().int().min(1).max(100).optional().default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).optional().default(20),
+});
+
+export const TimelineQuerySchema = z.object({
+  systemId: z.string().trim().max(64).optional().default(""),
+  serviceId: z.string().trim().max(32).optional().default(""),
+  eventType: z.string().trim().max(48).optional().default(""),
+});
+
+export const SourcesQuerySchema = z.object({
+  tier: z
+    .union([z.literal(""), z.coerce.number().int().min(1).max(6)])
+    .optional()
+    .default(""),
+  q: z.string().trim().max(120).optional().default(""),
+});
+
+export const AssistantQuerySchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(3, "Question must be at least 3 characters.")
+    .max(500, "Question must be 500 characters or fewer."),
+  systemId: z.string().trim().max(64).optional(),
+});
+
+export const CorrectionCreateSchema = z.object({
+  targetType: z.enum(["system", "claim", "source", "timeline_event"]),
+  targetId: z.string().trim().min(2).max(64),
+  description: z
+    .string()
+    .trim()
+    .min(10, "Please describe the factual issue or suggested source in at least 10 characters.")
+    .max(2000),
+  suggestedSourceUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .or(z.literal(""))
+    .refine((val) => !val || sanitizeExternalUrl(val) !== null, {
+      message: "Suggested source URL must begin with http:// or https://",
+    }),
+  contactNote: z.string().trim().max(120).optional().or(z.literal("")),
+});
+
+export const ExportDatasetSchema = z.enum(["systems", "claims", "sources", "timeline"]);
+export const ExportFormatSchema = z.enum(["json", "csv"]);
+
+export interface ApiErrorBody {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}
+
+export function apiError(code: string, message: string, details?: unknown): ApiErrorBody {
+  return { error: { code, message, ...(details !== undefined ? { details } : {}) } };
+}
