@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: Bharat Air Defence Atlas API
+  version: 1.0.0
+  description: >
+    Read-only public research API, grounded research-assistant query endpoint,
+    and public correction submission queue for the Bharat Air Defence Atlas.
+    Editorial/admin endpoints are strictly separated behind RBAC authentication.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Next.js API server
+paths:
+  /systems:
+    get:
+      summary: Search and filter verified SAM systems
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: service
+          in: query
+          schema: { type: string, enum: [svc_iaf, svc_army, svc_navy] }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Paginated verified system list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemListResponse"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /systems/{slug}:
+    get:
+      summary: Retrieve full verified system dossier, variants, claims, timeline, and industry links
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Complete system dossier payload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SystemDetailResponse" }
+        "404":
+          description: System not found or not yet verified/published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /timeline:
+    get:
+      summary: Query chronological SAM programme events with precision and evidence tags
+      parameters:
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: serviceId
+          in: query
+          schema: { type: string }
+        - name: eventType
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Chronological timeline events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimelineResponse" }
+
+  /sources:
+    get:
+      summary: List verified sources with citation counts and bibliographic details
+      parameters:
+        - name: tier
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 6 }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Source register list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SourceListResponse" }
+
+  /sources/{sourceId}:
+    get:
+      summary: Resolve a single source and every claim that cites it
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Source record with linked claims and excerpts
+        "404":
+          description: Source not found
+
+  /assistant/query:
+    post:
+      summary: Query the fail-closed grounded research assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                systemId:
+                  type: string
+      responses:
+        "200":
+          description: Cited answer, explicit abstention, or policy refusal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantResponse" }
+        "422":
+          description: Validation error
+        "429":
+          description: Rate limit exceeded
+
+  /corrections:
+    post:
+      summary: Submit a public factual correction or source suggestion (queued for editorial review, never published directly)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetType, targetId, description]
+              properties:
+                targetType:
+                  type: string
+                  enum: [system, claim, source, timeline_event]
+                targetId:
+                  type: string
+                  minLength: 2
+                  maxLength: 64
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+                suggestedSourceUrl:
+                  type: string
+                  format: uri
+                contactNote:
+                  type: string
+                  maxLength: 120
+      responses:
+        "201":
+          description: Correction queued with tracking ID
+        "422":
+          description: Validation error
+
+  /exports/{dataset}:
+    get:
+      summary: Download versioned open data exports (json or csv)
+      parameters:
+        - name: dataset
+          in: path
+          required: true
+          schema: { type: string, enum: [systems, claims, sources, timeline] }
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, csv], default: json }
+      responses:
+        "200":
+          description: Approved public dataset export with schema version and attribution header
+
+components:
+  schemas:
+    APIError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+    SystemListResponse:
+      type: object
+      required: [data, pagination, datasetVersion]
+      properties:
+        data:
+          type: array
+          items: { type: object }
+        pagination:
+          type: object
+          required: [page, pageSize, totalItems, totalPages]
+          properties:
+            page: { type: integer }
+            pageSize: { type: integer }
+            totalItems: { type: integer }
+            totalPages: { type: integer }
+        datasetVersion: { type: string }
+    SystemDetailResponse:
+      type: object
+      required: [system, variants, claims, events, sources, organisations, subsystems]
+      properties:
+        system: { type: object }
+        variants: { type: array, items: { type: object } }
+        claims: { type: array, items: { type: object } }
+        events: { type: array, items: { type: object } }
+        sources: { type: array, items: { type: object } }
+        organisations: { type: array, items: { type: object } }
+        subsystems: { type: array, items: { type: object } }
+    TimelineResponse:
+      type: object
+      required: [events, datasetVersion]
+      properties:
+        events: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    SourceListResponse:
+      type: object
+      required: [sources, datasetVersion]
+      properties:
+        sources: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    AssistantResponse:
+      type: object
+      required: [status, answer, citations, missingEvidenceNote, providerAdapter]
+      properties:
+        status:
+          type: string
+          enum: [answered, abstained, refused_policy]
+        answer: { type: string }
+        citations:
+          type: array
+          items:
+            type: object
+            required: [claimId, sourceId, sourceTitle, canonicalUrl, locator, excerpt, evidenceStatus]
+            properties:
+              claimId: { type: string }
+              sourceId: { type: string }
+              sourceTitle: { type: string }
+              canonicalUrl: { type: string }
+              locator: { type: string }
+              excerpt: { type: string }
+              evidenceStatus: { type: string }
+        missingEvidenceNote: { type: [string, "null"] }
+        providerAdapter: { type: string }
+        reasoningNote: { type: string }
