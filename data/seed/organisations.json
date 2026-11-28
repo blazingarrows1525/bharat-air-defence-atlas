@@ -6,9 +6,27 @@
       "org_type": "research_agency",
       "country": "India",
       "roles": [
-        { "system_id": "sys_akash", "edge_type": "developed_by", "notes": "DRDL as nodal lab alongside 13 other DRDO labs.", "claim_id": "clm_akash_014" },
-        { "system_id": "sys_vlsrsam", "edge_type": "developed_by", "notes": "DRDL, RCI Hyderabad, and R&D Engineers Pune developed VL-SRSAM with Indian Navy.", "claim_id": "clm_vlsrsam_001" }
-      ]
+        {
+          "system_id": "sys_akash",
+          "edge_type": "developed_by",
+          "notes": "DRDL as nodal lab alongside 13 other DRDO labs.",
+          "claim_id": "clm_akash_014"
+        },
+        {
+          "system_id": "sys_vlsrsam",
+          "edge_type": "developed_by",
+          "notes": "DRDL, RCI Hyderabad, and R&D Engineers Pune developed VL-SRSAM with Indian Navy.",
+          "claim_id": "clm_vlsrsam_001"
+        },
+        {
+          "system_id": "sys_trishul",
+          "edge_type": "developed_by",
+          "notes": "Lead developer of Trishul TD under 1983 IGMDP until Dec 2008 foreclosure.",
+          "claim_id": "clm_trishul_005"
+        }
+      ],
+      "slug": "drdo",
+      "summary": "Primary Indian defence R&D agency leading IGMDP (Akash, Trishul) and indigenous naval SAM development (VL-SRSAM) across DRDL, RCI, and partner laboratories."
     },
     {
       "org_id": "org_bdl",
@@ -16,8 +34,21 @@
       "org_type": "dpsu",
       "country": "India",
       "roles": [
-        { "system_id": "sys_akash", "edge_type": "manufactured_by", "notes": "Nodal production agency and lead integrator for Army Akash Weapon System.", "claim_id": "clm_akash_005" }
-      ]
+        {
+          "system_id": "sys_akash",
+          "edge_type": "manufactured_by",
+          "notes": "Nodal production agency and lead integrator for Army Akash Weapon System.",
+          "claim_id": "clm_akash_005"
+        },
+        {
+          "system_id": "sys_9k33_osa",
+          "edge_type": "refurbished_by",
+          "notes": "Refurbished OSA-AK missiles domestically at BDL Hyderabad (2017 MoD Review) after 2009 Tetraedr talks.",
+          "claim_id": "clm_osa_002"
+        }
+      ],
+      "slug": "bdl",
+      "summary": "Defence Public Sector Undertaking serving as nodal production integrator for Indian Army Akash and domestic refurbisher of OSA-AK missiles at Hyderabad."
     },
     {
       "org_id": "org_bel",
@@ -25,8 +56,15 @@
       "org_type": "dpsu",
       "country": "India",
       "roles": [
-        { "system_id": "sys_akash", "edge_type": "manufactured_by", "notes": "Lead integrator/supplier for IAF Akash squadrons, phased-array radars, and civil infrastructure turnkey works.", "claim_id": "clm_akash_006" }
-      ]
+        {
+          "system_id": "sys_akash",
+          "edge_type": "manufactured_by",
+          "notes": "Lead integrator/supplier for IAF Akash squadrons, phased-array radars, and civil infrastructure turnkey works.",
+          "claim_id": "clm_akash_006"
+        }
+      ],
+      "slug": "bel",
+      "summary": "Defence Public Sector Undertaking producing IAF Akash squadrons, Rajendra phased-array radars, and exported Akash battery hardware."
     },
     {
       "org_id": "org_industry_partners",
@@ -34,8 +72,15 @@
       "org_type": "industrial_ecosystem",
       "country": "India",
       "roles": [
-        { "system_id": "sys_akash", "edge_type": "subsystem_supplied_by", "notes": "Named in May & July 2015 PIB releases alongside 19 PSUs, 5 Ordnance Factories, 3 National Labs, and 6 academic institutions.", "claim_id": "clm_akash_014" }
-      ]
+        {
+          "system_id": "sys_akash",
+          "edge_type": "subsystem_supplied_by",
+          "notes": "Named in May & July 2015 PIB releases alongside 19 PSUs, 5 Ordnance Factories, 3 National Labs, and 6 academic institutions.",
+          "claim_id": "clm_akash_014"
+        }
+      ],
+      "slug": "indian-subcontract-ecosystem",
+      "summary": "Tier-2/3 subsystem industrial ecosystem comprising ECIL, HAL, Tata Power SED, L&T, 19 PSUs, 5 Ordnance Factories, and 265+ private suppliers (distinct from prime integrators)."
     },
     {
       "org_id": "org_ussr_ad_design_bureaus",
@@ -43,10 +88,33 @@
       "org_type": "foreign_oem",
       "country": "USSR / Russia",
       "roles": [
-        { "system_id": "sys_s75_dvina", "edge_type": "original_developer_and_exporter", "notes": "USSR supplied S-75/SA-2 firing, technical, and training battalions post-1962 with 1968-1972 squadron follow-on deliveries.", "claim_id": "clm_s75_001" },
-        { "system_id": "sys_s125_pechora", "edge_type": "original_developer", "notes": "Developed the two-stage solid-sustainer S-125 Neva/Pechora system and SNR-125 Low Blow radar suite exported to IAF in the 1970s.", "claim_id": "clm_pechora_002" },
-        { "system_id": "sys_m1_volna", "edge_type": "original_developer_and_shipbuilder", "notes": "Derived naval M-1 Volna / SA-N-1 and built the five Project 61ME Rajput-class destroyers at 61 Kommuna Shipyard, Nikolaev.", "claim_id": "clm_volna_004" }
-      ]
+        {
+          "system_id": "sys_s75_dvina",
+          "edge_type": "original_developer_and_exporter",
+          "notes": "USSR supplied S-75/SA-2 firing, technical, and training battalions post-1962 with 1968-1972 squadron follow-on deliveries.",
+          "claim_id": "clm_s75_001"
+        },
+        {
+          "system_id": "sys_s125_pechora",
+          "edge_type": "original_developer",
+          "notes": "Developed the two-stage solid-sustainer S-125 Neva/Pechora system and SNR-125 Low Blow radar suite exported to IAF in the 1970s.",
+          "claim_id": "clm_pechora_002"
+        },
+        {
+          "system_id": "sys_m1_volna",
+          "edge_type": "original_developer_and_shipbuilder",
+          "notes": "Derived naval M-1 Volna / SA-N-1 and built the five Project 61ME Rajput-class destroyers at 61 Kommuna Shipyard, Nikolaev.",
+          "claim_id": "clm_volna_004"
+        },
+        {
+          "system_id": "sys_9k33_osa",
+          "edge_type": "original_developer",
+          "notes": "Developed autonomous 6x6 9K33 Osa / 9K33M2 Osa-AK / 9K33M3 Osa-AKM mobile SAM family.",
+          "claim_id": "clm_osa_004"
+        }
+      ],
+      "slug": "soviet-sam-bureaus",
+      "summary": "Soviet-era SAM design bureaus (Lavochkin / Almaz / NIEMI / OKB-2) and 61 Kommuna shipyard supplying legacy S-75, S-125, M-1 Volna, and 9K33 Osa systems."
     },
     {
       "org_id": "org_adtl",
@@ -54,8 +122,15 @@
       "org_type": "indian_private_industry",
       "country": "India",
       "roles": [
-        { "system_id": "sys_s125_pechora", "edge_type": "upgraded_and_digitised_by", "notes": "Contracted in Sep 2020 (~INR 591.34 crore) to digitise 16 IAF Pechora missile and radar systems; completed Pokhran user trials Nov-Dec 2025.", "claim_id": "clm_pechora_005" }
-      ]
+        {
+          "system_id": "sys_s125_pechora",
+          "edge_type": "upgraded_and_digitised_by",
+          "notes": "Contracted in Sep 2020 (~INR 591.34 crore) to digitise 16 IAF Pechora missile and radar systems; completed Pokhran user trials Nov-Dec 2025.",
+          "claim_id": "clm_pechora_005"
+        }
+      ],
+      "slug": "adtl",
+      "summary": "Indian private-sector aerospace firm contracted by MoD in September 2020 (~INR 591.34 crore) to digitise 16 legacy IAF Pechora firing units."
     },
     {
       "org_id": "org_ofb",
@@ -63,8 +138,15 @@
       "org_type": "defence_production_unit",
       "country": "India",
       "roles": [
-        { "system_id": "sys_s125_pechora", "edge_type": "propellant_refurbishment", "notes": "Indigenised propellant replacements supporting 10-year life extension of legacy IAF Pechora missiles (MoD Year-End Review 2017).", "claim_id": "clm_pechora_004" }
-      ]
+        {
+          "system_id": "sys_s125_pechora",
+          "edge_type": "propellant_refurbishment",
+          "notes": "Indigenised propellant replacements supporting 10-year life extension of legacy IAF Pechora missiles (MoD Year-End Review 2017).",
+          "claim_id": "clm_pechora_004"
+        }
+      ],
+      "slug": "ordnance-factories-india",
+      "summary": "Indian state propellant and ordnance units supplying indigenous replacement solid propellants for S-125 Pechora 10-year life extension (2017 MoD Review)."
     },
     {
       "org_id": "org_short_brothers",
@@ -72,8 +154,15 @@
       "org_type": "foreign_oem",
       "country": "United Kingdom",
       "roles": [
-        { "system_id": "sys_sea_cat", "edge_type": "designed_by", "notes": "Original designer/manufacturer of the Sea Cat point-defence SAM fitted with GWS-22 MRS-3 directors.", "claim_id": "clm_seacat_003" }
-      ]
+        {
+          "system_id": "sys_sea_cat",
+          "edge_type": "designed_by",
+          "notes": "Original designer/manufacturer of the Sea Cat point-defence SAM fitted with GWS-22 MRS-3 directors.",
+          "claim_id": "clm_seacat_003"
+        }
+      ],
+      "slug": "short-brothers",
+      "summary": "UK aerospace OEM responsible for Sea Cat close-range naval SAM and GWS-22 fire control architecture fitted to Indian Nilgiri-class frigates."
     },
     {
       "org_id": "org_mdl",
@@ -81,8 +170,78 @@
       "org_type": "dpsu_shipyard",
       "country": "India",
       "roles": [
-        { "system_id": "sys_sea_cat", "edge_type": "platform_integrated_by", "notes": "Constructed Indian Navy UK-licensed Leander-class (Nilgiri-class) frigates carrying port and starboard Sea Cat launchers from 1972.", "claim_id": "clm_seacat_006" }
+        {
+          "system_id": "sys_sea_cat",
+          "edge_type": "platform_integrated_by",
+          "notes": "Constructed Indian Navy UK-licensed Leander-class (Nilgiri-class) frigates carrying port and starboard Sea Cat launchers from 1972.",
+          "claim_id": "clm_seacat_006"
+        }
+      ],
+      "slug": "mazagon-dock-mdl",
+      "summary": "Indian state shipyard that constructed UK-licensed Nilgiri-class frigates integrating port and starboard Sea Cat launchers from 1972."
+    },
+    {
+      "org_id": "org_mod",
+      "slug": "mod-india",
+      "name": "Ministry of Defence (Government of India)",
+      "org_type": "government_authority",
+      "country": "India",
+      "summary": "Contracting authority, DAC/CCS acquisition sanctioning body, and official parliamentary reporting authority across all Indian Air Defence programmes.",
+      "roles": [
+        {
+          "system_id": "sys_akash",
+          "edge_type": "procured_by",
+          "notes": "Placed cumulative Rs 4,969 Cr IAF and Rs 14,180 Cr Army production orders and approved Dec 2020 export clearance.",
+          "claim_id": "clm_akash_004"
+        },
+        {
+          "system_id": "sys_trishul",
+          "edge_type": "foreclosed_by",
+          "notes": "Allocated Rs 282.68 Cr under IGMDP and formally foreclosed operational induction proposal in Dec 2008.",
+          "claim_id": "clm_trishul_003"
+        }
       ]
+    },
+    {
+      "org_id": "org_rafael",
+      "slug": "rafael",
+      "name": "Rafael Advanced Defense Systems",
+      "org_type": "foreign_oem",
+      "country": "Israel",
+      "summary": "Israeli defence OEM contracted by MoD prior to December 2008 (relid=45524) to supply SPYDER LLQRM following Trishul foreclosure (SPYDER system specs queued as unverified candidate).",
+      "roles": [
+        {
+          "system_id": "sys_trishul",
+          "edge_type": "replacement_contract_supplier",
+          "notes": "Signed MoD contract for IAF Spyder LLQRM after Trishul operational delays and foreclosure (relid=45524).",
+          "claim_id": "clm_trishul_003"
+        }
+      ]
+    },
+    {
+      "org_id": "org_tetraedr",
+      "slug": "tetraedr-belarus",
+      "name": "UE Tetraedr (Belarus)",
+      "org_type": "foreign_oem",
+      "country": "Belarus",
+      "summary": "Belarusian air-defence upgrade enterprise documented in Oct 2009 PIB (relid=53377) holding pre-contract exploratory talks with BDL on IAF OSA-AK spares and refurbishment.",
+      "roles": [
+        {
+          "system_id": "sys_9k33_osa",
+          "edge_type": "exploratory_talks_counterpart",
+          "notes": "Engaged in Oct 2009 bilateral talks with BDL for OSA-AK technology, equipment, and spares (pre-contract discussion stage).",
+          "claim_id": "clm_osa_001"
+        }
+      ]
+    },
+    {
+      "org_id": "org_iai",
+      "slug": "iai-israel",
+      "name": "Israel Aerospace Industries (IAI)",
+      "org_type": "foreign_oem",
+      "country": "Israel",
+      "summary": "Israeli aerospace partner documented in Rajya Sabha reply relid=35689 (Feb 2008) in joint LR-SAM co-development alongside DRDO (Barak-8/LRSAM queued separately in candidate register).",
+      "roles": []
     }
   ]
 }

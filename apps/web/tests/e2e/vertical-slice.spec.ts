@@ -140,7 +140,76 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await assertRouteClean();
 
-    // 8. Research Assistant: Supported -> Abstention -> Refusal + VL-SRSAM
+    // 8. Slice 2 Views: Lineage Explorer, Defence Industry Graph, Organisation Dossier, Procurement Swimlanes, & Batch 03 Dossiers
+    await page.goto("/lineage");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /SAM Family & Technology Lineage Explorer/i })
+    ).toBeVisible();
+    await expect(page.getByText(/2K12 Kub/i)).toHaveCount(0);
+    await page.getByLabel(/Include disputed \/ under-review edges/i).check();
+    await expect(page.locator("svg text", { hasText: /2K12 Kub/i })).toBeVisible();
+    await page.getByRole("tab", { name: /Accessible Table/i }).click();
+    await expect(
+      page.getByRole("region", { name: /Verified missile lineage provenance table/i })
+    ).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice2-lineage-desktop.png"), fullPage: true });
+    } else {
+      await page.screenshot({ path: testInfo.outputPath("slice2-lineage-mobile.png"), fullPage: true });
+    }
+
+    await page.goto("/industry");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Defence R&D, DPSU Production & Industry Graph/i })
+    ).toBeVisible();
+    await expect(page.getByText(/Exploratory Talks \/ MoU Only/i).first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice2-industry-desktop.png"), fullPage: true });
+    }
+
+    await page.getByRole("tab", { name: /Organisation Directory/i }).click();
+    await page.getByRole("link", { name: /Bharat Dynamics Limited \(BDL\)/i }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Bharat Dynamics Limited \(BDL\)/i })
+    ).toBeVisible();
+    await expect(page.getByText(/9K33 Osa/i).first()).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/procurement");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /SAM Procurement & Lifecycle Swimlane Tracker/i })
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Event Definitions/i }).click();
+    await expect(
+      page.getByRole("region", { name: /Procurement Stage Definitions/i })
+    ).toBeVisible();
+    await expect(page.locator("article").getByText(/Cancelled \/ Foreclosed/i).first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice2-procurement-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/systems/trishul");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Trishul/i })
+    ).toBeVisible();
+    await expect(page.getByText("cancelled closed", { exact: false })).toBeVisible();
+    await expect(page.getByText("3,000 mm", { exact: true })).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.screenshot({ path: testInfo.outputPath("slice2-trishul-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/systems/9k33-osa");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /9K33 Osa/i })
+    ).toBeVisible();
+    await expect(page.getByText("128 kg", { exact: true })).toBeVisible();
+    await assertRouteClean();
+
+    // 9. Research Assistant: Supported -> Abstention -> Refusal + VL-SRSAM
     await page.goto("/assistant");
     await page.getByRole("button", { name: /Baseline Range & Altitude/i }).click();
     await expect(page.getByText(/Response State: answered/i)).toBeVisible();

@@ -81,3 +81,21 @@ For the verified **Akash** anchor record (`sys_akash`), the following fields rem
 - **Field:** Per-hull M-1 Volna launcher count on Indian Navy *Rajput*-class destroyers
 - **Claimed discrepancy:** Project 61ME *Rajput*-class destroyers originally mounted `2x M-1 Volna` (`48` missiles across fore and aft mounts), whereas the later vessels (`INS Rana` / `INS Ranvijay` refit lineage) had the aft M-1 Volna launcher replaced by an octuple BrahMos VLS cell and `Barak-1` point-defence SAMs (`24` remaining Volna rounds).
 - **Resolution protocol:** Documented the initial 2-launcher 48-missile baseline separately from later half-life VLS modernization fits rather than asserting uniform armament across all 5 hulls in all decades.
+
+## 10. Trishul Secondary Diameter Print Typo (`CNF-TRISHUL-01`)
+
+- **Field:** Missile body diameter in secondary syndication coverage
+- **Claimed discrepancy:** Business Standard / PTI (`2006-07-23`) prints `"about three metres in length and 200 cm in diameter"` (geometrically inconsistent `2.0 m` diameter on a `3.0 m` missile; probable unit typo for `200 mm`).
+- **Resolution protocol:** Omitted missile diameter (`Not publicly verified`) rather than reproducing a mathematically corrupted unit string.
+
+## 11. 9K33 Osa-AK vs Osa-AKM / 9M33M3 Specification Table Divergence (`CNF-OSA-01`)
+
+- **Field:** Missile mass, length, warhead weight, and maximum range across Osa variants
+- **Claimed discrepancy:** AusAirPower comparative tables assign `1.5-10 km` range and `128 kg / 15 kg` missile/warhead weight across both Osa-AK and Osa-AKM, whereas GlobalSecurity prints separate `9M33M3` figures (`15 km` max range, `3,158 mm` length, `170 kg` weight, `16 kg` warhead) and Missilery lists `206 mm` body diameter.
+- **Resolution protocol:** Held divergent values separate across `var_osa_ak` and `var_osa_akm` without averaging or silently upgrading Osa-AK limits.
+
+## 12. Akash vs 2K12 Kub / SA-6 Unverified Lineage Comparison (`CNF-LINEAGE-01`)
+
+- **Field:** External claims alleging technical derivation of `Akash` from Soviet `2K12 Kub` (`SA-6`)
+- **Claimed discrepancy:** Third-party commentary frequently compares Akash's integrated rocket-ramjet configuration to the Soviet `2K12 Kub`, whereas Tier-1 GoI/DRDO records (`relid=124003`, `relid=35689`) establish indigenous IGMDP origin without any documented Kub ToT or engineering derivation claim.
+- **Resolution protocol:** Recorded explicitly as a `claimed_disputed` / `fact_checked` (`not approved`) edge filtered out of default verified lineage views unless toggled cleanly via `"Include disputed / under-review edges"`.

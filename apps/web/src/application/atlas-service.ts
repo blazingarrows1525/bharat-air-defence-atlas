@@ -108,6 +108,46 @@ export class AtlasService {
     };
   }
 
+  listLineage(filters?: {
+    entityId?: string;
+    relationType?: string;
+    includeDisputed?: boolean;
+  }) {
+    return {
+      edges: this.repo.listLineage(filters),
+      datasetVersion: this.repo.getDatasetVersion(),
+    };
+  }
+
+  listIndustry(filters?: {
+    orgType?: string;
+    status?: string;
+    systemId?: string;
+    q?: string;
+  }) {
+    const graph = this.repo.listIndustryGraph(filters);
+    return {
+      ...graph,
+      datasetVersion: this.repo.getDatasetVersion(),
+    };
+  }
+
+  getOrganisationDetail(slug: string) {
+    return this.repo.getOrganisationBySlug(slug);
+  }
+
+  listProcurement(filters?: {
+    systemId?: string;
+    swimlane?: string;
+    milestoneStatus?: string;
+    q?: string;
+  }) {
+    return {
+      milestones: this.repo.listProcurementMilestones(filters),
+      datasetVersion: this.repo.getDatasetVersion(),
+    };
+  }
+
   submitCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -119,11 +159,49 @@ export class AtlasService {
   }
 
   exportDataset(
-    dataset: "systems" | "claims" | "sources" | "timeline" | "media",
+    dataset: "systems" | "claims" | "sources" | "timeline" | "media" | "lineage" | "industry",
     format: "json" | "csv"
   ): { contentType: string; filename: string; body: string } {
     const version = this.repo.getDatasetVersion();
     const licenseNote = "CC BY 4.0 compilation; underlying primary/secondary rights remain with original publishers.";
+
+    if (dataset === "lineage") {
+      const rows = this.repo.listLineage({ includeDisputed: false });
+      if (format === "csv") {
+        return {
+          contentType: "text/csv; charset=utf-8",
+          filename: `bharat-sam-lineage-${version}.csv`,
+          body: toCsv(
+            ["relationship_id", "from_entity_id", "to_entity_id", "from_label", "to_label", "relation_type", "valid_from", "valid_to", "evidence_status", "confidence_label", "review_status"],
+            rows as unknown as Array<Record<string, unknown>>
+          ),
+        };
+      }
+      return {
+        contentType: "application/json; charset=utf-8",
+        filename: `bharat-sam-lineage-${version}.json`,
+        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
+      };
+    }
+
+    if (dataset === "industry") {
+      const rows = this.repo.listIndustryGraph({}).relationships;
+      if (format === "csv") {
+        return {
+          contentType: "text/csv; charset=utf-8",
+          filename: `bharat-sam-industry-${version}.csv`,
+          body: toCsv(
+            ["relationship_id", "from_organisation_id", "to_organisation_id", "relationship_type", "from_role", "to_role", "system_id", "agreement_type", "start_date", "end_date", "status", "review_status"],
+            rows as unknown as Array<Record<string, unknown>>
+          ),
+        };
+      }
+      return {
+        contentType: "application/json; charset=utf-8",
+        filename: `bharat-sam-industry-${version}.json`,
+        body: JSON.stringify({ dataset, datasetVersion: version, license: licenseNote, records: rows }, null, 2),
+      };
+    }
 
     if (dataset === "media") {
       const rows = this.repo.listMedia({});

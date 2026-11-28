@@ -14,15 +14,20 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-    expect(catalog.systems).toHaveLength(6);
+    expect(catalog.systems).toHaveLength(8);
     expect(catalog.systems.map((s) => s.slug)).toEqual([
-      "m1-volna",
+      "9k33-osa",
       "akash",
+      "m1-volna",
       "s125-pechora",
       "s75-dvina",
       "sea-cat",
+      "trishul",
       "vlsrsam",
-    ].sort((a, b) => a.localeCompare(b)));
+    ]);
+    for (const sys of catalog.systems) {
+      expect(sys.schematic_profile?.zones.length).toBeGreaterThanOrEqual(4);
+    }
     expect(catalog.candidates.length).toBeGreaterThanOrEqual(22);
 
     const dossier = service.getSystemDossier("akash");
@@ -111,6 +116,41 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const mediaCsv = service.exportDataset("media", "csv");
     expect(mediaCsv.body).toContain("med_vlsrsam_mod_2025_video");
     expect(mediaCsv.body).toContain("med_akash_ng_uet_video");
+
+    // Slice 2 Batch 03: Trishul (foreclosed TD) & 9K33 Osa + Lineage + Industry + Procurement projections
+    const trishul = service.getSystemDossier("trishul");
+    expect(trishul).not.toBeNull();
+    expect(trishul!.system.programme_status).toBe("cancelled_closed");
+    expect(trishul!.variants[0]?.specs.length_mm?.value).toBe(3000);
+    expect(trishul!.variants[0]?.specs.weight_kg?.value).toBeNull();
+    expect(trishul!.claims).toHaveLength(5);
+
+    const osa = service.getSystemDossier("9k33-osa");
+    expect(osa).not.toBeNull();
+    expect(osa!.variants).toHaveLength(2);
+    expect(osa!.variants.find((v) => v.variant_id === "var_osa_ak")?.specs.weight_kg?.value).toBe(128);
+    expect(osa!.variants.find((v) => v.variant_id === "var_osa_akm")?.specs.length_mm?.value).toBe(3158);
+    expect(osa!.claims).toHaveLength(5);
+
+    const verifiedLineage = service.listLineage({ includeDisputed: false }).edges;
+    const allLineage = service.listLineage({ includeDisputed: true }).edges;
+    expect(verifiedLineage.length).toBe(12);
+    expect(allLineage.length).toBe(13);
+    expect(verifiedLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(false);
+    expect(allLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(true);
+
+    const industry = service.listIndustry({});
+    expect(industry.organisations.length).toBe(13);
+    expect(industry.relationships.find((r) => r.relationship_id === "orgrel_tetraedr_bdl_osa_talks")?.status).toBe("mou_proposed_only");
+    expect(service.getOrganisationDetail("bdl")?.relatedSystems.some((s) => s.system_id === "sys_9k33_osa")).toBe(true);
+    expect(service.getOrganisationDetail("nonexistent-org")).toBeNull();
+
+    const proc = service.listProcurement({ systemId: "sys_trishul" }).milestones;
+    expect(proc).toHaveLength(5);
+    expect(proc.some((m) => m.milestone_status === "cancelled")).toBe(true);
+
+    expect(service.exportDataset("lineage", "csv").body).toContain("lin_pechora_to_volna");
+    expect(service.exportDataset("industry", "csv").body).toContain("orgrel_mod_adtl_pechora");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

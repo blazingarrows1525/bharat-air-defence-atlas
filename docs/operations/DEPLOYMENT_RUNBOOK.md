@@ -46,8 +46,9 @@ Copy `.env.example` to `.env.local` if enabling optional staging integrations:
 
 ## 4. Pre-Release Smoke Checklist
 
-1. Verify `/api/v1/systems` returns `HTTP 200` with `6` verified systems (`akash`, `s75-dvina`, `s125-pechora`, `sea-cat`, `m1-volna`, `vlsrsam`), `51` approved claims, `44` sources, and `39` events.
-2. Verify `/api/v1/media?systemId=sys_vlsrsam` returns `HTTP 200` with `3` documentary media entries and `/api/v1/media?systemId=sys_akash` returns `4` entries.
-3. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, cites `src_pib_2115509` on VL-SRSAM 26 Mar 2025 trial, and abstains cleanly on `"Akash-NG warhead mass"` or `"VL-SRSAM maximum range"`.
-4. Verify `/api/v1/exports/media?format=csv` and `/api/v1/exports/claims?format=csv` leak zero pending corrections or unapproved records.
+1. Verify `/api/v1/systems` returns `HTTP 200` with `8` verified systems (`9k33-osa`, `akash`, `m1-volna`, `s125-pechora`, `s75-dvina`, `sea-cat`, `trishul`, `vlsrsam`), `61` approved claims, `55` sources, and `48` events.
+2. Verify `/api/v1/lineage` returns `12` verified edges (`13` when `?includeDisputed=true`), `/api/v1/industry` returns `13` organisations and `12` relationships, and `/api/v1/procurement?systemId=sys_trishul` returns `5` Trishul milestones including Dec 2008 cancellation.
+3. Verify `/api/v1/media?systemId=sys_vlsrsam` returns `HTTP 200` with `3` documentary media entries and `/api/v1/media?systemId=sys_akash` returns `4` entries.
+4. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, rejects Trishul operational induction citing `relid=45524`, and abstains cleanly on `"Akash-NG warhead mass"`, `"VL-SRSAM maximum range"`, or `"OSA-AK TELAR count"`.
+5. Verify `/api/v1/exports/media?format=csv`, `/api/v1/exports/lineage?format=csv`, and `/api/v1/exports/claims?format=csv` leak zero pending corrections or unapproved records.
 5. Verify security headers (`Content-Security-Policy` with scoped `youtube-nocookie.com` frame-src, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
