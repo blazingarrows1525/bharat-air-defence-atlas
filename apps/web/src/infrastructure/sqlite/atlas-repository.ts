@@ -14,8 +14,10 @@ import {
   RUBRIC_DEFINITION_SUMMARY,
 } from "../../domain/coverage-rubric";
 import { buildCoverageHeatmaps } from "../../domain/coverage-universe";
+import { evaluateMuseumTrailIntegrity } from "../../domain/glossary-and-museum";
 import type {
   AtomicClaimRecord,
+  AuditLogEntry,
   CandidateRegisterEntry,
   CorrectionSubmissionRecord,
   CountryProfileRecord,
@@ -25,16 +27,22 @@ import type {
   EvidenceCoverageSnapshot,
   EvidenceRecord,
   GlossaryTermRecord,
+  GlossaryTranslationRecord,
+  GlossaryTranslationStatus,
   LineageRelationshipRecord,
   MediaAssetRecord,
   MediaAssetWithLinks,
   MediaClaimBacklink,
   MediaClaimLinkRecord,
+  MuseumTrailRecord,
+  MuseumTrailStepRecord,
   OrganisationRecord,
   OrganisationRelationshipRecord,
   ProcurementMilestoneStatus,
   ProcurementMilestoneView,
   ProcurementSwimlane,
+  QuarantinedUploadRecord,
+  QuarantineScanStatus,
   ResearchGapRecord,
   RubricDefinitionSummary,
   SamSystemRecord,
@@ -174,6 +182,41 @@ export interface AtlasRepository {
   };
   listDatasetReleases(): DatasetReleaseRecord[];
   getDatasetReleaseById(releaseId: string): DatasetReleaseRecord | null;
+  getGlossaryTerm(termId: string): GlossaryTermRecord | null;
+  listMuseumTrails(filters?: { theme?: string }): MuseumTrailRecord[];
+  getMuseumTrailBySlugOrId(slugOrId: string): MuseumTrailRecord | null;
+  listCorrections(): CorrectionSubmissionRecord[];
+  decideCorrection(input: {
+    correctionId: string;
+    status: "approved_noted" | "rejected" | "pending";
+    actor: string;
+    reviewerNote: string;
+  }): CorrectionSubmissionRecord | null;
+  reviewGlossaryTranslation(input: {
+    termId: string;
+    languageTag: string;
+    status: GlossaryTranslationStatus;
+    reviewedTerm?: string;
+    reviewedDefinition?: string;
+    actor: string;
+  }): GlossaryTermRecord | null;
+  recordQuarantinedUpload(input: {
+    uploadId: string;
+    originalFilename: string;
+    declaredMime: string;
+    detectedKind: string;
+    sha256: string;
+    byteSize: number;
+    pageCount: number | null;
+    extractedTextPreview: string;
+    fullExtractedText: string;
+    scanStatus: QuarantineScanStatus;
+    safetyNotes: string;
+    uploadedBy: string;
+  }): QuarantinedUploadRecord;
+  listQuarantinedUploads(): QuarantinedUploadRecord[];
+  promoteQuarantinedUpload(uploadId: string, actor: string): QuarantinedUploadRecord | null;
+  listAuditLogs(limit?: number): AuditLogEntry[];
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -424,7 +467,48 @@ export class SqliteAtlasRepository implements AtlasRepository {
       CREATE TABLE IF NOT EXISTS glossary (
         term_id TEXT PRIMARY KEY,
         term TEXT NOT NULL,
-        definition TEXT NOT NULL
+        canonical_term TEXT,
+        language_tag TEXT NOT NULL DEFAULT 'en',
+        source_language_term TEXT,
+        acronym TEXT,
+        aliases_json TEXT NOT NULL DEFAULT '[]',
+        transliterations_json TEXT NOT NULL DEFAULT '[]',
+        definition TEXT NOT NULL,
+        context_note TEXT,
+        related_term_ids_json TEXT NOT NULL DEFAULT '[]',
+        related_system_ids_json TEXT NOT NULL DEFAULT '[]',
+        source_evidence_ids_json TEXT NOT NULL DEFAULT '[]',
+        translations_json TEXT NOT NULL DEFAULT '[]'
+      );
+      CREATE TABLE IF NOT EXISTS museum_trails (
+        trail_id TEXT PRIMARY KEY,
+        slug TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL,
+        subtitle TEXT NOT NULL,
+        theme TEXT NOT NULL,
+        estimated_minutes INTEGER NOT NULL,
+        learning_outcomes_json TEXT NOT NULL DEFAULT '[]',
+        approval_status TEXT NOT NULL,
+        curator TEXT NOT NULL,
+        last_reviewed_at TEXT NOT NULL,
+        steps_json TEXT NOT NULL DEFAULT '[]'
+      );
+      CREATE TABLE IF NOT EXISTS quarantined_uploads (
+        upload_id TEXT PRIMARY KEY,
+        original_filename TEXT NOT NULL,
+        declared_mime TEXT NOT NULL,
+        detected_kind TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        byte_size INTEGER NOT NULL,
+        page_count INTEGER,
+        extracted_text_preview TEXT NOT NULL,
+        full_extracted_text TEXT NOT NULL DEFAULT '',
+        scan_status TEXT NOT NULL,
+        safety_notes TEXT NOT NULL,
+        uploaded_by TEXT NOT NULL,
+        uploaded_at TEXT NOT NULL,
+        reviewed_by TEXT,
+        reviewed_at TEXT
       );
       CREATE TABLE IF NOT EXISTS media_assets (
         media_id TEXT PRIMARY KEY,
@@ -626,10 +710,34 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const releasesData = fs.existsSync(releasesPath)
       ? parseJsonl<DatasetReleaseRecord>(releasesPath)
       : [];
+    const museumPath = path.join(seedDir, "museum_trails.json");
+    const museumTrailsFile = fs.existsSync(museumPath)
+      ? (JSON.parse(fs.readFileSync(museumPath, "utf8")) as { trails: MuseumTrailRecord[] })
+      : { trails: [] };
 
     assertNoTransitiveLineageInference(lineageData);
 
     // Idempotent column upgrades for pre-existing local SQLite caches
+    const glsCols = (
+      this.db.prepare("PRAGMA table_info(glossary)").all() as Array<Record<string, unknown>>
+    ).map((c) => String(c.name));
+    if (!glsCols.includes("canonical_term")) {
+      for (const ddl of [
+        "ALTER TABLE glossary ADD COLUMN canonical_term TEXT;",
+        "ALTER TABLE glossary ADD COLUMN language_tag TEXT NOT NULL DEFAULT 'en';",
+        "ALTER TABLE glossary ADD COLUMN source_language_term TEXT;",
+        "ALTER TABLE glossary ADD COLUMN acronym TEXT;",
+        "ALTER TABLE glossary ADD COLUMN aliases_json TEXT NOT NULL DEFAULT '[]';",
+        "ALTER TABLE glossary ADD COLUMN transliterations_json TEXT NOT NULL DEFAULT '[]';",
+        "ALTER TABLE glossary ADD COLUMN context_note TEXT;",
+        "ALTER TABLE glossary ADD COLUMN related_term_ids_json TEXT NOT NULL DEFAULT '[]';",
+        "ALTER TABLE glossary ADD COLUMN related_system_ids_json TEXT NOT NULL DEFAULT '[]';",
+        "ALTER TABLE glossary ADD COLUMN source_evidence_ids_json TEXT NOT NULL DEFAULT '[]';",
+        "ALTER TABLE glossary ADD COLUMN translations_json TEXT NOT NULL DEFAULT '[]';",
+      ]) {
+        this.db.exec(ddl);
+      }
+    }
     const sysCols = (
       this.db.prepare("PRAGMA table_info(systems)").all() as Array<Record<string, unknown>>
     ).map((c) => String(c.name));
@@ -694,6 +802,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
         DELETE FROM sources;
         DELETE FROM services;
         DELETE FROM organisations;
+        DELETE FROM museum_trails;
         DELETE FROM glossary;
       `);
 
@@ -894,11 +1003,52 @@ export class SqliteAtlasRepository implements AtlasRepository {
         );
       }
 
-      const insGlossary = this.db.prepare(
-        "INSERT INTO glossary (term_id, term, definition) VALUES (?, ?, ?)"
-      );
+      const insGlossary = this.db.prepare(`
+        INSERT INTO glossary (
+          term_id, term, canonical_term, language_tag, source_language_term, acronym,
+          aliases_json, transliterations_json, definition, context_note,
+          related_term_ids_json, related_system_ids_json, source_evidence_ids_json, translations_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
       for (const g of glossaryData.terms) {
-        insGlossary.run(g.term_id, g.term, g.definition);
+        insGlossary.run(
+          g.term_id,
+          g.term ?? g.canonical_term,
+          g.canonical_term ?? g.term,
+          g.language_tag ?? "en",
+          g.source_language_term ?? null,
+          g.acronym ?? null,
+          JSON.stringify(g.aliases ?? []),
+          JSON.stringify(g.transliterations ?? []),
+          g.definition,
+          g.context_note ?? null,
+          JSON.stringify(g.related_term_ids ?? []),
+          JSON.stringify(g.related_system_ids ?? []),
+          JSON.stringify(g.source_evidence_ids ?? []),
+          JSON.stringify(g.translations ?? [])
+        );
+      }
+
+      const insTrail = this.db.prepare(`
+        INSERT INTO museum_trails (
+          trail_id, slug, title, subtitle, theme, estimated_minutes,
+          learning_outcomes_json, approval_status, curator, last_reviewed_at, steps_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const trl of museumTrailsFile.trails) {
+        insTrail.run(
+          trl.trail_id,
+          trl.slug,
+          trl.title,
+          trl.subtitle,
+          trl.theme,
+          trl.estimated_minutes,
+          JSON.stringify(trl.learning_outcomes ?? []),
+          trl.approval_status,
+          trl.curator,
+          trl.last_reviewed_at,
+          JSON.stringify(trl.steps ?? [])
+        );
       }
 
       const insMedia = this.db.prepare(`
@@ -1145,7 +1295,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
 
       this.db
         .prepare("INSERT OR REPLACE INTO schema_versions (version, applied_at) VALUES (?, ?)")
-        .run("1.4.0", new Date().toISOString());
+        .run("1.5.0", new Date().toISOString());
 
       this.db.exec("COMMIT;");
     } catch (err) {
@@ -1177,13 +1327,114 @@ export class SqliteAtlasRepository implements AtlasRepository {
 
   listGlossary(): GlossaryTermRecord[] {
     const rows = this.db
-      .prepare("SELECT term_id, term, definition FROM glossary ORDER BY term ASC")
+      .prepare("SELECT * FROM glossary ORDER BY COALESCE(canonical_term, term) ASC")
       .all() as Array<Record<string, unknown>>;
     return rows.map((r) => ({
       term_id: String(r.term_id),
       term: String(r.term),
+      canonical_term: String(r.canonical_term ?? r.term),
+      language_tag: String(r.language_tag ?? "en"),
+      source_language_term: r.source_language_term ? String(r.source_language_term) : null,
+      acronym: r.acronym ? String(r.acronym) : null,
+      aliases: JSON.parse(String(r.aliases_json ?? "[]")) as string[],
+      transliterations: JSON.parse(String(r.transliterations_json ?? "[]")) as string[],
       definition: String(r.definition),
+      context_note: r.context_note ? String(r.context_note) : null,
+      related_term_ids: JSON.parse(String(r.related_term_ids_json ?? "[]")) as string[],
+      related_system_ids: JSON.parse(String(r.related_system_ids_json ?? "[]")) as string[],
+      source_evidence_ids: JSON.parse(String(r.source_evidence_ids_json ?? "[]")) as string[],
+      translations: JSON.parse(
+        String(r.translations_json ?? "[]")
+      ) as GlossaryTranslationRecord[],
     }));
+  }
+
+  getGlossaryTerm(termId: string): GlossaryTermRecord | null {
+    return this.listGlossary().find((t) => t.term_id === termId) ?? null;
+  }
+
+  listMuseumTrails(filters?: { theme?: string }): MuseumTrailRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM museum_trails WHERE approval_status = 'approved' ORDER BY trail_id ASC")
+      .all() as Array<Record<string, unknown>>;
+
+    const sysSet = new Set(
+      (
+        this.db
+          .prepare("SELECT system_id FROM systems WHERE verification_status = 'verified_published'")
+          .all() as Array<Record<string, unknown>>
+      ).map((r) => String(r.system_id))
+    );
+    const clmSet = new Set(
+      (
+        this.db
+          .prepare("SELECT claim_id FROM claims WHERE review_status = 'approved'")
+          .all() as Array<Record<string, unknown>>
+      ).map((r) => String(r.claim_id))
+    );
+    const evtSet = new Set(
+      (
+        this.db.prepare("SELECT event_id FROM timeline_events").all() as Array<
+          Record<string, unknown>
+        >
+      ).map((r) => String(r.event_id))
+    );
+    const medSet = new Set(
+      (
+        this.db
+          .prepare("SELECT media_id FROM media_assets WHERE review_status = 'approved'")
+          .all() as Array<Record<string, unknown>>
+      ).map((r) => String(r.media_id))
+    );
+    const cnfSet = new Set(
+      (
+        this.db.prepare("SELECT conflict_id FROM source_conflicts").all() as Array<
+          Record<string, unknown>
+        >
+      ).map((r) => String(r.conflict_id))
+    );
+    const termSet = new Set(this.listGlossary().map((g) => g.term_id));
+    const pendingCorrections = this.listCorrections().filter((c) => c.status === "pending");
+
+    const approvedIds = {
+      systems: sysSet,
+      claims: clmSet,
+      events: evtSet,
+      media: medSet,
+      conflicts: cnfSet,
+      terms: termSet,
+    };
+
+    return rows
+      .map((r): MuseumTrailRecord => {
+        const trail: MuseumTrailRecord = {
+          trail_id: String(r.trail_id),
+          slug: String(r.slug),
+          title: String(r.title),
+          subtitle: String(r.subtitle),
+          theme: String(r.theme),
+          estimated_minutes: Number(r.estimated_minutes),
+          learning_outcomes: JSON.parse(String(r.learning_outcomes_json ?? "[]")) as string[],
+          approval_status: String(r.approval_status) as MuseumTrailRecord["approval_status"],
+          curator: String(r.curator),
+          last_reviewed_at: String(r.last_reviewed_at),
+          steps: JSON.parse(String(r.steps_json ?? "[]")) as MuseumTrailStepRecord[],
+        };
+        const integrity = evaluateMuseumTrailIntegrity(trail, approvedIds, pendingCorrections);
+        return {
+          ...trail,
+          review_health: integrity.review_health,
+          flagged_correction_ids: integrity.flagged_correction_ids,
+          missing_reference_ids: integrity.missing_reference_ids,
+        };
+      })
+      .filter((t) => (!filters?.theme ? true : t.theme === filters.theme));
+  }
+
+  getMuseumTrailBySlugOrId(slugOrId: string): MuseumTrailRecord | null {
+    return (
+      this.listMuseumTrails({}).find((t) => t.trail_id === slugOrId || t.slug === slugOrId) ?? null
+    );
   }
 
   private mapSystemRow(row: Record<string, unknown>): SamSystemRecord {
@@ -2438,5 +2689,248 @@ export class SqliteAtlasRepository implements AtlasRepository {
       status: "pending",
       created_at: now,
     };
+  }
+
+  getRepoRoot(): string {
+    return this.repoRoot;
+  }
+
+  listCorrections(): CorrectionSubmissionRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM correction_submissions ORDER BY created_at DESC, correction_id DESC")
+      .all() as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      correction_id: String(r.correction_id),
+      target_type: String(r.target_type) as CorrectionSubmissionRecord["target_type"],
+      target_id: String(r.target_id),
+      description: String(r.description),
+      suggested_source_url: r.suggested_source_url ? String(r.suggested_source_url) : null,
+      contact_note: r.contact_note ? String(r.contact_note) : null,
+      status: String(r.status) as CorrectionSubmissionRecord["status"],
+      created_at: String(r.created_at),
+    }));
+  }
+
+  decideCorrection(input: {
+    correctionId: string;
+    status: "approved_noted" | "rejected" | "pending";
+    actor: string;
+    reviewerNote: string;
+  }): CorrectionSubmissionRecord | null {
+    const existing = this.listCorrections().find((c) => c.correction_id === input.correctionId);
+    if (!existing) return null;
+
+    const now = new Date().toISOString();
+    this.db
+      .prepare("UPDATE correction_submissions SET status = ? WHERE correction_id = ?")
+      .run(input.status, input.correctionId);
+
+    this.db
+      .prepare(
+        "INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+      )
+      .run(
+        `aud_${randomUUID().slice(0, 12)}`,
+        `correction_${input.status}:${input.reviewerNote.slice(0, 80)}`,
+        "correction_submission",
+        input.correctionId,
+        input.actor,
+        now
+      );
+
+    return {
+      ...existing,
+      status: input.status,
+    };
+  }
+
+  reviewGlossaryTranslation(input: {
+    termId: string;
+    languageTag: string;
+    status: GlossaryTranslationStatus;
+    reviewedTerm?: string;
+    reviewedDefinition?: string;
+    actor: string;
+  }): GlossaryTermRecord | null {
+    const term = this.getGlossaryTerm(input.termId);
+    if (!term) return null;
+
+    const now = new Date().toISOString().slice(0, 10);
+    const updatedTranslations = [...term.translations];
+    const idx = updatedTranslations.findIndex(
+      (t) => t.language_tag.toLowerCase() === input.languageTag.toLowerCase()
+    );
+    if (idx >= 0) {
+      const prev = updatedTranslations[idx]!;
+      updatedTranslations[idx] = {
+        ...prev,
+        term: input.reviewedTerm ?? prev.term,
+        definition: input.reviewedDefinition ?? prev.definition,
+        status: input.status,
+        translator_or_reviewer: input.actor,
+        reviewed_at: now,
+      };
+    } else if (input.reviewedTerm && input.reviewedDefinition) {
+      updatedTranslations.push({
+        language_tag: input.languageTag,
+        term: input.reviewedTerm,
+        transliteration: input.reviewedTerm,
+        definition: input.reviewedDefinition,
+        translator_or_reviewer: input.actor,
+        reviewed_at: now,
+        status: input.status,
+        evidence_ids: term.source_evidence_ids,
+      });
+    } else {
+      return null;
+    }
+
+    this.db
+      .prepare("UPDATE glossary SET translations_json = ? WHERE term_id = ?")
+      .run(JSON.stringify(updatedTranslations), input.termId);
+
+    this.db
+      .prepare(
+        "INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at) VALUES (?, ?, 'glossary', ?, ?, ?)"
+      )
+      .run(
+        `aud_${randomUUID().slice(0, 12)}`,
+        `glossary_translation_${input.status}_${input.languageTag}`,
+        input.termId,
+        input.actor,
+        new Date().toISOString()
+      );
+
+    return this.getGlossaryTerm(input.termId);
+  }
+
+  recordQuarantinedUpload(input: {
+    uploadId: string;
+    originalFilename: string;
+    declaredMime: string;
+    detectedKind: string;
+    sha256: string;
+    byteSize: number;
+    pageCount: number | null;
+    extractedTextPreview: string;
+    fullExtractedText: string;
+    scanStatus: QuarantineScanStatus;
+    safetyNotes: string;
+    uploadedBy: string;
+  }): QuarantinedUploadRecord {
+    const now = new Date().toISOString();
+    this.db
+      .prepare(`
+        INSERT INTO quarantined_uploads (
+          upload_id, original_filename, declared_mime, detected_kind, sha256,
+          byte_size, page_count, extracted_text_preview, full_extracted_text,
+          scan_status, safety_notes, uploaded_by, uploaded_at, reviewed_by, reviewed_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)
+      `)
+      .run(
+        input.uploadId,
+        input.originalFilename,
+        input.declaredMime,
+        input.detectedKind,
+        input.sha256,
+        input.byteSize,
+        input.pageCount,
+        input.extractedTextPreview,
+        input.fullExtractedText,
+        input.scanStatus,
+        input.safetyNotes,
+        input.uploadedBy,
+        now
+      );
+
+    this.db
+      .prepare(
+        "INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at) VALUES (?, ?, 'quarantined_upload', ?, ?, ?)"
+      )
+      .run(
+        `aud_${randomUUID().slice(0, 12)}`,
+        `upload_${input.scanStatus}`,
+        input.uploadId,
+        input.uploadedBy,
+        now
+      );
+
+    return {
+      upload_id: input.uploadId,
+      original_filename: input.originalFilename,
+      declared_mime: input.declaredMime,
+      detected_kind: input.detectedKind,
+      sha256: input.sha256,
+      byte_size: input.byteSize,
+      page_count: input.pageCount,
+      extracted_text_preview: input.extractedTextPreview,
+      scan_status: input.scanStatus,
+      safety_notes: input.safetyNotes,
+      uploaded_by: input.uploadedBy,
+      uploaded_at: now,
+      reviewed_by: null,
+      reviewed_at: null,
+    };
+  }
+
+  listQuarantinedUploads(): QuarantinedUploadRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM quarantined_uploads ORDER BY uploaded_at DESC, upload_id DESC")
+      .all() as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      upload_id: String(r.upload_id),
+      original_filename: String(r.original_filename),
+      declared_mime: String(r.declared_mime),
+      detected_kind: String(r.detected_kind),
+      sha256: String(r.sha256),
+      byte_size: Number(r.byte_size),
+      page_count: r.page_count !== null && r.page_count !== undefined ? Number(r.page_count) : null,
+      extracted_text_preview: String(r.extracted_text_preview),
+      scan_status: String(r.scan_status) as QuarantineScanStatus,
+      safety_notes: String(r.safety_notes),
+      uploaded_by: String(r.uploaded_by),
+      uploaded_at: String(r.uploaded_at),
+      reviewed_by: r.reviewed_by ? String(r.reviewed_by) : null,
+      reviewed_at: r.reviewed_at ? String(r.reviewed_at) : null,
+    }));
+  }
+
+  promoteQuarantinedUpload(uploadId: string, actor: string): QuarantinedUploadRecord | null {
+    const existing = this.listQuarantinedUploads().find((u) => u.upload_id === uploadId);
+    if (!existing || existing.scan_status !== "quarantined_extracted") return null;
+
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        "UPDATE quarantined_uploads SET scan_status = 'approved_promoted', reviewed_by = ?, reviewed_at = ? WHERE upload_id = ?"
+      )
+      .run(actor, now, uploadId);
+
+    this.db
+      .prepare(
+        "INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at) VALUES (?, 'upload_approved_promoted', 'quarantined_upload', ?, ?, ?)"
+      )
+      .run(`aud_${randomUUID().slice(0, 12)}`, uploadId, actor, now);
+
+    return {
+      ...existing,
+      scan_status: "approved_promoted",
+      reviewed_by: actor,
+      reviewed_at: now,
+    };
+  }
+
+  listAuditLogs(limit = 50): AuditLogEntry[] {
+    const rows = this.db
+      .prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?")
+      .all(limit) as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      audit_id: String(r.audit_id),
+      action: String(r.action),
+      entity_type: String(r.entity_type),
+      entity_id: String(r.entity_id),
+      actor: String(r.actor),
+      created_at: String(r.created_at),
+    }));
   }
 }

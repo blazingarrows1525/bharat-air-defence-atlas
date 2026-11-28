@@ -1,14 +1,14 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.4.0
+  version: 1.5.0
   description: >
-    Read-only public research API, global CoverageUniverse & country profiles, research gap heatmaps,
-    immutable SHA-256 dataset release manifests (JSON/CSV/JSONL), documentary media archive, lineage
-    graph, defence industry participation graph, procurement swimlane projection, source conflict
-    explorer, versioned evidence completeness rubric, grounded research-assistant query endpoint, and
-    public correction submission queue for the Bharat Air Defence Atlas. Editorial/admin endpoints
-    are strictly separated behind RBAC authentication.
+    Read-only public research API, multilingual EN/HI terminology glossary, kiosk-safe museum trails,
+    global CoverageUniverse & country profiles, research gap heatmaps, immutable SHA-256 dataset release
+    manifests (JSON/CSV/JSONL), documentary media archive, lineage graph, defence industry participation
+    graph, procurement swimlane projection, source conflict explorer, versioned evidence completeness rubric,
+    grounded research-assistant query endpoint, and public correction submission queue for the Bharat Air
+    Defence Atlas. Editorial & quarantine endpoints (`/api/v1/editorial/*`) enforce fail-closed RBAC cookies.
 servers:
   - url: https://bharat-air-defence-atlas.vercel.app/api/v1
     description: Production Vercel deployment
@@ -278,7 +278,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [systems, claims, sources, timeline, media, lineage, industry, conflicts, coverage, countries, research_gaps]
+            enum: [systems, claims, sources, timeline, media, lineage, industry, conflicts, coverage, countries, research_gaps, glossary]
         - name: format
           in: query
           schema: { type: string, enum: [json, csv, jsonl], default: json }
@@ -491,6 +491,115 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/APIError" }
 
+  /glossary:
+    get:
+      summary: Search canonical EN/HI terminology glossary matching English acronyms, Devanagari script, and Latin transliterations
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [en, hi] }
+      responses:
+        "200":
+          description: Sanitized glossary entries (machine_draft/rejected translations excluded from authoritative array)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GlossaryListResponse" }
+
+  /glossary/{termId}:
+    get:
+      summary: Retrieve single glossary entry with approved translations, linked systems, and supporting sources
+      parameters:
+        - name: termId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Glossary entry detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GlossaryDetailResponse" }
+        "404":
+          description: Glossary term not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /museum/trails:
+    get:
+      summary: List curated kiosk-safe museum trails with live reference/correction review_health status
+      responses:
+        "200":
+          description: Museum trail directory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MuseumTrailsResponse" }
+
+  /museum/trails/{trailId}:
+    get:
+      summary: Retrieve full museum exhibition trail bundle including approved systems, claims, events, media, conflicts, and glossary terms
+      parameters:
+        - name: trailId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Museum exhibition trail bundle
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MuseumTrailDetailResponse" }
+        "404":
+          description: Museum trail not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /editorial/session:
+    get:
+      summary: Inspect editorial authentication configuration status and current RBAC session user
+      responses:
+        "200":
+          description: Fail-closed session status (`configured`, `authenticated`, `user`)
+
+  /editorial/login:
+    post:
+      summary: Authenticate an editorial account into an HttpOnly HMAC-SHA256 session cookie (503 when credentials unconfigured)
+      responses:
+        "200":
+          description: Authenticated session user
+        "401":
+          description: Invalid username or password
+        "403":
+          description: Cross-origin CSRF violation
+        "503":
+          description: Editorial credentials or signing secret not configured (fail closed)
+
+  /editorial/quarantine:
+    get:
+      summary: List isolated quarantined uploads (requires authenticated researcher/reviewer/editor/admin role)
+      responses:
+        "200":
+          description: Quarantined upload items
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Insufficient role
+    post:
+      summary: Upload PDF/UTF-8 document into isolated Python pypdf quarantine scanner (rejects spoofed MZ/ELF/ZIP/HTML payloads with 400)
+      responses:
+        "201":
+          description: Safely extracted and stored in isolated quarantine (never indexed into public corpus)
+        "400":
+          description: Unsafe payload or magic-byte spoofing rejected before/during scan
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Insufficient role or CSRF failure
+
 components:
   schemas:
     APIError:
@@ -648,3 +757,30 @@ components:
       required: [release]
       properties:
         release: { type: object }
+    GlossaryListResponse:
+      type: object
+      required: [terms, datasetVersion]
+      properties:
+        terms: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    GlossaryDetailResponse:
+      type: object
+      required: [term, sources, relatedSystems, datasetVersion]
+      properties:
+        term: { type: object }
+        sources: { type: array, items: { type: object } }
+        relatedSystems: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    MuseumTrailsResponse:
+      type: object
+      required: [trails, datasetVersion]
+      properties:
+        trails: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    MuseumTrailDetailResponse:
+      type: object
+      required: [trail, bundle, datasetVersion]
+      properties:
+        trail: { type: object }
+        bundle: { type: object }
+        datasetVersion: { type: string }

@@ -1,6 +1,6 @@
 # Known Issues, Defects & Roadmap Gaps (`KNOWN_ISSUES.md`)
 
-- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 4 Status Sync:** `2026-11-28` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007` & `ISS-012` link monitor resolved; `ISS-009` `15/22`, `ISS-010` `7/9`)
+- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 5 Status Sync:** `2026-11-29` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007`, `ISS-010` `9/9`, & `ISS-012` link monitor resolved; `ISS-009` `15/22`; `ISS-011` code/quarantine/RBAC delivered, live cloud creds optional)
 - **Classification Vocabulary:** `bug`, `usability`, `visual quality`, `accessibility`, `performance`, `research gap`, `architecture risk`, `technical debt`
 - **Owner:** QA & Accessibility Lead / Integrator
 
@@ -126,25 +126,16 @@
 - **Priority:** `P1` (Slice 6 Batch 06 follow-up)
 - **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/countries.json`, `data/seed/research_gaps.jsonl`
 
-### `ISS-010` — **[`7 / 9` DELIVERED THROUGH SLICE 4]** Remaining `2 / 9` Section 23 signature models and views queued for Slice 5 (`23.7`, `23.9`)
+### `ISS-010` — **[RESOLVED `9 / 9` THROUGH SLICE 5]** All 9 Section 23 signature models and views delivered
 - **Category:** `architecture risk` / `research gap`
-- **Severity:** High
-- **Priority:** `P2` (Slice 5)
+- **Severity:** Resolved (`Slice 5`)
+- **Priority:** `Closed`
 - **Affected Location:** `apps/web/src/domain/types.ts`, `apps/web/src/app/`, `apps/web/src/app/api/v1/`
-- **Reproducible Evidence:** Items 1–7 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`, Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage`, first-class `SourceConflict` + `/conflicts` + `/conflicts/[conflictId]`, `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` [`23.6`], and immutable SHA-256 `DatasetRelease` `/datasets` + `jsonl` [`23.8`]) are delivered and tested across Slices 2–4; remaining items queued:
-  8. Multilingual `GlossaryTerm` `/glossary` EN + HI (`23.9` — Slice 5)
-  9. Kiosk-safe `MuseumTrail` `/museum` (`23.7` — Slice 5)
-- **Proposed Fix:** Implement in strict dependency order per `UPGRADE_PLAN.md`, reusing canonical `AtlasRepository` contracts and golden fixture suites (Section 17.2B).
-- **Verification Test:** Dedicated Section 17.2A invariant checks + cross-feature integration E2E tests (Section 23.11) per slice.
+- **Resolution Evidence:** All `9 / 9` signature modules (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`, `EvidenceCoverageSnapshot` + `/evidence/coverage`, `SourceConflict` + `/conflicts` + `/conflicts/[conflictId]`, `ResearchGap` + `CoverageUniverse` `/research-gaps` [`23.6`], immutable `DatasetRelease` `/datasets` [`23.8`], Multilingual `GlossaryTerm` `/glossary` EN + HI [`23.9`], and kiosk-safe `MuseumTrail` `/museum` + `/museum/trails` [`23.7`]) are implemented, documented, and verified across golden fixtures, API tests, and Playwright WCAG 2.1 AA suites.
 
-### `ISS-011` — Postgres driver execution, cloud LLM keys, upload quarantine pipeline, and RBAC editor console incomplete
-- **Category:** `architecture risk`
-- **Severity:** High
-- **Priority:** `P2` (Slice 5)
-- **Affected Location:** `apps/web/src/infrastructure/postgres/postgres-repository.ts`, `.env.example`, missing admin/upload routes
-- **Reproducible Evidence:** `postgres-repository.ts` exports `getStorageBackendStatus()` and SQL string constants (`POSTGRES_ATLAS_SQL`), not a live async `PostgresAtlasRepository` client; Vercel project holds no `DATABASE_URL` or LLM API keys; zero RBAC session/upload quarantine endpoints exist.
-- **Proposed Fix:** Wire full async Postgres repository implementation + connection tests when a Neon/Postgres `DATABASE_URL` is provisioned, followed by isolated upload quarantine (`Python 3.12+` / `pypdf`) and authenticated RBAC editorial workflow.
-- **Verification Test:** Postgres container/branch integration test + RBAC auth bypass negative tests (`THREAT_MODEL.md` `THR-02`, `THR-04`, `THR-07`).
+### `ISS-011` — **[CODE & PIPELINES DELIVERED IN SLICE 5; OPTIONAL CLOUD ENV KEYS DEFERRED]** Async Postgres driver, upload quarantine pipeline, and RBAC editor console
+- **Slice 5 Resolution:** Implemented full async `PostgresAtlasRepository` + pgvector hybrid search (`pg 8.23.1`, `postgres-repository.ts`, `scripts/postgres_migrate_and_seed.mjs`), isolated Python `pypdf` upload quarantine worker (`scripts/quarantine_extract.py`, `quarantine-worker.ts`), and fail-closed HMAC-SHA256 cookie RBAC editorial routes (`/editorial`, `/api/v1/editorial/*` with `503` unconfigured gate and `403` cross-origin CSRF guard), verified by `THR-02`/`THR-04`/`THR-07` security tests and `EVAL-24`.
+- **Remaining Optional Cloud Provisioning:** Vercel project runtime uses embedded `node:sqlite` + `ExtractiveCitationAdapter` by default until optional `DATABASE_URL`, `ATLAS_SESSION_SECRET`, `ATLAS_ADMIN_CREDENTIALS`, or `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` secrets are configured in Vercel Project Environment Variables.
 
 ### `ISS-012` — **[LINK MONITOR DELIVERED IN SLICE 4; ML LAB QUEUED SLICE 6]** Conservative source link-rot monitor (`RSK-15`) & optional Section 12 ML Research Lab
 - **Slice 4 Progress:** Delivered rate-limited CLI `scripts/check_source_links.mjs` classifying `2xx`, `3xx`, temporary `403/429/503/504`, timeouts, and `404/410` editorial tombstone review queues cleanly without mutating historical seed records (`docs/audits/LINK_HEALTH_REPORT.json`). Optional Section 12 offline/CPU-fallback ML Research Lab + model card remains cleanly queued for Slice 6.

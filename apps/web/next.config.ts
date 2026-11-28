@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
     "/*": [
       "./../../data/seed/**/*",
       "./../../docs/SYSTEM_CANDIDATES.md",
+      "./../../scripts/quarantine_extract.py",
       "./src/infrastructure/postgres/*.sql",
     ],
   },

@@ -3,52 +3,390 @@
     {
       "term_id": "gls_sam",
       "term": "Surface-to-Air Missile (SAM)",
-      "definition": "A guided missile launched from a ground vehicle, fixed site, or naval vessel to intercept aerial threats such as aircraft, helicopters, UAVs, or missiles."
+      "canonical_term": "Surface-to-Air Missile (SAM)",
+      "language_tag": "en",
+      "source_language_term": "ЗРК (Zenitny Raketny Kompleks / Soviet historical term where origin is USSR)",
+      "acronym": "SAM",
+      "aliases": ["ground-to-air missile", "air defence missile", "zenitny raketny kompleks"],
+      "transliterations": ["satah se hawa mein maar karne wali missile", "vayu raksha prakshepastra", "zrk"],
+      "definition": "A guided missile launched from a ground vehicle, fixed site, or naval vessel to intercept aerial threats such as aircraft, helicopters, UAVs, or missiles.",
+      "context_note": "Standard tri-service public designation covering land-mobile, static, MANPADS, and shipborne point/area air-defence interceptors.",
+      "related_term_ids": ["gls_igmdp", "gls_vls", "gls_manpads"],
+      "related_system_ids": ["sys_akash", "sys_vlsrsam", "sys_qrsam", "sys_s75_dvina"],
+      "source_evidence_ids": ["src_ddp_akash", "src_pib_104204"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "सतह से हवा में मार करने वाली मिसाइल (SAM)",
+          "transliteration": "satah se hawa mein maar karne wali missile",
+          "definition": "जमीनी वाहन, स्थायी स्थल या नौसैनिक पोत से दागी जाने वाली निर्देशित मिसाइल, जो विमान, हेलीकॉप्टर, यूएवी या हवाई खतरों को रोकने के लिए प्रयुक्त होती है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_ddp_akash", "src_pib_104204"]
+        }
+      ]
     },
     {
       "term_id": "gls_igmdp",
       "term": "Integrated Guided Missile Development Programme (IGMDP)",
-      "definition": "Indian Ministry of Defence / DRDO programme initiated in 1983 to build indigenous missile technologies across five core families, including Akash and Trishul."
+      "canonical_term": "Integrated Guided Missile Development Programme (IGMDP)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "IGMDP",
+      "aliases": ["IGMDP", "DRDO 1983 missile programme"],
+      "transliterations": ["ekikrit nirdeshit missile vikas karyakram", "igmdp"],
+      "definition": "Indian Ministry of Defence / DRDO programme initiated in 1983 to build indigenous missile technologies across five core families, including Akash and Trishul.",
+      "context_note": "Akash matured into tri-service production; Trishul concluded in Dec 2008 strictly as a foreclosed Technology Demonstrator.",
+      "related_term_ids": ["gls_sam", "gls_uet"],
+      "related_system_ids": ["sys_akash", "sys_trishul"],
+      "source_evidence_ids": ["src_pib_45524", "src_cag_24_2017"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "एकीकृत निर्देशित मिसाइल विकास कार्यक्रम (IGMDP)",
+          "transliteration": "ekikrit nirdeshit missile vikas karyakram",
+          "definition": "रक्षा मंत्रालय और डीआरडीओ द्वारा 1983 में आरंभ किया गया स्वदेशी मिसाइल विकास कार्यक्रम, जिसमें आकाश और त्रिशूल सहित पाँच प्रमुख प्रणालियाँ सम्मिलित थीं।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_45524", "src_cag_24_2017"]
+        }
+      ]
     },
     {
       "term_id": "gls_command_guidance",
       "term": "Command Guidance",
-      "definition": "Guidance architecture in which ground-based tracking radars measure target and missile trajectories and transmit steering commands to the missile in flight."
+      "canonical_term": "Command Guidance",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": null,
+      "aliases": ["radio command guidance", "radar command guidance"],
+      "transliterations": ["kaman margdarshan", "aadesh nirdeshan"],
+      "definition": "Guidance architecture in which ground-based tracking radars measure target and missile trajectories and transmit steering commands to the missile in flight.",
+      "context_note": "Used by baseline Akash (Mk-1), S-75 Dvina, S-125 Pechora, and 9K33 Osa via dedicated tracking/guidance radars.",
+      "related_term_ids": ["gls_active_rf_seeker", "gls_clos_radio", "gls_mfr"],
+      "related_system_ids": ["sys_akash", "sys_s75_dvina", "sys_s125_pechora", "sys_9k33_osa"],
+      "source_evidence_ids": ["src_bdl_akash", "src_iafhist_ads_1965_71"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "कमांड मार्गदर्शन (Command Guidance)",
+          "transliteration": "kaman margdarshan",
+          "definition": "वह मार्गदर्शन प्रणाली जिसमें भूमि या पोत-स्थित ट्रैकिंग रडार लक्ष्य और मिसाइल के पथ को मापकर उड़ान के दौरान मिसाइल को दिशा-निर्देश भेजते हैं।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_bdl_akash"]
+        }
+      ]
     },
     {
       "term_id": "gls_active_rf_seeker",
       "term": "Active RF Seeker",
-      "definition": "An onboard radar transceiver mounted inside the missile nosecone that transmits radio-frequency energy and autonomously tracks a target during terminal homing."
+      "canonical_term": "Active RF Seeker",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "RF",
+      "aliases": ["active radar seeker", "indigenous RF seeker", "terminal RF homing"],
+      "transliterations": ["sakriya rf seeker", "svadeshi radio avriti seeker"],
+      "definition": "An onboard radar transceiver mounted inside the missile nosecone that transmits radio-frequency energy and autonomously tracks a target during terminal homing.",
+      "context_note": "Confirmed by PIB disclosures on Akash-1S, Akash-NG, VL-SRSAM, and QRSAM variants.",
+      "related_term_ids": ["gls_command_guidance", "gls_mfr"],
+      "related_system_ids": ["sys_akash", "sys_vlsrsam", "sys_qrsam"],
+      "source_evidence_ids": ["src_pib_1597212", "src_pib_2115509"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "सक्रिय रेडियो-आवृत्ति सीकर (Active RF Seeker)",
+          "transliteration": "sakriya radio-avriti seeker",
+          "definition": "मिसाइल के अग्र भाग में स्थापित स्व-संचालित रडार ट्रांसीवर, जो रेडियो तरंगें उत्सर्जित कर अंतिम चरण में लक्ष्य का स्वतः पीछा करता है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_1597212", "src_pib_2115509"]
+        }
+      ]
     },
     {
       "term_id": "gls_eccm",
       "term": "Electronic Counter-Counter Measures (ECCM)",
-      "definition": "Technical features designed into radars, datalinks, and guidance units to resist active and passive electronic jamming."
+      "canonical_term": "Electronic Counter-Counter Measures (ECCM)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "ECCM",
+      "aliases": ["anti-jamming", "ECM resistance"],
+      "transliterations": ["electronic prati-pratiupaya", "jamming nirodhi kshamta"],
+      "definition": "Technical features designed into radars, datalinks, and guidance units to resist active and passive electronic jamming.",
+      "context_note": "Explicitly cited in official DDG/DDP/BDL Akash system fact sheets.",
+      "related_term_ids": ["gls_mfr", "gls_command_guidance"],
+      "related_system_ids": ["sys_akash", "sys_s125_pechora"],
+      "source_evidence_ids": ["src_bdl_akash", "src_ddp_akash"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "इलेक्ट्रॉनिक प्रति-प्रतिउपाय (ECCM)",
+          "transliteration": "electronic prati-pratiupaya",
+          "definition": "रडार, डेटालिंक और मार्गदर्शन इकाइयों में निर्मित तकनीकी उपाय, जो सक्रिय या निष्क्रिय इलेक्ट्रॉनिक जैमिंग का प्रतिरोध करने में सक्षम बनाते हैं।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_bdl_akash"]
+        },
+        {
+          "language_tag": "fr",
+          "term": "Contre-contre-mesures électroniques (brouillon)",
+          "transliteration": "eccm-fr-draft",
+          "definition": "Ébauche automatique : techniques radar résistant au brouillage.",
+          "translator_or_reviewer": null,
+          "reviewed_at": null,
+          "status": "machine_draft",
+          "evidence_ids": ["src_bdl_akash"]
+        }
+      ]
     },
     {
       "term_id": "gls_fopm",
       "term": "First of Production Model (FOPM)",
-      "definition": "Initial series-production weapon-system unit undergoing formal firing validation before full batch delivery."
+      "canonical_term": "First of Production Model (FOPM)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "FOPM",
+      "aliases": ["initial series production model"],
+      "transliterations": ["pratham utpadan model", "fopm"],
+      "definition": "Initial series-production weapon-system unit undergoing formal firing validation before full batch delivery.",
+      "context_note": "Observed in Akash First-of-Production Model validation records prior to broader unit induction.",
+      "related_term_ids": ["gls_uet"],
+      "related_system_ids": ["sys_akash"],
+      "source_evidence_ids": ["src_pib_104204", "src_cag_24_2017"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "प्रथम उत्पादन मॉडल (FOPM)",
+          "transliteration": "pratham utpadan model",
+          "definition": "श्रृंखला उत्पादन की प्रारंभिक इकाई, जिसका पूर्ण बैच सुपुर्दगी से पूर्व औपचारिक फायरिंग सत्यापन किया जाता है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_104204"]
+        }
+      ]
     },
     {
       "term_id": "gls_uet",
       "term": "User Evaluation Trials (UET)",
-      "definition": "Acceptance flight and operational trials conducted with armed-service representatives prior to formal procurement or induction."
+      "canonical_term": "User Evaluation Trials (UET)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "UET",
+      "aliases": ["user trials", "service acceptance trials"],
+      "transliterations": ["upyogkarta mulyankan parikshan", "uet"],
+      "definition": "Acceptance flight and operational trials conducted with armed-service representatives prior to formal procurement or induction.",
+      "context_note": "Does not by itself establish formal squadron induction; must be distinguished from later DAC/Cabinet contracts and induction ceremonies (see CNF-AKASH-01).",
+      "related_term_ids": ["gls_fopm", "gls_aon"],
+      "related_system_ids": ["sys_akash", "sys_vshorads", "sys_qrsam"],
+      "source_evidence_ids": ["src_pib_2207971", "src_pib_2233776"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "उपयोगकर्ता मूल्यांकन परीक्षण (UET)",
+          "transliteration": "upyogkarta mulyankan parikshan",
+          "definition": "औपचारिक खरीद या सेवा शामिल होने से पूर्व सशस्त्र बल प्रतिनिधियों के साथ किए जाने वाले स्वीकृति उड़ान परीक्षण।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_2207971", "src_pib_2233776"]
+        }
+      ]
     },
     {
       "term_id": "gls_clos_radio",
       "term": "Command to Line of Sight (CLOS) Radio Uplink",
-      "definition": "Command-guidance method used across S-75, S-125 Pechora, Sea Cat, and M-1 Volna in which tracking radars or optical directors keep target and missile on the line of sight via radio steering signals."
+      "canonical_term": "Command to Line of Sight (CLOS) Radio Uplink",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "CLOS",
+      "aliases": ["line-of-sight command guidance", "GWS-22 radar-visual command link"],
+      "transliterations": ["drishti-rekha kaman radio uplink", "clos guidance"],
+      "definition": "Command-guidance method used across S-75, S-125 Pechora, Sea Cat, and M-1 Volna in which tracking radars or optical directors keep target and missile on the line of sight via radio steering signals.",
+      "context_note": "Historical Cold War architecture contrasted against modern onboard active RF homing.",
+      "related_term_ids": ["gls_command_guidance", "gls_active_rf_seeker"],
+      "related_system_ids": ["sys_s75_dvina", "sys_s125_pechora", "sys_sea_cat", "sys_m1_volna"],
+      "source_evidence_ids": ["src_ausair_s125_neva", "src_navweaps_seacat"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "दृष्टि-रेखा कमांड रेडियो अपलिंक (CLOS)",
+          "transliteration": "drishti-rekha kaman radio uplink",
+          "definition": "S-75, S-125 पेचोरा, सी कैट और M-1 वोल्ना जैसी ऐतिहासिक प्रणालियों में प्रयुक्त कमांड मार्गदर्शन विधि, जिसमें ट्रैकिंग रडार रेडियो संकेतों द्वारा लक्ष्य-रेखा बनाए रखते हैं।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_ausair_s125_neva", "src_navweaps_seacat"]
+        }
+      ]
     },
     {
       "term_id": "gls_hypergolic",
       "term": "Hypergolic Liquid Propellant",
-      "definition": "Storable liquid fuel and oxidiser combination that ignites spontaneously on contact without a separate ignition source, used in the S-75 Dvina sustain stage prior to solid-propellant tactical SAM transitions."
+      "canonical_term": "Hypergolic Liquid Propellant",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": null,
+      "aliases": ["liquid sustainer fuel-oxidiser", "storable hypergolic stage"],
+      "transliterations": ["hypergolic drav pranodak"],
+      "definition": "Storable liquid fuel and oxidiser combination that ignites spontaneously on contact without a separate ignition source, used in the S-75 Dvina sustain stage prior to solid-propellant tactical SAM transitions.",
+      "context_note": "Historically powered the S-75 Dvina (SA-2) Isayev S2.720 sustainer stage using red fuming nitric acid (AK-20F) and TG-02 hydrocarbon fuel.",
+      "related_term_ids": ["gls_sam"],
+      "related_system_ids": ["sys_s75_dvina"],
+      "source_evidence_ids": ["src_ausair_rus_sam_configs"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "हाइपरगोलिक तरल प्रणोदक (मशीन ड्राफ्ट)",
+          "transliteration": "hypergolic taral pranodak",
+          "definition": "मशीन ड्राफ्ट (असत्यापित): संपर्क में आने पर स्वतः प्रज्वलित होने वाला द्रव ईंधन-ऑक्सीकारक संयोजन।",
+          "translator_or_reviewer": null,
+          "reviewed_at": null,
+          "status": "machine_draft",
+          "evidence_ids": ["src_ausair_rus_sam_configs"]
+        }
+      ]
     },
     {
       "term_id": "gls_vls",
       "term": "Vertical Launching System (VLS) & Magazine Reloads",
-      "definition": "Shipboard vertical missile cell configuration contrasted with earlier trainable deck rail launchers such as ZIF-101/102 below-deck magazines (M-1 Volna) or hand-loaded quad Sea Cat mounts."
+      "canonical_term": "Vertical Launching System (VLS) & Magazine Reloads",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "VLS",
+      "aliases": ["vertical canister launch", "cold/hot vertical launch cells"],
+      "transliterations": ["urdhvadhar prakshepan pranali", "vls"],
+      "definition": "Shipboard or land canisterized vertical missile cell configuration enabling omnidirectional rapid firing, contrasted with earlier trainable rail launchers such as ZIF-101/102 below-deck magazines (M-1 Volna).",
+      "context_note": "Demonstrated in VL-SRSAM naval integration, Barak-8 marine VLS cells, and S-400 canisterized TEL VLS tubes.",
+      "related_term_ids": ["gls_sam", "gls_active_rf_seeker"],
+      "related_system_ids": ["sys_vlsrsam", "sys_m1_volna", "sys_barak_8", "sys_s400"],
+      "source_evidence_ids": ["src_pib_2115509", "src_ws_m1_volna"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "ऊर्ध्वाधर प्रक्षेपण प्रणाली (VLS)",
+          "transliteration": "urdhvadhar prakshepan pranali",
+          "definition": "जहाजी या स्थल-आधारित ऊर्ध्वाधर मिसाइल प्रक्षेपण कक्ष विन्यास, जो पूर्व के रेल लॉन्चरों (जैसे M-1 वोल्ना ZIF-101/102) की तुलना में सर्व-दिशात्मक त्वरित प्रक्षेपण प्रदान करता है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_2115509", "src_ws_m1_volna"]
+        }
+      ]
+    },
+    {
+      "term_id": "gls_manpads",
+      "term": "Man-Portable Air Defence System (MANPADS)",
+      "canonical_term": "Man-Portable Air Defence System (MANPADS)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "MANPADS",
+      "aliases": ["shoulder-fired SAM", "VSHORAD man-portable"],
+      "transliterations": ["man-portable vayu raksha pranali", "kandhe se dagi missile", "vshorads"],
+      "definition": "Compact short-range surface-to-air missile system operable by individual personnel or a light field team against low-flying aircraft and UAVs.",
+      "context_note": "Illustrated by DRDO's indigenous 4th-gen VSHORADS tested in field-deployment configuration in Feb 2026 (PRID=2233776), distinct from vehicle-mounted 9K35 or naval systems.",
+      "related_term_ids": ["gls_sam", "gls_uet"],
+      "related_system_ids": ["sys_vshorads"],
+      "source_evidence_ids": ["src_pib_2233776", "src_pib_2160257"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "मैन-पोर्टेबल वायु रक्षा प्रणाली (MANPADS)",
+          "transliteration": "man-portable vayu raksha pranali",
+          "definition": "सैनिकों या छोटी क्षेत्रीय टीम द्वारा संचालित सघन लघु-दूरी सतह-से-हवा मिसाइल प्रणाली, जो कम ऊँचाई वाले हवाई खतरों और ड्रोन के विरुद्ध उपयोग की जाती है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_2233776"]
+        }
+      ]
+    },
+    {
+      "term_id": "gls_mfr",
+      "term": "Multi-Function Radar (MFR)",
+      "canonical_term": "Multi-Function Radar (MFR)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "MFR",
+      "aliases": ["phased array radar", "Rajendra MFR", "MF-STAR", "4-walled MFR"],
+      "transliterations": ["bahu-karya radar", "rajendra radar"],
+      "definition": "Electronic scanning radar unit capable of simultaneously executing target search, track-while-scan, and mid-course missile uplink duties within one air-defence battery.",
+      "context_note": "Strictly distinct as a fire-control sensor subsystem from missile airframes: e.g., Rajendra MFR for Akash, MF-STAR on ships for Barak-8, and QRSAM's four-walled 360-degree active array.",
+      "related_term_ids": ["gls_command_guidance", "gls_eccm"],
+      "related_system_ids": ["sys_akash", "sys_qrsam", "sys_vlsrsam", "sys_barak_8"],
+      "source_evidence_ids": ["src_pib_1597212", "src_pib_2115509"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "बहु-कार्य रडार (Multi-Function Radar)",
+          "transliteration": "bahu-karya radar",
+          "definition": "इलेक्ट्रॉनिक स्कैनिंग रडार इकाई जो एक साथ लक्ष्य खोज, ट्रैकिंग और मिसाइल मार्गदर्शन लिंक का कार्य संपादित करती है (मिसाइल एयरफ्रेम से भिन्न उप-प्रणाली)।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_1597212"]
+        }
+      ]
+    },
+    {
+      "term_id": "gls_iaccs",
+      "term": "Integrated Air Command and Control System (IACCS)",
+      "canonical_term": "Integrated Air Command and Control System (IACCS)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "IACCS",
+      "aliases": ["IAF IACCS", "SAKSHAM integration"],
+      "transliterations": ["ekikrit vayu kaman evam niyantran pranali", "iaccs"],
+      "definition": "Indian Air Force automated air-defence command-and-control network linking sensors, control nodes, and missile batteries such as Akash, SPYDER, SAMAR, and S-400.",
+      "context_note": "Explicitly referenced in Aug 2025 DAC AoN for SPYDER IACCS integration (PRID=2152742) and Operation SINDOOR joint AD disclosures (PRID=2128746).",
+      "related_term_ids": ["gls_aon", "gls_mfr"],
+      "related_system_ids": ["sys_spyder", "sys_akash", "sys_samar", "sys_s400"],
+      "source_evidence_ids": ["src_pib_2152742", "src_pib_2128746"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "एकीकृत वायु कमान एवं नियंत्रण प्रणाली (IACCS)",
+          "transliteration": "ekikrit vayu kaman evam niyantran pranali",
+          "definition": "भारतीय वायुसेना का स्वचालित वायु-रक्षा कमान नेटवर्क जो रडार सेंसरों तथा आकाश, स्पाइडर और S-400 जैसी मिसाइल बैटरियों को जोड़ता है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_2152742"]
+        }
+      ]
+    },
+    {
+      "term_id": "gls_aon",
+      "term": "Acceptance of Necessity (AoN)",
+      "canonical_term": "Acceptance of Necessity (AoN)",
+      "language_tag": "en",
+      "source_language_term": null,
+      "acronym": "AoN",
+      "aliases": ["DAC AoN clearance", "in-principle procurement approval"],
+      "transliterations": ["avashyakta ki svikriti", "aon"],
+      "definition": "Formal stage-gate clearance granted by India's Defence Acquisition Council (DAC) approving procurement initiation; it does not equate to a signed contract or delivered unit.",
+      "context_note": "Vital procurement distinction enforced across `/procurement`: e.g., Aug 2025 DAC AoNs for SAKSHAM/SPYDER upgrade and S-400 CAMC (PRID=2152742).",
+      "related_term_ids": ["gls_uet", "gls_iaccs"],
+      "related_system_ids": ["sys_spyder", "sys_s400", "sys_akash"],
+      "source_evidence_ids": ["src_pib_2152742", "src_pib_124003"],
+      "translations": [
+        {
+          "language_tag": "hi",
+          "term": "आवश्यकता की स्वीकृति (AoN)",
+          "transliteration": "avashyakta ki svikriti",
+          "definition": "रक्षा अधिग्रहण परिषद (DAC) द्वारा दी जाने वाली प्रारंभिक खरीद स्वीकृति; यह अंतिम अनुबंध हस्ताक्षर या वास्तविक सुपुर्दगी से भिन्न चरण है।",
+          "translator_or_reviewer": "hindi_terminology_reviewer",
+          "reviewed_at": "2026-11-28",
+          "status": "approved",
+          "evidence_ids": ["src_pib_2152742"]
+        }
+      ]
     }
   ]
 }

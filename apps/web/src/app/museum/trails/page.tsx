@@ -1,0 +1,118 @@
+import React from "react";
+import Link from "next/link";
+import { ArrowRight, Clock, Compass, ShieldWarning } from "@phosphor-icons/react/dist/ssr";
+import { getAtlasService } from "@/application/atlas-service";
+
+export const dynamic = "force-dynamic";
+
+export default function MuseumTrailsIndexPage() {
+  const service = getAtlasService();
+  const trails = service.listMuseumTrails({});
+
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
+      <header className="space-y-3 border-b border-[#263244] pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+            Section 23.7 · Curated Educational Exhibitions (Approved IDs Only)
+          </p>
+          <Link
+            href="/museum"
+            className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#E08E36] px-3.5 py-2 font-mono text-xs font-semibold text-[#0B1016] hover:bg-[#F3AE5C]"
+          >
+            <Compass size={15} weight="bold" aria-hidden="true" />
+            <span>Open Interactive Museum Mode</span>
+          </Link>
+        </div>
+
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+          Curated Museum Trails Directory
+        </h1>
+        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+          Guided exhibition sequences authored strictly over verified SAM dossiers, timeline
+          events, documentary media, canonical conflicts, and glossary definitions. Supports
+          classroom kiosks, full keyboard/touch navigation, captions, and zero-WebGL rendering.
+        </p>
+      </header>
+
+      <div
+        role="note"
+        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-4 text-xs text-[#F1F5F9]"
+      >
+        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+        <p className="leading-relaxed text-[#B0BEC5]">
+          <strong className="text-[#F3AE5C]">Canonical Reference Integrity Rule: </strong>
+          Trails never duplicate facts or fabricate smooth bridges across missing evidence. If an
+          underlying claim or record receives an active public correction, the affected trail flags
+          a visible <code className="text-[#F3AE5C]">needs_review</code> state until audited.
+        </p>
+      </div>
+
+      <section aria-label="Approved museum trails" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {trails.map((trail) => (
+          <article
+            key={trail.trail_id}
+            className="flex flex-col justify-between space-y-5 rounded-[4px] border border-[#263244] bg-[#121923] p-6"
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2 py-0.5 text-[#F3AE5C]">
+                  {trail.theme.replace(/_/g, " ")}
+                </span>
+                <span
+                  className={`rounded-[4px] border px-2 py-0.5 ${
+                    trail.review_health === "verified_clean"
+                      ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-200"
+                      : "border-amber-400/50 bg-amber-950/60 text-amber-200"
+                  }`}
+                >
+                  {trail.review_health === "verified_clean"
+                    ? "Verified Clean"
+                    : "Review Needed (Flagged Ref)"}
+                </span>
+              </div>
+
+              <h2 className="font-display text-xl font-bold text-[#F1F5F9]">{trail.title}</h2>
+              <p className="text-xs leading-relaxed text-[#B0BEC5]">{trail.subtitle}</p>
+
+              <div className="flex items-center gap-4 font-mono text-xs text-[#8FA1B3]">
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={14} weight="bold" aria-hidden="true" />
+                  <span>~{trail.estimated_minutes} min</span>
+                </span>
+                <span>{trail.steps.length} exhibit steps</span>
+              </div>
+
+              <div className="space-y-1.5 border-t border-[#1E293B] pt-3">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                  Learning Outcomes
+                </p>
+                <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-[#B0BEC5]">
+                  {trail.learning_outcomes.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link
+                href={`/museum?trail=${trail.slug}`}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[4px] bg-[#E08E36] px-4 py-2.5 font-mono text-xs font-semibold text-[#0B1016] hover:bg-[#F3AE5C]"
+              >
+                <span>Start Exhibition Trail</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
+              <Link
+                href={`/museum?trail=${trail.slug}&kiosk=1`}
+                className="inline-flex items-center justify-center rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              >
+                Kiosk Mode
+              </Link>
+            </div>
+          </article>
+        ))}
+      </section>
+    </div>
+  );
+}
