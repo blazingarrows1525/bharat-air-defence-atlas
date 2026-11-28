@@ -24,3 +24,4 @@
 ## 3. Data-Subject Rights & Export Exclusion
 
 - Public open-data exports (`/api/v1/exports/*`) NEVER include `correction_submissions`, `contactNote`, IP metadata, session records, or quarantined uploads.
+- The public status log surfaced on `/research-lab` & `/api/v1/research-lab` (`sanitizePublicCorrectionLog`) emits strictly aggregate ticket counts plus sanitized `correction_id`, `target_type`, `target_id`, `status`, and `created_at` — permanently stripping `contactNote`, reporter free-text messages, and suggested URLs.

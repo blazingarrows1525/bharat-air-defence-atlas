@@ -22,4 +22,5 @@
 ## 3. 3D & Visual Asset Provenance
 
 - Every 3D model and 2D illustration must have an approved entry in [3D_ASSET_REGISTER.csv](../3D_ASSET_REGISTER.csv) documenting origin, licence, creator, and accuracy status before rendering on public pages.
-- Release 1 ships exclusively **in-house procedural exterior geometry (`ast_akash_3d_01`) and an original inline SVG technical profile (`ast_akash_2d_fallback`)**, avoiding unvetted third-party `.glb` copyright risks.
+- Release 1–6 deliver exclusively **in-house procedural CC BY 4.0 exterior 3D/2D geometries** (`docs/3D_ASSET_REGISTER.csv`), avoiding unvetted third-party `.glb` copyright risks.
+- **ML Research Lab Dataset Policy (`MODEL_CARD_SLICE6.md`):** Offline silhouette classification and `dHash` near-duplicate prototypes (`scripts/ml_research_lab.py`) train exclusively on synthetic procedural PIL geometric renders (CC BY 4.0), never scraping or ingesting copyrighted third-party press photography as model training data.

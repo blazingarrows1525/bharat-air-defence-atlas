@@ -92,11 +92,11 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Built kiosk-safe `/museum` & `/museum/trails` curated journeys (`3` trails in `data/seed/museum_trails.json`) referencing approved IDs only, exposing live `review_health` (`verified_clean` / `needs_review_pending_correction`), `ArrowLeft`/`ArrowRight`/`Escape` shortcuts, Pause/Reset local session controls, EN/HI glossary toggle, `Low-Bandwidth / No-WebGL` fallback, zero autoplay, and kiosk isolation (`23.7`).
   - Delivered async `PostgresAtlasRepository` driver (`pg 8.23.1`, `postgres-repository.ts`, `scripts/postgres_migrate_and_seed.mjs`) with hybrid vector/lexical query helpers ready whenever `DATABASE_URL` is configured, fail-closed HMAC-SHA256 `HttpOnly` cookie RBAC workspace (`/editorial`, `/api/v1/editorial/*`) with same-origin CSRF enforcement, and isolated Python `pypdf` upload quarantine (`scripts/quarantine_extract.py`, `quarantine-worker.ts`) (`ISS-011` code/gates complete; live Neon/LLM cloud activation remains optional via env config).
 
-### Slice 6 — ML Research Lab, Section 23.12 Differentiators & Public Beta Hardening (Releases 6–7)
-- **Prerequisite:** Slice 5 RBAC & provenance pipelines operational.
-- **Deliverables:**
-  - Safe offline/CPU-fallback ML Research Lab (`/research-lab`) for public archival image perceptual deduplication & candidate clip metadata triage (strictly advisory suggestions + published Model Card & dataset card; zero autonomous approvals).
-  - Final Release 7 accessibility, legal/rights, security penetration, backup/restore drill, and performance budget audit.
+### Slice 6 — ML Research Lab, Section 23.12 Differentiators & Public Beta Hardening (Releases 6–7) — **[DELIVERED `0.8.0-slice6`]**
+- **Delivered:**
+  - Executed reproducible PyTorch CUDA/MPS/CPU fallback pipeline (`scripts/ml_research_lab.py`, `data/seed/ml_lab_report.json`) with published [MODEL_CARD_SLICE6.md](../ai/MODEL_CARD_SLICE6.md), synthetic zero-copyright silhouette classification, 64-bit `dHash` near-duplicate detection, and advisory curator review boundaries (`12`).
+  - Launched `/research-lab` & `/api/v1/research-lab` surfacing Model Card metrics, Section 12.4 non-operational taxonomy tiers with mandatory educational disclaimer, deterministic `auditTimelineAnomalies`, conservative `LINK_HEALTH_REPORT.json` status, PII-sanitized public correction log, and **"What Changed Between Releases?"** changelog diffs across `/research-lab` and `/datasets` (`23.12`).
+  - Completed India `BATCH-06` (`VL-Shtil`, `Barak-1`, `2K22 Tunguska` -> `18 / 22` verified systems; `4` unverified families preserved transparently), Release 7 accessibility/security/privacy/rights hardening, and immutable `rel_2026_11_v6_slice6` snapshot (`0.8.0-slice6`).
 
 ---
 

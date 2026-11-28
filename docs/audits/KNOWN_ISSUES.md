@@ -1,6 +1,6 @@
 # Known Issues, Defects & Roadmap Gaps (`KNOWN_ISSUES.md`)
 
-- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 5 Status Sync:** `2026-11-29` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007`, `ISS-010` `9/9`, & `ISS-012` link monitor resolved; `ISS-009` `15/22`; `ISS-011` code/quarantine/RBAC delivered, live cloud creds optional)
+- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 6 / Public Beta Status Sync:** `2026-11-29` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007`, `ISS-010`, `ISS-012` resolved; `ISS-009` `18/22` verified / `4` transparently queued; `ISS-011` code/quarantine/RBAC/Postgres parity complete, optional cloud env keys deferrable)
 - **Classification Vocabulary:** `bug`, `usability`, `visual quality`, `accessibility`, `performance`, `research gap`, `architecture risk`, `technical debt`
 - **Owner:** QA & Accessibility Lead / Integrator
 
@@ -119,11 +119,11 @@
 
 ## Roadmap & Target Scope Gaps (`ISS-009` .. `ISS-012` — Master Upgrade Sections 3, 9, 12, 16, 23)
 
-### `ISS-009` — **[SLICE 4 DELIVERED `15 / 22` + `CoverageUniverse`]** Remaining `7 / 22` legacy/naval/MANPADS candidate families held `unverified_candidate`
-- **Slice 4 Progress:** Completed India `BATCH-04` (`QRSAM`, `VSHORADS`, `SPYDER / SAKSHAM`, `SAMAR`) & `BATCH-05` (`Barak-8`, `S-400 Triumf`, `Project Kusha`) alongside `VL-SRSAM` (`15 / 22` verified systems, `23` variants) and launched `universe_global_2026_11` (`/countries`, `8` country anchors including queued comparator anchors `USA`, `France`, `China`). The remaining `7 / 22` items (`2K12 Kub`, `9K35 Strela-10`, `Strela/Igla`, `2K22 Tunguska`, `Osa-M`, `Shtil/VL-Shtil`, `Barak-1`) are explicitly tracked in `research_gaps.jsonl`.
+### `ISS-009` — **[SLICE 6 DELIVERED `18 / 22` + `CoverageUniverse`; `4 / 22` BOUNDED CANDIDATE BACKLOG]** Remaining `4 / 22` legacy/MANPADS candidate families held `unverified_candidate`
+- **Slice 6 Progress:** Verified India `BATCH-06` (`VL-Shtil` `PRID=2234987`, `Barak-1` `PRID=2152742`/`2338016`, `2K22 Tunguska` `PRID=2246008`), growing coverage to **`18 / 22`** systems (`27` variants, `84` claims, `67` sources). Per finite 2-pass verification discipline, the remaining `4 / 22` items (`2K12 Kub`, `9K35 Strela-10`, `Strela/Igla MANPADS`, `Osa-M`) and queued comparator countries (`USA`, `France`, `China`) remain explicitly documented in `research_gaps.jsonl` with zero fabricated specs.
 - **Category:** `research gap`
-- **Severity:** High
-- **Priority:** `P1` (Slice 6 Batch 06 follow-up)
+- **Severity:** Low-Medium (Explicitly Scoped Backlog)
+- **Priority:** `Post-Beta Batch 07`
 - **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/countries.json`, `data/seed/research_gaps.jsonl`
 
 ### `ISS-010` — **[RESOLVED `9 / 9` THROUGH SLICE 5]** All 9 Section 23 signature models and views delivered
@@ -137,5 +137,5 @@
 - **Slice 5 Resolution:** Implemented full async `PostgresAtlasRepository` + pgvector hybrid search (`pg 8.23.1`, `postgres-repository.ts`, `scripts/postgres_migrate_and_seed.mjs`), isolated Python `pypdf` upload quarantine worker (`scripts/quarantine_extract.py`, `quarantine-worker.ts`), and fail-closed HMAC-SHA256 cookie RBAC editorial routes (`/editorial`, `/api/v1/editorial/*` with `503` unconfigured gate and `403` cross-origin CSRF guard), verified by `THR-02`/`THR-04`/`THR-07` security tests and `EVAL-24`.
 - **Remaining Optional Cloud Provisioning:** Vercel project runtime uses embedded `node:sqlite` + `ExtractiveCitationAdapter` by default until optional `DATABASE_URL`, `ATLAS_SESSION_SECRET`, `ATLAS_ADMIN_CREDENTIALS`, or `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` secrets are configured in Vercel Project Environment Variables.
 
-### `ISS-012` — **[LINK MONITOR DELIVERED IN SLICE 4; ML LAB QUEUED SLICE 6]** Conservative source link-rot monitor (`RSK-15`) & optional Section 12 ML Research Lab
-- **Slice 4 Progress:** Delivered rate-limited CLI `scripts/check_source_links.mjs` classifying `2xx`, `3xx`, temporary `403/429/503/504`, timeouts, and `404/410` editorial tombstone review queues cleanly without mutating historical seed records (`docs/audits/LINK_HEALTH_REPORT.json`). Optional Section 12 offline/CPU-fallback ML Research Lab + model card remains cleanly queued for Slice 6.
+### `ISS-012` — **[RESOLVED IN SLICE 6]** Conservative link-rot monitor (`RSK-15`), reproducible ML Research Lab (`/research-lab`), and Section 23.12 Public Beta differentiators
+- **Resolution Evidence:** Delivered rate-limited link monitor (`scripts/check_source_links.mjs`), offline CUDA/CPU ML Research Lab (`scripts/ml_research_lab.py`, `data/seed/ml_lab_report.json`, [MODEL_CARD_SLICE6.md](../ai/MODEL_CARD_SLICE6.md)), `/research-lab` UI + `/api/v1/research-lab` (confusion matrix, `dHash` deduplication, non-operational Section 12.4 taxonomy tiers, timeline anomaly audits, conservative link-health summary, PII-sanitized public correction log), and release changelog diffs across `/datasets`.

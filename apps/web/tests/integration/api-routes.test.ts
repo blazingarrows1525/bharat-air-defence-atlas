@@ -30,6 +30,7 @@ import {
 } from "../../src/app/api/v1/editorial/quarantine/route";
 import { POST as postQuarantinePromote } from "../../src/app/api/v1/editorial/quarantine/[uploadId]/promote/route";
 import { PATCH as patchEditorialGlossary } from "../../src/app/api/v1/editorial/glossary/[termId]/route";
+import { GET as getResearchLab } from "../../src/app/api/v1/research-lab/route";
 import { EDITORIAL_SESSION_COOKIE, signEditorialSessionToken } from "../../src/infrastructure/security/rbac";
 
 describe("Next.js Route Handler API Contracts", () => {
@@ -57,8 +58,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(okJson.system.system_id).toBe("sys_akash");
     expect(okJson.claims).toHaveLength(20);
 
-    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/vl-shtil"), {
-      params: Promise.resolve({ slug: "vl-shtil" }),
+    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/2k12-kub"), {
+      params: Promise.resolve({ slug: "2k12-kub" }),
     });
     expect(notFound.status).toBe(404);
 
@@ -159,13 +160,13 @@ describe("Next.js Route Handler API Contracts", () => {
     const verifiedLinRes = await getLineage(new NextRequest("http://localhost:3000/api/v1/lineage"));
     expect(verifiedLinRes.status).toBe(200);
     const verifiedLinJson = await verifiedLinRes.json();
-    expect(verifiedLinJson.edges).toHaveLength(16);
+    expect(verifiedLinJson.edges).toHaveLength(17);
 
     const allLinRes = await getLineage(
       new NextRequest("http://localhost:3000/api/v1/lineage?includeDisputed=true")
     );
     expect(allLinRes.status).toBe(200);
-    expect((await allLinRes.json()).edges).toHaveLength(17);
+    expect((await allLinRes.json()).edges).toHaveLength(18);
 
     const indRes = await getIndustry(
       new NextRequest("http://localhost:3000/api/v1/industry?status=mou_proposed_only")
@@ -240,7 +241,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(covRes.status).toBe(200);
     const covJson = await covRes.json();
     expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
-    expect(covJson.snapshots).toHaveLength(15);
+    expect(covJson.snapshots).toHaveLength(18);
 
     const covBad = await getEvidenceCoverage(
       new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
@@ -309,11 +310,11 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(5);
+    expect(dsListJson.releases).toHaveLength(6);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v5_slice5"),
-      { params: Promise.resolve({ releaseId: "rel_2026_11_v5_slice5" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v6_slice6"),
+      { params: Promise.resolve({ releaseId: "rel_2026_11_v6_slice6" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
@@ -491,6 +492,23 @@ describe("Next.js Route Handler API Contracts", () => {
       else process.env.ATLAS_SESSION_SECRET = prevSecret;
       if (prevCreds === undefined) delete process.env.ATLAS_ADMIN_CREDENTIALS;
       else process.env.ATLAS_ADMIN_CREDENTIALS = prevCreds;
+    }
+  });
+
+  it("Slice 6 API endpoints serve /api/v1/research-lab & verified Batch 06 dossiers cleanly", async () => {
+    const labRes = await getResearchLab();
+    expect(labRes.status).toBe(200);
+    const labJson = await labRes.json();
+    expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
+    expect(labJson.releaseDiffs).toHaveLength(5);
+    expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
+
+    for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska"]) {
+      const sysRes = await getSystemBySlug(
+        new NextRequest(`http://localhost:3000/api/v1/systems/${slug}`),
+        { params: Promise.resolve({ slug }) }
+      );
+      expect(sysRes.status).toBe(200);
     }
   });
 });

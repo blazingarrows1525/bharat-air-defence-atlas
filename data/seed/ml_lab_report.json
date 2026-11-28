@@ -1,0 +1,187 @@
+{
+  "report_id": "ml_research_lab_slice6_v1",
+  "generated_at": "2026-11-28T20:04:37Z",
+  "model_card": {
+    "model_id": "atlas-procedural-silhouette-mlp-v1",
+    "revision_hash": "331f38da0c91dd23",
+    "licence": "MIT code / CC BY 4.0 procedural training samples",
+    "training_data_policy": "Exclusively procedural synthetic silhouettes; zero copyrighted news/archival images used for training.",
+    "intended_use": "Offline research curation aid for broad visual class hints, media deduplication, and timeline anomaly auditing.",
+    "prohibited_uses": [
+      "No autonomous approval into canonical public database.",
+      "No system/variant identification from unlabelled photographs.",
+      "No operational telemetry, trajectory, guidance, or targeting inference."
+    ],
+    "known_limitations": [
+      "Trained on 50 synthetic geometric abstractions; accuracy on noisy historical black-and-white scan artifacts requires separate human-curated evaluation.",
+      "Never overrides human attribution or rights clearance checks."
+    ]
+  },
+  "corpus_snapshot": {
+    "dataset_version": "2026.11.29-r3-slice6",
+    "verified_systems": 18,
+    "variants": 27,
+    "approved_claims": 84,
+    "timeline_events": 67,
+    "research_gaps": 16,
+    "evidence_status_distribution": {
+      "officially_documented": 59,
+      "corroborated": 7,
+      "reported": 17,
+      "claimed_disputed": 1
+    }
+  },
+  "classifier_experiment": {
+    "task_id": "ml_task_documentary_silhouette_cls",
+    "title": "Procedural Documentary Silhouette Classification (Advisory)",
+    "runtime": {
+      "runtime_mode": "pytorch_cuda",
+      "device_label": "cuda:0 (NVIDIA GeForce RTX 3060 Laptop GPU)",
+      "cuda_available": true,
+      "mps_available": false,
+      "torch_version": "2.14.0+cu126",
+      "numpy_version": "1.26.2",
+      "sklearn_version": "1.3.2",
+      "python_version": "3.10.11"
+    },
+    "random_seed": 42,
+    "dataset_provenance": "100% synthetic procedural PIL geometric renders (CC BY 4.0; zero copyrighted external photos)",
+    "train_samples": 50,
+    "eval_samples": 20,
+    "eval_accuracy": 1.0,
+    "execution_ms": 3111.1,
+    "classes": [
+      "missile_airframe",
+      "launcher_vehicle",
+      "radar_sensor",
+      "naval_vls",
+      "diagram_schematic"
+    ],
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    "per_class_metrics": [
+      {
+        "class_name": "missile_airframe",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "class_name": "launcher_vehicle",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "class_name": "radar_sensor",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "class_name": "naval_vls",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "class_name": "diagram_schematic",
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    ],
+    "human_review_boundary": "Advisory prototype only: coarse visual category tags require curator verification before linking to system dossiers."
+  },
+  "dedupe_experiment": {
+    "task_id": "ml_task_media_dhash_dedupe",
+    "title": "64-Bit Perceptual dHash & Feature Cosine Media Deduplication (Advisory)",
+    "threshold_dhash_bits": 12,
+    "precision": 1.0,
+    "recall": 1.0,
+    "evaluated_pairs": 10,
+    "sample_results": [
+      {
+        "anchor_id": "sim_akash_profile",
+        "documentary_class": "missile_airframe",
+        "near_duplicate_dhash_distance": 0,
+        "near_duplicate_cosine_sim": 0.9992,
+        "distinct_class_dhash_distance": 18,
+        "distinct_class_cosine_sim": 0.8427,
+        "triage_status": "advisory_duplicate_candidate"
+      },
+      {
+        "anchor_id": "sim_qrsam_launcher",
+        "documentary_class": "launcher_vehicle",
+        "near_duplicate_dhash_distance": 2,
+        "near_duplicate_cosine_sim": 0.9973,
+        "distinct_class_dhash_distance": 22,
+        "distinct_class_cosine_sim": 0.9574,
+        "triage_status": "advisory_duplicate_candidate"
+      },
+      {
+        "anchor_id": "sim_rajendra_mfr",
+        "documentary_class": "radar_sensor",
+        "near_duplicate_dhash_distance": 0,
+        "near_duplicate_cosine_sim": 0.9995,
+        "distinct_class_dhash_distance": 27,
+        "distinct_class_cosine_sim": 0.9292,
+        "triage_status": "advisory_duplicate_candidate"
+      },
+      {
+        "anchor_id": "sim_vlsrsam_cell",
+        "documentary_class": "naval_vls",
+        "near_duplicate_dhash_distance": 0,
+        "near_duplicate_cosine_sim": 0.9996,
+        "distinct_class_dhash_distance": 36,
+        "distinct_class_cosine_sim": 0.8818,
+        "triage_status": "advisory_duplicate_candidate"
+      },
+      {
+        "anchor_id": "sim_blueprint_card",
+        "documentary_class": "diagram_schematic",
+        "near_duplicate_dhash_distance": 0,
+        "near_duplicate_cosine_sim": 0.9988,
+        "distinct_class_dhash_distance": 28,
+        "distinct_class_cosine_sim": 0.9678,
+        "triage_status": "advisory_duplicate_candidate"
+      }
+    ],
+    "human_review_boundary": "Flagged near-duplicates require human curator sign-off preserving rights and archival crop provenance."
+  }
+}
