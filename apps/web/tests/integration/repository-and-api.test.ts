@@ -14,8 +14,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const repo = new SqliteAtlasRepository({ dbPath: ":memory:", repoRoot });
     const service = new AtlasService(repo);
 
-    const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-    expect(catalog.systems).toHaveLength(18);
+    const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
+    expect(catalog.systems).toHaveLength(19);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
@@ -31,6 +31,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
         "samar",
         "sea-cat",
         "spyder",
+        "strela-igla-manpads",
         "trishul",
         "2k22-tunguska",
         "vl-shtil",
@@ -147,8 +148,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const verifiedLineage = service.listLineage({ includeDisputed: false }).edges;
     const allLineage = service.listLineage({ includeDisputed: true }).edges;
-    expect(verifiedLineage.length).toBe(17);
-    expect(allLineage.length).toBe(18);
+    expect(verifiedLineage.length).toBe(18);
+    expect(allLineage.length).toBe(19);
     expect(verifiedLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(false);
     expect(allLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(true);
 
@@ -179,12 +180,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(18);
+    expect(coverage.snapshots).toHaveLength(19);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
 
-    expect(service.listThreeDAssets()).toHaveLength(19);
+    expect(service.listThreeDAssets()).toHaveLength(20);
     expect(vlsrsam!.threeDAssets.some((a) => a.asset_id === "ast_vlsrsam_3d_01")).toBe(true);
     expect(osa!.threeDAssets.some((a) => a.asset_id === "ast_osa_3d_01")).toBe(true);
     expect(service.exportDataset("conflicts", "csv").body).toContain("CNF-TRISHUL-01");
@@ -213,8 +214,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_usa" && c.cell_state === "gap_documented")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(6);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v6_slice6");
+    expect(releases).toHaveLength(7);
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v7_slice7");
     expect(latestRelease).not.toBeNull();
     expect(latestRelease!.files).toHaveLength(36);
 
@@ -275,9 +276,28 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(5);
+    expect(labPayload.releaseDiffs).toHaveLength(6);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
+
+    // Slice 7: Batch 07 Strela/Igla MANPADS, Expanded Documentary Media Archive & Side-by-Side Compare
+    const igla = service.getSystemDossier("strela-igla-manpads");
+    expect(igla).not.toBeNull();
+    expect(igla!.variants.map((v) => v.variant_id)).toEqual([
+      "var_igla_legacy",
+      "var_igla_s_india",
+    ]);
+    expect(igla!.variants[0]?.specs.range_km_max?.value).toBeNull();
+    expect(igla!.claims.some((c) => c.claim_id === "clm_igla_003")).toBe(true);
+
+    const allMedia = service.listMedia({}).media;
+    expect(allMedia.length).toBeGreaterThanOrEqual(19);
+    expect(allMedia.some((m) => m.media_id === "med_kusha_mod_2026_video")).toBe(true);
+    expect(allMedia.some((m) => m.media_id === "med_vshorads_mod_2026_video")).toBe(true);
+
+    const compare = service.getCompareWorkspace(["akash", "barak-8", "strela-igla-manpads"]);
+    expect(compare.entries).toHaveLength(3);
+    expect(compare.editorialNotice).toContain("Not publicly verified");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

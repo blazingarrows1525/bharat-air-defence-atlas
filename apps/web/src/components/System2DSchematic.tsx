@@ -90,6 +90,14 @@ export function getPinsForSilhouette(silhouetteType: SilhouetteType) {
       { id: "fins", cx: 650, cy: 78, num: "4" },
     ];
   }
+  if (silhouetteType === "manpads_tube") {
+    return [
+      { id: "guidance", cx: 155, cy: 112, num: "1" },
+      { id: "midbody", cx: 375, cy: 112, num: "2" },
+      { id: "propulsion", cx: 300, cy: 162, num: "3" },
+      { id: "fins", cx: 660, cy: 112, num: "4" },
+    ];
+  }
   return [
     { id: "guidance", cx: 165, cy: 122, num: "1" },
     { id: "midbody", cx: 345, cy: 122, num: "2" },
@@ -275,6 +283,56 @@ export function System2DSchematic({
               />
               <polygon
                 points="605,145 640,180 688,180 688,145"
+                fill={selectedZone === "fins" ? "#E08E36" : "#1E293B"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("fins")}
+              />
+            </>
+          ) : meta.silhouetteType === "manpads_tube" ? (
+            <>
+              {/* Shoulder-fired MANPADS front optical cap & flared seeker bezel */}
+              <rect
+                x="110"
+                y="84"
+                width="90"
+                height="56"
+                rx="6"
+                fill={selectedZone === "guidance" ? "#E08E36" : "#1E293B"}
+                stroke="#F3AE5C"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("guidance")}
+              />
+              {/* Sealed portable tube cylinder */}
+              <rect
+                x="200"
+                y="94"
+                width="425"
+                height="36"
+                fill={selectedZone === "midbody" ? "#334155" : "#172130"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("midbody")}
+              />
+              {/* Gripstock & ARHMD optical sighting module */}
+              <polygon
+                points="245,130 355,130 342,188 265,188"
+                fill={selectedZone === "propulsion" ? "#E08E36" : "#121923"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("propulsion")}
+              />
+              {/* Rear venturi protective ring */}
+              <rect
+                x="625"
+                y="88"
+                width="68"
+                height="48"
+                rx="4"
                 fill={selectedZone === "fins" ? "#E08E36" : "#1E293B"}
                 stroke="#94A3B8"
                 strokeWidth="1.5"

@@ -1,6 +1,6 @@
 {
   "report_id": "ml_research_lab_slice6_v1",
-  "generated_at": "2026-11-28T20:04:37Z",
+  "generated_at": "2026-11-28T22:49:46Z",
   "model_card": {
     "model_id": "atlas-procedural-silhouette-mlp-v1",
     "revision_hash": "331f38da0c91dd23",
@@ -18,16 +18,16 @@
     ]
   },
   "corpus_snapshot": {
-    "dataset_version": "2026.11.29-r3-slice6",
-    "verified_systems": 18,
-    "variants": 27,
-    "approved_claims": 84,
-    "timeline_events": 67,
+    "dataset_version": "2026.11.29-r3-slice7",
+    "verified_systems": 19,
+    "variants": 29,
+    "approved_claims": 90,
+    "timeline_events": 72,
     "research_gaps": 16,
     "evidence_status_distribution": {
-      "officially_documented": 59,
+      "officially_documented": 64,
       "corroborated": 7,
-      "reported": 17,
+      "reported": 18,
       "claimed_disputed": 1
     }
   },
@@ -49,7 +49,7 @@
     "train_samples": 50,
     "eval_samples": 20,
     "eval_accuracy": 1.0,
-    "execution_ms": 3111.1,
+    "execution_ms": 5248.26,
     "classes": [
       "missile_airframe",
       "launcher_vehicle",

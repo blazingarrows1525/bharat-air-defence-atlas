@@ -49,7 +49,7 @@
       "in_coverage_universe": true,
       "map_point": { "x_pct": 71.5, "y_pct": 45.0 },
       "relationship_summary": "Primary research focus covering indigenous DRDO/IGMDP development (Akash, Trishul, QRSAM, VSHORADS, VL-SRSAM, Kusha), domestic IAF refurbishment/adaptation (SAMAR, ADTL Pechora, BDL OSA-AK), co-developed (Barak-8), and imported legacy/modern air-defence platforms.",
-      "notes": "18 of 22 tracked candidate SAM families verified & published through Batch 06 (Slice 6); 4 remaining legacy/MANPADS candidates explicitly tracked in ResearchGap register.",
+      "notes": "19 of 22 tracked candidate SAM families verified & published through Batch 07 (Slice 7); 3 remaining legacy candidates (2K12 Kub, Strela-10, Osa-M) explicitly held in ResearchGap register.",
       "origin_or_joint_system_ids": [
         "sys_akash",
         "sys_vlsrsam",
@@ -101,7 +101,7 @@
       "in_coverage_universe": true,
       "map_point": { "x_pct": 71.0, "y_pct": 21.5 },
       "relationship_summary": "Origin country of India's Cold War land and naval SAM architecture (S-75 Dvina, S-125 Pechora, M-1 Volna, 9K33 Osa) and post-2018 long-range S-400 Triumf deliveries via Rosoboronexport.",
-      "notes": "7 verified India-operated origin systems published (S-75, S-125, M-1 Volna, 9K33 Osa, S-400, VL-Shtil, 2K22 Tunguska); 2K12 Kub, Strela-10, Igla family, and Osa-M remain tracked in ResearchGap register.",
+      "notes": "8 verified India-operated origin systems published (S-75, S-125, M-1 Volna, 9K33 Osa, S-400, VL-Shtil, 2K22 Tunguska, Strela/Igla MANPADS); 2K12 Kub, Strela-10, and Osa-M remain tracked in ResearchGap register.",
       "origin_or_joint_system_ids": [
         "sys_s75_dvina",
         "sys_s125_pechora",
@@ -109,7 +109,8 @@
         "sys_9k33_osa",
         "sys_s400",
         "sys_shtil",
-        "sys_2k22_tunguska"
+        "sys_2k22_tunguska",
+        "sys_igla_family"
       ],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-29"

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.6.0",
-  "dataset_version": "2026.11.29-r3-slice6",
+  "schema_version": "1.7.0",
+  "dataset_version": "2026.11.29-r3-slice7",
   "families": [
     {
       "family_id": "fam_akash",
@@ -127,6 +127,13 @@
       "origin_type": "imported",
       "country_of_origin": "Russia / USSR",
       "summary": "Indian Army tracked hybrid air-defence missile and gun system reinforced via March 2026 MoD Rs 445 crore procurement contract with Rosoboronexport (PRID=2246008)."
+    },
+    {
+      "family_id": "fam_igla_manpads",
+      "name": "Strela / Igla MANPADS Air-Defence Family",
+      "origin_type": "imported",
+      "country_of_origin": "Russia / USSR",
+      "summary": "Shoulder-fired infrared-homing surface-to-air missile family operated across Indian Army, Air Force, and Navy formations (legacy Igla plus reported 2024 Igla-S tranches), documented ahead of indigenous DRDO VSHORADS."
     }
   ],
   "systems": [
@@ -1251,6 +1258,70 @@
           }
         ]
       }
+    },
+    {
+      "system_id": "sys_igla_family",
+      "slug": "strela-igla-manpads",
+      "family_id": "fam_igla_manpads",
+      "name": "Strela / Igla MANPADS (Igla-1M / Igla / Igla-S)",
+      "aliases": [
+        "Igla",
+        "Igla-1M",
+        "Igla-S",
+        "SA-16 / SA-18 / SA-24",
+        "Strela / Igla"
+      ],
+      "taxonomy_category": "manpads",
+      "secondary_taxonomy": "naval_point_sam",
+      "programme_status": "imported_upgraded",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_army",
+        "svc_iaf",
+        "svc_navy"
+      ],
+      "summary": "Russian shoulder-fired infrared-homing MANPADS operated across all three Indian Armed Forces: IAF Exercise Iron Fist (2013/2016) and CGWF Suryalanka (2018/2020), Indian Navy Fast Attack Craft INS Tarmugli and INS Tihayu (2016), Indian Army Make-II ARHMD 556-kit PSO (Feb 2021), and reported May 2024 Army Igla-S tranche.",
+      "known_highlights": [
+        "Tri-service GoI PIB verification across IAF Suryalanka & Iron Fist firings, Navy FAC commissions (INS Tarmugli / Tihayu), and Army Make-II ARHMD PSO PRID=1700423.",
+        "Legacy Igla records (officially_documented) remain separated from May 2024 Tier-2 Igla-S partial domestic assembly reporting (reported)."
+      ],
+      "evidence_gaps": [
+        "Total MANPADS inventory, unit pricing, early Strela-2M/Igla-1M induction dates, and variant-specific engagement envelopes remain undisclosed (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 07 / Slice 7)",
+      "schematic_profile": {
+        "silhouette_type": "manpads_tube",
+        "dimension_callout": "Shoulder-Fired IR-Homing MANPADS Architecture (Dimensions Undisclosed)",
+        "guidance_label": "Passive Infrared Homing + Optional Make-II ARHMD Thermal Overlay",
+        "propulsion_label": "Single-Tube Shoulder-Launched Booster/Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Front Optical Window & IR Seeker Cover",
+            "summary": "Infrared homing seeker bay for low-altitude shoulder-fired engagement (PRID=1700423).",
+            "source_ref": "src_pib_1700423"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Sealed Portable Launch Tube",
+            "summary": "Disposable factory launch canister housing the interceptor (illustrative non-operational tube).",
+            "source_ref": "src_pib_1677819"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Gripstock & Make-II ARHMD Sighting Interface",
+            "summary": "Firing mechanism supporting thermal/radar overlay integration under 556-kit ARHMD PSO (PRID=1700423).",
+            "source_ref": "src_pib_1700423"
+          },
+          {
+            "id": "fins",
+            "label": "4. Exhaust Nozzle & Rear Tube Protective Ring",
+            "summary": "Rear venturi opening on shoulder-launch tube; kinetic details deliberately omitted.",
+            "source_ref": "src_pib_rel_145547"
+          }
+        ]
+      }
     }
   ],
   "variants": [
@@ -2029,14 +2100,46 @@
         "svc_army"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1597212" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1597212" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1597212"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1597212"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2052,14 +2155,46 @@
         "svc_navy"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2233776" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2233776" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2233776"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2233776"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2073,14 +2208,46 @@
         "svc_iaf"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Variant split not publicly verified in GoI PIB disclosures" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Variant split not publicly verified in GoI PIB disclosures" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Variant split not publicly verified in GoI PIB disclosures"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Variant split not publicly verified in GoI PIB disclosures"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2094,14 +2261,46 @@
         "svc_iaf"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2115,14 +2314,46 @@
         "svc_iaf"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1925529 / 2001820"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2136,14 +2367,46 @@
         "svc_navy"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in Lok Sabha PRID 1481713" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not borrowed from land MR-SAM 70 km bound (variant-isolated)" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in Lok Sabha PRID 1481713"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not borrowed from land MR-SAM 70 km bound (variant-isolated)"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2158,14 +2421,47 @@
         "svc_army"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in Lok Sabha PRID 1481713" },
-        "range_km_max": { "value": 70, "unit": "km", "claim_id": "clm_barak8_002", "status_note": "Up to 70 km verified directly in Lok Sabha reply PRID=1481713" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in Lok Sabha PRID 1481713"
+        },
+        "range_km_max": {
+          "value": 70,
+          "unit": "km",
+          "claim_id": "clm_barak8_002",
+          "status_note": "Up to 70 km verified directly in Lok Sabha reply PRID=1481713"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2179,14 +2475,46 @@
         "svc_iaf"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Interceptor variant envelopes omitted in Tier 1 GoI disclosures"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2200,14 +2528,46 @@
         "svc_iaf"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2288526" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2288526" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2288526"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2288526"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2221,14 +2581,46 @@
         "svc_navy"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2242,14 +2634,46 @@
         "svc_navy"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2234987" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2234987" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2234987"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2234987"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2263,14 +2687,46 @@
         "svc_navy"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2338016" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2338016" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2338016"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2338016"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -2284,14 +2740,154 @@
         "svc_army"
       ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2246008" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2246008" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2246008"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2246008"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_igla_legacy",
+      "system_id": "sys_igla_family",
+      "name": "Igla / Igla-1M Shoulder-Fired MANPADS (Tri-Service)",
+      "guidance_type": "Infrared (IR) Homing with Planned Army Make-II ARHMD Overlay",
+      "launcher_type": "Shoulder-Launched Portable Tube & Naval FAC Deck Mount",
+      "status": "in_service",
+      "services": [
+        "svc_army",
+        "svc_iaf",
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB relid=92361..PRID=1700423"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB relid=92361..PRID=1700423"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_igla_s_india",
+      "system_id": "sys_igla_family",
+      "name": "Igla-S VSHORAD Tranche (Reported Partial India Assembly)",
+      "guidance_type": "Infrared Homing MANPADS (Reported Variant Tranche)",
+      "launcher_type": "Shoulder-Launched VSHORAD Gripstock Assembly",
+      "status": "in_service",
+      "services": [
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified; Tier-2 press reports deliveries without quantitative specs"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified; Tier-2 press reports deliveries without quantitative specs"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     }
   ],
@@ -2588,6 +3184,16 @@
       "claim_ids": [
         "clm_tunguska_001",
         "clm_tunguska_002"
+      ]
+    },
+    {
+      "subsystem_id": "sub_igla_arhmd_launcher",
+      "system_id": "sys_igla_family",
+      "kind": "Operator Sighting & Fire-Support Overlay",
+      "name": "ARHMD Make-II Radar & Thermal Overlay Kit (556-System Army PSO)",
+      "notes": "Indian Army Make-II Project Sanction Order (22 Feb 2021, PRID=1700423) upgrading shoulder-fired IGLA operators with fused radar/thermal overlays.",
+      "claim_ids": [
+        "clm_igla_003"
       ]
     }
   ]

@@ -508,10 +508,47 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     ).toBeVisible();
     await assertRouteClean();
 
-    for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska"]) {
+    for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska", "strela-igla-manpads"]) {
       await page.goto(`/systems/${slug}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await assertRouteClean();
+    }
+
+    // 14. Slice 7 Documentary Media Archive (/media) & Side-by-Side Compare (/compare)
+    await page.goto("/media");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Official Launch Videos, Trial Stills & Rights Registry/i })
+    ).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByText(/Last Checked:/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /Load Official Clip/i }).first().click();
+    await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
+    await page.getByRole("button", { name: /Unload Embed/i }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice7-media-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice7-media-mobile.png"), fullPage: true });
+    }
+
+    await page.goto("/compare");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Qualified Specification & Provenance Comparison/i })
+    ).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("Not publicly verified");
+    await expect(page.getByText("5,870 mm", { exact: true }).first()).toBeVisible();
+    await page.locator("#cmp-var-sys_barak_8").selectOption("var_barak8_mrsam");
+    await expect(page.getByText("70 km", { exact: true }).first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice7-compare-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice7-compare-mobile.png"), fullPage: true });
     }
 
     if (testInfo.project.name === "desktop-chrome") {

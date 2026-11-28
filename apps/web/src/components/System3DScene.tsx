@@ -29,6 +29,7 @@ function SystemProceduralMesh({
 
   const isCompactNaval = silhouetteType === "naval_short";
   const isVlsNaval = silhouetteType === "vertical_launch_naval";
+  const isManpads = silhouetteType === "manpads_tube";
   const isTwinStage = silhouetteType === "two_stage_command" || silhouetteType === "naval_twinstage";
   const isAkash = systemId === "sys_akash";
   const isLongS75 = systemId === "sys_s75_dvina";
@@ -36,37 +37,37 @@ function SystemProceduralMesh({
 
   // Clean GPU BufferGeometry synthesis per airframe layout with deterministic unmount cleanup
   const geometries = useMemo(() => {
-    const noseRadius = isVlsNaval ? 0.19 : isCompactNaval ? 0.22 : isAkash ? 0.24 : 0.2;
+    const noseRadius = isManpads ? 0.16 : isVlsNaval ? 0.19 : isCompactNaval ? 0.22 : isAkash ? 0.24 : 0.2;
     const bodyRadius = noseRadius;
-    const aftRadius = isTwinStage && !isAkash ? bodyRadius * 1.18 : bodyRadius * 0.94;
+    const aftRadius = isManpads ? 0.17 : isTwinStage && !isAkash ? bodyRadius * 1.18 : bodyRadius * 0.94;
 
-    const nose = new THREE.ConeGeometry(noseRadius, isCompactNaval ? 0.85 : 1.12, 24);
+    const nose = new THREE.ConeGeometry(noseRadius, isCompactNaval || isManpads ? 0.85 : 1.12, 24);
     const body = new THREE.CylinderGeometry(
       bodyRadius,
       bodyRadius,
-      isCompactNaval ? 1.45 : isLongS75 ? 2.8 : 2.25,
+      isCompactNaval ? 1.45 : isManpads ? 2.1 : isLongS75 ? 2.8 : 2.25,
       24
     );
     const aft = new THREE.CylinderGeometry(
       aftRadius,
       aftRadius,
-      isCompactNaval ? 1.05 : isLongS75 ? 1.95 : 1.7,
+      isCompactNaval || isManpads ? 1.05 : isLongS75 ? 1.95 : 1.7,
       24
     );
     const nozzle = new THREE.CylinderGeometry(aftRadius * 0.72, aftRadius * 0.9, 0.26, 20);
     const wing = new THREE.BoxGeometry(
       0.03,
-      isCompactNaval ? 1.08 : isVlsNaval ? 0.62 : 0.92,
-      isCompactNaval ? 0.65 : 0.7
+      isManpads ? 0.36 : isCompactNaval ? 1.08 : isVlsNaval ? 0.62 : 0.92,
+      isManpads ? 0.3 : isCompactNaval ? 0.65 : 0.7
     );
     const tail = new THREE.BoxGeometry(
       0.03,
-      isTwinStage && !isAkash ? 0.98 : 0.72,
-      isCompactNaval ? 0.45 : 0.48
+      isManpads ? 0.36 : isTwinStage && !isAkash ? 0.98 : 0.72,
+      isManpads ? 0.28 : isCompactNaval ? 0.45 : 0.48
     );
     const canisterFrame = new THREE.CylinderGeometry(bodyRadius * 1.42, bodyRadius * 1.42, 2.2, 18, 1, true);
     return { nose, body, aft, nozzle, wing, tail, canisterFrame };
-  }, [isCompactNaval, isVlsNaval, isTwinStage, isAkash, isLongS75]);
+  }, [isCompactNaval, isVlsNaval, isManpads, isTwinStage, isAkash, isLongS75]);
 
   useEffect(() => {
     return () => {
