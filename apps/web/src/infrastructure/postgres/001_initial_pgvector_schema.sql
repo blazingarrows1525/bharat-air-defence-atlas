@@ -243,6 +243,25 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS source_conflicts (
+  conflict_id TEXT PRIMARY KEY,
+  subject_id TEXT NOT NULL REFERENCES systems(system_id) ON DELETE CASCADE,
+  topic TEXT NOT NULL,
+  conflict_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  nature_of_difference TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  editorial_disposition TEXT NOT NULL,
+  competing_claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  resolution_evidence_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  competing_claims_side_a_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  competing_claims_side_b_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  reviewed_at TEXT NOT NULL,
+  reviewer_id TEXT NOT NULL,
+  disposition_history_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
 CREATE TABLE IF NOT EXISTS schema_versions (
   version TEXT PRIMARY KEY,
   applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

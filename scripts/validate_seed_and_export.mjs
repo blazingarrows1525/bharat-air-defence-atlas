@@ -41,6 +41,7 @@ const media = readJsonl(path.join(seedDir, 'media.jsonl'));
 const mediaLinks = readJsonl(path.join(seedDir, 'media_claim_links.jsonl'));
 const lineageEdges = readJsonl(path.join(seedDir, 'lineage.jsonl'));
 const orgRelationships = readJsonl(path.join(seedDir, 'organisation_relationships.jsonl'));
+const conflicts = readJsonl(path.join(seedDir, 'conflicts.jsonl'));
 const orgData = JSON.parse(fs.readFileSync(path.join(seedDir, 'organisations.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(seedDir, 'systems.json'), 'utf8'));
 
@@ -270,6 +271,61 @@ for (const rel of orgRelationships) {
   orgRelIds.add(rel.relationship_id);
 }
 
+const ALLOWED_CONFLICT_TYPES = new Set([
+  'date_definition',
+  'variant_identity',
+  'specification',
+  'operator_status',
+  'procurement_status',
+  'quantity_or_cost',
+  'combat_claim',
+  'translation',
+  'other',
+]);
+const ALLOWED_CONFLICT_STATUSES = new Set([
+  'open',
+  'partially_resolved',
+  'editorially_resolved',
+  'unresolved',
+  'superseded',
+]);
+const conflictIds = new Set();
+for (const cnf of conflicts) {
+  if (!cnf.conflict_id || conflictIds.has(cnf.conflict_id)) {
+    throw new Error(`Duplicate or missing conflict_id: ${cnf.conflict_id}`);
+  }
+  if (!ALLOWED_CONFLICT_TYPES.has(cnf.conflict_type)) {
+    throw new Error(`Conflict ${cnf.conflict_id} has invalid conflict_type ${cnf.conflict_type}`);
+  }
+  if (!ALLOWED_CONFLICT_STATUSES.has(cnf.status)) {
+    throw new Error(`Conflict ${cnf.conflict_id} has invalid status ${cnf.status}`);
+  }
+  if (!Array.isArray(cnf.competing_claim_ids) || cnf.competing_claim_ids.length === 0) {
+    throw new Error(`Conflict ${cnf.conflict_id} lacks competing_claim_ids`);
+  }
+  for (const cid of cnf.competing_claim_ids) {
+    if (!claimMap.has(cid)) {
+      throw new Error(`Conflict ${cnf.conflict_id} references unknown claim ${cid}`);
+    }
+  }
+  for (const sid of cnf.source_ids || []) {
+    if (!sourceIds.has(sid)) {
+      throw new Error(`Conflict ${cnf.conflict_id} references unknown source ${sid}`);
+    }
+  }
+  if (!Array.isArray(cnf.disposition_history) || cnf.disposition_history.length === 0) {
+    throw new Error(`Conflict ${cnf.conflict_id} lacks disposition_history audit trail`);
+  }
+  conflictIds.add(cnf.conflict_id);
+}
+for (const c of claims) {
+  for (const cid of c.contradiction_ids || []) {
+    if (!conflictIds.has(cid)) {
+      throw new Error(`Claim ${c.claim_id} references unknown conflict ${cid} missing from conflicts.jsonl`);
+    }
+  }
+}
+
 writeCsv(
   path.join(docsDir, 'SOURCE_REGISTER.csv'),
   ['source_id', 'tier', 'source_type', 'title', 'publisher', 'publication_date', 'accessed_date', 'canonical_url', 'syndication_group', 'rights_status', 'notes'],
@@ -322,4 +378,14 @@ writeCsv(
   }))
 );
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s).`);
+writeCsv(
+  path.join(docsDir, 'CONFLICT_REGISTER.csv'),
+  ['conflict_id', 'subject_id', 'topic', 'conflict_type', 'status', 'nature_of_difference', 'competing_claim_ids', 'source_ids', 'reviewed_at', 'reviewer_id'],
+  conflicts.map((c) => ({
+    ...c,
+    competing_claim_ids: (c.competing_claim_ids || []).join('; '),
+    source_ids: (c.source_ids || []).join('; '),
+  }))
+);
+
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s).`);

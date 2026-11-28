@@ -471,3 +471,142 @@ export interface OrganisationRelationshipRecord {
   conflict_ids: string[];
   review_status: ReviewStatus;
 }
+
+export type SourceConflictType =
+  | "date_definition"
+  | "variant_identity"
+  | "specification"
+  | "operator_status"
+  | "procurement_status"
+  | "quantity_or_cost"
+  | "combat_claim"
+  | "translation"
+  | "other";
+
+export type SourceConflictStatus =
+  | "open"
+  | "partially_resolved"
+  | "editorially_resolved"
+  | "unresolved"
+  | "superseded";
+
+export interface SourceConflictSide {
+  label: string;
+  source_ids: string[];
+  statement: string;
+}
+
+export interface ConflictDispositionEntry {
+  date: string;
+  status: SourceConflictStatus;
+  actor: string;
+  note: string;
+}
+
+export interface SourceConflictRecord {
+  conflict_id: string;
+  subject_id: string;
+  subject_slug?: string;
+  subject_name?: string;
+  topic: string;
+  conflict_type: SourceConflictType;
+  status: SourceConflictStatus;
+  nature_of_difference: string;
+  summary: string;
+  editorial_disposition: string;
+  competing_claim_ids: string[];
+  source_ids: string[];
+  resolution_evidence_ids: string[];
+  competing_claims_side_a: SourceConflictSide;
+  competing_claims_side_b: SourceConflictSide;
+  reviewed_at: string;
+  reviewer_id: string;
+  disposition_history: ConflictDispositionEntry[];
+}
+
+export type CoverageDimensionStatus =
+  | "covered"
+  | "partial"
+  | "missing"
+  | "conflicted"
+  | "not_applicable";
+
+export type CoverageExpectedLevel = "required" | "recommended" | "not_applicable";
+
+export interface CoverageDimensionResult {
+  dimension: string;
+  label: string;
+  expected: CoverageExpectedLevel;
+  status: CoverageDimensionStatus;
+  approved_claim_ids: string[];
+  source_ids: string[];
+  conflict_ids: string[];
+  notes: string;
+}
+
+export interface EvidenceCoverageSnapshot {
+  snapshot_id: string;
+  subject_id: string;
+  subject_slug: string;
+  subject_name: string;
+  subject_type: "system";
+  programme_status: string;
+  rubric_version: string;
+  generated_at: string;
+  source_dataset_version: string;
+  dimension_results: CoverageDimensionResult[];
+  completeness_band: "substantial" | "moderate" | "limited" | "insufficient";
+  numeric_ratio: number;
+  applicable_denominator_weight: number;
+  hard_stops: string[];
+  evidence_confidence: {
+    officially_documented: number;
+    corroborated: number;
+    reported: number;
+    claimed_disputed: number;
+    total_dedup_claims: number;
+  };
+  source_quality: {
+    tier_1_sources: number;
+    tier_2_3_sources: number;
+    tier_4_plus_sources: number;
+    unique_syndication_groups: number;
+    total_dedup_sources: number;
+    primary_source_share_pct: number;
+  };
+  freshness: {
+    last_reviewed_at: string;
+    reviewer: string;
+    days_since_cutoff: number;
+    status: "current" | "aging" | "stale";
+  };
+  explanation: string;
+}
+
+export interface RubricDefinitionSummary {
+  rubric_version: string;
+  data_cutoff: string;
+  formula_description: string;
+  limitations_note: string;
+  dimensions: Array<{ key: string; label: string; description: string }>;
+}
+
+export interface ThreeDAssetMetadata {
+  asset_id: string;
+  system_id: string;
+  variant_id: string;
+  asset_name: string;
+  asset_origin: string;
+  creator_or_source: string;
+  source_url: string;
+  licence: string;
+  attribution_wording: string;
+  modelling_references: string;
+  documented_features: string;
+  approximated_features: string;
+  accuracy_label: string;
+  format: string;
+  poly_budget: string;
+  status: string;
+  last_reviewed_at: string;
+}

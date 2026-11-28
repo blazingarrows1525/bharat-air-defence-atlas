@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.2.0
+  version: 1.3.0
   description: >
     Read-only public research API, documentary media archive, lineage graph, defence industry
-    participation graph, procurement swimlane projection, grounded research-assistant query
-    endpoint, and public correction submission queue for the Bharat Air Defence Atlas.
-    Editorial/admin endpoints are strictly separated behind RBAC authentication.
+    participation graph, procurement swimlane projection, source conflict explorer, versioned
+    evidence completeness rubric, grounded research-assistant query endpoint, and public correction
+    submission queue for the Bharat Air Defence Atlas. Editorial/admin endpoints are strictly
+    separated behind RBAC authentication.
 servers:
   - url: https://bharat-air-defence-atlas.vercel.app/api/v1
     description: Production Vercel deployment
@@ -274,13 +275,98 @@ paths:
         - name: dataset
           in: path
           required: true
-          schema: { type: string, enum: [systems, claims, sources, timeline, media, lineage, industry] }
+          schema:
+            type: string
+            enum: [systems, claims, sources, timeline, media, lineage, industry, conflicts, coverage]
         - name: format
           in: query
           schema: { type: string, enum: [json, csv], default: json }
       responses:
         "200":
           description: Approved public dataset export with schema version and attribution header
+
+  /conflicts:
+    get:
+      summary: List canonical SourceConflict records preserving competing assertions without silent averaging
+      parameters:
+        - name: subjectId
+          in: query
+          schema: { type: string }
+        - name: conflictType
+          in: query
+          schema:
+            type: string
+            enum:
+              - date_definition
+              - variant_identity
+              - specification
+              - operator_status
+              - procurement_status
+              - quantity_or_cost
+              - combat_claim
+              - translation
+              - other
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, partially_resolved, editorially_resolved, unresolved, superseded]
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Canonical source conflict list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConflictListResponse" }
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /conflicts/{conflictId}:
+    get:
+      summary: Retrieve full SourceConflict record, competing claims, linked sources, events, and disposition history
+      parameters:
+        - name: conflictId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Conflict audit record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConflictDetailResponse" }
+        "404":
+          description: Conflict ID not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /evidence/coverage:
+    get:
+      summary: Retrieve versioned rubric (2026.11.v1) 14-dimension coverage snapshots across verified SAMs
+      parameters:
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: band
+          in: query
+          schema: { type: string, enum: [substantial, moderate, limited, insufficient] }
+      responses:
+        "200":
+          description: Versioned rubric summary and deduplicated system coverage snapshots
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvidenceCoverageResponse" }
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
 
   /media:
     get:
@@ -306,92 +392,6 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/APIError" }
-
-  /lineage:
-    get:
-      summary: Query explicit directed SAM lineage relationships without transitive auto-inference
-      parameters:
-        - name: entityId
-          in: query
-          schema: { type: string }
-        - name: relationType
-          in: query
-          schema: { type: string }
-        - name: includeDisputed
-          in: query
-          schema: { type: string, enum: ["true", "false"], default: "false" }
-      responses:
-        "200":
-          description: Directed lineage relationships filtered by verification posture
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/LineageResponse" }
-
-  /industry:
-    get:
-      summary: Query organisations and typed industrial relationships separating exploratory MoUs from signed contracts
-      parameters:
-        - name: orgType
-          in: query
-          schema: { type: string }
-        - name: status
-          in: query
-          schema: { type: string }
-        - name: systemId
-          in: query
-          schema: { type: string }
-        - name: q
-          in: query
-          schema: { type: string }
-      responses:
-        "200":
-          description: Organisations list and typed industrial relationships
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/IndustryResponse" }
-
-  /organisations/{slug}:
-    get:
-      summary: Retrieve an organisation profile, typed industrial agreements, and linked claims
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Verified organisation dossier
-          content:
-            application/json:
-              schema: { type: object }
-        "404":
-          description: Organisation not found
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/APIError" }
-
-  /procurement:
-    get:
-      summary: Project stage-separated procurement and lifecycle milestones over canonical timeline events
-      parameters:
-        - name: systemId
-          in: query
-          schema: { type: string }
-        - name: swimlane
-          in: query
-          schema: { type: string }
-        - name: milestoneStatus
-          in: query
-          schema: { type: string }
-        - name: q
-          in: query
-          schema: { type: string }
-      responses:
-        "200":
-          description: Stage-separated procurement milestones with qualified quantity and nominal cost notes
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ProcurementResponse" }
 
 components:
   schemas:
@@ -494,4 +494,25 @@ components:
       required: [milestones, datasetVersion]
       properties:
         milestones: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    ConflictListResponse:
+      type: object
+      required: [conflicts, datasetVersion]
+      properties:
+        conflicts: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    ConflictDetailResponse:
+      type: object
+      required: [conflict, competingClaims, sources, relatedEvents]
+      properties:
+        conflict: { type: object }
+        competingClaims: { type: array, items: { type: object } }
+        sources: { type: array, items: { type: object } }
+        relatedEvents: { type: array, items: { type: object } }
+    EvidenceCoverageResponse:
+      type: object
+      required: [rubric, snapshots, datasetVersion]
+      properties:
+        rubric: { type: object }
+        snapshots: { type: array, items: { type: object } }
         datasetVersion: { type: string }

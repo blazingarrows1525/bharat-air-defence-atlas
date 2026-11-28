@@ -72,12 +72,11 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Delivered `OrganisationRelationship` taxonomy, `/industry` + `/organisations/[slug]` profiles enforcing MoU vs production & supplier vs integrator distinctions (`23.2`).
   - Delivered `ProcurementMilestoneView` swimlanes (`23.3`) over canonical `timeline_events.jsonl` plus verified `BATCH-03` (`9K33 Osa`, `Trishul TD`; `2K12 Kub` held `unverified_candidate` per finite-loop stop rule).
 
-### Slice 3 — Source Conflict Explorer, Evidence Completeness Rubric & Generalized 3D Platform (`23.4`, `23.10`, Section 6)
-- **Prerequisite:** Slice 2 canonical relationship contracts stable.
-- **Deliverables:**
-  - Promote `KNOWN_CONFLICTS` into first-class versioned `SourceConflict` records with `/conflicts` + `/conflicts/[conflictId]` UI keeping unresolved disputes intact across dossiers and timelines (`23.10`).
-  - Obtain editorial sign-off on Evidence Completeness Rubric weights/denominators before exposing `EvidenceCoverageSnapshot` and `/evidence/coverage` drill-down dashboard (`23.4`).
-  - Build reusable `System3DViewerShell` + `3D_ASSET_REGISTER.csv` Blender/GLB optimization checklist for additional verified airframes with zero non-public internal geometry.
+### Slice 3 — Source Conflict Explorer, Evidence Completeness Rubric & Generalized 3D Platform (`23.4`, `23.10`, Section 6) — **[DELIVERED `0.5.0-slice3`]**
+- **Delivered:**
+  - Promoted `KNOWN_CONFLICTS` into canonical `SourceConflict` records (`data/seed/conflicts.jsonl`, SQLite `source_conflicts`, `CONFLICT_REGISTER.csv`, `001_initial_pgvector_schema.sql`), delivering `/conflicts`, `/conflicts/[conflictId]`, `/api/v1/conflicts`, `/api/v1/conflicts/[conflictId]`, `/api/v1/exports/conflicts`, side-by-side non-averaged assertions, and auditable `disposition_history` reopen/supersede workflows (`23.10`).
+  - Implemented versioned rubric `RUBRIC_VERSION = "2026.11.v1"` (`apps/web/src/domain/coverage-rubric.ts`) evaluating deduplicated approved claims/sources across 14 dimensions, surfacing separate completeness bands, confidence counts, Tier-1 source share, freshness, and explicit hard-stops on `/evidence/coverage`, `/api/v1/evidence/coverage`, `/api/v1/exports/coverage`, and system dossier summary panels (`23.4`).
+  - Expanded `docs/3D_ASSET_REGISTER.csv` across all `8 / 8` verified SAMs via `asset-register-parser.ts` and built reusable `System3DViewerShell` + `System3DScene` with non-operational exterior-only `"Explode Exterior"` separation and `"Model Provenance"` disclosures (`ISS-003` resolved).
 
 ### Slice 4 — Global Atlas (`CoverageUniverse`), Research Gap Heatmap, Safe Maps, `BATCH-04..05`, Link Monitor & Public Dataset Releases (`23.6`, `23.8`, Section 8)
 - **Prerequisite:** Slice 3 rubric & conflict propagation verified.
