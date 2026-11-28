@@ -1,0 +1,40 @@
+{
+  "organisations": [
+    {
+      "org_id": "org_drdo",
+      "name": "Defence Research and Development Organisation (DRDO)",
+      "org_type": "research_agency",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_akash", "edge_type": "developed_by", "notes": "DRDL as nodal lab alongside 13 other DRDO labs.", "claim_id": "clm_akash_014" }
+      ]
+    },
+    {
+      "org_id": "org_bdl",
+      "name": "Bharat Dynamics Limited (BDL)",
+      "org_type": "dpsu",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_akash", "edge_type": "manufactured_by", "notes": "Nodal production agency and lead integrator for Army Akash Weapon System.", "claim_id": "clm_akash_005" }
+      ]
+    },
+    {
+      "org_id": "org_bel",
+      "name": "Bharat Electronics Limited (BEL)",
+      "org_type": "dpsu",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_akash", "edge_type": "manufactured_by", "notes": "Lead integrator/supplier for IAF Akash squadrons, phased-array radars, and civil infrastructure turnkey works.", "claim_id": "clm_akash_006" }
+      ]
+    },
+    {
+      "org_id": "org_industry_partners",
+      "name": "ECIL, HAL, TATA Power SED, L&T and 265+ Private Industries",
+      "org_type": "industrial_ecosystem",
+      "country": "India",
+      "roles": [
+        { "system_id": "sys_akash", "edge_type": "subsystem_supplied_by", "notes": "Named in May & July 2015 PIB releases alongside 19 PSUs, 5 Ordnance Factories, 3 National Labs, and 6 academic institutions.", "claim_id": "clm_akash_014" }
+      ]
+    }
+  ]
+}
