@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.5.0",
-  "dataset_version": "2026.11.29-r3-slice5",
+  "schema_version": "1.6.0",
+  "dataset_version": "2026.11.29-r3-slice6",
   "families": [
     {
       "family_id": "fam_akash",
@@ -106,6 +106,27 @@
       "origin_type": "indigenous",
       "country_of_origin": "India",
       "summary": "Indigenous long-range surface-to-air missile, radar, and command-and-control system maiden flight-tested by DRDO in July 2026 (PRID=2288526)."
+    },
+    {
+      "family_id": "fam_shtil",
+      "name": "Shtil / VL-Shtil Shipborne Area SAM Family",
+      "origin_type": "imported",
+      "country_of_origin": "Russia",
+      "summary": "Russian-origin naval area surface-to-air missile family encompassing vertical-launch VL-Shtil missiles and holding frames contracted with Rosoboronexport in March 2026 (PRID=2234987)."
+    },
+    {
+      "family_id": "fam_barak_1",
+      "name": "Barak-1 Naval Point Defence SAM Family",
+      "origin_type": "imported",
+      "country_of_origin": "Israel",
+      "summary": "Israeli-origin shipborne VLS point air-defence missile family onboard Indian Navy ships, covered under Aug 2025 DAC AoN (PRID=2152742) and Nov 2026 IAI upgrade contract (PRID=2338016)."
+    },
+    {
+      "family_id": "fam_2k22_tunguska",
+      "name": "2K22 Tunguska Air Defence Gun-Missile Family",
+      "origin_type": "imported",
+      "country_of_origin": "Russia / USSR",
+      "summary": "Indian Army tracked hybrid air-defence missile and gun system reinforced via March 2026 MoD Rs 445 crore procurement contract with Rosoboronexport (PRID=2246008)."
     }
   ],
   "systems": [
@@ -1046,6 +1067,187 @@
             "label": "4. Aft Stabilisers & Steering Fins",
             "summary": "High-altitude control surfaces; exact geometric dimensions omitted pending official spec release.",
             "source_ref": "src_pib_2288526"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_shtil",
+      "slug": "vl-shtil",
+      "family_id": "fam_shtil",
+      "name": "VL-Shtil / Shtil Naval Area SAM",
+      "aliases": [
+        "VL-Shtil",
+        "Surface-to-Air Vertical Launch - Shtil",
+        "Shtil-1"
+      ],
+      "taxonomy_category": "naval_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "imported_contracted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_navy"
+      ],
+      "summary": "Indian Navy shipborne medium-range area air-defence missile system; Ministry of Defence contracted JSC Rosoboronexport for Rs 2,182 crore on 03 March 2026 (PIB PRID=2234987) to supply Surface-to-Air Vertical Launch - Shtil missiles and holding frames for frontline warships.",
+      "known_highlights": [
+        "MoD signed Rs 2,182 crore contract with JSC Rosoboronexport on 03 Mar 2026 for VL-Shtil missiles and holding frames (PIB PRID=2234987).",
+        "Provides rapid-reaction, all-weather maritime air defence reinforcing layered fleet survivability.",
+        "Distinct from co-developed Indo-Israeli Barak-8 (LR-SAM) and indigenous VL-SRSAM."
+      ],
+      "evidence_gaps": [
+        "Missile range, mass, hull quantities, and exact Talwar-class rail-vs-VLS breakdown remain undisclosed in PIB PRID=2234987 (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 06 / Slice 6)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "VL-Shtil Mar 2026 Contract (Numeric Dimensions Undisclosed)",
+        "guidance_label": "All-Weather Maritime Fleet Air-Defence Architecture",
+        "propulsion_label": "Vertical-Launch Naval Solid-Propellant Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Forebody Seeker Dome",
+            "summary": "Supports rapid-reaction all-weather maritime threat interception (technical specs undisclosed in PRID=2234987).",
+            "source_ref": "src_pib_2234987"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe & Holding Frame Interface",
+            "summary": "Paired with contracted missile holding frames onboard frontline Indian Navy warships.",
+            "source_ref": "src_pib_2234987"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Vertical Launch Motor Section",
+            "summary": "Canisterized vertical egress for omnidirectional naval fleet protection.",
+            "source_ref": "src_pib_2234987"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Stabiliser & Nozzle Collar",
+            "summary": "Steers post-ejection turnover toward airborne threats; exact geometry omitted.",
+            "source_ref": "src_pib_2234987"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_barak_1",
+      "slug": "barak-1",
+      "family_id": "fam_barak_1",
+      "name": "Barak-1 Naval Point Defence SAM",
+      "aliases": [
+        "Barak-1",
+        "Barak Point Defence Missile System"
+      ],
+      "taxonomy_category": "naval_point_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "imported_inducted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_navy"
+      ],
+      "summary": "Israeli-origin shipborne vertical-launch point air-defence missile deployed onboard Indian Navy vessels (including Project 61ME Rajput-class aft VLS retrofits), granted DAC upgradation AoN in August 2025 and a Rs 1,976.40 crore MoD-IAI hardware/software upgrade and obsolescence management contract on 18 November 2026 (PIB PRID=2338016).",
+      "known_highlights": [
+        "Aug 2025 DAC AoN (PRID=2152742) followed by 18 Nov 2026 Rs 1,976.40 crore contract with IAI for comprehensive hardware/software upgrade and obsolescence management (PRID=2338016).",
+        "Documented aft VLS point-defence fitment on later Project 61ME Rajput-class destroyers replacing aft M-1 Volna launchers (src_ws_rajput_class).",
+        "Strictly distinct from the later jointly developed Barak-8 (LR-SAM / MR-SAM) family."
+      ],
+      "evidence_gaps": [
+        "Complete hull-by-hull VLS cell quantities and upgraded numeric kinematics are omitted from PRID=2338016 (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 06 / Slice 6)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Barak-1 Shipborne VLS Point Defence (2026 IAI Upgrade)",
+        "guidance_label": "Point-Defence Shipborne Radar Guidance & Obsolescence Upgrade",
+        "propulsion_label": "Compact Vertical-Launch Naval Booster-Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Forebody Control & Seeker Bay",
+            "summary": "Compact vertical-launch point-defence interception against maritime air threats (PRID=2338016).",
+            "source_ref": "src_pib_2338016"
+          },
+          {
+            "id": "midbody",
+            "label": "2. VLS Cell Modular Hull Interface",
+            "summary": "Installed aboard Indian Navy surface platforms including Project 61ME aft VLS retrofits.",
+            "source_ref": "src_ws_rajput_class"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Vertical Launch Motor Tube",
+            "summary": "Covered under Nov 2026 IAI hardware/software obsolescence management upgrade.",
+            "source_ref": "src_pib_2338016"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Canard / Thrust-Vector Assembly",
+            "summary": "Illustrative vertical-turn profile; detailed component geometry deliberately omitted.",
+            "source_ref": "src_pib_2338016"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_2k22_tunguska",
+      "slug": "2k22-tunguska",
+      "family_id": "fam_2k22_tunguska",
+      "name": "2K22 Tunguska Air Defence System",
+      "aliases": [
+        "Tunguska",
+        "2K22 Tunguska",
+        "Tunguska-M"
+      ],
+      "taxonomy_category": "gun_missile_hybrid",
+      "secondary_taxonomy": null,
+      "programme_status": "imported_inducted",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_army"
+      ],
+      "summary": "Indian Army tracked hybrid short-range air-defence gun-missile system; Ministry of Defence signed a Rs 445 crore contract with JSC Rosoboronexport, Russia on 27 March 2026 (PIB PRID=2246008) for Tunguska Air Defence Missile Systems countering aircraft, drones, and cruise missiles.",
+      "known_highlights": [
+        "Rs 445 crore MoD procurement contract signed 27 Mar 2026 with JSC Rosoboronexport for the Indian Army (PIB PRID=2246008).",
+        "Operates within India's multilayered low-level tactical air defence against aircraft, drones, and cruise missiles."
+      ],
+      "evidence_gaps": [
+        "Regimental vehicle counts, cannon/missile numeric envelopes, and subsystem dimensions are undisclosed in PRID=2246008 (Not publicly verified)."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 06 / Slice 6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Tunguska Army Hybrid System (Numeric Envelopes Undisclosed)",
+        "guidance_label": "Mobile Radar-Optical Counter-UAS / Cruise Missile Targeting",
+        "propulsion_label": "Bi-Caliber Surface-to-Air Booster-Coast Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Forebody Flare & Terminal Stage",
+            "summary": "Engages aerial threats including drones, aircraft, and cruise missiles (PRID=2246008).",
+            "source_ref": "src_pib_2246008"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Interceptor Sustainer Body",
+            "summary": "Illustrative stepped SHORAD profile paired with mobile self-propelled carriage.",
+            "source_ref": "src_pib_2246008"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Boost Acceleration Motor",
+            "summary": "Rapid acceleration booster stage from sealed launch container.",
+            "source_ref": "src_pib_2246008"
+          },
+          {
+            "id": "fins",
+            "label": "4. Containerised Rear Stabilisers",
+            "summary": "Exterior folding stabiliser outline; numeric specs omitted pending primary disclosures.",
+            "source_ref": "src_pib_2246008"
           }
         ]
       }
@@ -2007,6 +2209,90 @@
         "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
         "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
       }
+    },
+    {
+      "variant_id": "var_shtil_1",
+      "system_id": "sys_shtil",
+      "name": "Shtil-1 Legacy Fleet Baseline",
+      "guidance_type": "Shipborne Maritime SAM Illuminator / Radar Architecture",
+      "launcher_type": "Naval Surface Ship Launcher",
+      "status": "in_service",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_vl_shtil",
+      "system_id": "sys_shtil",
+      "name": "VL-Shtil (Vertical Launch - March 2026 Contract)",
+      "guidance_type": "Rapid-Reaction All-Weather Fleet Air Defence",
+      "launcher_type": "Vertical Launch Holding Frames (PRID=2234987)",
+      "status": "contracted",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2234987" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2234987" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_barak_1",
+      "system_id": "sys_barak_1",
+      "name": "Barak-1 Naval VLS & 2026 Upgrade Configuration",
+      "guidance_type": "Point-Defence Naval Fire Control (IAI Obsolescence Upgrade)",
+      "launcher_type": "Shipborne Vertical Launch System (VLS) Cells",
+      "status": "in_service",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2338016" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2338016" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_2k22_tunguska",
+      "system_id": "sys_2k22_tunguska",
+      "name": "Tunguska Army Air Defence Configuration (2026 Contract)",
+      "guidance_type": "Multi-Layered Counter-Aircraft/UAS/Cruise Missile Radar-Optical Suite",
+      "launcher_type": "Self-Propelled Tracked Gun-Missile Hybrid Platform",
+      "status": "in_service",
+      "services": [
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2246008" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2246008" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
     }
   ],
   "services": [
@@ -2270,6 +2556,38 @@
       "notes": "Domestically engineered sensor and C2 network validated during 23 July 2026 maiden flight-test from APJ Abdul Kalam Island (PRID=2288526).",
       "claim_ids": [
         "clm_kusha_002"
+      ]
+    },
+    {
+      "subsystem_id": "sub_shtil_holding_frames",
+      "system_id": "sys_shtil",
+      "kind": "Launcher Platform",
+      "name": "VL-Shtil Vertical Launch Missile Holding Frames",
+      "notes": "Contracted alongside VL-Shtil missiles in Rs 2,182 crore 03 Mar 2026 MoD-Rosoboronexport agreement (PRID=2234987) for Indian Navy frontline warships.",
+      "claim_ids": [
+        "clm_shtil_001"
+      ]
+    },
+    {
+      "subsystem_id": "sub_barak1_vls_upgrade",
+      "system_id": "sys_barak_1",
+      "kind": "VLS & Hardware/Software Suite",
+      "name": "Barak-1 VLS Cells & IAI Obsolescence Management Upgrade Suite",
+      "notes": "Shipborne point-defence VLS installation (e.g., Project 61ME aft refit) covered by 18 Nov 2026 Rs 1,976.40 crore hardware/software upgrade contract (PRID=2338016).",
+      "claim_ids": [
+        "clm_barak1_001",
+        "clm_barak1_002"
+      ]
+    },
+    {
+      "subsystem_id": "sub_tunguska_spaagm",
+      "system_id": "sys_2k22_tunguska",
+      "kind": "Tracked Hybrid Gun-Missile Platform",
+      "name": "Tunguska Army Multi-Layered Counter-Aerial Air Defence Carriage",
+      "notes": "Tracked Indian Army platform operating against aircraft, drones, and cruise missiles reinforced via 27 Mar 2026 Rosoboronexport contract (PRID=2246008).",
+      "claim_ids": [
+        "clm_tunguska_001",
+        "clm_tunguska_002"
       ]
     }
   ]

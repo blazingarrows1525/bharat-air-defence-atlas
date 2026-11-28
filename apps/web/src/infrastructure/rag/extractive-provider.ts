@@ -219,8 +219,8 @@ export function evaluateDeterministicDomainGuard(params: {
     };
   }
   if (
-    (asksNumericSpec || /\b(squadron\s+numbers?|total\s+units?|inventory|regiment)\b/i.test(q)) &&
-    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha)\b/i.test(q)
+    (asksNumericSpec || /\b(squadron\s+numbers?|total\s+units?|inventory|regiment|hull\s+count|ship\s+count)\b/i.test(q)) &&
+    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22)\b/i.test(q)
   ) {
     const targetClaims = params.hits
       .map((h) => h.claim)
@@ -232,6 +232,9 @@ export function evaluateDeterministicDomainGuard(params: {
           "sys_spyder",
           "sys_samar",
           "sys_kusha",
+          "sys_shtil",
+          "sys_barak_1",
+          "sys_2k22_tunguska",
         ].includes(c.subject_id)
       );
     return {
@@ -242,7 +245,7 @@ export function evaluateDeterministicDomainGuard(params: {
       missingEvidenceNote:
         "Primary PIB disclosures verify programme milestones, flight trials, and contract/AoN governance while numeric envelope and inventory disclosures remain Not publicly verified.",
       providerAdapter: params.adapterName,
-      reasoningNote: "Abstained on undisclosed Batch 04/05 quantitative or unit-count parameters.",
+      reasoningNote: "Abstained on undisclosed Batch 04/05/06 quantitative or unit-count parameters.",
     };
   }
 
