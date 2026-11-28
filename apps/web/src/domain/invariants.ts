@@ -544,3 +544,40 @@ export function canTransitionConflictStatus(
   if (fromStatus === "superseded") return false;
   return true;
 }
+
+export function formatResearchGapTypeLabel(gapType: string): string {
+  switch (gapType) {
+    case "not_yet_researched":
+      return "Not Yet Researched";
+    case "no_accessible_primary_source":
+      return "No Accessible Primary Source";
+    case "source_conflict":
+      return "Active Source Conflict";
+    case "media_unavailable":
+      return "Public Media Unavailable";
+    case "identity_uncertain":
+      return "Variant / Identity Uncertain";
+    case "translation_needed":
+      return "Translation Required";
+    case "rights_blocked":
+      return "Rights / Embed Restricted";
+    case "public_information_limited":
+      return "Public Disclosure Limited";
+    default:
+      return "Other Research Gap";
+  }
+}
+
+export function formatHeatmapCellStateLabel(state: string): string {
+  switch (state) {
+    case "verified":
+      return "Verified Systems Published";
+    case "candidate_only":
+      return "Candidate Queued (Unverified)";
+    case "gap_documented":
+      return "Documented Gap";
+    case "no_known_candidate":
+    default:
+      return "No Known Record (Not Proof of Absence)";
+  }
+}

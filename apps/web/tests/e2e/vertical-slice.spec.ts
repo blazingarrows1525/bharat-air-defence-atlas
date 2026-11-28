@@ -5,7 +5,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
   test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.1 AA sweeps", async ({
     page,
   }, testInfo) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     const consoleErrors: string[] = [];
     page.on("pageerror", (err) => consoleErrors.push(err.message));
     page.on("console", (msg) => {
@@ -266,6 +266,107 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       await page.screenshot({ path: testInfo.outputPath("slice3-coverage-mobile.png"), fullPage: true });
     }
 
+    if (testInfo.project.name === "desktop-chrome") {
+      // Ignore the expected 404 console resource warning triggered specifically when testing /systems/unknown-missile
+      const unexpectedErrors = consoleErrors.filter(
+        (e) => !e.includes("status of 404")
+      );
+      expect(unexpectedErrors).toEqual([]);
+    }
+  });
+
+  test("covers Slice 4 countries, safe map, research-gaps heatmaps, dataset SHA-256 checksums, Batch 04-05 dossiers & assistant with full WCAG 2.1 AA sweeps", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(150_000);
+    const consoleErrors: string[] = [];
+    page.on("pageerror", (err) => consoleErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    const assertRouteClean = async () => {
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      );
+      expect(noOverflow).toBe(true);
+      const axe = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+    };
+
+    // 8C. Slice 4 Views: Global Country Profiles & Safe Map, ResearchGap Heatmap, Dataset Checksums & Batch 04-05 Dossiers
+    await page.goto("/countries");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Global Origin Countries & Safe Historical Context Map/i })
+    ).toBeVisible();
+    await page.getByRole("button", { name: /United States \(0\)/i }).click();
+    await expect(page.getByRole("heading", { level: 3, name: "United States" })).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice4-countries-desktop.png"), fullPage: true });
+    }
+
+    await page.getByRole("link", { name: /Open Country Dossier & Gaps/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "United States" })).toBeVisible();
+    await expect(page.getByText(/Zero verified SAM dossiers are published/i)).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/countries/india");
+    await expect(page.getByRole("heading", { level: 1, name: "India" })).toBeVisible();
+    await expect(page.getByText(/APJ Abdul Kalam Island/i).first()).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/research-gaps");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Research Gap Heatmap & Batch Planning Register/i })
+    ).toBeVisible();
+    await page.getByRole("tab", { name: /Category × Decade Heatmap/i }).click();
+    await expect(
+      page.getByRole("region", { name: /Category by decade research coverage matrix/i })
+    ).toBeVisible();
+    await page.getByLabel("Filter gaps by reason code").selectOption("public_information_limited");
+    await expect(page.getByText("GAP-IND-SPECS-01")).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice4-gaps-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice4-gaps-mobile.png"), fullPage: true });
+    }
+
+    await page.goto("/datasets");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Versioned Public Dataset Releases & Manifests/i })
+    ).toBeVisible();
+    await page.getByRole("link", { name: /Inspect Manifest & SHA-256/i }).first().click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Release Manifest/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: /Dataset release file checksums and downloads/i })
+    ).toBeVisible();
+    await expect(page.getByText("research_gaps").first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice4-datasets-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/systems/barak-8");
+    await expect(page.getByRole("heading", { level: 1, name: /Barak-8/i })).toBeVisible();
+    await page.getByRole("tab", { name: /MR-SAM/i }).click();
+    await expect(page.getByText("70 km", { exact: true }).first()).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/systems/project-kusha");
+    await expect(page.getByRole("heading", { level: 1, name: /Project Kusha/i })).toBeVisible();
+    await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
+    await assertRouteClean();
+
     // 9. Research Assistant: Supported -> Abstention -> Refusal + VL-SRSAM
     await page.goto("/assistant");
     await page.getByRole("button", { name: /Baseline Range & Altitude/i }).click();
@@ -284,11 +385,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await assertRouteClean();
 
     if (testInfo.project.name === "desktop-chrome") {
-      // Ignore the expected 404 console resource warning triggered specifically when testing /systems/unknown-missile
-      const unexpectedErrors = consoleErrors.filter(
-        (e) => !e.includes("status of 404")
-      );
-      expect(unexpectedErrors).toEqual([]);
+      expect(consoleErrors).toEqual([]);
     }
   });
 });

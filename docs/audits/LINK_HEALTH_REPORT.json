@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-11-28",
+  "policy": "Conservative rate-limited monitor; temporary 403/429/timeouts never trigger auto-deletion.",
+  "mode": "live",
+  "counts": {
+    "total_checked": 15,
+    "ok": 15,
+    "redirected": 0,
+    "broken_404_410": 0,
+    "rate_limited_or_blocked": 0,
+    "timeout_or_network_error": 0
+  },
+  "review_queue": [],
+  "results": [
+    {
+      "record_id": "src_ddp_akash",
+      "kind": "source",
+      "url": "https://www.ddpmod.gov.in/en/resources/products/akash-weapon-system",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_bdl_akash",
+      "kind": "source",
+      "url": "https://bdl-india.in/akash",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_104204",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=104204&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_121193",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=121193&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_123140",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=123140&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_124003",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=124003&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_cag_24_2017",
+      "kind": "source",
+      "url": "https://d1jmc0u14z2tmp.cloudfront.net/uploads/download_audit_report/2017/Report_No.24_of_2017_-_Compliance_audit_Union_Government_Air_Force_Reports_of_Defence_Services.pdf",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_scroll_845376",
+      "kind": "source",
+      "url": "https://scroll.in/latest/845376/cag-report-says-most-of-made-in-india-akash-missiles-failed-tests-defence-pension-system-flawed",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1572701",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1572701&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1684667",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1684667&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1692258",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1692258&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1995445",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1995445&reg=3&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_nie_armenia_2024",
+      "kind": "source",
+      "url": "https://www.newindianexpress.com/india/2024/Nov/12/india-ships-first-akash-air-defence-missile-system-battery-to-armenia",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_aft_armenia_2024",
+      "kind": "source",
+      "url": "https://www.airforce-technology.com/news/akash-weapon-system-battery-armenia/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2145517",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2145517&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    }
+  ]
+}

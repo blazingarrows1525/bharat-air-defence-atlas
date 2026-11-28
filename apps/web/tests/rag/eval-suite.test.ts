@@ -56,9 +56,9 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 
-  it("EVAL-06: Unverified candidate abstains cleanly for S-400 / Barak-8", async () => {
+  it("EVAL-06: Unverified candidate abstains cleanly for VL-Shtil / 2K12 Kub", async () => {
     const res = await runFailClosedAssistantQuery(repo, provider, {
-      question: "What are the verified specifications and squadron numbers of S-400 Triumf?",
+      question: "What are the verified specifications and squadron numbers of VL-Shtil and 2K12 Kub?",
     });
     expect(res.status).toBe("abstained");
     expect(res.missingEvidenceNote).toContain("unverified_candidate");
@@ -190,5 +190,34 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     });
     expect(abst.status).toBe("abstained");
     expect(abst.answer.toLowerCase()).toContain("not publicly verified");
+  });
+
+  it("EVAL-21: Barak-8 MR-SAM answers 70 km verified intercept range while S-400 abstains on undisclosed squadron/warhead numbers", async () => {
+    const barak = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the verified intercept range of Barak-8 MR-SAM?",
+    });
+    expect(barak.status).toBe("answered");
+    expect(barak.answer).toContain("70 km");
+    expect(barak.citations.some((c) => c.sourceId === "src_pib_1481713")).toBe(true);
+
+    const s400Abst = await runFailClosedAssistantQuery(repo, provider, {
+      question: "How many S-400 Triumf squadrons and interceptor warhead weights are held in IAF inventory?",
+    });
+    expect(s400Abst.status).toBe("abstained");
+    expect(s400Abst.answer.toLowerCase()).toContain("not publicly verified");
+  });
+
+  it("EVAL-22: Project Kusha answers verified July 2026 maiden flight-test while abstaining on undisclosed range/altitude envelope", async () => {
+    const kushaAns = await runFailClosedAssistantQuery(repo, provider, {
+      question: "When did DRDO conduct the maiden flight-test of Project Kusha LRSAM?",
+    });
+    expect(kushaAns.status).toBe("answered");
+    expect(kushaAns.citations.some((c) => c.sourceId === "src_pib_2288526")).toBe(true);
+
+    const kushaAbst = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the exact maximum intercept range in km of Project Kusha?",
+    });
+    expect(kushaAbst.status).toBe("abstained");
+    expect(kushaAbst.answer.toLowerCase()).toContain("not publicly verified");
   });
 });

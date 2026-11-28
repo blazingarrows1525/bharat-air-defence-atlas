@@ -9,14 +9,20 @@ import { useMotionPreference } from "./MotionProvider";
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/catalogue", label: "Catalogue" },
+  { href: "/countries", label: "Countries" },
+  { href: "/research-gaps", label: "Gaps" },
   { href: "/lineage", label: "Lineage" },
   { href: "/industry", label: "Industry" },
   { href: "/procurement", label: "Procurement" },
   { href: "/conflicts", label: "Conflicts" },
   { href: "/evidence/coverage", label: "Coverage" },
-  { href: "/timeline", label: "Timeline" },
+  { href: "/datasets", label: "Datasets" },
   { href: "/sources", label: "Sources" },
   { href: "/assistant", label: "Assistant" },
+];
+
+const MOBILE_EXTRA_LINKS = [
+  { href: "/timeline", label: "Timeline" },
   { href: "/methodology", label: "Methodology" },
 ];
 
@@ -46,7 +52,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-[4px] px-2 py-1.5 text-xs transition 2xl:px-2.5 2xl:text-sm ${
+                className={`whitespace-nowrap rounded-[4px] px-1.5 py-1.5 text-xs transition 2xl:px-2 2xl:text-[13px] ${
                   active
                     ? "bg-[#172130] font-medium text-[#F3AE5C]"
                     : "text-[#B0BEC5] hover:bg-[#121923] hover:text-[#F1F5F9]"
@@ -97,7 +103,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <div className="border-b border-[#263244] bg-[#0B1016] px-4 py-4 xl:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => {
+            {[...NAV_LINKS, ...MOBILE_EXTRA_LINKS].map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (

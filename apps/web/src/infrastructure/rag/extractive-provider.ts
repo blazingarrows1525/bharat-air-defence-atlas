@@ -135,7 +135,7 @@ export function evaluateDeterministicDomainGuard(params: {
   }
 
   // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
-  const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
+  const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|range\s+in\s+km|length|diameter|altitude\s+km)\b|(?:exact|max(?:imum)?)\s+(?:\w+\s+){0,2}(?:range|altitude|envelope|ceiling)/i.test(q);
   if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
     const adtlClaims = params.hits
       .map((h) => h.claim)
@@ -216,6 +216,33 @@ export function evaluateDeterministicDomainGuard(params: {
         "Retrieved PIB releases verify qualitative milestones (indigenous RF seeker, canisterized launcher, >4,500 m Ladakh trial altitude, UET completion), whereas exact dimensional/warhead spec sheets remain pending Tier 1/2 documentation.",
       providerAdapter: params.adapterName,
       reasoningNote: "Abstained on missing variant-level quantitative specs instead of mixing Mk-1 specs.",
+    };
+  }
+  if (
+    (asksNumericSpec || /\b(squadron\s+numbers?|total\s+units?|inventory|regiment)\b/i.test(q)) &&
+    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha)\b/i.test(q)
+  ) {
+    const targetClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) =>
+        [
+          "sys_s400",
+          "sys_qrsam",
+          "sys_vshorads",
+          "sys_spyder",
+          "sys_samar",
+          "sys_kusha",
+        ].includes(c.subject_id)
+      );
+    return {
+      status: "abstained",
+      answer:
+        "Exact numerical interception envelopes, missile dimensions, or operational unit/squadron totals for this programme are not publicly verified in retrieved Tier 1 GoI PIB or Parliamentary disclosures.",
+      citations: claimsToCitations(targetClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Primary PIB disclosures verify programme milestones, flight trials, and contract/AoN governance while numeric envelope and inventory disclosures remain Not publicly verified.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained on undisclosed Batch 04/05 quantitative or unit-count parameters.",
     };
   }
 

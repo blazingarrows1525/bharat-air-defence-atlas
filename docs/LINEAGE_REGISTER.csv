@@ -12,3 +12,7 @@ lin_seacat_to_vlsrsam,sys_sea_cat,sys_vlsrsam,predecessor_to,2013-06-27,,corrobo
 lin_osa_ak_to_akm,var_osa_ak,var_osa_akm,evolved_from,1980,,corroborated,high,approved,clm_osa_004; clm_osa_005,src_ausair_9k33_osa; src_gs_osa_specs,CNF-OSA-01
 lin_osa_land_vs_naval_osam,sys_9k33_osa,sys_osa_m,related_but_distinct,1972,,corroborated,high,approved,clm_osa_005,src_missilery_osa; src_gs_osa_specs,CNF-OSA-01
 lin_kub_akash_disputed_layout,sys_2k12_kub,sys_akash,related_but_distinct,1983,,claimed_disputed,low,fact_checked,clm_akash_001,src_pib_124003; src_pib_35689,CNF-LINEAGE-01
+lin_iadws_qrsam_vshorads,sys_qrsam,sys_vshorads,shared_programme,2025-08-24,,officially_documented,high,approved,clm_qrsam_003; clm_vshorads_002,src_pib_2160257,
+lin_trishul_to_qrsam_role,sys_trishul,sys_qrsam,predecessor_to,2019-12-23,,corroborated,medium,approved,clm_trishul_003; clm_qrsam_001,src_pib_45524; src_pib_1597212,
+lin_barak1_to_barak8,sys_barak_1,sys_barak_8,derived_from,2017-02-03,,officially_documented,high,approved,clm_barak8_001,src_pib_1481713,CNF-BARAK8-01
+lin_barak8_lrsam_mrsam,var_barak8_lrsam,var_barak8_mrsam,shared_programme,2017-02-03,,officially_documented,high,approved,clm_barak8_001; clm_barak8_002,src_pib_1481713,CNF-BARAK8-01

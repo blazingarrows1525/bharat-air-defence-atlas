@@ -1,0 +1,9 @@
+country_id,iso_alpha3,name,slug,region_band,atlas_role,origin_or_joint_system_ids,last_reviewed_at
+country_ind,IND,India,india,South Asia,primary_focus,sys_akash; sys_vlsrsam; sys_trishul; sys_qrsam; sys_vshorads; sys_samar; sys_barak_8; sys_kusha; sys_s125_pechora; sys_9k33_osa,2026-11-28
+country_rus,RUS,Russia / Soviet Union (USSR),russia-ussr,Eurasia,verified_origin_partner,sys_s75_dvina; sys_s125_pechora; sys_m1_volna; sys_9k33_osa; sys_s400,2026-11-28
+country_isr,ISR,Israel,israel,Middle East / West Asia,verified_origin_partner,sys_spyder; sys_barak_8,2026-11-28
+country_gbr,GBR,United Kingdom,united-kingdom,Western Europe,verified_origin_partner,sys_sea_cat,2026-11-28
+country_arm,ARM,Armenia,armenia,Caucasus,export_recipient,,2026-11-28
+country_usa,USA,United States,united-states,North America,universe_queued,,2026-11-28
+country_fra,FRA,France,france,Western Europe,universe_queued,,2026-11-28
+country_chn,CHN,China,china,East Asia,universe_queued,,2026-11-28

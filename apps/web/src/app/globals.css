@@ -21,6 +21,19 @@
   color-scheme: dark;
 }
 
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+button,
+a,
+input,
+select,
+[role="tab"],
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 html,
 body {
   background-color: #0b1016;

@@ -46,10 +46,11 @@ Copy `.env.example` to `.env.local` if enabling optional staging integrations:
 
 ## 4. Pre-Release Smoke Checklist
 
-1. Verify `/api/v1/systems` returns `HTTP 200` with `8` verified systems (`9k33-osa`, `akash`, `m1-volna`, `s125-pechora`, `s75-dvina`, `sea-cat`, `trishul`, `vlsrsam`), `61` approved claims, `55` sources, `48` events, and `11` canonical conflicts.
-2. Verify `/api/v1/lineage` returns `12` verified edges (`13` when `?includeDisputed=true`), `/api/v1/industry` returns `13` organisations and `12` relationships, and `/api/v1/procurement?systemId=sys_trishul` returns `5` Trishul milestones including Dec 2008 cancellation.
-3. Verify `/api/v1/conflicts` returns `11` conflicts, `/api/v1/conflicts/CNF-AKASH-01` returns `HTTP 200` with `disposition_history`, and `/api/v1/evidence/coverage` returns `rubric_version = 2026.11.v1` with `8` snapshots.
-4. Verify `/api/v1/media?systemId=sys_vlsrsam` returns `HTTP 200` with `3` documentary media entries and `/api/v1/media?systemId=sys_akash` returns `4` entries.
-5. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, rejects Trishul operational induction citing `relid=45524`, and abstains cleanly on `"Akash-NG warhead mass"`, `"VL-SRSAM maximum range"`, or `"OSA-AK TELAR count"`.
-6. Verify `/api/v1/exports/media?format=csv`, `/api/v1/exports/lineage?format=csv`, `/api/v1/exports/conflicts?format=csv`, `/api/v1/exports/coverage?format=json`, and `/api/v1/exports/claims?format=csv` leak zero pending corrections or unapproved records.
-7. Verify security headers (`Content-Security-Policy` with scoped `youtube-nocookie.com` frame-src, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+1. Verify `/api/v1/systems` returns `HTTP 200` with `15` verified systems (`9k33-osa`, `akash`, `barak-8`, `m1-volna`, `project-kusha`, `qrsam`, `s125-pechora`, `s400-triumf`, `s75-dvina`, `samar`, `sea-cat`, `spyder`, `trishul`, `vlsrsam`, `vshorads`), `78` approved claims, `64` sources, `63` events, and `13` canonical conflicts.
+2. Verify `/api/v1/lineage` returns `16` verified edges (`17` when `?includeDisputed=true`), `/api/v1/industry` returns `15` organisations and `17` relationships, and `/api/v1/procurement?systemId=sys_trishul` returns `5` Trishul milestones including Dec 2008 cancellation.
+3. Verify `/api/v1/conflicts` returns `13` conflicts, `/api/v1/conflicts/CNF-AKASH-01` returns `HTTP 200` with `disposition_history`, and `/api/v1/evidence/coverage` returns `rubric_version = 2026.11.v1` with `15` snapshots.
+4. Verify `/api/v1/countries` returns `8` `CoverageUniverse` countries (`united-states` showing `0` verified systems), `/api/v1/research-gaps` returns `16` gap records + heatmap matrices, and `/api/v1/datasets/rel_2026_11_v4_slice4` returns `33` live SHA-256 file manifests.
+5. Verify `/api/v1/media?systemId=sys_vlsrsam` returns `HTTP 200` with `3` documentary media entries and `/api/v1/media?systemId=sys_akash` returns `4` entries.
+6. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, cites `src_pib_1481713` (`70 km`) on `Barak-8 MR-SAM`, rejects Trishul operational induction citing `relid=45524`, and abstains cleanly on `"Akash-NG warhead mass"`, `"VL-SRSAM maximum range"`, `"OSA-AK TELAR count"`, `"S-400 squadron count"`, or `"Project Kusha maximum intercept range"`.
+7. Verify `/api/v1/exports/{media,lineage,conflicts,coverage,countries,research_gaps,claims}?format=csv|json|jsonl` leak zero pending corrections or unapproved records.
+8. Verify security headers (`Content-Security-Policy` with scoped `youtube-nocookie.com` frame-src, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
