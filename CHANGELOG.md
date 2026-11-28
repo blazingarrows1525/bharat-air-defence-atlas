@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - 2026-11-28 (Master Upgrade Phase 0)
+
+### Audited & Documented
+- **Phase 0 Baseline Reconnaissance & Gate 0 Artefacts (`a732e48`):** Re-verified all unmodified baseline quality gates (`node scripts/validate_seed_and_export.mjs` exit `0`, `35/35` Vitest tests, `2/2` Playwright Chromium E2E runs, `0` high/critical audit issues), completed multi-viewport (`1440x900`, `360x800`, `200%` zoom) Playwright + `@axe-core/playwright` route audit across `13` desktop / `11` mobile URLs, and published `docs/audits/BASELINE_AUDIT.md`, `docs/audits/ROUTE_AND_COMPONENT_INVENTORY.csv`, `docs/audits/KNOWN_ISSUES.md` (`ISS-001`..`ISS-012`), and `docs/operations/UPGRADE_PLAN.md`.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
