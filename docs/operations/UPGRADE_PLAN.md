@@ -1,0 +1,112 @@
+# Bharat Air Defence Atlas — Master Upgrade Plan (`UPGRADE_PLAN.md`)
+
+- **Version:** 1.0.0
+- **Date:** 2026-11-28
+- **Target Repo State:** Branch `main`, commit `a732e48` (`Release 2 BATCH-02 + Release 3 Staging Adapters`)
+- **Governance Anchor:** Master Upgrade Prompt Sections `1`, `5`, `9`, `15`, `16`, `17`, `21`, `22`, `23`, `26`
+- **Owner:** Principal Product Architect / Integrator
+
+---
+
+## 1. Current State vs Master Target Delta
+
+Instead of rebuilding a working Next.js 16 + TypeScript + SQLite FTS5 platform from scratch, this plan preserves all verified Release 1–2 engineering (`a732e48`) and evolves it through tightly scoped, dependency-ordered slices:
+
+| Capability Area | Verified Live Baseline (`a732e48`) | Master Upgrade Target |
+|---|---|---|
+| **Published Systems** | `5 / 22` India systems (`Akash`, `S-75`, `S-125 Pechora`, `Sea Cat`, `M-1 Volna`); `10` variants | All verified India batches (`BATCH-03..05`) + bounded Global Country Profiles & `CoverageUniverse` |
+| **Media & 3D** | Akash 3D + 2D fallback (`Akash3DViewer`, `Akash2DFallback`); `System2DSchematic` for Batch 2; **0 videos/photos** | Reusable documentary launch video archive + rights-aware image gallery + `MediaClaimLink` + GLB 3D pipeline |
+| **Graph & Timeline Views** | Flat `TimelineClient` (`34` events) & `organisations.json` (`9` rows) | Typed `LineageRelationship`, `OrganisationRelationship`, `ProcurementMilestoneView` swimlanes |
+| **Evidence & Conflicts** | Field-level claims (`46`) + static `KNOWN_CONFLICTS` (`8` keys) | Rubric-versioned `EvidenceCoverageSnapshot`, first-class `/conflicts`, `ResearchGap` heatmap, `/datasets` |
+| **UX, Accessibility & i18n** | 12 desktop 200 OK routes; 1 serious mobile axe defect (`ISS-001`) | `0` axe errors on all routes, bespoke `404`, non-Akash-locked IA, EN/HI reviewed glossary, `MuseumMode` |
+| **Storage, AI & ML** | Embedded SQLite FTS5; `ExtractiveCitationAdapter` + mocked `Gemini`/`Anthropic` | Live Postgres+`pgvector` parity when `DATABASE_URL` added, quarantined upload/RBAC, Slice 6 ML Research Lab |
+
+---
+
+## 2. Gate Exit Discipline (Section 15 & Section 22 Compliance)
+
+Every vertical slice requires **all** of the following before merging/tagging:
+1. Canonical TypeScript + SQLite (`+Postgres schema parity`) domain contracts — **zero duplicate JSX research copy**.
+2. Updated deterministic validator (`scripts/validate_seed_and_export.mjs`) verifying referential integrity, locators, URL schemes, `null !== 0` specs, and rights metadata.
+3. Passing unit, integration, contract, golden fixture (Section 17.2B), and Playwright + `@axe-core/playwright` E2E tests on **every** public route at `1440x900` and `360x800`.
+4. Explicit stop condition on research loops: max `2` primary/corroboration search passes per system; unresolved/missing fields remain `Not publicly verified` or move to `BLOCKED` status rather than guessing.
+5. Updated `CHANGELOG.md`, `PROJECT_STATUS.md`, `OpenAPI`, and `README.md`.
+
+---
+
+## 3. Immediate Next Vertical Slice (Slice 1 — Proposed for Post-Gate-0 Approval)
+
+Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement ONE cohesive end-to-end vertical slice combining **P0/P1 Gate 0 defect remediation** with the mandated first feature capability:
+
+> **Slice 1 Goal:** *"Remediate Gate 0 a11y/UI defects (`ISS-001..004`, `ISS-006`) and deliver the reusable, evidence-grounded SAM dossier with documentary launch/test media and a rights-aware media gallery."*
+
+### 3.1 Exact Scope of Slice 1
+1. **P0/P1 Baseline Defect Fixes (`ISS-001`, `ISS-002`, `ISS-004`, `ISS-006`, `ISS-008`):**
+   - Fix mobile `scrollable-region-focusable` (`ISS-001`) on `/catalogue` candidate table (`tabIndex={0}`, `role="region"`, `aria-label`).
+   - Expand `tests/e2e/vertical-slice.spec.ts` `AxeBuilder` checks to **every** public route (`/`, `/catalogue`, `/systems/akash`, `/systems/s125-pechora`, `/systems/sea-cat`, `/timeline`, `/sources`, `/assistant`, `/methodology`) and remove hardcoded Windows `C:\Users\...` path (`ISS-008`).
+   - Fix Sea Cat pin `(4)` SVG coordinate offset (`ISS-002`) cleanly inside `System2DSchematic.tsx`.
+   - De-center single-system Akash lock-in in `SiteHeader.tsx`, `SiteFooter.tsx`, and `app/page.tsx` CTA copy; shorten `/catalogue` mobile search placeholder; add `apps/web/src/app/systems/[slug]/not-found.tsx` (`ISS-004`).
+   - Wrap `AkashViewerShell` dynamic viewer in a React error boundary + `webglcontextlost` safe fallback + dimensioned loading skeleton (`ISS-003`).
+   - Sync `openapi.yaml` (document `/api/v1/sources/{sourceId}` + live Vercel URL), `TEST_STRATEGY.md`, `DEPLOYMENT_RUNBOOK.md`, and `README.md` (`ISS-006`).
+2. **Documentary Media & Video-to-Claim Archive (`Section 5` & `Section 23.5`):**
+   - **Data Contracts & Storage:** Add `MediaAsset` (`mediaId`, `systemId`, `variantId`, `mediaType`, `evidenceRole`, `title`, `publisher`, `canonicalUrl`, `embedUrl`, `publicationDate`, `eventDate`, `whatItShows`, `whatItDoesNotProve`, `rightsStatus`, `attribution`, `sourceId`, `reviewStatus`, `lastCheckedAt`) and reviewed `MediaClaimLink` (`direct_support`, `contextual_illustration`, `shows_event_occurrence`, `contradicts`, `does_not_establish`, optional `startSeconds`/`endSeconds`) across `domain/types.ts`, `data/seed/media.jsonl`, `data/seed/media_claim_links.jsonl`, `atlas-repository.ts`, `001_initial_pgvector_schema.sql`, and `/api/v1/media`.
+   - **CSP & Security Policy:** Update `apps/web/next.config.ts` strictly to allow on-demand privacy-enhanced YouTube frames (`frame-src https://www.youtube-nocookie.com`) and curated HTTPS thumbnail origins without loading third-party scripts or iframes on initial page load; preserve click-to-load gate + fallback publisher watch card + tombstones for unavailable footage.
+   - **Research & Verification Targets (Strictly Bounded):**
+     - **Prove first on `sys_akash`:** Verify official PIB/DRDO/Doordarshan video & imagery leads (`PRID=1995445` Akash-NG official test release + BDL/PIB official imagery/video embeddability check).
+     - **Second system dossier validation:** Either prove official imagery/video metadata on an already-verified dossier (`sys_s125_pechora` ADTL/IAF archival lead) **or** complete full independent verification of `VL-SRSAM` (`PRID=2115509` + official DRDO/IN `qLJ9uD3umWk`, `26 March 2025` lead) *only if primary source claims, variants, dates, and embeddability pass 2-pass review cleanly*. Any unavailable video renders an honest metadata tombstone card or `No verified public launch footage located`.
+   - **Frontend UX:** Add `<DocumentaryMediaSection />` (click-to-load featured launch clip, `"What this shows"` / `"What this does NOT establish"` boundary box, rights/attribution panel, and image gallery) to reusable `SystemDossierClient.tsx`, and surface linked media + timecodes inside `CitationDrawer.tsx`.
+
+### 3.2 Slice 1 Exit Gate (`Gate 1`)
+- `validate_seed_and_export.mjs` checks every `MediaAsset.source_id` & `MediaClaimLink.claim_id` foreign key and valid timecode ranges.
+- Unit & golden fixture tests verify: `launch_test` media cannot imply combat/range performance by default; unapproved/unavailable embeds fall back to publisher card safely; click-to-load never injects iframe pre-click.
+- Full `typecheck`, `lint`, `test`, `build`, `audit`, and Playwright `1440x900` + `360x800` `AxeBuilder` suite pass across all routes with visual inspection of desktop/mobile dossier media screenshots.
+
+---
+
+## 4. Dependency-Ordered Roadmap (`Slices 2 .. 6`)
+
+### Slice 2 — Canonical Lineage, Defence Industry Graph, Procurement Milestones & JSX Data Extraction (Releases 2B / 23.1–23.3)
+- **Prerequisite:** Gate 1 passed.
+- **Deliverables:**
+  - Extract JSX-hardcoded dossier known/unknown bullets and schematic zone metadata out of `SystemDossierClient.tsx` and `System2DSchematic.tsx` into canonical seed records (`ISS-007`).
+  - Add `LineageRelationship` schema, non-inference validator, `/lineage` interactive explorer + accessible table mode (`23.1`).
+  - Add `OrganisationRelationship` role/contract taxonomy, `/industry` graph + `/organisations/[slug]` profiles enforcing MoU vs production distinctions (`23.2`).
+  - Add `ProcurementMilestoneView` separating development/approval/contract/delivery/acceptance/induction swimlanes (`23.3`) across a verified India sample + execute `BATCH-03` (`2K12 Kub`, `9K33 Osa`, `Trishul`).
+
+### Slice 3 — Source Conflict Explorer, Evidence Completeness Rubric & Generalized 3D Platform (`23.4`, `23.10`, Section 6)
+- **Prerequisite:** Slice 2 canonical relationship contracts stable.
+- **Deliverables:**
+  - Promote `KNOWN_CONFLICTS` into first-class versioned `SourceConflict` records with `/conflicts` + `/conflicts/[conflictId]` UI keeping unresolved disputes intact across dossiers and timelines (`23.10`).
+  - Obtain editorial sign-off on Evidence Completeness Rubric weights/denominators before exposing `EvidenceCoverageSnapshot` and `/evidence/coverage` drill-down dashboard (`23.4`).
+  - Build reusable `System3DViewerShell` + `3D_ASSET_REGISTER.csv` Blender/GLB optimization checklist for additional verified airframes with zero non-public internal geometry.
+
+### Slice 4 — Global Atlas (`CoverageUniverse`), Research Gap Heatmap, Safe Maps, `BATCH-04..05`, Link Monitor & Public Dataset Releases (`23.6`, `23.8`, Section 8)
+- **Prerequisite:** Slice 3 rubric & conflict propagation verified.
+- **Deliverables:**
+  - Define versioned `CoverageUniverse` and `ResearchGap` reason codes; launch `/research-gaps` heatmap (`country x decade`, `category x decade` + accessible table fallback preserving `unknown !== 0`) (`23.6`).
+  - Launch `/countries` & `/countries/[countryId]` profiles strictly backed by verified denominators; add safe 2D historical geography visualizers with zero operational battery coordinates.
+  - Complete India `BATCH-04` (`QRSAM`, `VSHORADS`, `SPYDER`, `SAMAR`) & `BATCH-05` (`Barak-8`, `S-400`, `VL-SRSAM`, `Project Kusha`) plus starter global anchors.
+  - Publish immutable `DatasetRelease` manifests (`/datasets`, `/datasets/[releaseId]`, JSON/CSV/JSONL, SHA-256 checksums, compilation CC BY 4.0 vs underlying rights separation) (`23.8`).
+  - Automate rate-limited external source & media availability checker (`RSK-15`, `ISS-012`).
+
+### Slice 5 — Multilingual Glossary, Museum Mode, Managed PostgreSQL/Cloud AI & Quarantined Editorial Workspace (`23.7`, `23.9`, Section 13.3)
+- **Prerequisite:** Slice 4 immutable release IDs & gap tracking verified.
+- **Deliverables:**
+  - Upgrade `GlossaryTerm` to canonical multilingual schema (`/glossary`, English + human-reviewed Hindi pilot with strict `machine_draft` vs `approved` separation & transliteration search) (`23.9`).
+  - Build kiosk-safe `/museum` & `/museum/trails` curated journeys over approved IDs with full keyboard/touch/reduced-motion/no-WebGL parity (`23.7`).
+  - Implement live async `PostgresPgvectorRepository` driver parity when `DATABASE_URL` is configured, live `Gemini`/`Anthropic` RAG eval execution against `EVAL-01..24+`, isolated Python `3.12+` PDF quarantine pipeline (`pypdf`), and authenticated RBAC editorial console (`ISS-011`).
+
+### Slice 6 — ML Research Lab, Section 23.12 Differentiators & Public Beta Hardening (Releases 6–7)
+- **Prerequisite:** Slice 5 RBAC & provenance pipelines operational.
+- **Deliverables:**
+  - Safe offline/CPU-fallback ML Research Lab (`/research-lab`) for public archival image perceptual deduplication & candidate clip metadata triage (strictly advisory suggestions + published Model Card & dataset card; zero autonomous approvals).
+  - Final Release 7 accessibility, legal/rights, security penetration, backup/restore drill, and performance budget audit.
+
+---
+
+## 5. Sub-Agent Ownership Boundaries & Finite Loop Controls
+
+- **Research Leads & Evidence Auditors:** Own `data/seed/*`, `docs/SYSTEM_CANDIDATES.md`, `CONFLICTS_AND_GAPS.md`, `validate_seed_and_export.mjs`. Stop rule: max `2` primary/secondary verification loops per candidate per batch; missing facts record `Not publicly verified`.
+- **Media Curator & 3D Technical Artist:** Own `media.jsonl`, `media_claim_links.jsonl`, `3D_ASSET_REGISTER.csv`, Three.js/SVG shells. Stop rule: never invent attribution or internal cross-sections; dead URLs generate metadata tombstones.
+- **Backend/Data, Frontend & AI/Security Leads:** Own `apps/web/src/*` cleanly split by layer (`domain` -> `application` -> `infrastructure` -> `app/components`). Max `3` build/test debug iterations per slice before flagging a design blocker.
+- **QA & Release Integrator:** Owns Vitest/Playwright/Axe suites, Gate checklists, `CHANGELOG.md`, `PROJECT_STATUS.md`, and commits to `origin/main`.

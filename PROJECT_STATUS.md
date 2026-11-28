@@ -2,9 +2,9 @@
 
 - **Owner:** Product Director / Integrator
 - **Version:** 0.2.0
-- **Status:** Release 2 (`BATCH-02`) Live + Release 3 Staging Adapters Ready
+- **Status:** Release 2 (`BATCH-02`) Live + Release 3 Staging Adapters Ready + Master Upgrade Phase 0 Gate Passed
 - **Last Updated:** 2026-11-28
-- **Dependencies:** [PROJECT_CHARTER.md](./docs/PROJECT_CHARTER.md), [RESEARCH_PLAN.md](./docs/RESEARCH_PLAN.md), [RELEASE_1_SLICE_REPORT.md](./docs/qa/RELEASE_1_SLICE_REPORT.md)
+- **Dependencies:** [PROJECT_CHARTER.md](./docs/PROJECT_CHARTER.md), [RESEARCH_PLAN.md](./docs/RESEARCH_PLAN.md), [RELEASE_1_SLICE_REPORT.md](./docs/qa/RELEASE_1_SLICE_REPORT.md), [UPGRADE_PLAN.md](./docs/operations/UPGRADE_PLAN.md)
 
 ---
 
@@ -15,6 +15,7 @@
   - Production Deployment & Public Access: **Passed** (`https://bharat-air-defence-atlas.vercel.app`, `ssoProtection.deploymentType = "preview"`).
   - Release 2 (`BATCH-02` Early Cold War SAMs): **Passed & Deployed** (`S-75 Dvina / SA-2`, `S-125 Pechora / SA-3`, `Sea Cat`, `M-1 Volna / SA-N-1`, plus per-system `System2DSchematic`, multi-system timeline/source ledgers, `CNF-S75-01`, `CNF-PECHORA-01`, `CNF-SEACAT-01`, `CNF-VOLNA-01`).
   - Release 3 Staging Integration Wiring: **Staged & Tested** (`GeminiProviderAdapter` & `AnthropicProviderAdapter` behind `ModelProviderPort` with mocked-fetch tests; `001_initial_pgvector_schema.sql` & `postgres-repository.ts` backend status/queries staged behind `ATLAS_STORAGE_BACKEND`).
+  - Master Upgrade Phase 0 Reconnaissance & Gate 0 Audit (`a732e48`): **Passed** — clean unmodified baseline gates (`35/35` Vitest, `2/2` Playwright, `validate_seed_and_export.mjs` exit `0`), `13` Desktop + `11` Mobile route inspection, and published [BASELINE_AUDIT.md](./docs/audits/BASELINE_AUDIT.md), [ROUTE_AND_COMPONENT_INVENTORY.csv](./docs/audits/ROUTE_AND_COMPONENT_INVENTORY.csv), [KNOWN_ISSUES.md](./docs/audits/KNOWN_ISSUES.md), and [UPGRADE_PLAN.md](./docs/operations/UPGRADE_PLAN.md).
 - **Remaining Pending User Credentials (Optional Cloud Activation):**
   - Cloud LLM synthesis: Set `ATLAS_AI_PROVIDER=gemini` + `GEMINI_API_KEY` (or `anthropic` + `ANTHROPIC_API_KEY`) in Vercel Project Environment Variables. Until set, assistant cleanly runs fail-closed `ExtractiveCitationAdapter`.
   - Managed PostgreSQL + `pgvector`: Provision a Vercel Marketplace Postgres store (e.g., Neon), execute `apps/web/src/infrastructure/postgres/001_initial_pgvector_schema.sql`, and configure `DATABASE_URL` + `ATLAS_STORAGE_BACKEND=postgres`. Until set, embedded SQLite + FTS5 serves production reads seamlessly.
@@ -32,6 +33,6 @@
 
 ## 4. Next Three Highest-Value Actions
 
-1. **Optional Env / DB Provisioning (Vercel Dashboard):** Add `ATLAS_AI_PROVIDER` + `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`) for cloud RAG synthesis, or provision a Vercel Marketplace PostgreSQL store (e.g., Neon) with `001_initial_pgvector_schema.sql` and `DATABASE_URL`.
-2. **Execute `BATCH-03` & `BATCH-04` Research (`2K12 Kub`, `9K33 Osa`, `Trishul`, `SPYDER`, `QRSAM`, `VSHORADS`, `SAMAR`):** Expand the verified system matrix across mechanised tactical and modern indigenous tactical SAM families.
-3. **Execute `BATCH-05` Research & Editorial RBAC Console (`Barak-8`, `S-400`, `VL-SRSAM`, `Project Kusha`):** Complete remaining modern naval/area shield families and wire authenticated editorial workflows + quarantined document ingestion over PostgreSQL.
+1. **Execute Master Upgrade Slice 1 (Pending Approval):** Remediate Gate 0 P0/P1 findings (`ISS-001` mobile `/catalogue` a11y fix, `ISS-002` Sea Cat pin alignment, `ISS-004` multi-system IA + `/systems/[slug]` 404, `ISS-006` OpenAPI/doc sync) and deliver the **Reusable, evidence-grounded SAM dossier with documentary launch/test media & rights-aware gallery** (proved on `Akash` + one additional verified system).
+2. **Execute Slices 2–3 (`Lineage`, `Industry Graph`, `Procurement`, `Conflicts`, `Completeness` & `BATCH-03`):** Replace hardcoded JSX dossier prose (`ISS-007`), add canonical `LineageRelationship` / `OrganisationRelationship` / `ProcurementMilestoneView` / `/conflicts` / `/evidence/coverage`, and audit mechanised tactical SAMs (`2K12 Kub`, `9K33 Osa`, `Trishul`).
+3. **Optional Cloud Provisioning + Later Slices (`4–6`):** Add `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` or Neon `DATABASE_URL` when ready, then advance to `CoverageUniverse` global profiles, immutable `DatasetRelease`, EN/HI glossary, kiosk `MuseumMode`, and quarantined RBAC/ML Lab workflows.
