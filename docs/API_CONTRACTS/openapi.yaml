@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.6.0
+  version: 1.7.0
   description: >
     Read-only public research API, multilingual EN/HI terminology glossary, kiosk-safe museum trails,
     global CoverageUniverse & country profiles, research gap heatmaps, immutable SHA-256 dataset release
@@ -610,6 +610,23 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ResearchLabResponse" }
 
+  /compare:
+    get:
+      summary: Retrieve side-by-side qualified system comparisons across up to 4 verified SAM families with strict variant isolation
+      parameters:
+        - name: systems
+          in: query
+          schema: { type: string }
+          description: Comma-separated slugs of up to 4 verified systems (defaults to akash,barak-8,strela-igla-manpads)
+      responses:
+        "200":
+          description: Qualified multi-system comparison payload preserving Not publicly verified bounds and non-ranking disclaimer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompareResponse" }
+        "422":
+          description: Invalid systems parameter
+
 components:
   schemas:
     APIError:
@@ -805,3 +822,12 @@ components:
         linkHealth: { type: [object, "null"] }
         publicCorrectionLog: { type: array, items: { type: object } }
         correctionCounts: { type: object }
+    CompareResponse:
+      type: object
+      required: [datasetVersion, selectedSlugs, availableSystems, entries, editorialNotice]
+      properties:
+        datasetVersion: { type: string }
+        selectedSlugs: { type: array, items: { type: string } }
+        availableSystems: { type: array, items: { type: object } }
+        entries: { type: array, items: { type: object } }
+        editorialNotice: { type: string }

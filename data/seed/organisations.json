@@ -101,6 +101,12 @@
           "edge_type": "subsystem_supplied_by",
           "notes": "Named in May & July 2015 PIB releases alongside 19 PSUs, 5 Ordnance Factories, 3 National Labs, and 6 academic institutions.",
           "claim_id": "clm_akash_014"
+        },
+        {
+          "system_id": "sys_igla_family",
+          "edge_type": "subsystem_prototyped_by",
+          "notes": "Six Indian vendors issued Feb 2021 Make-II PSO for prototyping 556 Augmented Reality Head Mounted Displays for IGLA operators (PRID=1700423).",
+          "claim_id": "clm_igla_003"
         }
       ],
       "slug": "indian-subcontract-ecosystem",
@@ -135,6 +141,12 @@
           "edge_type": "original_developer",
           "notes": "Developed autonomous 6x6 9K33 Osa / 9K33M2 Osa-AK / 9K33M3 Osa-AKM mobile SAM family.",
           "claim_id": "clm_osa_004"
+        },
+        {
+          "system_id": "sys_igla_family",
+          "edge_type": "original_developer",
+          "notes": "Russian/Soviet short-range Igla IR-homing MANPADS architecture fired at IAF Suryalanka CGWF-2020 (PRID=1677819).",
+          "claim_id": "clm_igla_001"
         }
       ],
       "slug": "soviet-sam-bureaus",
@@ -253,6 +265,12 @@
           "edge_type": "procured_by",
           "notes": "Signed Rs 445 crore Tunguska procurement contract for Indian Army on 27 Mar 2026 (PRID=2246008).",
           "claim_id": "clm_tunguska_001"
+        },
+        {
+          "system_id": "sys_igla_family",
+          "edge_type": "procured_and_upgraded_by",
+          "notes": "Operates across Army/IAF/Navy and issued 22 Feb 2021 Make-II PSO for 556 ARHMD sight kits enhancing Army IGLA (PRID=1700423).",
+          "claim_id": "clm_igla_003"
         }
       ]
     },

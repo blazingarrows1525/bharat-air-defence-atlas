@@ -135,6 +135,12 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           >
             <span>Source Conflicts ({referencedConflicts.length})</span>
           </Link>
+          <Link
+            href={`/compare?systems=${dossier.system.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] transition hover:border-[#F3AE5C]"
+          >
+            <span>Compare Variants &amp; Envelopes</span>
+          </Link>
         </nav>
 
         {/* Compact Non-Conflated Evidence Coverage Summary */}

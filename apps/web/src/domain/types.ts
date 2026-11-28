@@ -57,7 +57,8 @@ export type SilhouetteType =
   | "two_stage_command"
   | "naval_short"
   | "naval_twinstage"
-  | "vertical_launch_naval";
+  | "vertical_launch_naval"
+  | "manpads_tube";
 
 export interface SystemSchematicProfile {
   silhouette_type: SilhouetteType;
@@ -982,4 +983,29 @@ export interface ResearchLabPayload {
     approved_noted: number;
     rejected: number;
   };
+}
+
+export interface CompareSystemEntry {
+  system: SamSystemRecord;
+  variants: VariantRecord[];
+  completenessBand: EvidenceCoverageSnapshot["completeness_band"];
+  numericRatio: number;
+  claimCount: number;
+  sourceCount: number;
+  conflictCount: number;
+  mediaCount: number;
+}
+
+export interface CompareWorkspacePayload {
+  datasetVersion: string;
+  selectedSlugs: string[];
+  availableSystems: Array<{
+    system_id: string;
+    slug: string;
+    name: string;
+    taxonomy_category: string;
+    programme_status: string;
+  }>;
+  entries: CompareSystemEntry[];
+  editorialNotice: string;
 }

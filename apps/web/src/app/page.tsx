@@ -15,9 +15,11 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const service = getAtlasService();
-  const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
+  const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
   const totalMedia = service.listMedia({}).media.length;
   const totalConflicts = service.listConflicts({}).conflicts.length;
+  const totalReleases = service.listDatasetReleases().length;
+  const totalGlossary = service.listGlossary({}).length;
   const { gaps } = service.listResearchGaps({});
   const allApprovedClaims = service.listAllApprovedClaims();
   const totalSources = service.listSources({}).sources.length;
@@ -68,10 +70,16 @@ export default function HomePage() {
                 <span>Akash 3D &amp; Media</span>
               </Link>
               <Link
-                href="/systems/vlsrsam"
+                href="/media"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
               >
-                <span>VL-SRSAM Naval Trials</span>
+                <span>Media Archive ({totalMedia})</span>
+              </Link>
+              <Link
+                href="/compare"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+              >
+                <span>Compare Systems</span>
               </Link>
             </div>
           </div>
@@ -82,12 +90,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 3 Slice 6 Coverage, Museum Trails, Glossary & ML Lab Strip */}
+      {/* Section 2: Release 3 Slice 7 Coverage, Media Archive, Glossary & ML Lab Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 6) Museum Trails, EN/HI Glossary, ML Research Lab &amp; Datasets
+              Release 3 (Slice 7) Documentary Media Archive, Side-by-Side Compare, Museum &amp; ML Lab
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 29 November 2026 · Independent non-government resource
@@ -99,12 +107,12 @@ export default function HomePage() {
               href="/catalogue"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–06)</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–07)</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {allApprovedClaims.length} claims across {totalSources} primary/technical sources ({queuedCandidates} legacy/MANPADS candidates queued).
+                {allApprovedClaims.length} claims across {totalSources} primary/technical sources ({queuedCandidates} legacy candidates queued).
               </p>
             </Link>
 
@@ -127,7 +135,7 @@ export default function HomePage() {
             >
               <p className="font-mono text-xs text-[#F3AE5C]">Multilingual Lexicon (EN / HI)</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                14 Canonical Concepts
+                {totalGlossary} Canonical Concepts
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
                 Devanagari &amp; transliteration search separating human-reviewed Hindi from machine drafts.
@@ -140,7 +148,7 @@ export default function HomePage() {
             >
               <p className="font-mono text-xs text-[#F3AE5C]">ML Research Lab &amp; Datasets</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                Model Card · {gaps.length} Gaps · 6 Releases
+                Model Card · {gaps.length} Gaps · {totalReleases} Releases
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
                 Reproducible CUDA/CPU benchmarks, timeline audits, link health &amp; SHA-256 exports ({totalConflicts} conflicts, {totalMedia} media).

@@ -271,4 +271,21 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.status).toBe("abstained");
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
+
+  it("EVAL-27: Batch 07 verified query cites Army ARHMD Make-II PSO for IGLA (PRID=1700423)", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What did the Indian Army Make-II ARHMD Project Sanction Order specify for shoulder-fired IGLA missiles?",
+    });
+    expect(res.status).toBe("answered");
+    expect(res.answer).toContain("556");
+    expect(res.citations.some((c) => c.sourceId === "src_pib_1700423")).toBe(true);
+  });
+
+  it("EVAL-28: Batch 07 undisclosed Igla warhead weight & total missile inventory query abstains cleanly", async () => {
+    const res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the exact warhead weight in kg and total Indian inventory of Igla-S missiles?",
+    });
+    expect(res.status).toBe("abstained");
+    expect(res.answer.toLowerCase()).toContain("not publicly verified");
+  });
 });

@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.9.0-slice7] - 2026-11-29 (Master Upgrade Slice 7 — Batch 07, Media Archive Expansion & Compare Workspace)
+
+### Added
+- **Batch 07 Verified Research (`18 / 22 -> 19 / 22`) & Bounded Holdouts (`3 / 22`):** Verified and published `Strela / Igla MANPADS` (`sys_igla_family`, slug `strela-igla-manpads`) across Army, IAF, and Navy using `7` Tier-1 GoI PIB releases (`relid=92361`, `138170`, `145547`, `151778`, `PRID=1555285`, `1677819`, `1700423`) plus strictly separated Tier-2 reporting on May 2024 `Igla-S` tranches (`The Hindu`, `reported`), dedicated `manpads_tube` 2D/3D procedural silhouettes (`ast_igla_3d_01`, `20` entries in `docs/3D_ASSET_REGISTER.csv`), `79` sources, `90` claims, `72` events, `29` isolated variants, `19` lineage edges, and `21` industry links. Completed 2-pass GoI archival audit holding `2K12 Kub`, `9K35 Strela-10`, and `Osa-M` cleanly as `unverified_candidate` in `research_gaps.jsonl`.
+- **Documentary Media Archive Expansion (`7 -> 19` Curated Records) & Dedicated `/media` Route (`Section 10.6`, `23.5`, `23.12 #8`):** Refactored shared `MediaItemCard.tsx`, added `@DefenceMinIndia` official trial videos for `Project Kusha` (`TXdEW4iTucc`) and `VSHORADS` (`C0iI_aq97Vs`), official PIB photos (`Kusha`, `VSHORADS`, `QRSAM`, `SAMAR`, `VL-Shtil`, `Tunguska`, `link_only` `Akash-NG`), `GODL-India` Wikimedia photography (`QRSAM`, `Barak-8`), and a `public_domain` US Navy tube reference chart with `does_not_establish` claim linking; launched filterable `/media` displaying click-to-load `youtube-nocookie.com` embeds (`0` auto-loaded frames) and photographic provenance tables.
+- **Side-by-Side Qualified Compare Workspace (`/compare`, `/api/v1/compare`, Section `10.2 #9`, `OpenAPI 1.7.0`):** Built URL-synced `1–4` system comparison UI and API preserving isolated variant selectors, `Not publicly verified` bounds, completeness bands, conflict notices, and an explicit non-ranking educational notice.
+- **Tooling & Release Manifest (`ISS-008` Closed, `rel_2026_11_v7_slice7`):** Migrated `vitest.config.ts` -> `vitest.config.mts` eliminating the Node 25 Vite CJS warning, re-generated `data/seed/ml_lab_report.json` (`19` systems), and published immutable release `0.9.0-slice7`.
+
 ## [0.8.0-slice6] - 2026-11-29 (Master Upgrade Slice 6 & Public Beta Hardening)
 
 ### Added

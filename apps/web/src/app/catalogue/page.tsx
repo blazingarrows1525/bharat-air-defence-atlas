@@ -20,7 +20,7 @@ export default async function CataloguePage({
     q,
     service: serviceFilter,
     page: 1,
-    pageSize: 20,
+    pageSize: 50,
   });
 
   const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
@@ -30,18 +30,36 @@ export default async function CataloguePage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-10 sm:px-6">
-      <div className="max-w-3xl space-y-3">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
-          System Catalogue &amp; Discovery Scope Register
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
-          Verified SAM Dossiers &amp; Candidate Pipeline
-        </h1>
-        <p className="text-sm leading-relaxed text-[#B0BEC5]">
-          Only fully audited, evidence-linked systems enter the verified catalogue. Remaining
-          candidate families are transparently listed below in unverified status with zero guessed
-          specifications until their research batches pass review.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-3xl space-y-3">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+            System Catalogue &amp; Discovery Scope Register
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+            Verified SAM Dossiers &amp; Candidate Pipeline
+          </h1>
+          <p className="text-sm leading-relaxed text-[#B0BEC5]">
+            Only fully audited, evidence-linked systems enter the verified catalogue. Remaining
+            candidate families are transparently listed below in unverified status with zero guessed
+            specifications until their research batches pass review.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/compare"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-2 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+          >
+            <span>Compare Side-by-Side</span>
+            <ArrowRight size={13} weight="bold" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/media"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-2 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+          >
+            <span>Media Archive</span>
+            <ArrowRight size={13} weight="bold" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {/* Filter Bar (URL searchParams preserved) */}

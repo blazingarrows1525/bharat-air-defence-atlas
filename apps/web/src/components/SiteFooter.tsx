@@ -23,7 +23,9 @@ export function SiteFooter() {
           <div className="space-y-1.5">
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
-              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (18)</Link></li>
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (19)</Link></li>
+              <li><Link href="/media" className="hover:text-[#F3AE5C]">Documentary Media Archive</Link></li>
+              <li><Link href="/compare" className="hover:text-[#F3AE5C]">Side-by-Side Compare</Link></li>
               <li><Link href="/museum" className="hover:text-[#F3AE5C]">Museum Exhibition Mode</Link></li>
               <li><Link href="/museum/trails" className="hover:text-[#F3AE5C]">Curated Museum Trails</Link></li>
               <li><Link href="/glossary" className="hover:text-[#F3AE5C]">Multilingual Glossary (EN/HI)</Link></li>
