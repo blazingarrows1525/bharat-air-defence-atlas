@@ -2,6 +2,18 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.4.0-slice2] - 2026-11-28 (Master Upgrade Slice 2)
+
+### Added
+- **Section 23.1 Lineage Explorer (`/lineage`, `/api/v1/lineage`, `/api/v1/exports/lineage`):** Added `LineageRelationship` seed (`data/seed/lineage.jsonl`, `13` directed edges) and interactive SVG + chronology + accessible table explorer enforcing Section 17.2A non-inference checks (`assertNoTransitiveLineageInference`) and separating verified edges (`12`) from disputed comparisons (`lin_kub_akash_disputed_layout`) behind an explicit toggle.
+- **Section 23.2 Defence Industry Graph (`/industry`, `/organisations/[slug]`, `/api/v1/industry`, `/api/v1/organisations/[slug]`, `/api/v1/exports/industry`):** Added `OrganisationRelationship` schema (`data/seed/organisation_relationships.jsonl`, `12` links across `13` organisations), separating exploratory MoUs (`mou_proposed_only`: Oct 2009 BDL-Tetraedr talks) and Tier-2/3 subsystem suppliers from prime integrators.
+- **Section 23.3 Procurement Swimlanes (`/procurement`, `/api/v1/procurement`):** Projected canonical `timeline_events.jsonl` across 5 lifecycle swimlanes with explicit status tags (`planned`, `approved`, `contracted`, `occurred`, `delayed`, `cancelled`, `disputed`), qualified quantities, nominal rupee scope caveats, conflict notices, and interactive `Event Definitions` drawer without summing stages.
+- **`BATCH-03` Verified Systems (`8 / 22` Total):** Verified and published `Trishul` (`sys_trishul`, `cancelled_closed` IGMDP Technology Demonstrator backed by PIB `relid=28044`, `35689`, `45524` and `CNF-TRISHUL-01`) and `9K33 Osa / OSA-AK / OSA-AK-M` (`sys_9k33_osa` backed by PIB `relid=53377`, `PRID=1513066`, `1555285`, `2128746` and `CNF-OSA-01`), plus `CNF-LINEAGE-01`, `EVAL-19..20`, and isolated Section 17.2B golden fixtures (`tests/golden/slice2-fixtures.test.ts`).
+
+### Fixed
+- **`ISS-007` Complete JSX Data Extraction:** Migrated all per-system `System2DSchematic.tsx` profile zone descriptions and dimensions into canonical `data/seed/systems.json` (`schematic_profile`) with validator enforcement.
+- **FTS5 Multi-System Query Ranking & Contrast Stability:** Removed legacy `"akash"`/`"baseline"` stopwords in `SqliteAtlasRepository.searchApprovedClaims`, added system-name match weighting, and removed tab-button CSS color transitions that caused transient mid-fade Axe contrast errors.
+
 ## [0.3.0-slice1] - 2026-11-28 (Master Upgrade Slice 1)
 
 ### Added

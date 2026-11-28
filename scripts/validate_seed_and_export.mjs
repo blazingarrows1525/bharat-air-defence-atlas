@@ -39,6 +39,9 @@ const claims = readJsonl(path.join(seedDir, 'claims.jsonl'));
 const events = readJsonl(path.join(seedDir, 'timeline_events.jsonl'));
 const media = readJsonl(path.join(seedDir, 'media.jsonl'));
 const mediaLinks = readJsonl(path.join(seedDir, 'media_claim_links.jsonl'));
+const lineageEdges = readJsonl(path.join(seedDir, 'lineage.jsonl'));
+const orgRelationships = readJsonl(path.join(seedDir, 'organisation_relationships.jsonl'));
+const orgData = JSON.parse(fs.readFileSync(path.join(seedDir, 'organisations.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(seedDir, 'systems.json'), 'utf8'));
 
 const sourceIds = new Set();
@@ -59,8 +62,25 @@ for (const s of sources) {
 }
 
 const systemIds = new Set(catalog.systems.map((s) => s.system_id));
+for (const sys of catalog.systems) {
+  if (!sys.schematic_profile || !Array.isArray(sys.schematic_profile.zones) || sys.schematic_profile.zones.length < 4) {
+    throw new Error(`System ${sys.system_id} is missing seed-driven schematic_profile zones`);
+  }
+}
 const variantIds = new Set(catalog.variants.map((v) => v.variant_id));
 const serviceIds = new Set(catalog.services.map((s) => s.service_id));
+const orgIds = new Set();
+const orgSlugs = new Set();
+for (const org of orgData.organisations || []) {
+  if (!org.org_id || orgIds.has(org.org_id)) {
+    throw new Error(`Duplicate or missing org_id: ${org.org_id}`);
+  }
+  if (!org.slug || orgSlugs.has(org.slug)) {
+    throw new Error(`Duplicate or missing slug on organisation ${org.org_id}`);
+  }
+  orgIds.add(org.org_id);
+  orgSlugs.add(org.slug);
+}
 
 const claimMap = new Map();
 for (const c of claims) {
@@ -198,6 +218,58 @@ for (const link of mediaLinks) {
   linkIds.add(link.link_id);
 }
 
+const ALLOWED_LINEAGE_TYPES = new Set([
+  'variant_of',
+  'derived_from',
+  'evolved_from',
+  'successor_to',
+  'predecessor_to',
+  'naval_adaptation_of',
+  'licensed_derivative_of',
+  'technology_transfer_from',
+  'shared_programme',
+  'related_but_distinct',
+]);
+const lineageIds = new Set();
+for (const edge of lineageEdges) {
+  if (!edge.relationship_id || lineageIds.has(edge.relationship_id)) {
+    throw new Error(`Duplicate or missing lineage relationship_id: ${edge.relationship_id}`);
+  }
+  if (!ALLOWED_LINEAGE_TYPES.has(edge.relation_type)) {
+    throw new Error(`Lineage edge ${edge.relationship_id} has invalid relation_type ${edge.relation_type}`);
+  }
+  if (!Array.isArray(edge.claim_ids) || edge.claim_ids.length === 0) {
+    throw new Error(`Lineage edge ${edge.relationship_id} lacks claim_ids`);
+  }
+  for (const cid of edge.claim_ids) {
+    if (!claimMap.has(cid)) throw new Error(`Lineage edge ${edge.relationship_id} references unknown claim ${cid}`);
+  }
+  for (const sid of edge.source_ids || []) {
+    if (!sourceIds.has(sid)) throw new Error(`Lineage edge ${edge.relationship_id} references unknown source ${sid}`);
+  }
+  lineageIds.add(edge.relationship_id);
+}
+
+const orgRelIds = new Set();
+for (const rel of orgRelationships) {
+  if (!rel.relationship_id || orgRelIds.has(rel.relationship_id)) {
+    throw new Error(`Duplicate or missing org relationship_id: ${rel.relationship_id}`);
+  }
+  if (!orgIds.has(rel.from_organisation_id) || !orgIds.has(rel.to_organisation_id)) {
+    throw new Error(`Organisation relationship ${rel.relationship_id} references unknown org_id`);
+  }
+  if (rel.system_id && !systemIds.has(rel.system_id)) {
+    throw new Error(`Organisation relationship ${rel.relationship_id} references unknown system_id ${rel.system_id}`);
+  }
+  for (const cid of rel.claim_ids || []) {
+    if (!claimMap.has(cid)) throw new Error(`Organisation relationship ${rel.relationship_id} references unknown claim ${cid}`);
+  }
+  for (const sid of rel.source_ids || []) {
+    if (!sourceIds.has(sid)) throw new Error(`Organisation relationship ${rel.relationship_id} references unknown source ${sid}`);
+  }
+  orgRelIds.add(rel.relationship_id);
+}
+
 writeCsv(
   path.join(docsDir, 'SOURCE_REGISTER.csv'),
   ['source_id', 'tier', 'source_type', 'title', 'publisher', 'publication_date', 'accessed_date', 'canonical_url', 'syndication_group', 'rights_status', 'notes'],
@@ -217,7 +289,7 @@ writeCsv(
 
 writeCsv(
   path.join(docsDir, 'TIMELINE_EVENTS.csv'),
-  ['event_id', 'system_id', 'variant_id', 'service_id', 'event_type', 'event_date', 'date_precision', 'title', 'summary', 'evidence_status', 'claim_ids'],
+  ['event_id', 'system_id', 'variant_id', 'service_id', 'swimlane', 'milestone_type', 'milestone_status', 'event_type', 'event_date', 'date_precision', 'publication_date', 'title', 'summary', 'evidence_status', 'claim_ids'],
   events.map((e) => ({
     ...e,
     claim_ids: e.claim_ids.join('; '),
@@ -230,4 +302,24 @@ writeCsv(
   media
 );
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${mediaLinks.length} media-claim link(s).`);
+writeCsv(
+  path.join(docsDir, 'LINEAGE_REGISTER.csv'),
+  ['relationship_id', 'from_entity_id', 'to_entity_id', 'relation_type', 'valid_from', 'valid_to', 'evidence_status', 'confidence_label', 'review_status', 'claim_ids', 'source_ids', 'conflict_ids'],
+  lineageEdges.map((l) => ({
+    ...l,
+    claim_ids: (l.claim_ids || []).join('; '),
+    source_ids: (l.source_ids || []).join('; '),
+    conflict_ids: (l.conflict_ids || []).join('; '),
+  }))
+);
+
+writeCsv(
+  path.join(docsDir, 'INDUSTRY_RELATIONSHIPS.csv'),
+  ['relationship_id', 'from_organisation_id', 'to_organisation_id', 'relationship_type', 'from_role', 'to_role', 'system_id', 'agreement_type', 'start_date', 'end_date', 'status', 'review_status', 'claim_ids'],
+  orgRelationships.map((r) => ({
+    ...r,
+    claim_ids: (r.claim_ids || []).join('; '),
+  }))
+);
+
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s).`);

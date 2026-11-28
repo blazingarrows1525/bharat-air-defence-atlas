@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { DownloadSimple, GitBranch, Info, WarningCircle } from "@phosphor-icons/react";
 import { formatSpecValue, KNOWN_CONFLICTS } from "@/domain/invariants";
 import type {
@@ -101,6 +102,28 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
             </span>
           ))}
         </div>
+
+        <nav aria-label="Related research views" className="flex flex-wrap gap-2 pt-2">
+          <Link
+            href={`/lineage?entity=${dossier.system.system_id}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] transition hover:border-[#F3AE5C]"
+          >
+            <GitBranch size={14} weight="bold" aria-hidden="true" />
+            <span>Lineage Connections ({dossier.lineage.length})</span>
+          </Link>
+          <Link
+            href={`/industry?system=${dossier.system.system_id}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] transition hover:border-[#F3AE5C]"
+          >
+            <span>Industry &amp; Supply Chain ({dossier.organisations.length} orgs)</span>
+          </Link>
+          <Link
+            href={`/procurement?system=${dossier.system.system_id}`}
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] transition hover:border-[#F3AE5C]"
+          >
+            <span>Procurement Swimlanes ({dossier.events.length} milestones)</span>
+          </Link>
+        </nav>
       </header>
 
       {/* Primary Visual Showcase */}
@@ -299,9 +322,14 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                 className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-sm text-[#F1F5F9]">{org.name}</span>
+                  <Link
+                    href={`/organisations/${org.slug}`}
+                    className="font-semibold text-sm text-[#F3AE5C] hover:underline"
+                  >
+                    {org.name}
+                  </Link>
                   <span className="font-mono text-[11px] uppercase text-[#8FA1B3]">
-                    {org.org_type} · {org.country}
+                    {org.org_type.replace(/_/g, " ")} · {org.country}
                   </span>
                 </div>
                 {org.roles.map((r) => (

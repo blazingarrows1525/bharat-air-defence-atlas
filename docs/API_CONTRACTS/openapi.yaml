@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.1.0
+  version: 1.2.0
   description: >
-    Read-only public research API, documentary media archive API, grounded research-assistant
-    query endpoint, and public correction submission queue for the Bharat Air Defence Atlas.
+    Read-only public research API, documentary media archive, lineage graph, defence industry
+    participation graph, procurement swimlane projection, grounded research-assistant query
+    endpoint, and public correction submission queue for the Bharat Air Defence Atlas.
     Editorial/admin endpoints are strictly separated behind RBAC authentication.
 servers:
   - url: https://bharat-air-defence-atlas.vercel.app/api/v1
@@ -46,6 +47,92 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/APIError" }
+
+  /lineage:
+    get:
+      summary: Query explicit directed SAM lineage relationships without transitive auto-inference
+      parameters:
+        - name: entityId
+          in: query
+          schema: { type: string }
+        - name: relationType
+          in: query
+          schema: { type: string }
+        - name: includeDisputed
+          in: query
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+      responses:
+        "200":
+          description: Directed lineage relationships filtered by verification posture
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LineageResponse" }
+
+  /industry:
+    get:
+      summary: Query organisations and typed industrial relationships separating exploratory MoUs from signed contracts
+      parameters:
+        - name: orgType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Organisations list and typed industrial relationships
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IndustryResponse" }
+
+  /organisations/{slug}:
+    get:
+      summary: Retrieve an organisation profile, typed industrial agreements, and linked claims
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Verified organisation dossier
+          content:
+            application/json:
+              schema: { type: object }
+        "404":
+          description: Organisation not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /procurement:
+    get:
+      summary: Project stage-separated procurement and lifecycle milestones over canonical timeline events
+      parameters:
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: swimlane
+          in: query
+          schema: { type: string }
+        - name: milestoneStatus
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stage-separated procurement milestones with qualified quantity and nominal cost notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcurementResponse" }
 
   /systems/{slug}:
     get:
@@ -187,7 +274,7 @@ paths:
         - name: dataset
           in: path
           required: true
-          schema: { type: string, enum: [systems, claims, sources, timeline, media] }
+          schema: { type: string, enum: [systems, claims, sources, timeline, media, lineage, industry] }
         - name: format
           in: query
           schema: { type: string, enum: [json, csv], default: json }
@@ -219,6 +306,92 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/APIError" }
+
+  /lineage:
+    get:
+      summary: Query explicit directed SAM lineage relationships without transitive auto-inference
+      parameters:
+        - name: entityId
+          in: query
+          schema: { type: string }
+        - name: relationType
+          in: query
+          schema: { type: string }
+        - name: includeDisputed
+          in: query
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+      responses:
+        "200":
+          description: Directed lineage relationships filtered by verification posture
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LineageResponse" }
+
+  /industry:
+    get:
+      summary: Query organisations and typed industrial relationships separating exploratory MoUs from signed contracts
+      parameters:
+        - name: orgType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Organisations list and typed industrial relationships
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IndustryResponse" }
+
+  /organisations/{slug}:
+    get:
+      summary: Retrieve an organisation profile, typed industrial agreements, and linked claims
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Verified organisation dossier
+          content:
+            application/json:
+              schema: { type: object }
+        "404":
+          description: Organisation not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/APIError" }
+
+  /procurement:
+    get:
+      summary: Project stage-separated procurement and lifecycle milestones over canonical timeline events
+      parameters:
+        - name: systemId
+          in: query
+          schema: { type: string }
+        - name: swimlane
+          in: query
+          schema: { type: string }
+        - name: milestoneStatus
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stage-separated procurement milestones with qualified quantity and nominal cost notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcurementResponse" }
 
 components:
   schemas:
@@ -303,3 +476,22 @@ components:
         missingEvidenceNote: { type: [string, "null"] }
         providerAdapter: { type: string }
         reasoningNote: { type: string }
+    LineageResponse:
+      type: object
+      required: [edges, datasetVersion]
+      properties:
+        edges: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    IndustryResponse:
+      type: object
+      required: [organisations, relationships, datasetVersion]
+      properties:
+        organisations: { type: array, items: { type: object } }
+        relationships: { type: array, items: { type: object } }
+        datasetVersion: { type: string }
+    ProcurementResponse:
+      type: object
+      required: [milestones, datasetVersion]
+      properties:
+        milestones: { type: array, items: { type: object } }
+        datasetVersion: { type: string }

@@ -83,4 +83,12 @@ export const POSTGRES_ATLAS_SQL = {
     "SELECT * FROM media_assets WHERE system_id = $1 AND review_status = 'approved' ORDER BY COALESCE(event_date, publication_date, '9999') DESC, media_id ASC",
   listApprovedMediaClaimLinks:
     "SELECT l.* FROM media_claim_links l JOIN media_assets m ON m.media_id = l.media_id WHERE l.review_status = 'approved' AND m.review_status = 'approved'",
+  listLineageRelationships:
+    "SELECT * FROM lineage_relationships WHERE ($1::boolean OR (review_status = 'approved' AND evidence_status NOT IN ('claimed_disputed', 'inferred', 'unknown'))) ORDER BY COALESCE(valid_from, '9999') ASC, relationship_id ASC",
+  listOrganisationRelationships:
+    "SELECT * FROM organisation_relationships WHERE review_status = 'approved' ORDER BY COALESCE(start_date, '9999') ASC, relationship_id ASC",
+  getOrganisationBySlug:
+    "SELECT * FROM organisations WHERE slug = $1 LIMIT 1",
+  listProcurementMilestones:
+    "SELECT t.*, s.slug AS system_slug, s.name AS system_name FROM timeline_events t JOIN systems s ON s.system_id = t.system_id WHERE s.verification_status = 'verified_published' ORDER BY t.event_date ASC, t.event_id ASC",
 } as const;

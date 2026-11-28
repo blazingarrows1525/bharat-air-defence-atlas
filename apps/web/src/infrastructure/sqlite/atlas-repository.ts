@@ -5,6 +5,8 @@ import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
   assertApprovedClaimHasEvidence,
+  assertNoTransitiveLineageInference,
+  isVerifiedLineageEdge,
   validateMediaClaimAntiInflation,
 } from "../../domain/invariants";
 import type {
@@ -13,15 +15,21 @@ import type {
   CorrectionSubmissionRecord,
   EvidenceRecord,
   GlossaryTermRecord,
+  LineageRelationshipRecord,
   MediaAssetRecord,
   MediaAssetWithLinks,
   MediaClaimBacklink,
   MediaClaimLinkRecord,
   OrganisationRecord,
+  OrganisationRelationshipRecord,
+  ProcurementMilestoneStatus,
+  ProcurementMilestoneView,
+  ProcurementSwimlane,
   SamSystemRecord,
   ServiceRecord,
   SourceRecord,
   SubsystemRecord,
+  SystemSchematicProfile,
   TimelineEventRecord,
   VariantRecord,
 } from "../../domain/types";
@@ -38,6 +46,7 @@ export interface SystemDetailPayload {
   services: ServiceRecord[];
   glossary: GlossaryTermRecord[];
   media: MediaAssetWithLinks[];
+  lineage: LineageRelationshipRecord[];
 }
 
 export interface SearchHit {
@@ -75,6 +84,32 @@ export interface AtlasRepository {
     mediaType?: string;
     evidenceRole?: string;
   }): MediaAssetWithLinks[];
+  listLineage(filters?: {
+    entityId?: string;
+    relationType?: string;
+    includeDisputed?: boolean;
+  }): LineageRelationshipRecord[];
+  listIndustryGraph(filters?: {
+    orgType?: string;
+    status?: string;
+    systemId?: string;
+    q?: string;
+  }): {
+    organisations: OrganisationRecord[];
+    relationships: OrganisationRelationshipRecord[];
+  };
+  getOrganisationBySlug(slug: string): {
+    organisation: OrganisationRecord;
+    relationships: OrganisationRelationshipRecord[];
+    relatedClaims: AtomicClaimRecord[];
+    relatedSystems: SamSystemRecord[];
+  } | null;
+  listProcurementMilestones(filters?: {
+    systemId?: string;
+    swimlane?: string;
+    milestoneStatus?: string;
+    q?: string;
+  }): ProcurementMilestoneView[];
   createCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -202,6 +237,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
         summary TEXT NOT NULL,
         known_highlights_json TEXT NOT NULL DEFAULT '[]',
         evidence_gaps_json TEXT NOT NULL DEFAULT '[]',
+        schematic_profile_json TEXT,
         last_reviewed_at TEXT NOT NULL,
         reviewer TEXT NOT NULL
       );
@@ -250,14 +286,65 @@ export class SqliteAtlasRepository implements AtlasRepository {
         title TEXT NOT NULL,
         summary TEXT NOT NULL,
         evidence_status TEXT NOT NULL,
-        claim_ids_json TEXT NOT NULL
+        claim_ids_json TEXT NOT NULL,
+        swimlane TEXT,
+        milestone_type TEXT,
+        milestone_status TEXT,
+        publication_date TEXT,
+        quantity_json TEXT,
+        cost_json TEXT,
+        authority_org_id TEXT,
+        supplier_org_ids_json TEXT NOT NULL DEFAULT '[]',
+        conflict_ids_json TEXT NOT NULL DEFAULT '[]'
       );
       CREATE TABLE IF NOT EXISTS organisations (
         org_id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL,
         name TEXT NOT NULL,
         org_type TEXT NOT NULL,
         country TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '',
         roles_json TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS lineage_relationships (
+        relationship_id TEXT PRIMARY KEY,
+        from_entity_id TEXT NOT NULL,
+        to_entity_id TEXT NOT NULL,
+        from_label TEXT NOT NULL,
+        to_label TEXT NOT NULL,
+        relation_type TEXT NOT NULL,
+        valid_from TEXT,
+        valid_to TEXT,
+        date_precision TEXT NOT NULL,
+        relationship_note TEXT NOT NULL,
+        evidence_status TEXT NOT NULL,
+        confidence_label TEXT NOT NULL,
+        claim_ids_json TEXT NOT NULL,
+        source_ids_json TEXT NOT NULL,
+        conflict_ids_json TEXT NOT NULL,
+        review_status TEXT NOT NULL,
+        reviewer TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS organisation_relationships (
+        relationship_id TEXT PRIMARY KEY,
+        from_organisation_id TEXT NOT NULL REFERENCES organisations(org_id),
+        to_organisation_id TEXT NOT NULL REFERENCES organisations(org_id),
+        relationship_type TEXT NOT NULL,
+        from_role TEXT NOT NULL,
+        to_role TEXT NOT NULL,
+        programme_id TEXT,
+        system_id TEXT,
+        variant_id TEXT,
+        agreement_type TEXT NOT NULL,
+        start_date TEXT,
+        end_date TEXT,
+        date_precision TEXT NOT NULL,
+        status TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        claim_ids_json TEXT NOT NULL,
+        source_ids_json TEXT NOT NULL,
+        conflict_ids_json TEXT NOT NULL,
+        review_status TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS subsystems (
         subsystem_id TEXT PRIMARY KEY,
@@ -362,6 +449,16 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const mediaLinksData = fs.existsSync(mediaLinksPath)
       ? parseJsonl<MediaClaimLinkRecord>(mediaLinksPath)
       : [];
+    const lineagePath = path.join(seedDir, "lineage.jsonl");
+    const lineageData = fs.existsSync(lineagePath)
+      ? parseJsonl<LineageRelationshipRecord>(lineagePath)
+      : [];
+    const orgRelPath = path.join(seedDir, "organisation_relationships.jsonl");
+    const orgRelData = fs.existsSync(orgRelPath)
+      ? parseJsonl<OrganisationRelationshipRecord>(orgRelPath)
+      : [];
+
+    assertNoTransitiveLineageInference(lineageData);
 
     // Idempotent column upgrades for pre-existing local SQLite caches
     const sysCols = (
@@ -373,6 +470,38 @@ export class SqliteAtlasRepository implements AtlasRepository {
     if (!sysCols.includes("evidence_gaps_json")) {
       this.db.exec("ALTER TABLE systems ADD COLUMN evidence_gaps_json TEXT NOT NULL DEFAULT '[]';");
     }
+    if (!sysCols.includes("schematic_profile_json")) {
+      this.db.exec("ALTER TABLE systems ADD COLUMN schematic_profile_json TEXT;");
+    }
+
+    const orgCols = (
+      this.db.prepare("PRAGMA table_info(organisations)").all() as Array<Record<string, unknown>>
+    ).map((c) => String(c.name));
+    if (!orgCols.includes("slug")) {
+      this.db.exec("ALTER TABLE organisations ADD COLUMN slug TEXT NOT NULL DEFAULT '';");
+    }
+    if (!orgCols.includes("summary")) {
+      this.db.exec("ALTER TABLE organisations ADD COLUMN summary TEXT NOT NULL DEFAULT '';");
+    }
+
+    const evtCols = (
+      this.db.prepare("PRAGMA table_info(timeline_events)").all() as Array<Record<string, unknown>>
+    ).map((c) => String(c.name));
+    for (const [col, ddl] of [
+      ["swimlane", "ALTER TABLE timeline_events ADD COLUMN swimlane TEXT;"],
+      ["milestone_type", "ALTER TABLE timeline_events ADD COLUMN milestone_type TEXT;"],
+      ["milestone_status", "ALTER TABLE timeline_events ADD COLUMN milestone_status TEXT;"],
+      ["publication_date", "ALTER TABLE timeline_events ADD COLUMN publication_date TEXT;"],
+      ["quantity_json", "ALTER TABLE timeline_events ADD COLUMN quantity_json TEXT;"],
+      ["cost_json", "ALTER TABLE timeline_events ADD COLUMN cost_json TEXT;"],
+      ["authority_org_id", "ALTER TABLE timeline_events ADD COLUMN authority_org_id TEXT;"],
+      ["supplier_org_ids_json", "ALTER TABLE timeline_events ADD COLUMN supplier_org_ids_json TEXT NOT NULL DEFAULT '[]';"],
+      ["conflict_ids_json", "ALTER TABLE timeline_events ADD COLUMN conflict_ids_json TEXT NOT NULL DEFAULT '[]';"],
+    ] as const) {
+      if (!evtCols.includes(col)) {
+        this.db.exec(ddl);
+      }
+    }
 
     // Refresh approved seed tables cleanly in a transaction while preserving user correction_submissions
     this.db.exec("BEGIN;");
@@ -381,6 +510,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         DELETE FROM claims_fts;
         DELETE FROM media_claim_links;
         DELETE FROM media_assets;
+        DELETE FROM organisation_relationships;
+        DELETE FROM lineage_relationships;
         DELETE FROM evidence;
         DELETE FROM claims;
         DELETE FROM timeline_events;
@@ -428,8 +559,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
           system_id, slug, family_id, name, aliases_json, taxonomy_category,
           secondary_taxonomy, programme_status, verification_status,
           lead_services_json, summary, known_highlights_json, evidence_gaps_json,
-          last_reviewed_at, reviewer
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          schematic_profile_json, last_reviewed_at, reviewer
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       for (const sys of systemsData.systems) {
         insSys.run(
@@ -446,6 +577,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
           sys.summary,
           JSON.stringify(sys.known_highlights ?? []),
           JSON.stringify(sys.evidence_gaps ?? []),
+          sys.schematic_profile ? JSON.stringify(sys.schematic_profile) : null,
           sys.last_reviewed_at,
           sys.reviewer
         );
@@ -530,8 +662,10 @@ export class SqliteAtlasRepository implements AtlasRepository {
       const insEvt = this.db.prepare(`
         INSERT INTO timeline_events (
           event_id, system_id, variant_id, service_id, event_type,
-          event_date, date_precision, title, summary, evidence_status, claim_ids_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          event_date, date_precision, title, summary, evidence_status, claim_ids_json,
+          swimlane, milestone_type, milestone_status, publication_date, quantity_json,
+          cost_json, authority_org_id, supplier_org_ids_json, conflict_ids_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       for (const e of eventsData) {
         insEvt.run(
@@ -545,15 +679,32 @@ export class SqliteAtlasRepository implements AtlasRepository {
           e.title,
           e.summary,
           e.evidence_status,
-          JSON.stringify(e.claim_ids)
+          JSON.stringify(e.claim_ids),
+          e.swimlane ?? null,
+          e.milestone_type ?? null,
+          e.milestone_status ?? null,
+          e.publication_date ?? null,
+          e.quantity ? JSON.stringify(e.quantity) : null,
+          e.cost ? JSON.stringify(e.cost) : null,
+          e.authority_org_id ?? null,
+          JSON.stringify(e.supplier_org_ids ?? []),
+          JSON.stringify(e.conflict_ids ?? [])
         );
       }
 
       const insOrg = this.db.prepare(
-        "INSERT INTO organisations (org_id, name, org_type, country, roles_json) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO organisations (org_id, slug, name, org_type, country, summary, roles_json) VALUES (?, ?, ?, ?, ?, ?, ?)"
       );
       for (const o of orgsData.organisations) {
-        insOrg.run(o.org_id, o.name, o.org_type, o.country, JSON.stringify(o.roles));
+        insOrg.run(
+          o.org_id,
+          o.slug || o.org_id.replace(/^org_/, "").replace(/_/g, "-"),
+          o.name,
+          o.org_type,
+          o.country,
+          o.summary ?? "",
+          JSON.stringify(o.roles)
+        );
       }
 
       const insSub = this.db.prepare(
@@ -649,9 +800,71 @@ export class SqliteAtlasRepository implements AtlasRepository {
         );
       }
 
+      const insLineage = this.db.prepare(`
+        INSERT INTO lineage_relationships (
+          relationship_id, from_entity_id, to_entity_id, from_label, to_label,
+          relation_type, valid_from, valid_to, date_precision, relationship_note,
+          evidence_status, confidence_label, claim_ids_json, source_ids_json,
+          conflict_ids_json, review_status, reviewer
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const edge of lineageData) {
+        insLineage.run(
+          edge.relationship_id,
+          edge.from_entity_id,
+          edge.to_entity_id,
+          edge.from_label,
+          edge.to_label,
+          edge.relation_type,
+          edge.valid_from,
+          edge.valid_to,
+          edge.date_precision,
+          edge.relationship_note,
+          edge.evidence_status,
+          edge.confidence_label,
+          JSON.stringify(edge.claim_ids ?? []),
+          JSON.stringify(edge.source_ids ?? []),
+          JSON.stringify(edge.conflict_ids ?? []),
+          edge.review_status,
+          edge.reviewer
+        );
+      }
+
+      const insOrgRel = this.db.prepare(`
+        INSERT INTO organisation_relationships (
+          relationship_id, from_organisation_id, to_organisation_id, relationship_type,
+          from_role, to_role, programme_id, system_id, variant_id, agreement_type,
+          start_date, end_date, date_precision, status, summary, claim_ids_json,
+          source_ids_json, conflict_ids_json, review_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const rel of orgRelData) {
+        insOrgRel.run(
+          rel.relationship_id,
+          rel.from_organisation_id,
+          rel.to_organisation_id,
+          rel.relationship_type,
+          rel.from_role,
+          rel.to_role,
+          rel.programme_id,
+          rel.system_id,
+          rel.variant_id,
+          rel.agreement_type,
+          rel.start_date,
+          rel.end_date,
+          rel.date_precision,
+          rel.status,
+          rel.summary,
+          JSON.stringify(rel.claim_ids ?? []),
+          JSON.stringify(rel.source_ids ?? []),
+          JSON.stringify(rel.conflict_ids ?? []),
+          rel.review_status
+        );
+      }
+
       this.db
         .prepare("INSERT OR REPLACE INTO schema_versions (version, applied_at) VALUES (?, ?)")
-        .run("1.1.0", new Date().toISOString());
+        .run("1.2.0", new Date().toISOString());
 
       this.db.exec("COMMIT;");
     } catch (err) {
@@ -711,6 +924,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
       evidence_gaps: row.evidence_gaps_json
         ? (JSON.parse(String(row.evidence_gaps_json)) as string[])
         : [],
+      schematic_profile: row.schematic_profile_json
+        ? (JSON.parse(String(row.schematic_profile_json)) as SystemSchematicProfile)
+        : undefined,
       last_reviewed_at: String(row.last_reviewed_at),
       reviewer: String(row.reviewer),
     };
@@ -879,9 +1095,11 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const organisations: OrganisationRecord[] = orgRows
       .map((o) => ({
         org_id: String(o.org_id),
+        slug: String(o.slug || String(o.org_id).replace(/^org_/, "").replace(/_/g, "-")),
         name: String(o.name),
         org_type: String(o.org_type),
         country: String(o.country),
+        summary: o.summary ? String(o.summary) : undefined,
         roles: (JSON.parse(String(o.roles_json)) as OrganisationRecord["roles"]).filter(
           (role) => role.system_id === system.system_id
         ),
@@ -892,6 +1110,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const services = this.listServices();
     const glossary = this.listGlossary();
     const media = this.listMedia({ systemId: system.system_id });
+    const lineage = this.listLineage({ includeDisputed: false }).filter(
+      (edge) =>
+        edge.from_entity_id === system.system_id ||
+        edge.to_entity_id === system.system_id ||
+        variants.some((v) => v.variant_id === edge.from_entity_id || v.variant_id === edge.to_entity_id)
+    );
 
     return {
       system,
@@ -904,6 +1128,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
       services,
       glossary,
       media,
+      lineage,
     };
   }
 
@@ -1033,7 +1258,11 @@ export class SqliteAtlasRepository implements AtlasRepository {
       ORDER BY t.event_date ASC, t.event_id ASC
     `;
     const rows = this.db.prepare(sql).all(...params) as Array<Record<string, unknown>>;
-    return rows.map((r) => ({
+    return rows.map((r) => this.mapTimelineRow(r));
+  }
+
+  private mapTimelineRow(r: Record<string, unknown>): TimelineEventRecord {
+    return {
       event_id: String(r.event_id),
       system_id: String(r.system_id),
       variant_id: r.variant_id ? String(r.variant_id) : null,
@@ -1045,7 +1274,288 @@ export class SqliteAtlasRepository implements AtlasRepository {
       summary: String(r.summary),
       evidence_status: r.evidence_status as TimelineEventRecord["evidence_status"],
       claim_ids: JSON.parse(String(r.claim_ids_json)) as string[],
-    }));
+      swimlane: (r.swimlane ? String(r.swimlane) : "service_lifecycle") as ProcurementSwimlane,
+      milestone_type: r.milestone_type ? String(r.milestone_type) : String(r.event_type),
+      milestone_status: (r.milestone_status
+        ? String(r.milestone_status)
+        : "occurred") as ProcurementMilestoneStatus,
+      publication_date: r.publication_date ? String(r.publication_date) : null,
+      quantity: r.quantity_json ? (JSON.parse(String(r.quantity_json)) as TimelineEventRecord["quantity"]) : null,
+      cost: r.cost_json ? (JSON.parse(String(r.cost_json)) as TimelineEventRecord["cost"]) : null,
+      authority_org_id: r.authority_org_id ? String(r.authority_org_id) : null,
+      supplier_org_ids: r.supplier_org_ids_json
+        ? (JSON.parse(String(r.supplier_org_ids_json)) as string[])
+        : [],
+      conflict_ids: r.conflict_ids_json
+        ? (JSON.parse(String(r.conflict_ids_json)) as string[])
+        : [],
+    };
+  }
+
+  listLineage(filters?: {
+    entityId?: string;
+    relationType?: string;
+    includeDisputed?: boolean;
+  }): LineageRelationshipRecord[] {
+    const rows = this.db
+      .prepare(
+        "SELECT * FROM lineage_relationships ORDER BY COALESCE(valid_from, '9999') ASC, relationship_id ASC"
+      )
+      .all() as Array<Record<string, unknown>>;
+
+    const includeDisputed = Boolean(filters?.includeDisputed);
+    const all = rows.map(
+      (r): LineageRelationshipRecord => ({
+        relationship_id: String(r.relationship_id),
+        from_entity_id: String(r.from_entity_id),
+        to_entity_id: String(r.to_entity_id),
+        from_label: String(r.from_label),
+        to_label: String(r.to_label),
+        relation_type: String(r.relation_type) as LineageRelationshipRecord["relation_type"],
+        valid_from: r.valid_from ? String(r.valid_from) : null,
+        valid_to: r.valid_to ? String(r.valid_to) : null,
+        date_precision: String(r.date_precision) as LineageRelationshipRecord["date_precision"],
+        relationship_note: String(r.relationship_note),
+        evidence_status: String(r.evidence_status) as LineageRelationshipRecord["evidence_status"],
+        confidence_label: String(r.confidence_label) as LineageRelationshipRecord["confidence_label"],
+        claim_ids: JSON.parse(String(r.claim_ids_json)) as string[],
+        source_ids: JSON.parse(String(r.source_ids_json)) as string[],
+        conflict_ids: JSON.parse(String(r.conflict_ids_json)) as string[],
+        review_status: String(r.review_status) as LineageRelationshipRecord["review_status"],
+        reviewer: String(r.reviewer),
+      })
+    );
+
+    return all.filter((edge) => {
+      if (!includeDisputed && !isVerifiedLineageEdge(edge)) return false;
+      if (filters?.entityId && edge.from_entity_id !== filters.entityId && edge.to_entity_id !== filters.entityId) {
+        return false;
+      }
+      if (filters?.relationType && edge.relation_type !== filters.relationType) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  private mapOrganisationRow(o: Record<string, unknown>): OrganisationRecord {
+    return {
+      org_id: String(o.org_id),
+      slug: String(o.slug || String(o.org_id).replace(/^org_/, "").replace(/_/g, "-")),
+      name: String(o.name),
+      org_type: String(o.org_type),
+      country: String(o.country),
+      summary: o.summary ? String(o.summary) : undefined,
+      roles: JSON.parse(String(o.roles_json)) as OrganisationRecord["roles"],
+    };
+  }
+
+  listIndustryGraph(filters?: {
+    orgType?: string;
+    status?: string;
+    systemId?: string;
+    q?: string;
+  }): {
+    organisations: OrganisationRecord[];
+    relationships: OrganisationRelationshipRecord[];
+  } {
+    const orgRows = this.db
+      .prepare("SELECT * FROM organisations ORDER BY name ASC")
+      .all() as Array<Record<string, unknown>>;
+    const allOrgs = orgRows.map((o) => this.mapOrganisationRow(o));
+    const orgLookup = new Map(allOrgs.map((o) => [o.org_id, o]));
+
+    const sysRows = this.db
+      .prepare("SELECT system_id, slug, name FROM systems WHERE verification_status = 'verified_published'")
+      .all() as Array<Record<string, unknown>>;
+    const sysLookup = new Map(
+      sysRows.map((s) => [String(s.system_id), { slug: String(s.slug), name: String(s.name) }])
+    );
+
+    const relRows = this.db
+      .prepare(
+        "SELECT * FROM organisation_relationships WHERE review_status = 'approved' ORDER BY COALESCE(start_date, '9999') ASC, relationship_id ASC"
+      )
+      .all() as Array<Record<string, unknown>>;
+
+    const qLower = (filters?.q ?? "").trim().toLowerCase();
+
+    const relationships = relRows
+      .map((r): OrganisationRelationshipRecord => {
+        const fromId = String(r.from_organisation_id);
+        const toId = String(r.to_organisation_id);
+        const sysId = r.system_id ? String(r.system_id) : null;
+        const fromOrg = orgLookup.get(fromId);
+        const toOrg = orgLookup.get(toId);
+        const sysInfo = sysId ? sysLookup.get(sysId) : undefined;
+        return {
+          relationship_id: String(r.relationship_id),
+          from_organisation_id: fromId,
+          to_organisation_id: toId,
+          from_organisation_name: fromOrg?.name ?? fromId,
+          from_organisation_slug: fromOrg?.slug ?? fromId,
+          to_organisation_name: toOrg?.name ?? toId,
+          to_organisation_slug: toOrg?.slug ?? toId,
+          relationship_type: String(r.relationship_type) as OrganisationRelationshipRecord["relationship_type"],
+          from_role: String(r.from_role) as OrganisationRelationshipRecord["from_role"],
+          to_role: String(r.to_role) as OrganisationRelationshipRecord["to_role"],
+          programme_id: r.programme_id ? String(r.programme_id) : null,
+          system_id: sysId,
+          system_slug: sysInfo?.slug ?? null,
+          system_name: sysInfo?.name ?? null,
+          variant_id: r.variant_id ? String(r.variant_id) : null,
+          agreement_type: String(r.agreement_type),
+          start_date: r.start_date ? String(r.start_date) : null,
+          end_date: r.end_date ? String(r.end_date) : null,
+          date_precision: String(r.date_precision) as OrganisationRelationshipRecord["date_precision"],
+          status: String(r.status) as OrganisationRelationshipRecord["status"],
+          summary: String(r.summary),
+          claim_ids: JSON.parse(String(r.claim_ids_json)) as string[],
+          source_ids: JSON.parse(String(r.source_ids_json)) as string[],
+          conflict_ids: JSON.parse(String(r.conflict_ids_json)) as string[],
+          review_status: String(r.review_status) as OrganisationRelationshipRecord["review_status"],
+        };
+      })
+      .filter((rel) => {
+        if (filters?.status && rel.status !== filters.status) return false;
+        if (filters?.systemId && rel.system_id !== filters.systemId) return false;
+        if (filters?.orgType) {
+          const fromType = orgLookup.get(rel.from_organisation_id)?.org_type;
+          const toType = orgLookup.get(rel.to_organisation_id)?.org_type;
+          if (fromType !== filters.orgType && toType !== filters.orgType) return false;
+        }
+        if (qLower) {
+          const hay = [
+            rel.from_organisation_name ?? "",
+            rel.to_organisation_name ?? "",
+            rel.system_name ?? "",
+            rel.agreement_type,
+            rel.summary,
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+    const filteredOrgs = allOrgs.filter((org) => {
+      if (filters?.orgType && org.org_type !== filters.orgType) return false;
+      if (filters?.systemId) {
+        const hasRel = relationships.some(
+          (r) => r.from_organisation_id === org.org_id || r.to_organisation_id === org.org_id
+        );
+        const hasRole = org.roles.some((role) => role.system_id === filters.systemId);
+        if (!hasRel && !hasRole) return false;
+      }
+      if (qLower) {
+        const hay = `${org.name} ${org.country} ${org.summary ?? ""}`.toLowerCase();
+        const matchesRel = relationships.some(
+          (r) => r.from_organisation_id === org.org_id || r.to_organisation_id === org.org_id
+        );
+        if (!hay.includes(qLower) && !matchesRel) return false;
+      }
+      return true;
+    });
+
+    return { organisations: filteredOrgs, relationships };
+  }
+
+  getOrganisationBySlug(slug: string): {
+    organisation: OrganisationRecord;
+    relationships: OrganisationRelationshipRecord[];
+    relatedClaims: AtomicClaimRecord[];
+    relatedSystems: SamSystemRecord[];
+  } | null {
+    const orgRow = this.db
+      .prepare("SELECT * FROM organisations WHERE slug = ? OR org_id = ? LIMIT 1")
+      .get(slug, slug) as Record<string, unknown> | undefined;
+    if (!orgRow) return null;
+
+    const organisation = this.mapOrganisationRow(orgRow);
+    const allIndustry = this.listIndustryGraph({});
+    const relationships = allIndustry.relationships.filter(
+      (r) =>
+        r.from_organisation_id === organisation.org_id ||
+        r.to_organisation_id === organisation.org_id
+    );
+
+    const claimIdSet = new Set<string>([
+      ...organisation.roles.map((r) => r.claim_id),
+      ...relationships.flatMap((r) => r.claim_ids),
+    ]);
+    const relatedClaims = this.listAllApprovedClaims().filter((c) => claimIdSet.has(c.claim_id));
+
+    const sysIdSet = new Set<string>([
+      ...organisation.roles.map((r) => r.system_id),
+      ...relationships.map((r) => r.system_id).filter((id): id is string => Boolean(id)),
+    ]);
+    const relatedSystems = this.listVerifiedSystems({}).filter((s) => sysIdSet.has(s.system_id));
+
+    return { organisation, relationships, relatedClaims, relatedSystems };
+  }
+
+  listProcurementMilestones(filters?: {
+    systemId?: string;
+    swimlane?: string;
+    milestoneStatus?: string;
+    q?: string;
+  }): ProcurementMilestoneView[] {
+    const events = this.listTimeline({ systemId: filters?.systemId || undefined });
+    const systems = this.listVerifiedSystems({});
+    const sysLookup = new Map(systems.map((s) => [s.system_id, s]));
+    const orgRows = this.db.prepare("SELECT org_id, slug, name FROM organisations").all() as Array<
+      Record<string, unknown>
+    >;
+    const orgLookup = new Map(
+      orgRows.map((o) => [
+        String(o.org_id),
+        {
+          org_id: String(o.org_id),
+          slug: String(o.slug || String(o.org_id).replace(/^org_/, "").replace(/_/g, "-")),
+          name: String(o.name),
+        },
+      ])
+    );
+
+    const qLower = (filters?.q ?? "").trim().toLowerCase();
+
+    return events
+      .map((ev): ProcurementMilestoneView => {
+        const sys = sysLookup.get(ev.system_id);
+        const authOrg = ev.authority_org_id ? orgLookup.get(ev.authority_org_id) : undefined;
+        const supplierOrgs = (ev.supplier_org_ids ?? [])
+          .map((id) => orgLookup.get(id))
+          .filter((o): o is { org_id: string; slug: string; name: string } => Boolean(o));
+
+        return {
+          ...ev,
+          swimlane: ev.swimlane ?? "service_lifecycle",
+          milestone_type: ev.milestone_type ?? ev.event_type,
+          milestone_status: ev.milestone_status ?? "occurred",
+          system_slug: sys?.slug ?? ev.system_id,
+          system_name: sys?.name ?? ev.system_id,
+          authority_org_name: authOrg?.name ?? null,
+          supplier_orgs: supplierOrgs,
+        };
+      })
+      .filter((m) => {
+        if (filters?.swimlane && m.swimlane !== filters.swimlane) return false;
+        if (filters?.milestoneStatus && m.milestone_status !== filters.milestoneStatus) return false;
+        if (qLower) {
+          const hay = [
+            m.title,
+            m.summary,
+            m.system_name,
+            m.authority_org_name ?? "",
+            ...m.supplier_orgs.map((o) => o.name),
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
   }
 
   listSources(filters: { tier?: number | ""; q?: string }): SourceRecord[] {
@@ -1135,9 +1645,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
       "do", "if", "no", "so", "up", "we", "he", "me", "my",
       "what", "when", "where", "which", "does", "with", "from", "that", "this",
       "have", "about", "indian", "india", "missile", "missiles", "system", "systems",
-      "akash", "tell", "explain", "into", "were", "some", "while", "others",
+      "tell", "explain", "into", "were", "some", "while", "others",
       "say", "why", "the", "and", "for", "are", "was", "how", "known", "exact",
-      "unit", "regarding", "did", "can", "you", "there", "between", "baseline",
+      "unit", "regarding", "did", "can", "you", "there", "between",
     ]);
 
     const meaningfulTokens = Array.from(
@@ -1153,12 +1663,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
            FROM claims_fts f
            JOIN claims c ON c.claim_id = f.claim_id
            WHERE claims_fts MATCH ? AND c.subject_id = ? AND c.review_status = 'approved'
-           ORDER BY rank_score ASC LIMIT 16`
+           ORDER BY rank_score ASC LIMIT 24`
         : `SELECT c.*, bm25(claims_fts) AS rank_score
            FROM claims_fts f
            JOIN claims c ON c.claim_id = f.claim_id
            WHERE claims_fts MATCH ? AND c.review_status = 'approved'
-           ORDER BY rank_score ASC LIMIT 16`;
+           ORDER BY rank_score ASC LIMIT 24`;
 
       candidateRows = systemId
         ? (this.db.prepare(ftsSql).all(ftsQuery, systemId) as Array<Record<string, unknown>>)
@@ -1190,8 +1700,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
 
     const scored = hydrated
       .map((claim) => {
+        const sysNameText = sysLookup.get(claim.subject_id) ?? "";
         const text = [
-          sysLookup.get(claim.subject_id) ?? "",
+          sysNameText,
           claim.predicate.replace(/_/g, " "),
           claim.category,
           claim.object_value,
@@ -1202,17 +1713,21 @@ export class SqliteAtlasRepository implements AtlasRepository {
         ].join(" ");
 
         let matched = 0;
+        let systemFocusBonus = 0;
         for (const { tok, re } of tokenRegexes) {
           if (re.test(text)) {
             matched += 1;
             matchedAcrossTop.add(tok);
+            if (sysNameText && re.test(sysNameText)) {
+              systemFocusBonus += 2;
+            }
           }
         }
         if (matched === 0) return { claim, score: 0 };
 
         const minTier = Math.min(...claim.evidence.map((e) => e.tier ?? 6));
         const tierBoost = minTier === 1 ? 0.5 : 0;
-        return { claim, score: matched * 2 + tierBoost };
+        return { claim, score: matched * 2 + systemFocusBonus + tierBoost };
       })
       .filter((h) => h.score > 0)
       .sort((a, b) => b.score - a.score);

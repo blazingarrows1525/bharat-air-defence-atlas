@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1.0",
-  "dataset_version": "2026.11.28-r3-slice1",
+  "schema_version": "1.2.0",
+  "dataset_version": "2026.11.28-r3-slice2",
   "families": [
     {
       "family_id": "fam_akash",
@@ -43,6 +43,20 @@
       "origin_type": "indigenous",
       "country_of_origin": "India",
       "summary": "Indigenous shipborne vertically launched short-range point-defence SAM designed by DRDO for the Indian Navy against close-range and sea-skimming aerial threats."
+    },
+    {
+      "family_id": "fam_trishul",
+      "name": "Trishul IGMDP Short-Range SAM Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "DRDO low-level, quick-reaction tri-service SAM developed under the 1983 IGMDP and foreclosed in Dec 2008 as a completed Technology Demonstrator."
+    },
+    {
+      "family_id": "fam_9k33_osa",
+      "name": "9K33 Osa / SA-8 Gecko Land Mobile Family",
+      "origin_type": "imported_upgraded",
+      "country_of_origin": "USSR / India (BDL Refurbishment)",
+      "summary": "Soviet self-propelled 6x6 amphibious short-range mobile SAM (Osa-AK / Osa-AK-M) operated by IAF and Indian Army and domestically refurbished by BDL Hyderabad."
     }
   ],
   "systems": [
@@ -51,12 +65,19 @@
       "slug": "akash",
       "family_id": "fam_akash",
       "name": "Akash Weapon System",
-      "aliases": ["Akash SAM", "Akash Surface-to-Air Missile", "AWS"],
+      "aliases": [
+        "Akash SAM",
+        "Akash Surface-to-Air Missile",
+        "AWS"
+      ],
       "taxonomy_category": "sr_point_sam",
       "secondary_taxonomy": "mr_area_sam",
       "programme_status": "indigenous_inducted",
       "verification_status": "verified_published",
-      "lead_services": ["svc_iaf", "svc_army"],
+      "lead_services": [
+        "svc_iaf",
+        "svc_army"
+      ],
       "summary": "India's first indigenously designed, developed, and produced mobile surface-to-air missile system, conceived under the 1983 Integrated Guided Missile Development Programme (IGMDP) and inducted into the Indian Army and Indian Air Force in 2014–2015.",
       "known_highlights": [
         "1983 IGMDP initiation & INR 604 crore development cost (Lok Sabha relid=124003).",
@@ -70,19 +91,58 @@
         "Live squadron site coordinates and radar ECCM parameters are deliberately excluded."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Phase 2)"
+      "reviewer": "Source-Verification Editor (Phase 2)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Baseline Mk-1 Reference Length: 5,870 mm (BDL)",
+        "guidance_label": "Radio-Command (Mk-1) / Indigenous Active RF Seeker (1S / Prime / NG)",
+        "propulsion_label": "Solid Booster + Solid-Fuelled Integrated Ramjet Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Seeker / Fuze Bay",
+            "summary": "Houses command receiver on Mk-1 or indigenous active terminal RF seeker on Akash-1S, Akash Prime, and Akash-NG.",
+            "source_ref": "src_ddp_akash · src_pib_1572701 · src_pib_1995445"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Cruciform Wings & Air-Intakes",
+            "summary": "Air-breathing integrated ramjet sustainer layout with four intake ducts feeding mid-body combustor (5,870 mm Mk-1 baseline length).",
+            "source_ref": "src_bdl_akash"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Boost-Sustain Propulsion Bay",
+            "summary": "Baseline Akash operates over 4.5-25 km range and 100 m-20 km altitude across mobile group or autonomous batteries.",
+            "source_ref": "src_ddp_akash · src_bdl_akash"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail Control Surfaces & Canister Link",
+            "summary": "Tail control actuation calibrated from rail launchers (Mk-1/1S/Prime) to vertical/inclined canister MLVs on Akash-NG.",
+            "source_ref": "src_pib_1692258 · src_pib_2207971"
+          }
+        ]
+      }
     },
     {
       "system_id": "sys_s75_dvina",
       "slug": "s75-dvina",
       "family_id": "fam_s75_dvina",
       "name": "S-75 Dvina / SA-2 Guideline",
-      "aliases": ["SA-2 Guideline", "V-750", "S-75", "Dvina"],
+      "aliases": [
+        "SA-2 Guideline",
+        "V-750",
+        "S-75",
+        "Dvina"
+      ],
       "taxonomy_category": "lr_area_sam",
       "secondary_taxonomy": "mr_area_sam",
       "programme_status": "legacy_retired",
       "verification_status": "verified_published",
-      "lead_services": ["svc_iaf"],
+      "lead_services": [
+        "svc_iaf"
+      ],
       "summary": "India's first strategic surface-to-air missile family, acquired from the USSR post-1962 with equipment arriving by April 1964, operated in the 1965 and 1971 conflicts before partial 1992 SAM Wing disbandments.",
       "known_highlights": [
         "Post-1962 USSR procurement agreement (17 firing, 4 tech, 1 trg bn); 144 SA-2 missiles delivered by Oct 1965 and 1968-1972 follow-on expansion.",
@@ -95,19 +155,58 @@
         "Exact final decommission date of the last post-1992 active SA-2 unit lacks an official Tier 1 circular."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Release 2)"
+      "reviewer": "Source-Verification Editor (Release 2)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "V-750 Family Band: 10,600 to 11,200 mm (AusAirPower)",
+        "guidance_label": "Nosecone & Radio-Command Guidance",
+        "propulsion_label": "Hypergolic Liquid Sustainer + Solid Booster Stage",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Radio Proximity Bay",
+            "summary": "Radio-command guided airframe directed via RSN-75 Fan Song (and Fan Song E from 1971) with proximity-fuzed 195 kg HE fragmentation warhead.",
+            "source_ref": "src_iafhist_ads_1965_71 · src_ausair_rus_sam_configs"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Swept Cruciform Wing & Tank Section",
+            "summary": "Hypergolic liquid fuel/oxidiser sustainer airframe (V-750 length band 10.6 to 11.2 m). Mass in IAF service: Not publicly verified.",
+            "source_ref": "src_ausair_rus_sam_configs"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Detachable Solid Booster Stage",
+            "summary": "Kartukov-series tandem solid rocket booster accelerates the V-750 off single-rail SM-90 launchers across 7 to 40 km design range.",
+            "source_ref": "src_iafhist_ads_1965_71 · src_ausair_rus_sam_configs"
+          },
+          {
+            "id": "fins",
+            "label": "4. Booster Stabiliser Assembly",
+            "summary": "Large cruciform rear stabilisers on the first-stage booster stage illustrated in standard two-stage configuration.",
+            "source_ref": "src_ausair_rus_sam_configs"
+          }
+        ]
+      }
     },
     {
       "system_id": "sys_s125_pechora",
       "slug": "s125-pechora",
       "family_id": "fam_s125_pechora",
       "name": "S-125 Pechora / SA-3 Goa",
-      "aliases": ["Pechora", "S-125 Neva/Pechora", "SA-3 Goa", "S-125M"],
+      "aliases": [
+        "Pechora",
+        "S-125 Neva/Pechora",
+        "SA-3 Goa",
+        "S-125M"
+      ],
       "taxonomy_category": "sr_point_sam",
       "secondary_taxonomy": "mr_area_sam",
       "programme_status": "operational_upgraded",
       "verification_status": "verified_published",
-      "lead_services": ["svc_iaf"],
+      "lead_services": [
+        "svc_iaf"
+      ],
       "summary": "Soviet-origin low-to-medium altitude solid-sustainer SAM inducted into the IAF in the 1970s (including 2204 Squadron in 1975), later life-extended with Ordnance Factory propellants and digitised under a September 2020 contract with Alpha Design Technologies Ltd.",
       "known_highlights": [
         "Inducted in the 1970s (including 2204 Sqn raised 1975-10-03 at Bhatinda) with two-stage solid-sustainer 5V24/5V27 rounds and SNR-125 Low Blow.",
@@ -120,19 +219,58 @@
         "Total IAF squadron inventory across all decades is outside public Tier 1 disclosure."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Release 2)"
+      "reviewer": "Source-Verification Editor (Release 2)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "5V27 Reference Length: 6,090 mm (5V24: 5,890 mm · AusAirPower)",
+        "guidance_label": "Canard & Command-Link Receiver Bay",
+        "propulsion_label": "Solid Sustainer + Tandem PRD-36 Solid Booster",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Proximity Fuse & Cruciform Canards",
+            "summary": "Controlled via four forward cruciform canards steered by SNR-125 Low Blow command uplink (upgraded to digital tracking in ADTL modernisation).",
+            "source_ref": "src_ausair_s125_neva · src_toi_pechora_2026"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Warhead & Solid Sustainer Body",
+            "summary": "Compact solid-propellant sustainer airframe carrying 60 kg (5V24) or 70 kg (5V27) HE fragmentation warhead; Indian Ordnance Factories indigenised propellant replacement.",
+            "source_ref": "src_ausair_rus_sam_configs · src_pib_1513066"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Detachable Solid Booster Stage",
+            "summary": "Larger-diameter tandem solid booster launched from 5P71 dual-rail or 5P73 quad-rail mounts covering 4 to 25 km (5V27 baseline).",
+            "source_ref": "src_ausair_s125_neva · src_ausair_rus_sam_configs"
+          },
+          {
+            "id": "fins",
+            "label": "4. Booster Folding Stabilisers",
+            "summary": "Four broad aft booster stabiliser fins shown illustratively for launch acceleration before sustainer ignition.",
+            "source_ref": "src_ausair_s125_neva"
+          }
+        ]
+      }
     },
     {
       "system_id": "sys_sea_cat",
       "slug": "sea-cat",
       "family_id": "fam_sea_cat",
       "name": "Sea Cat (GWS-22)",
-      "aliases": ["Seacat", "Short Sea Cat", "GWS-22", "Short Seacat"],
+      "aliases": [
+        "Seacat",
+        "Short Sea Cat",
+        "GWS-22",
+        "Short Seacat"
+      ],
       "taxonomy_category": "naval_point_sam",
       "secondary_taxonomy": "sr_point_sam",
       "programme_status": "legacy_retired",
       "verification_status": "verified_published",
-      "lead_services": ["svc_navy"],
+      "lead_services": [
+        "svc_navy"
+      ],
       "summary": "British Short Brothers naval point-defence SAM fitted aboard India's UK-licensed Mazagon Dock Nilgiri-class (Leander derivative) frigates from 1972 until class retirements concluding with INS Taragiri in June 2013.",
       "known_highlights": [
         "Short Brothers point-defence SAM deployed aboard Indian Navy UK-licensed MDL Nilgiri-class frigates (1972 to 2013).",
@@ -145,19 +283,59 @@
         "Exact round-by-round naval magazine expenditure totals during service remain undisclosed."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Release 2)"
+      "reviewer": "Source-Verification Editor (Release 2)",
+      "schematic_profile": {
+        "silhouette_type": "naval_short",
+        "dimension_callout": "Metric Reference Length: 1,490 mm · Mass 68 kg (NavWeaps)",
+        "guidance_label": "Visual/Radar Director Flare-Tracked Tail",
+        "propulsion_label": "Dual-Thrust Solid Fuel Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Ogive Nose & Dual-Fuzed Warhead",
+            "summary": "Compact naval point-defence airframe fitted with proximity and impact fuzing (exact explosive charge mass not publicly verified in cited sources).",
+            "source_ref": "src_navweaps_seacat"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Cruciform Swept Wings (GWS-22)",
+            "summary": "Single-stage airframe measuring 1,490 mm (149 cm) length and 68 kg total mass; erroneous imperial conversion string flagged in CNF-SEACAT-01.",
+            "source_ref": "src_navweaps_seacat · CNF-SEACAT-01"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Dual-Thrust Solid Propulsion",
+            "summary": "Boost-sustain solid rocket motor launched from hand-reloaded quad trainable mounts to Mach 0.9 out to 5,000 m (5 km) maximum range.",
+            "source_ref": "src_navweaps_seacat"
+          },
+          {
+            "id": "fins",
+            "label": "4. Rear Stabilisers & MRS-3 Guidance Link",
+            "summary": "Guided from port and starboard MRS-3/GWS-22 directors aboard Indian Navy Nilgiri-class frigates (1972 to 2013).",
+            "source_ref": "src_ra_nilgiri_2019 · src_pib_2196229"
+          }
+        ]
+      }
     },
     {
       "system_id": "sys_m1_volna",
       "slug": "m1-volna",
       "family_id": "fam_m1_volna",
       "name": "M-1 Volna / SA-N-1 Goa",
-      "aliases": ["SA-N-1 Goa", "Volna-M", "4K90", "4K91", "SA-N-1"],
+      "aliases": [
+        "SA-N-1 Goa",
+        "Volna-M",
+        "4K90",
+        "4K91",
+        "SA-N-1"
+      ],
       "taxonomy_category": "naval_area_sam",
       "secondary_taxonomy": "naval_point_sam",
       "programme_status": "legacy_partial_retirement",
       "verification_status": "verified_published",
-      "lead_services": ["svc_navy"],
+      "lead_services": [
+        "svc_navy"
+      ],
       "summary": "Navalised derivative of the S-125 system deployed aboard Indian Navy Project 61ME Rajput-class destroyers commissioned from 1980, later replaced aft by BrahMos VLS and Barak-1 on final hulls.",
       "known_highlights": [
         "Navalised M-1 Volna / SA-N-1 Goa derived from S-125 aboard 5 Project 61ME Rajput-class destroyers led by INS Rajput (1980-05-04 to 2021-05-21).",
@@ -170,19 +348,57 @@
         "Per-hull magazine stock transitions over 40+ years of Fleet refits lack Tier 1 itemised records."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Release 2)"
+      "reviewer": "Source-Verification Editor (Release 2)",
+      "schematic_profile": {
+        "silhouette_type": "naval_twinstage",
+        "dimension_callout": "V-600 (4-15 km) / V-601 (>20 km) · Navalised Length Not Verified",
+        "guidance_label": "4R90 Yatagan Command Receiver & Proximity Nose",
+        "propulsion_label": "Solid Sustainer + Navalised Booster Stage (ZIF-101/102)",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Proximity Nose & Canard Actuators",
+            "summary": "Navalised V-600/V-601 interceptor directed by 4R90 Yatagan (Peel Group) RF command radar (supplemented by 9Sh33 optronic director on Volna-P).",
+            "source_ref": "src_ws_m1_volna"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Navalised Sustainer Airframe",
+            "summary": "Derived from S-125 architecture for twin-rail ZIF-101 (16 reloads) / ZIF-102 (32 reloads) below-deck shipboard magazines aboard Project 61ME Rajput destroyers.",
+            "source_ref": "src_ws_m1_volna · src_pib_1720758"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Boost-Sustainer Stage Interface",
+            "summary": "V-600 engages across 4 to 15 km (0.1 to 10 km altitude); upgraded V-601 extends range beyond 20 km against lower-altitude targets.",
+            "source_ref": "src_ws_m1_volna"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Booster Assembly & Stabilisers",
+            "summary": "Stabilised twin-rail naval launch configuration; aft launcher removed on final two Rajput-class ships in favour of BrahMos VLS and Barak-1.",
+            "source_ref": "src_ws_rajput_class · CNF-VOLNA-01"
+          }
+        ]
+      }
     },
     {
       "system_id": "sys_vlsrsam",
       "slug": "vlsrsam",
       "family_id": "fam_vlsrsam",
       "name": "VL-SRSAM (Vertically-Launched Short-Range SAM)",
-      "aliases": ["VLSRSAM", "VL-SRSAM", "Vertical Launch Short Range Surface-to-Air Missile"],
+      "aliases": [
+        "VLSRSAM",
+        "VL-SRSAM",
+        "Vertical Launch Short Range Surface-to-Air Missile"
+      ],
       "taxonomy_category": "naval_point_sam",
       "secondary_taxonomy": "sr_point_sam",
       "programme_status": "under_development_trial",
       "verification_status": "verified_published",
-      "lead_services": ["svc_navy"],
+      "lead_services": [
+        "svc_navy"
+      ],
       "summary": "Indigenous vertically launched short-range naval point-defence surface-to-air missile system developed by DRDO for the Indian Navy to neutralise close-range and sea-skimming threats, validated across static land and shipborne ITR Chandipur flight trials (2021 to 2025).",
       "known_highlights": [
         "Developed indigenously by DRDO labs (DRDL, RCI Hyderabad, R&D Engineers Pune) for Indian Navy shipborne vertical launchers (PIB PRID=1700039).",
@@ -195,7 +411,170 @@
         "Video clip qLJ9uD3umWk proves vertical launch event occurrence on 2025-03-26 only and does not prove classified kinematic bounds."
       ],
       "last_reviewed_at": "2026-11-28",
-      "reviewer": "Source-Verification Editor (Slice 1)"
+      "reviewer": "Source-Verification Editor (Slice 1)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Reference Length & Weight: Not publicly verified (Tier 1 PIB)",
+        "guidance_label": "Indigenous Active RF Seeker & Proximity Fuse",
+        "propulsion_label": "Vertical-Launch Solid Rocket Motor + Pitch-Over Control",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Indigenous RF Seeker Bay",
+            "summary": "Houses an indigenously developed active Radio Frequency (RF) seeker and updated proximity fuse validated against low-altitude sea-skimming targets (2024 to 2025 PIB).",
+            "source_ref": "src_pib_2054307 · src_pib_2115509"
+          },
+          {
+            "id": "midbody",
+            "label": "2. High-Agility Interceptor Airframe",
+            "summary": "Built for high turn-rate manoeuvrability during close-range Near-Boundary-Low Altitude shipborne defence; numerical dimensions omitted from primary PIB releases.",
+            "source_ref": "src_pib_2115509"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Shipborne / Static Vertical Canister Interface",
+            "summary": "Vertically launched from static land test rigs and Indian Naval Ship VLS modules across ITR Chandipur flight-trial campaigns (2021 to 2025).",
+            "source_ref": "src_pib_1700039 · src_pib_1836721"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Thrust-Vector / Tail Stabiliser Bay",
+            "summary": "Controls rapid post-launch pitch-over toward incoming close-range aerial and sea-skimming threats following vertical egress.",
+            "source_ref": "src_pib_2115509 · src_yt_mod_qLJ9uD3umWk"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_trishul",
+      "slug": "trishul",
+      "family_id": "fam_trishul",
+      "name": "Trishul (IGMDP Technology Demonstrator)",
+      "aliases": [
+        "Trishul SAM",
+        "Trishul LLQRM",
+        "IGMDP Trishul"
+      ],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": "naval_point_sam",
+      "programme_status": "cancelled_closed",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf",
+        "svc_army",
+        "svc_navy"
+      ],
+      "summary": "Low-level, quick-reaction short-range surface-to-air missile initiated in 1983 under IGMDP. Technically demonstrated per original QRs though delayed by 3-beam guidance and MMW components, then formally foreclosed in December 2008 as a Technology Demonstrator whose engineering expertise fed subsequent indigenous SRSAM development.",
+      "known_highlights": [
+        "1983 IGMDP initiation under DRDO for Army, IAF, and Navy low-level air defence roles (PIB relid=28044, relid=35689).",
+        "Rs. 282.68 crore cumulative IGMDP development expenditure up to 16 January 2008 (Rajya Sabha relid=35689).",
+        "Formally foreclosed in Dec 2008 (relid=45524) as a Technology Demonstrator while MoD contracted Rafael SPYDER LLQRM for IAF and redirected TD expertise into SRSAM."
+      ],
+      "evidence_gaps": [
+        "Never inducted into operational Armed Forces squadrons; proposal for operational induction closed in 2008 (relid=45524).",
+        "Exact total trial round expenditure, unit launch mass, and service-specific naval/tracked flight-test logs remain absent from Tier 1 PIB summaries.",
+        "Secondary press report printing '200 cm in diameter' on a ~3 m airframe contains an apparent unit typo (CNF-TRISHUL-01); verified diameter omitted."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 03 / Slice 2)",
+      "schematic_profile": {
+        "silhouette_type": "naval_short",
+        "dimension_callout": "TD Reference Length: ~3,000 mm · Foreclosed Technology Demonstrator",
+        "guidance_label": "3-Beam Command-to-Line-of-Sight (CLOS) Trial Architecture",
+        "propulsion_label": "Two-Stage / Dual-Thrust Solid Propellant Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Millimetric-Wave Receiver Bay",
+            "summary": "Integrated 3-beam CLOS command receiver; Lok Sabha reply relid=28044 noted delays in perfecting 3-beam guidance and sourcing MMW components.",
+            "source_ref": "src_pib_28044 · src_bs_trishul_2006"
+          },
+          {
+            "id": "midbody",
+            "label": "2. High-Explosive Warhead & Control Wing Section",
+            "summary": "Carries a 15 kg pre-fragmented payload along a ~3 m airframe tested across ~9 km at ITR Chandipur (PTI diameter typo flagged in CNF-TRISHUL-01).",
+            "source_ref": "src_bs_trishul_2006 · src_gs_trishul_specs"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Solid Propellant Boost-Sustain Section",
+            "summary": "Two-stage solid propellant motor developed under the 1983 IGMDP umbrella (total expenditure Rs 282.68 crore up to 16 Jan 2008).",
+            "source_ref": "src_pib_35689 · src_bs_trishul_2006"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Stabilisers (Non-Inducted TD Status)",
+            "summary": "Foreclosed in Dec 2008 (relid=45524) due to modified operational QRs; technical expertise transferred into indigenous SRSAM engineering.",
+            "source_ref": "src_pib_45524"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_9k33_osa",
+      "slug": "9k33-osa",
+      "family_id": "fam_9k33_osa",
+      "name": "9K33 Osa / OSA-AK / OSA-AK-M (SA-8 Gecko)",
+      "aliases": [
+        "OSA-AK",
+        "OSA-AK-M",
+        "9K33 Osa",
+        "9K33M2 Osa-AK",
+        "SA-8 Gecko"
+      ],
+      "taxonomy_category": "sr_mobile_qrsam",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "imported_upgraded",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_iaf",
+        "svc_army"
+      ],
+      "summary": "Soviet-origin autonomous 6x6 amphibious short-range mobile SAM combining six containerised rounds and Land Roll search/track radar on the BAZ-5937 TELAR. Operated by India, refurbished at BDL Hyderabad (2017 PIB), live-fired at Suryalanka (Dec 2018), and employed operationally in Operation SINDOOR (May 2025).",
+      "known_highlights": [
+        "BDL held exploratory talks with Belarus M/s Tetraedr in Oct 2009 (relid=53377) and completed OSA-AK missile refurbishment at BDL Hyderabad by Dec 2017 (PRID=1513066).",
+        "Fired alongside Akash, Spyder, and Igla in an integrated networked IAF exercise at AFS Suryalanka on 05-08 Dec 2018 (PRID=1555285).",
+        "Employed as a battle-proven air defence layer alongside Pechora and Akash during Operation SINDOOR (May 2025 PIB PRID=2128746); Osa-AK envelopes cover 1.5-10 km range and 25-5,000 m altitude."
+      ],
+      "evidence_gaps": [
+        "Exact Indian procurement dates, total amphibious TELAR inventory, and separate Indian Army vs IAF regiment allocations remain outside Tier 1 PIB disclosure.",
+        "Technical source tables diverge between Osa-AK 128 kg / 1.5-10 km and late-series 9M33M3 170 kg / 15 km ratings (preserved in CNF-OSA-01).",
+        "Shipborne naval 4K33 Osa-M (SA-N-4 Gecko) is distinct in naval service and tracked separately as an unverified candidate."
+      ],
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Batch 03 / Slice 2)",
+      "schematic_profile": {
+        "silhouette_type": "naval_twinstage",
+        "dimension_callout": "Osa-AK 128 kg / 15 kg Warhead (AusAirPower) · 9M33M3 3,158 mm (GS)",
+        "guidance_label": "Land Roll (H/J-Band) Radio-Command with Dual-Channel Proximity Fuze",
+        "propulsion_label": "Solid Propellant Rocket Motor (Sealed Containerised Tubes)",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Dual-Channel Proximity Fuze",
+            "summary": "Osa-AK introduced a two-channel proximity fuze to reject low-altitude ground clutter while guided by Land Roll search/track radar.",
+            "source_ref": "src_ausair_9k33_osa"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Folding-Fin Containerised Interceptor",
+            "summary": "Carries 15 kg warhead within a 128 kg Osa-AK round (9M33M3 extended specs tracked separately in CNF-OSA-01) covering 1.5-10 km range and 25-5,000 m altitude.",
+            "source_ref": "src_ausair_9k33_osa · CNF-OSA-01"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Solid Motor & Sealed Launch Tube",
+            "summary": "Six sealed containerised missiles mounted atop the amphibious 6x6 9A33BM/BAZ-5937 TELAR (refurbished for IAF at BDL Hyderabad).",
+            "source_ref": "src_ausair_9k33_osa · src_pib_1513066"
+          },
+          {
+            "id": "fins",
+            "label": "4. Folding Stabilisers & RF Uplink Antennas",
+            "summary": "Command-guided via twin missile capture and uplink dishes on the Land Roll turret; fired alongside Akash and Spyder at Suryalanka (Dec 2018).",
+            "source_ref": "src_ausair_9k33_osa · src_pib_1555285"
+          }
+        ]
+      }
     }
   ],
   "variants": [
@@ -206,16 +585,51 @@
       "guidance_type": "Command Guidance",
       "launcher_type": "High-mobility wheeled/tracked mobile launcher (Army/IAF configurations)",
       "status": "indigenous_inducted",
-      "services": ["svc_iaf", "svc_army"],
+      "services": [
+        "svc_iaf",
+        "svc_army"
+      ],
       "specs": {
-        "range_km_min": { "value": 4.5, "unit": "km", "claim_id": "clm_akash_009" },
-        "range_km_max": { "value": 25, "unit": "km", "claim_id": "clm_akash_009" },
-        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_akash_010" },
-        "altitude_km_max": { "value": 20, "unit": "km", "claim_id": "clm_akash_010" },
-        "length_mm": { "value": 5870, "unit": "mm", "claim_id": "clm_akash_011" },
-        "weight_kg": { "value": 710, "unit": "kg", "claim_id": "clm_akash_012" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in inspected Tier 1 BDL/DDPMoD specs" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Supersonic verified officially; exact Mach band not verified in inspected Tier 1 docs" }
+        "range_km_min": {
+          "value": 4.5,
+          "unit": "km",
+          "claim_id": "clm_akash_009"
+        },
+        "range_km_max": {
+          "value": 25,
+          "unit": "km",
+          "claim_id": "clm_akash_009"
+        },
+        "altitude_m_min": {
+          "value": 100,
+          "unit": "m",
+          "claim_id": "clm_akash_010"
+        },
+        "altitude_km_max": {
+          "value": 20,
+          "unit": "km",
+          "claim_id": "clm_akash_010"
+        },
+        "length_mm": {
+          "value": 5870,
+          "unit": "mm",
+          "claim_id": "clm_akash_011"
+        },
+        "weight_kg": {
+          "value": 710,
+          "unit": "kg",
+          "claim_id": "clm_akash_012"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in inspected Tier 1 BDL/DDPMoD specs"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Supersonic verified officially; exact Mach band not verified in inspected Tier 1 docs"
+        }
       }
     },
     {
@@ -225,16 +639,51 @@
       "guidance_type": "Command Guidance + Indigenous Active Terminal RF Seeker",
       "launcher_type": "Mobile launcher (upgraded Akash Mk-1 baseline)",
       "status": "tested_upgraded",
-      "services": ["svc_iaf", "svc_army"],
+      "services": [
+        "svc_iaf",
+        "svc_army"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1572701" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1572701" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1572701"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1572701"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -244,16 +693,50 @@
       "guidance_type": "Indigenous Active RF Seeker (high-altitude customized)",
       "launcher_type": "High-mobility launcher customized for >4,500 m altitude",
       "status": "user_trials_validated",
-      "services": ["svc_army"],
+      "services": [
+        "svc_army"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2145517" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 2145517" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Operational deployment validated above 4,500 m terrain elevation" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2145517"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 2145517"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Operational deployment validated above 4,500 m terrain elevation"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -263,16 +746,50 @@
       "guidance_type": "Indigenous Active RF Seeker + Multi-Function Radar",
       "launcher_type": "Canisterized Missile Launch Vehicle (MLV) with reduced ground footprint",
       "status": "uet_completed_pending_induction",
-      "services": ["svc_iaf"],
+      "services": [
+        "svc_iaf"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1692258 / 1995445 / 2207971" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in retrieved Tier 1 releases" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Near-boundary low-altitude interception demonstrated" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "High-altitude interception demonstrated; exact km not verified in Tier 1 releases" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1692258 / 1995445 / 2207971"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in retrieved Tier 1 releases"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Near-boundary low-altitude interception demonstrated"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "High-altitude interception demonstrated; exact km not verified in Tier 1 releases"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -282,16 +799,53 @@
       "guidance_type": "Radio Command Guidance",
       "launcher_type": "SM-90 Single-Rail Towed Launcher",
       "status": "legacy_retired",
-      "services": ["svc_iaf"],
+      "services": [
+        "svc_iaf"
+      ],
       "specs": {
-        "range_km_min": { "value": 7, "unit": "km", "claim_id": "clm_s75_003" },
-        "range_km_max": { "value": 40, "unit": "km", "claim_id": "clm_s75_003" },
-        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_s75_004", "status_note": "S-75 variant envelope baseline (AusAirPower)" },
-        "altitude_km_max": { "value": 30, "unit": "km", "claim_id": "clm_s75_004", "status_note": "S-75 family maximum altitude band (30,000 m)" },
-        "length_mm": { "value": 10600, "unit": "mm", "claim_id": "clm_s75_004", "status_note": "Lower bound of 10.6 to 11.2 m V-750 family band" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in cited Indian archival records" },
-        "warhead_kg": { "value": 195, "unit": "kg", "claim_id": "clm_s75_004" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified in inspected Batch 2 records" }
+        "range_km_min": {
+          "value": 7,
+          "unit": "km",
+          "claim_id": "clm_s75_003"
+        },
+        "range_km_max": {
+          "value": 40,
+          "unit": "km",
+          "claim_id": "clm_s75_003"
+        },
+        "altitude_m_min": {
+          "value": 100,
+          "unit": "m",
+          "claim_id": "clm_s75_004",
+          "status_note": "S-75 variant envelope baseline (AusAirPower)"
+        },
+        "altitude_km_max": {
+          "value": 30,
+          "unit": "km",
+          "claim_id": "clm_s75_004",
+          "status_note": "S-75 family maximum altitude band (30,000 m)"
+        },
+        "length_mm": {
+          "value": 10600,
+          "unit": "mm",
+          "claim_id": "clm_s75_004",
+          "status_note": "Lower bound of 10.6 to 11.2 m V-750 family band"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in cited Indian archival records"
+        },
+        "warhead_kg": {
+          "value": 195,
+          "unit": "kg",
+          "claim_id": "clm_s75_004"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified in inspected Batch 2 records"
+        }
       }
     },
     {
@@ -301,16 +855,54 @@
       "guidance_type": "Radio Command Guidance",
       "launcher_type": "5P71 Dual-Rail / 5P73 Four-Rail Launcher",
       "status": "operational_legacy",
-      "services": ["svc_iaf"],
+      "services": [
+        "svc_iaf"
+      ],
       "specs": {
-        "range_km_min": { "value": 4, "unit": "km", "claim_id": "clm_pechora_003" },
-        "range_km_max": { "value": 25, "unit": "km", "claim_id": "clm_pechora_003", "status_note": "5V27 upper bound (earlier 5V24: 15 km)" },
-        "altitude_m_min": { "value": 20, "unit": "m", "claim_id": "clm_pechora_003" },
-        "altitude_km_max": { "value": 18, "unit": "km", "claim_id": "clm_pechora_003", "status_note": "5V27 18,000 m ceiling (5V24: 10 km)" },
-        "length_mm": { "value": 6090, "unit": "mm", "claim_id": "clm_pechora_003", "status_note": "5V27 nominal length (5V24: 5,890 mm)" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in inspected Indian or AusAirPower summaries" },
-        "warhead_kg": { "value": 70, "unit": "kg", "claim_id": "clm_pechora_003", "status_note": "5V27 nominal warhead (5V24: 60 kg)" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": 4,
+          "unit": "km",
+          "claim_id": "clm_pechora_003"
+        },
+        "range_km_max": {
+          "value": 25,
+          "unit": "km",
+          "claim_id": "clm_pechora_003",
+          "status_note": "5V27 upper bound (earlier 5V24: 15 km)"
+        },
+        "altitude_m_min": {
+          "value": 20,
+          "unit": "m",
+          "claim_id": "clm_pechora_003"
+        },
+        "altitude_km_max": {
+          "value": 18,
+          "unit": "km",
+          "claim_id": "clm_pechora_003",
+          "status_note": "5V27 18,000 m ceiling (5V24: 10 km)"
+        },
+        "length_mm": {
+          "value": 6090,
+          "unit": "mm",
+          "claim_id": "clm_pechora_003",
+          "status_note": "5V27 nominal length (5V24: 5,890 mm)"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in inspected Indian or AusAirPower summaries"
+        },
+        "warhead_kg": {
+          "value": 70,
+          "unit": "kg",
+          "claim_id": "clm_pechora_003",
+          "status_note": "5V27 nominal warhead (5V24: 60 kg)"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -320,16 +912,50 @@
       "guidance_type": "Digitised Command Radar & Electro-Optical Suite",
       "launcher_type": "Upgraded S-125 Launcher & Firing Unit",
       "status": "trials_complete",
-      "services": ["svc_iaf"],
+      "services": [
+        "svc_iaf"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified for ADTL digitised firing unit" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1685437 or TOI/ET reports" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified for ADTL digitised firing unit"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in PIB PRID 1685437 or TOI/ET reports"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -339,16 +965,51 @@
       "guidance_type": "Radio Command via MRS-3 / Visual Director",
       "launcher_type": "Quad 4-Round Trainable Shipboard Launcher",
       "status": "legacy_retired",
-      "services": ["svc_navy"],
+      "services": [
+        "svc_navy"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "range_km_max": { "value": 5, "unit": "km", "claim_id": "clm_seacat_003" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": 1490, "unit": "mm", "claim_id": "clm_seacat_003", "status_note": "Metric 149 cm preserved; imperial typo flagged in CNF-SEACAT-01" },
-        "weight_kg": { "value": 68, "unit": "kg", "claim_id": "clm_seacat_003" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Proximity and impact fuzing documented; exact explosive charge not verified" },
-        "speed_mach": { "value": 0.9, "unit": "Mach", "claim_id": "clm_seacat_003" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 5,
+          "unit": "km",
+          "claim_id": "clm_seacat_003"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 1490,
+          "unit": "mm",
+          "claim_id": "clm_seacat_003",
+          "status_note": "Metric 149 cm preserved; imperial typo flagged in CNF-SEACAT-01"
+        },
+        "weight_kg": {
+          "value": 68,
+          "unit": "kg",
+          "claim_id": "clm_seacat_003"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Proximity and impact fuzing documented; exact explosive charge not verified"
+        },
+        "speed_mach": {
+          "value": 0.9,
+          "unit": "Mach",
+          "claim_id": "clm_seacat_003"
+        }
       }
     },
     {
@@ -358,16 +1019,50 @@
       "guidance_type": "Radio Command Guidance (4R90 Yatagan)",
       "launcher_type": "ZIF-101 Twin-Rail Stabilised Launcher (16 reloads)",
       "status": "legacy_retired",
-      "services": ["svc_navy"],
+      "services": [
+        "svc_navy"
+      ],
       "specs": {
-        "range_km_min": { "value": 4, "unit": "km", "claim_id": "clm_volna_003" },
-        "range_km_max": { "value": 15, "unit": "km", "claim_id": "clm_volna_003" },
-        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_volna_003" },
-        "altitude_km_max": { "value": 10, "unit": "km", "claim_id": "clm_volna_003" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified in Volna-specific sources" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": 4,
+          "unit": "km",
+          "claim_id": "clm_volna_003"
+        },
+        "range_km_max": {
+          "value": 15,
+          "unit": "km",
+          "claim_id": "clm_volna_003"
+        },
+        "altitude_m_min": {
+          "value": 100,
+          "unit": "m",
+          "claim_id": "clm_volna_003"
+        },
+        "altitude_km_max": {
+          "value": 10,
+          "unit": "km",
+          "claim_id": "clm_volna_003"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified in Volna-specific sources"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -377,16 +1072,51 @@
       "guidance_type": "Radio Command + Optronic Adjunct Option (Volna-P)",
       "launcher_type": "ZIF-101 / ZIF-102 Twin-Rail Launcher (up to 32 reloads)",
       "status": "legacy_partial_retirement",
-      "services": ["svc_navy"],
+      "services": [
+        "svc_navy"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified separately for V-601" },
-        "range_km_max": { "value": 20, "unit": "km", "claim_id": "clm_volna_003", "status_note": "Reported as over 20 km" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Lower altitude performance documented qualitatively without exact metre floor" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified separately for V-601"
+        },
+        "range_km_max": {
+          "value": 20,
+          "unit": "km",
+          "claim_id": "clm_volna_003",
+          "status_note": "Reported as over 20 km"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Lower altitude performance documented qualitatively without exact metre floor"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
       }
     },
     {
@@ -396,23 +1126,239 @@
       "guidance_type": "Indigenous Radio Frequency (RF) Seeker + Proximity Fuse",
       "launcher_type": "Shipborne / Static Vertical Launching System (VLS)",
       "status": "under_development_trial",
-      "services": ["svc_navy"],
+      "services": [
+        "svc_navy"
+      ],
       "specs": {
-        "range_km_min": { "value": null, "unit": "km", "status_note": "Very close-range Near-Boundary capability demonstrated; exact minimum metre value Not publicly verified in PIB" },
-        "range_km_max": { "value": null, "unit": "km", "status_note": "Close-range / sea-skimming engagement documented qualitatively without published km upper bound in PIB" },
-        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Low-altitude & sea-skimming interceptions demonstrated without exact metre floor in PIB" },
-        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
-        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified in inspected Tier 1 PIB releases" },
-        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
-        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Very close-range Near-Boundary capability demonstrated; exact minimum metre value Not publicly verified in PIB"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Close-range / sea-skimming engagement documented qualitatively without published km upper bound in PIB"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Low-altitude & sea-skimming interceptions demonstrated without exact metre floor in PIB"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified in inspected Tier 1 PIB releases"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_trishul_td",
+      "system_id": "sys_trishul",
+      "name": "Trishul IGMDP Technology Demonstrator (Closed 2008)",
+      "guidance_type": "3-Beam Radio Command-to-Line-of-Sight (CLOS)",
+      "launcher_type": "Tracked / Wheeled & Trial Naval Launcher Rigs",
+      "status": "technology_demonstrator_closed",
+      "services": [
+        "svc_iaf",
+        "svc_army",
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "0.3-0.5 km reported in secondary timelines without Tier 1 confirmation"
+        },
+        "range_km_max": {
+          "value": 9,
+          "unit": "km",
+          "claim_id": "clm_trishul_004",
+          "status_note": "9 km trial range corroborated in PTI & GlobalSecurity"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified in inspected Tier 1 PIB releases"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in inspected Tier 1 PIB releases"
+        },
+        "length_mm": {
+          "value": 3000,
+          "unit": "mm",
+          "claim_id": "clm_trishul_004",
+          "status_note": "Reported as ~3 m (PTI unit typo on diameter flagged in CNF-TRISHUL-01)"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "130 kg launch weight reported in secondary wikis without Tier 1/spec table verification"
+        },
+        "warhead_kg": {
+          "value": 15,
+          "unit": "kg",
+          "claim_id": "clm_trishul_004",
+          "status_note": "Pre-fragmented HE payload"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Described qualitatively as supersonic in PTI & GlobalSecurity; exact Mach unverified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_osa_ak",
+      "system_id": "sys_9k33_osa",
+      "name": "9K33M2 Osa-AK (SA-8B Gecko · BDL Refurbished)",
+      "guidance_type": "Land Roll (H/J-Band) Radio Command + Dual-Channel Proximity Fuze",
+      "launcher_type": "9A33BM2 BAZ-5937 6x6 Amphibious 6-Tube TELAR",
+      "status": "operational_upgraded",
+      "services": [
+        "svc_iaf",
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": 1.5,
+          "unit": "km",
+          "claim_id": "clm_osa_004"
+        },
+        "range_km_max": {
+          "value": 10,
+          "unit": "km",
+          "claim_id": "clm_osa_004"
+        },
+        "altitude_m_min": {
+          "value": 25,
+          "unit": "m",
+          "claim_id": "clm_osa_004"
+        },
+        "altitude_km_max": {
+          "value": 5,
+          "unit": "km",
+          "claim_id": "clm_osa_004"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Omitted from AusAirPower comparative table; 3,158 mm tracked on 9M33M3 (CNF-OSA-01)"
+        },
+        "weight_kg": {
+          "value": 128,
+          "unit": "kg",
+          "claim_id": "clm_osa_004",
+          "status_note": "AusAirPower & GlobalSecurity Osa-AK comparative table (128/15 kg)"
+        },
+        "warhead_kg": {
+          "value": 15,
+          "unit": "kg",
+          "claim_id": "clm_osa_004"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Average missile speed 500 m/s cited in GlobalSecurity comparative table"
+        }
+      }
+    },
+    {
+      "variant_id": "var_osa_akm",
+      "system_id": "sys_9k33_osa",
+      "name": "9K33M3 Osa-AK-M (SA-8C Gecko · IAF Suryalanka Config)",
+      "guidance_type": "Upgraded Land Roll Radar + Clutter-Rejection CLOS",
+      "launcher_type": "9A33BM3 BAZ-5937 6x6 Amphibious 6-Tube TELAR",
+      "status": "operational_legacy",
+      "services": [
+        "svc_iaf",
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": 1.5,
+          "unit": "km",
+          "claim_id": "clm_osa_005",
+          "status_note": "AusAirPower comparative Osa-AKM rating (0.2-15 km 9M33M3 table flagged in CNF-OSA-01)"
+        },
+        "range_km_max": {
+          "value": 10,
+          "unit": "km",
+          "claim_id": "clm_osa_005",
+          "status_note": "1.5-10 km in AusAirPower; 15 km listed for 9M33M3 round in GlobalSecurity (CNF-OSA-01)"
+        },
+        "altitude_m_min": {
+          "value": 25,
+          "unit": "m",
+          "claim_id": "clm_osa_005"
+        },
+        "altitude_km_max": {
+          "value": 5,
+          "unit": "km",
+          "claim_id": "clm_osa_005"
+        },
+        "length_mm": {
+          "value": 3158,
+          "unit": "mm",
+          "claim_id": "clm_osa_005",
+          "status_note": "GlobalSecurity 9M33M3 missile table (3,158 mm)"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "128 kg in AusAirPower Osa-AKM column vs 170 kg 9M33M3 in GlobalSecurity (CNF-OSA-01)"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "15 kg in AusAirPower table vs 16 kg in GlobalSecurity 9M33M3 row (CNF-OSA-01)"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified uniformly across conflicting Osa-AKM tables"
+        }
       }
     }
   ],
   "services": [
-    { "service_id": "svc_iaf", "name": "Indian Air Force", "short_name": "IAF" },
-    { "service_id": "svc_army", "name": "Indian Army (Corps of Army Air Defence)", "short_name": "Indian Army" },
-    { "service_id": "svc_navy", "name": "Indian Navy", "short_name": "Indian Navy" }
+    {
+      "service_id": "svc_iaf",
+      "name": "Indian Air Force",
+      "short_name": "IAF"
+    },
+    {
+      "service_id": "svc_army",
+      "name": "Indian Army (Corps of Army Air Defence)",
+      "short_name": "Indian Army"
+    },
+    {
+      "service_id": "svc_navy",
+      "name": "Indian Navy",
+      "short_name": "Indian Navy"
+    }
   ],
   "subsystems": [
     {
@@ -421,7 +1367,10 @@
       "kind": "Sensor / Multi-Function Radar",
       "name": "Phased Array Multi-Function Radar (Rajendra / Akash-NG MFR)",
       "notes": "Baseline Akash employs multi-function phased array radar (BEL production); Akash-NG integrates an indigenous Multi-Function Radar (MFR).",
-      "claim_ids": ["clm_akash_006", "clm_akash_017"]
+      "claim_ids": [
+        "clm_akash_006",
+        "clm_akash_017"
+      ]
     },
     {
       "subsystem_id": "sub_akash_c2",
@@ -429,7 +1378,10 @@
       "kind": "Command and Control",
       "name": "Battery / Group Command & Control Centre",
       "notes": "Supports autonomous and group modes with ECCM and secure communication links to Air Defence Command and Control networks.",
-      "claim_ids": ["clm_akash_008", "clm_akash_017"]
+      "claim_ids": [
+        "clm_akash_008",
+        "clm_akash_017"
+      ]
     },
     {
       "subsystem_id": "sub_s75_fansong",
@@ -437,7 +1389,10 @@
       "kind": "Sensor / Engagement Radar",
       "name": "RSN-75 Fan Song Engagement Radar (including Fan Song E)",
       "notes": "S/C/X-band tracking and radio-command guidance radar paired with SM-90 launchers; Fan Song E introduced low-altitude tracking down to ~1,000 ft ahead of 1971.",
-      "claim_ids": ["clm_s75_004", "clm_s75_007"]
+      "claim_ids": [
+        "clm_s75_004",
+        "clm_s75_007"
+      ]
     },
     {
       "subsystem_id": "sub_s75_sm90",
@@ -445,7 +1400,10 @@
       "kind": "Launcher Platform",
       "name": "SM-90 Single-Rail Towed Launcher",
       "notes": "Trainable single-rail towed launcher positioned in circular six-launcher batteries around central Fan Song fire control.",
-      "claim_ids": ["clm_s75_002", "clm_s75_004"]
+      "claim_ids": [
+        "clm_s75_002",
+        "clm_s75_004"
+      ]
     },
     {
       "subsystem_id": "sub_s125_lowblow",
@@ -453,7 +1411,10 @@
       "kind": "Sensor / Engagement Radar",
       "name": "SNR-125 (RSN-125) Low Blow Engagement Radar",
       "notes": "X-band command-guidance engagement radar providing clutter rejection for low-altitude intercepts; ADTL upgrade digitised transmitter and receiver chains.",
-      "claim_ids": ["clm_pechora_002", "clm_pechora_006"]
+      "claim_ids": [
+        "clm_pechora_002",
+        "clm_pechora_006"
+      ]
     },
     {
       "subsystem_id": "sub_s125_launcher",
@@ -461,7 +1422,9 @@
       "kind": "Launcher Platform",
       "name": "5P71 Dual-Rail / 5P73 Four-Rail Launchers",
       "notes": "Towed/fixed rail launchers arrayed around central SNR-125 firing-unit radar vans.",
-      "claim_ids": ["clm_pechora_002"]
+      "claim_ids": [
+        "clm_pechora_002"
+      ]
     },
     {
       "subsystem_id": "sub_seacat_mrs3",
@@ -469,7 +1432,10 @@
       "kind": "Fire Control Director",
       "name": "GWS-22 MRS-3 Radar / Visual Director",
       "notes": "Port and starboard shipboard directors integrated with MRS-3 fire control on Nilgiri-class frigates.",
-      "claim_ids": ["clm_seacat_001", "clm_seacat_003"]
+      "claim_ids": [
+        "clm_seacat_001",
+        "clm_seacat_003"
+      ]
     },
     {
       "subsystem_id": "sub_seacat_quad",
@@ -477,7 +1443,9 @@
       "kind": "Launcher Platform",
       "name": "4-Round Trainable Sea Cat Launcher",
       "notes": "Hand-reloaded quadruple shipboard mount replacing twin 40 mm close-range mounts.",
-      "claim_ids": ["clm_seacat_003"]
+      "claim_ids": [
+        "clm_seacat_003"
+      ]
     },
     {
       "subsystem_id": "sub_volna_yatagan",
@@ -485,7 +1453,9 @@
       "kind": "Sensor / Engagement Radar",
       "name": "4R90 Yatagan (Peel Group) Fire Control Radar",
       "notes": "Navalised five-antenna radar suite derived from SNR-125 providing radio-command guidance for V-600/V-601 interceptors.",
-      "claim_ids": ["clm_volna_002"]
+      "claim_ids": [
+        "clm_volna_002"
+      ]
     },
     {
       "subsystem_id": "sub_volna_zif101",
@@ -493,7 +1463,10 @@
       "kind": "Launcher Platform",
       "name": "ZIF-101 / ZIF-102 Twin-Rail Below-Deck Launcher",
       "notes": "Stabilised twin-arm launcher fed vertically from automated 16- or 32-round below-deck rotating drum magazines.",
-      "claim_ids": ["clm_volna_002", "clm_volna_004"]
+      "claim_ids": [
+        "clm_volna_002",
+        "clm_volna_004"
+      ]
     },
     {
       "subsystem_id": "sub_vlsrsam_mfr_wcs",
@@ -501,7 +1474,10 @@
       "kind": "Sensor & Weapon Control",
       "name": "Multi-Function Radar (MFR) & Weapon Control System (WCS)",
       "notes": "Integrated with the VL-SRSAM interceptor and indigenous RF seeker during 2021-2025 combat-configuration flight tests.",
-      "claim_ids": ["clm_vlsrsam_001", "clm_vlsrsam_005"]
+      "claim_ids": [
+        "clm_vlsrsam_001",
+        "clm_vlsrsam_005"
+      ]
     },
     {
       "subsystem_id": "sub_vlsrsam_vls",
@@ -509,7 +1485,53 @@
       "kind": "Launcher Platform",
       "name": "Shipborne / Land Vertical Launch Canister Unit",
       "notes": "Vertical launch container enabling 360-degree rapid launch for Indian Naval ships against close-range and sea-skimming aerial targets.",
-      "claim_ids": ["clm_vlsrsam_001", "clm_vlsrsam_002"]
+      "claim_ids": [
+        "clm_vlsrsam_001",
+        "clm_vlsrsam_002"
+      ]
+    },
+    {
+      "subsystem_id": "sub_trishul_radar",
+      "system_id": "sys_trishul",
+      "kind": "Sensor / 3-Beam Guidance Radar",
+      "name": "Trishul 3-Beam CLOS & Millimetric-Wave Fire Control",
+      "notes": "Lok Sabha reply relid=28044 specifically cited technical difficulty in achieving perfect 3-beam guidance and acquiring millimetric-wave components abroad as drivers of project delay.",
+      "claim_ids": [
+        "clm_trishul_002",
+        "clm_trishul_004"
+      ]
+    },
+    {
+      "subsystem_id": "sub_trishul_launcher",
+      "system_id": "sys_trishul",
+      "kind": "Launcher Platform",
+      "name": "Mobile Tri-Service Trial Launchers (Chandipur)",
+      "notes": "Non-serial mobile and static trial launchers used across ITR Chandipur validation flights prior to 2008 foreclosure.",
+      "claim_ids": [
+        "clm_trishul_003",
+        "clm_trishul_004"
+      ]
+    },
+    {
+      "subsystem_id": "sub_osa_land_roll",
+      "system_id": "sys_9k33_osa",
+      "kind": "Sensor / Engagement Radar",
+      "name": "Land Roll (H-Band Search & J-Band Track) Integrated Turret Radar",
+      "notes": "Co-mounted rotating surveillance radar (20-30 km detection), monopulse target tracking dish, and twin missile guidance uplink antennas aboard the TELAR.",
+      "claim_ids": [
+        "clm_osa_004"
+      ]
+    },
+    {
+      "subsystem_id": "sub_osa_telar",
+      "system_id": "sys_9k33_osa",
+      "kind": "Launcher Platform",
+      "name": "9A33BM2/BM3 BAZ-5937 6x6 Amphibious TELAR",
+      "notes": "Self-propelled amphibious six-wheel Transporter Erector Launcher and Radar carrying six sealed containerised Osa-AK/AKM missile tubes.",
+      "claim_ids": [
+        "clm_osa_003",
+        "clm_osa_004"
+      ]
     }
   ]
 }

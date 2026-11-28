@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS systems (
   summary TEXT NOT NULL,
   known_highlights_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   evidence_gaps_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  schematic_profile_json JSONB,
   last_reviewed_at TEXT NOT NULL,
   reviewer TEXT NOT NULL
 );
@@ -103,15 +104,68 @@ CREATE TABLE IF NOT EXISTS timeline_events (
   title TEXT NOT NULL,
   summary TEXT NOT NULL,
   evidence_status TEXT NOT NULL,
-  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb
+  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  swimlane TEXT,
+  milestone_type TEXT,
+  milestone_status TEXT,
+  publication_date TEXT,
+  quantity_json JSONB,
+  cost_json JSONB,
+  authority_org_id TEXT,
+  supplier_org_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  conflict_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb
 );
 
 CREATE TABLE IF NOT EXISTS organisations (
   org_id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
   org_type TEXT NOT NULL,
   country TEXT NOT NULL,
+  summary TEXT,
   roles_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS lineage_relationships (
+  relationship_id TEXT PRIMARY KEY,
+  from_entity_id TEXT NOT NULL,
+  to_entity_id TEXT NOT NULL,
+  from_label TEXT NOT NULL,
+  to_label TEXT NOT NULL,
+  relation_type TEXT NOT NULL,
+  valid_from TEXT,
+  valid_to TEXT,
+  date_precision TEXT NOT NULL,
+  relationship_note TEXT NOT NULL,
+  evidence_status TEXT NOT NULL,
+  confidence_label TEXT NOT NULL,
+  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  conflict_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  review_status TEXT NOT NULL,
+  reviewer TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS organisation_relationships (
+  relationship_id TEXT PRIMARY KEY,
+  from_organisation_id TEXT NOT NULL REFERENCES organisations(org_id) ON DELETE CASCADE,
+  to_organisation_id TEXT NOT NULL REFERENCES organisations(org_id) ON DELETE CASCADE,
+  relationship_type TEXT NOT NULL,
+  from_role TEXT NOT NULL,
+  to_role TEXT NOT NULL,
+  programme_id TEXT,
+  system_id TEXT REFERENCES systems(system_id) ON DELETE SET NULL,
+  variant_id TEXT,
+  agreement_type TEXT NOT NULL,
+  start_date TEXT,
+  end_date TEXT,
+  date_precision TEXT NOT NULL,
+  status TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  source_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  conflict_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  review_status TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS subsystems (

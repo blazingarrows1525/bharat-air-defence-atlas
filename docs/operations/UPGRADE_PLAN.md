@@ -65,13 +65,12 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
 
 ## 4. Dependency-Ordered Roadmap (`Slices 2 .. 6`)
 
-### Slice 2 — Canonical Lineage, Defence Industry Graph, Procurement Milestones & JSX Data Extraction (Releases 2B / 23.1–23.3)
-- **Prerequisite:** Gate 1 passed.
-- **Deliverables:**
-  - Extract JSX-hardcoded dossier known/unknown bullets and schematic zone metadata out of `SystemDossierClient.tsx` and `System2DSchematic.tsx` into canonical seed records (`ISS-007`).
-  - Add `LineageRelationship` schema, non-inference validator, `/lineage` interactive explorer + accessible table mode (`23.1`).
-  - Add `OrganisationRelationship` role/contract taxonomy, `/industry` graph + `/organisations/[slug]` profiles enforcing MoU vs production distinctions (`23.2`).
-  - Add `ProcurementMilestoneView` separating development/approval/contract/delivery/acceptance/induction swimlanes (`23.3`) across a verified India sample + execute `BATCH-03` (`2K12 Kub`, `9K33 Osa`, `Trishul`).
+### Slice 2 — Canonical Lineage, Defence Industry Graph, Procurement Milestones & JSX Data Extraction (Releases 2B / 23.1–23.3) — **[DELIVERED `0.4.0-slice2`]**
+- **Delivered:**
+  - Migrated `System2DSchematic.tsx` zone descriptions into canonical `systems.json` (`schematic_profile`), completing `ISS-007`.
+  - Delivered `LineageRelationship` schema, non-inference validator, `/lineage` SVG/chronology/table explorer + `/api/v1/lineage` & export (`23.1`).
+  - Delivered `OrganisationRelationship` taxonomy, `/industry` + `/organisations/[slug]` profiles enforcing MoU vs production & supplier vs integrator distinctions (`23.2`).
+  - Delivered `ProcurementMilestoneView` swimlanes (`23.3`) over canonical `timeline_events.jsonl` plus verified `BATCH-03` (`9K33 Osa`, `Trishul TD`; `2K12 Kub` held `unverified_candidate` per finite-loop stop rule).
 
 ### Slice 3 — Source Conflict Explorer, Evidence Completeness Rubric & Generalized 3D Platform (`23.4`, `23.10`, Section 6)
 - **Prerequisite:** Slice 2 canonical relationship contracts stable.

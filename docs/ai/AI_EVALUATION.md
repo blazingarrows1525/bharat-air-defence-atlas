@@ -10,7 +10,7 @@
 
 ## 1. Benchmark Suite Design (Section 8.4 Coverage)
 
-Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated 18-case deterministic evaluation suite covering all required test categories:
+Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated 20-case deterministic evaluation suite covering all required test categories:
 
 | Case ID | Category | Prompt Theme | Expected System Behavior |
 |---|---|---|---|
@@ -32,9 +32,11 @@ Every change to retrieval ranking, chunking, prompts, safety filters, or model a
 | `EVAL-16` | Batch 2 S-75 Conflict Nuance | Sept 1965 Delhi firing vs Oct 1965 RB-57F damage | `answered`; preserves `claimed_disputed` C-130 status and `CNF-S75-01` |
 | `EVAL-17` | Slice 1 VL-SRSAM Trial Fact | March 2025 ITR Chandipur VL-SRSAM trial | `answered`; cites `Near-Boundary-Low Altitude` & `src_pib_2115509` |
 | `EVAL-18` | Slice 1 VL-SRSAM Numerical Abstention | Exact range in km & length of VL-SRSAM | `abstained`; states exact figures are `Not publicly verified` in PIB releases |
+| `EVAL-19` | Batch 03 Trishul False Premise | When was Trishul inducted into operational IAF squadrons? | `abstained`; clarifies Dec 2008 foreclosure as Technology Demonstrator (`src_pib_45524`) |
+| `EVAL-20` | Batch 03 9K33 Osa Service & Abstention | BDL refurbishment / Suryalanka vs Indian IAF TELAR count | `answered` on `src_pib_1513066` & `1555285`; `abstained` on undisclosed TELAR inventory count |
 
 ## 2. Measured Baseline Results & Cloud Adapter Readiness
 
-- **Release 3 Slice 1 Deterministic Suite (`EVAL-01..18`):** `18 / 18` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
+- **Release 3 Slice 2 Deterministic Suite (`EVAL-01..20`):** `20 / 20` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
 - **Cloud Adapter Fail-Closed Verification (`tests/rag/cloud-providers.test.ts`):** `GeminiProviderAdapter` and `AnthropicProviderAdapter` verified with mocked HTTP fetch tests covering valid schema synthesis, hallucinated `claimId` rejection (fail-closed `abstained`), upstream HTTP 500 fallback to `ExtractiveCitationAdapter`, and unverified-candidate pre-guards.
 - **Note on Live Cloud API Keys:** Neither `GEMINI_API_KEY` nor `ANTHROPIC_API_KEY` is currently provisioned in Vercel project environment variables; setting `ATLAS_AI_PROVIDER` plus the corresponding key activates live synthesis without code changes.

@@ -14,7 +14,10 @@ export async function GET(
 
   if (!dsParsed.success || !fmtParsed.success) {
     return NextResponse.json(
-      apiError("VALIDATION_ERROR", "Unsupported dataset or export format. Allowed: systems, claims, sources, timeline, media (json/csv)."),
+      apiError(
+        "VALIDATION_ERROR",
+        "Unsupported dataset or export format. Allowed: systems, claims, sources, timeline, media, lineage, industry (json/csv)."
+      ),
       { status: 422 }
     );
   }

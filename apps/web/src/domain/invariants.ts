@@ -1,10 +1,18 @@
 import type {
+  AgreementStatus,
   AtomicClaimRecord,
   ConflictDetail,
   DatePrecision,
   EvidenceStatus,
+  LineageRelationType,
+  LineageRelationshipRecord,
   MediaClaimRelationType,
   MediaEvidenceRole,
+  OrganisationRoleType,
+  ProcurementCost,
+  ProcurementMilestoneStatus,
+  ProcurementQuantity,
+  ProcurementSwimlane,
   VariantSpecValue,
 } from "./types";
 
@@ -170,6 +178,30 @@ export const KNOWN_CONFLICTS: Record<string, ConflictDetail> = {
     resolution:
       "Original dual-launcher Project 61ME armament is distinguished from mid-life BrahMos/Barak-1 VLS modernisations.",
   },
+  "CNF-TRISHUL-01": {
+    conflictId: "CNF-TRISHUL-01",
+    title: "Trishul Secondary Diameter Unit Print Anomaly (200 cm vs ~3 m length)",
+    summary:
+      "PTI/Business Standard (23 Jul 2006) prints 'about three metres in length and 200 cm in diameter' for a short-range SAM airframe.",
+    resolution:
+      "Recognised as an apparent millimetre-to-centimetre print typo; verified length (~3,000 mm) and 15 kg warhead are preserved while diameter stays excluded (Not publicly verified).",
+  },
+  "CNF-OSA-01": {
+    conflictId: "CNF-OSA-01",
+    title: "9K33 Osa-AK vs Osa-AKM / 9M33M3 Specification Table Divergence",
+    summary:
+      "AusAirPower comparative tables list 1.5-10 km range and 128 kg missile / 15 kg warhead for Osa-AK and Osa-AKM, whereas GlobalSecurity lists 9M33M3 separately at 15 km range, 3,158 mm length, 170 kg mass, and 16 kg warhead.",
+    resolution:
+      "Parameters are isolated strictly per variant without silently overwriting Osa-AK figures or mixing land TELARs with naval 4K33 Osa-M.",
+  },
+  "CNF-LINEAGE-01": {
+    conflictId: "CNF-LINEAGE-01",
+    title: "Akash vs Soviet 2K12 Kub (SA-6) Lineage Claimed Discrepancy",
+    summary:
+      "Third-party commentary occasionally compares Akash's integrated ramjet layout to Soviet 2K12 Kub (SA-6), whereas Tier-1 GoI/DRDO records document indigenous 1983 IGMDP origination without verified Kub technical derivation.",
+    resolution:
+      "Held explicitly as a disputed / under-review non-approved comparison hidden in Verified-Only lineage mode unless explicitly toggled.",
+  },
 };
 
 /**
@@ -250,3 +282,194 @@ export function formatMediaDuration(seconds: number | null | undefined): string 
   const secs = Math.floor(seconds % 60);
   return mins > 0 ? `${mins}m ${String(secs).padStart(2, "0")}s` : `${secs}s`;
 }
+
+/**
+ * Section 17.2A invariant: verified-only lineage views omit claimed_disputed,
+ * inferred, and non-approved edges, never fabricating transitive chains.
+ */
+export function isVerifiedLineageEdge(
+  edge: Pick<LineageRelationshipRecord, "review_status" | "evidence_status">
+): boolean {
+  return (
+    edge.review_status === "approved" &&
+    edge.evidence_status !== "claimed_disputed" &&
+    edge.evidence_status !== "inferred" &&
+    edge.evidence_status !== "unknown"
+  );
+}
+
+/**
+ * Enforces explicit citation grounding for every approved lineage relationship edge
+ * and prevents ungrounded algorithmic transitive edge inference.
+ */
+export function assertNoTransitiveLineageInference(edges: LineageRelationshipRecord[]): void {
+  for (const edge of edges) {
+    if (!edge.claim_ids || edge.claim_ids.length === 0) {
+      throw new Error(
+        `Domain invariant violated: lineage edge ${edge.relationship_id} lacks explicit claim_ids`
+      );
+    }
+    if (edge.review_status === "approved" && edge.evidence_status === "inferred") {
+      throw new Error(
+        `Domain invariant violated: inferred lineage edge ${edge.relationship_id} cannot carry approved status`
+      );
+    }
+  }
+}
+
+export function isEarlyStagePartnershipStatus(status: AgreementStatus): boolean {
+  return status === "mou_proposed_only" || status === "proposed" || status === "announced";
+}
+
+export function formatLineageRelationLabel(relation: LineageRelationType): string {
+  switch (relation) {
+    case "variant_of":
+      return "Variant Of";
+    case "derived_from":
+      return "Derived From";
+    case "evolved_from":
+      return "Evolved From";
+    case "successor_to":
+      return "Successor To (Procurement/Role)";
+    case "predecessor_to":
+      return "Predecessor To (Historical Role)";
+    case "naval_adaptation_of":
+      return "Naval Adaptation Of";
+    case "licensed_derivative_of":
+      return "Licensed Derivative Of";
+    case "technology_transfer_from":
+      return "Expertise / Tech Transfer";
+    case "shared_programme":
+      return "Shared Programme Umbrella";
+    case "related_but_distinct":
+    default:
+      return "Related But Distinct";
+  }
+}
+
+export function formatAgreementStatusLabel(status: AgreementStatus): string {
+  switch (status) {
+    case "mou_proposed_only":
+      return "Exploratory Talks / MoU Only (Not ToT)";
+    case "proposed":
+      return "Proposed";
+    case "announced":
+      return "Announced (Uncontracted)";
+    case "contracted":
+      return "Contract Signed";
+    case "active":
+      return "Active Contract / Role";
+    case "completed":
+      return "Completed / Historical";
+    case "cancelled":
+      return "Cancelled";
+    case "disputed":
+      return "Disputed";
+    case "unknown":
+    default:
+      return NOT_PUBLICLY_VERIFIED;
+  }
+}
+
+export function formatOrgRoleLabel(role: OrganisationRoleType | string): string {
+  return role.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatSwimlaneLabel(swimlane: ProcurementSwimlane): string {
+  switch (swimlane) {
+    case "development":
+      return "Development & R&D";
+    case "testing":
+      return "Trials & Qualification";
+    case "procurement":
+      return "Approvals, Contracts & Refits";
+    case "production_delivery":
+      return "Production, Delivery & Export";
+    case "service_lifecycle":
+    default:
+      return "Induction, Operations & Retirement";
+  }
+}
+
+export function formatProcurementStatusLabel(status: ProcurementMilestoneStatus): string {
+  switch (status) {
+    case "planned":
+      return "Planned / Exploratory";
+    case "announced":
+      return "Announced";
+    case "approved":
+      return "Approved (DAC / Cabinet)";
+    case "contracted":
+      return "Contracted";
+    case "occurred":
+      return "Occurred / Executed";
+    case "delayed":
+      return "Delayed";
+    case "cancelled":
+      return "Cancelled / Foreclosed";
+    case "disputed":
+      return "Disputed / Discrepancy";
+    case "unknown":
+    default:
+      return NOT_PUBLICLY_VERIFIED;
+  }
+}
+
+export function formatProcurementQuantityLabel(
+  quantity: ProcurementQuantity | null | undefined
+): string {
+  if (!quantity || quantity.value === null || quantity.value === undefined) {
+    return quantity?.qualifier || NOT_PUBLICLY_VERIFIED;
+  }
+  return `${quantity.value.toLocaleString("en-IN")} ${quantity.unit.replace(/_/g, " ")} (${quantity.qualifier})`;
+}
+
+export function formatProcurementCostLabel(cost: ProcurementCost | null | undefined): string {
+  if (!cost || cost.value === null || cost.value === undefined) {
+    return cost?.scope_note || NOT_PUBLICLY_VERIFIED;
+  }
+  const unitLabel = cost.currency === "INR_CRORE" ? "INR Crore" : cost.currency;
+  const yearNote = cost.price_year ? ` · ${cost.price_year}` : ` · ${cost.nominal_or_real}`;
+  return `${unitLabel} ${cost.value.toLocaleString("en-IN")}${yearNote}`;
+}
+
+export const PROCUREMENT_STAGE_DEFINITIONS: Array<{
+  term: string;
+  meaning: string;
+}> = [
+  {
+    term: "Approval / AoN / Cabinet Clearance",
+    meaning:
+      "Policy or Defence Acquisition Council / Union Cabinet sanction enabling contract negotiation or export eligibility; does NOT represent an executed order, delivery, or funding payout.",
+  },
+  {
+    term: "Exploratory Bilateral Talks / MoU",
+    meaning:
+      "Preliminary technical or diplomatic discussions (such as Oct 2009 BDL-Tetraedr OSA-AK talks); NEVER conflated with completed Transfer of Technology (ToT) or serial production.",
+  },
+  {
+    term: "Contract",
+    meaning:
+      "Signed supply, production, or digitisation agreement specifying an order scope (e.g., Dec 2008 / Dec 2010 IAF Akash squadrons or Sep 2020 ADTL Pechora upgrade).",
+  },
+  {
+    term: "Delivery / Commissioning",
+    meaning:
+      "Physical handover or initial operational squadron commissioning (such as Oct 2014 / Mar 2015 IAF Akash batteries), distinct from later formal induction ceremonies or total ordered squadrons.",
+  },
+  {
+    term: "Induction / Service Employment",
+    meaning:
+      "Formal Armed Forces service acceptance milestone or verified operational/exercise deployment.",
+  },
+  {
+    term: "Cancellation / Foreclosure",
+    meaning:
+      "Formal closure of an operational acquisition proposal (such as Dec 2008 Trishul foreclosure after Technology Demonstrator completion).",
+  },
+  {
+    term: "Why Quantities & Costs Are Never Summed",
+    meaning:
+      "Ordered squadrons, delivered squadrons, single batteries, firing units, and individual missiles measure non-comparable stages across different years; similarly nominal rupee figures (e.g., 2008 R&D Rs 282.68 Cr vs 2010 BEL Rs 3,619.25 Cr vs 2020 ADTL Rs 591.34 Cr) are never inflation-converted or summed into a single total.",
+  },
+];

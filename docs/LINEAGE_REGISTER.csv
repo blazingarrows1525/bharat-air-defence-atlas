@@ -1,0 +1,14 @@
+relationship_id,from_entity_id,to_entity_id,relation_type,valid_from,valid_to,evidence_status,confidence_label,review_status,claim_ids,source_ids,conflict_ids
+lin_pechora_to_volna,sys_s125_pechora,sys_m1_volna,naval_adaptation_of,1960,,corroborated,high,approved,clm_volna_002; clm_pechora_002,src_ws_m1_volna; src_ausair_s125_neva,
+lin_s125_to_adtl,var_s125_neva_m,var_s125_digitised,evolved_from,2020-09,,officially_documented,high,approved,clm_pechora_004; clm_pechora_005,src_pib_1513066; src_pib_1685437; src_toi_pechora_2026,CNF-PECHORA-01
+lin_akash_mk1_to_1s,var_akash_mk1,var_akash_1s,variant_of,2019-05-27,,officially_documented,high,approved,clm_akash_016,src_pib_1572701,
+lin_akash_mk1_to_prime,var_akash_mk1,var_akash_prime,variant_of,2025-07-16,,officially_documented,high,approved,clm_akash_018,src_pib_2145517,
+lin_akash_mk1_to_ng,var_akash_mk1,var_akash_ng,derived_from,2021-01-25,,officially_documented,high,approved,clm_akash_017,src_pib_1692258; src_pib_1995445; src_pib_2207971,CNF-AKASH-05
+lin_trishul_akash_igmdp,sys_trishul,sys_akash,shared_programme,1983,2008-12-11,officially_documented,high,approved,clm_trishul_001; clm_akash_001,src_pib_35689; src_pib_124003,
+lin_trishul_to_vlsrsam,sys_trishul,sys_vlsrsam,technology_transfer_from,2008-12-11,,officially_documented,medium,approved,clm_trishul_003; clm_vlsrsam_001,src_pib_45524; src_pib_1700039,
+lin_trishul_to_spyder,sys_trishul,sys_spyder,successor_to,2008-12-11,,officially_documented,high,approved,clm_trishul_002; clm_trishul_003,src_pib_28044; src_pib_45524,
+lin_s75_to_akash,sys_s75_dvina,sys_akash,predecessor_to,1992,,corroborated,medium,approved,clm_s75_008; clm_akash_008,src_iafhist_ads_1965_71; src_pib_123140,CNF-S75-01
+lin_seacat_to_vlsrsam,sys_sea_cat,sys_vlsrsam,predecessor_to,2013-06-27,,corroborated,medium,approved,clm_seacat_005; clm_vlsrsam_001,src_pib_2196229; src_pib_1700039,
+lin_osa_ak_to_akm,var_osa_ak,var_osa_akm,evolved_from,1980,,corroborated,high,approved,clm_osa_004; clm_osa_005,src_ausair_9k33_osa; src_gs_osa_specs,CNF-OSA-01
+lin_osa_land_vs_naval_osam,sys_9k33_osa,sys_osa_m,related_but_distinct,1972,,corroborated,high,approved,clm_osa_005,src_missilery_osa; src_gs_osa_specs,CNF-OSA-01
+lin_kub_akash_disputed_layout,sys_2k12_kub,sys_akash,related_but_distinct,1983,,claimed_disputed,low,fact_checked,clm_akash_001,src_pib_124003; src_pib_35689,CNF-LINEAGE-01
