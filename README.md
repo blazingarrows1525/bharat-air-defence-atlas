@@ -4,8 +4,9 @@
 > **Important Notice:** This is an independent educational research project. It is **not** affiliated with, endorsed by, or speaking on behalf of the Government of India, Ministry of Defence, DRDO, the Indian Armed Forces, BDL, or BEL.
 
 **Repository:** `https://github.com/blazingarrows1525/bharat-air-defence-atlas`  
+**Live Deployment:** `https://bharat-air-defence-atlas.vercel.app`  
 **Research Baseline Cut-Off:** 28 November 2026  
-**Current Delivery Stage:** Release 0 Research/Architecture Foundation + Release 1 Vertical Slice (`Akash Weapon System`)
+**Current Delivery Stage:** Release 2 (`BATCH-02`: 5 Verified SAM Families, 35 Sources, 46 Approved Claims) + Release 3 Cloud/Postgres Staging Adapters
 
 ---
 

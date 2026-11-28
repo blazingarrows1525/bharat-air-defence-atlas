@@ -1,0 +1,157 @@
+-- Bharat Air Defence Atlas — Release 3 PostgreSQL + pgvector Staging Schema
+-- Idempotent migration script matching SQLite Release 1/2 domain contracts
+-- plus semantic pgvector embedding column and tsvector FTS index.
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS services (
+  service_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sources (
+  source_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  publisher TEXT NOT NULL,
+  author TEXT,
+  source_type TEXT NOT NULL,
+  tier INTEGER NOT NULL,
+  canonical_url TEXT NOT NULL,
+  publication_date TEXT,
+  accessed_date TEXT NOT NULL,
+  rights_status TEXT NOT NULL,
+  syndication_group TEXT NOT NULL,
+  notes TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS systems (
+  system_id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  family_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  aliases_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  taxonomy_category TEXT NOT NULL,
+  secondary_taxonomy TEXT,
+  programme_status TEXT NOT NULL,
+  verification_status TEXT NOT NULL,
+  lead_services_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  summary TEXT NOT NULL,
+  last_reviewed_at TEXT NOT NULL,
+  reviewer TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS variants (
+  variant_id TEXT PRIMARY KEY,
+  system_id TEXT NOT NULL REFERENCES systems(system_id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  guidance_type TEXT NOT NULL,
+  launcher_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  services_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  specs_json JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS claims (
+  claim_id TEXT PRIMARY KEY,
+  subject_id TEXT NOT NULL,
+  variant_id TEXT,
+  service_id TEXT,
+  category TEXT NOT NULL,
+  predicate TEXT NOT NULL,
+  object_value TEXT NOT NULL,
+  value_type TEXT NOT NULL,
+  event_date TEXT,
+  date_precision TEXT NOT NULL,
+  evidence_status TEXT NOT NULL,
+  confidence_rationale TEXT NOT NULL,
+  review_status TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
+  contradiction_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  search_tsv tsvector,
+  embedding vector(768)
+);
+
+CREATE INDEX IF NOT EXISTS idx_claims_approved_subject
+  ON claims (subject_id)
+  WHERE review_status = 'approved';
+
+CREATE INDEX IF NOT EXISTS idx_claims_search_tsv
+  ON claims USING GIN (search_tsv);
+
+CREATE INDEX IF NOT EXISTS idx_claims_embedding_hnsw
+  ON claims USING hnsw (embedding vector_cosine_ops);
+
+CREATE TABLE IF NOT EXISTS evidence (
+  evidence_id TEXT PRIMARY KEY,
+  claim_id TEXT NOT NULL REFERENCES claims(claim_id) ON DELETE CASCADE,
+  source_id TEXT NOT NULL REFERENCES sources(source_id) ON DELETE RESTRICT,
+  locator TEXT NOT NULL,
+  excerpt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS timeline_events (
+  event_id TEXT PRIMARY KEY,
+  system_id TEXT NOT NULL REFERENCES systems(system_id) ON DELETE CASCADE,
+  variant_id TEXT,
+  service_id TEXT,
+  event_type TEXT NOT NULL,
+  event_date TEXT NOT NULL,
+  date_precision TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  evidence_status TEXT NOT NULL,
+  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS organisations (
+  org_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  org_type TEXT NOT NULL,
+  country TEXT NOT NULL,
+  roles_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS subsystems (
+  subsystem_id TEXT PRIMARY KEY,
+  system_id TEXT NOT NULL REFERENCES systems(system_id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  notes TEXT NOT NULL,
+  claim_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS glossary (
+  term_id TEXT PRIMARY KEY,
+  term TEXT NOT NULL,
+  definition TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS correction_submissions (
+  correction_id TEXT PRIMARY KEY,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  description TEXT NOT NULL,
+  suggested_source_url TEXT,
+  contact_note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  audit_id TEXT PRIMARY KEY,
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS schema_versions (
+  version TEXT PRIMARY KEY,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO schema_versions (version)
+VALUES ('1.0.0-pgvector')
+ON CONFLICT (version) DO NOTHING;

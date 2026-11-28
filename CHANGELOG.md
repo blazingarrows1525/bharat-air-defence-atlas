@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- **Vercel Public Production Deployment (`bharat-air-defence-atlas`):** Enabled public anonymous production access while preserving preview deployment authentication (`ssoProtection.deploymentType = "preview"`).
+- **Release 2 (`BATCH-02`) Early Cold War SAMs:** Verified and published dossiers, variants, subsystems, organisations, atomic claims, and timeline events for `S-75 Dvina / SA-2 Guideline`, `S-125 Pechora / SA-3 Goa`, `Sea Cat (GWS-22)`, and `M-1 Volna / SA-N-1 Goa` (growing corpus to `5 / 22` systems, `10` variants, `35` canonical sources, `46` approved claims, and `34` timeline events).
+- **Conflict Register Expansion:** Logged `CNF-S75-01`, `CNF-PECHORA-01`, `CNF-SEACAT-01`, and `CNF-VOLNA-01` across domain invariants, markdown conflict logs, and UI dossier views.
+- **Per-System 2D Visualization & Multi-System UI:** Added parametric `System2DSchematic` component, generalised `SystemDossierClient`, expanded Timeline/Sources/Catalogue service filtering (`Indian Navy`), and added `EVAL-13..16` Batch 2 RAG checks.
+- **Release 3 Staging Integrations:** Implemented fail-closed `GeminiProviderAdapter` and `AnthropicProviderAdapter` (`cloud-providers.ts`) behind `ModelProviderPort`, plus PostgreSQL 16 + `pgvector` staging schema (`001_initial_pgvector_schema.sql`) and connection descriptor (`postgres-repository.ts`) verified by mocked-fetch unit tests.
+
 ## [0.1.0-alpha] - 2026-11-28
 
 ### Added

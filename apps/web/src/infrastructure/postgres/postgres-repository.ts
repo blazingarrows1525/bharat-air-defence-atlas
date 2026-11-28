@@ -1,0 +1,82 @@
+import fs from "node:fs";
+import path from "node:path";
+
+export type StorageBackendMode = "sqlite" | "postgres";
+
+export interface StorageBackendStatus {
+  mode: StorageBackendMode;
+  configuredDatabaseUrl: boolean;
+  postgresSchemaPath: string;
+  postgresSchemaReady: boolean;
+  note: string;
+}
+
+/**
+ * Inspects staging storage configuration.
+ * Active serverless runtime defaults cleanly to embedded SQLite + FTS5 until
+ * a managed PostgreSQL + pgvector instance (e.g. Neon) is connected via DATABASE_URL
+ * and migrated with 001_initial_pgvector_schema.sql.
+ */
+export function getStorageBackendStatus(
+  env: Record<string, string | undefined> = process.env
+): StorageBackendStatus {
+  const requested = (env.ATLAS_STORAGE_BACKEND ?? "sqlite").trim().toLowerCase();
+  const hasDbUrl = Boolean(env.DATABASE_URL?.trim());
+  const schemaPath = path.resolve(
+    process.cwd(),
+    "src",
+    "infrastructure",
+    "postgres",
+    "001_initial_pgvector_schema.sql"
+  );
+  const schemaExists = fs.existsSync(schemaPath);
+
+  if (requested === "postgres" && hasDbUrl) {
+    return {
+      mode: "postgres",
+      configuredDatabaseUrl: true,
+      postgresSchemaPath: schemaPath,
+      postgresSchemaReady: schemaExists,
+      note: "PostgreSQL backend flagged with DATABASE_URL; ensure 001_initial_pgvector_schema.sql and seed loader have been executed.",
+    };
+  }
+
+  return {
+    mode: "sqlite",
+    configuredDatabaseUrl: hasDbUrl,
+    postgresSchemaPath: schemaPath,
+    postgresSchemaReady: schemaExists,
+    note: hasDbUrl
+      ? "DATABASE_URL detected while ATLAS_STORAGE_BACKEND remains sqlite (safe default)."
+      : "Using embedded SQLite + FTS5 store; PostgreSQL + pgvector migration SQL is staged in infrastructure/postgres/.",
+  };
+}
+
+/**
+ * Parameterized PostgreSQL queries mirrored to AtlasRepository contracts for
+ * Release 3 managed database provisioning (Neon / Supabase / RDS).
+ */
+export const POSTGRES_ATLAS_SQL = {
+  listVerifiedSystems:
+    "SELECT * FROM systems WHERE verification_status = 'verified_published' ORDER BY name ASC",
+  getSystemBySlug:
+    "SELECT * FROM systems WHERE slug = $1 AND verification_status = 'verified_published' LIMIT 1",
+  listApprovedClaimsBySystem:
+    "SELECT * FROM claims WHERE subject_id = $1 AND review_status = 'approved' ORDER BY COALESCE(event_date, '9999') ASC, claim_id ASC",
+  hybridSearchApprovedClaims: `
+    SELECT c.*, ts_rank_cd(c.search_tsv, plainto_tsquery('english', $1)) AS rank_score
+    FROM claims c
+    WHERE c.review_status = 'approved'
+      AND ($2::text IS NULL OR c.subject_id = $2)
+      AND c.search_tsv @@ plainto_tsquery('english', $1)
+    ORDER BY rank_score DESC
+    LIMIT 16
+  `,
+  insertCorrectionPending: `
+    INSERT INTO correction_submissions (
+      correction_id, target_type, target_id, description,
+      suggested_source_url, contact_note, status
+    ) VALUES ($1, $2, $3, $4, $5, $6, 'pending')
+    RETURNING correction_id, status, created_at
+  `,
+} as const;
