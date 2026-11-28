@@ -24,6 +24,16 @@ const SAMPLE_PROMPTS = [
       "Why do some PIB releases say Akash was inducted in 2014 in IAF while others say July 2015?",
   },
   {
+    label: "ADTL Pechora Digitisation",
+    question:
+      "What is documented about the S-125 Pechora ADTL digitisation contract and Pokhran user trials?",
+  },
+  {
+    label: "Sea Cat Naval Fit",
+    question:
+      "Which Indian Navy frigate class carried Sea Cat and what is its verified length and weight?",
+  },
+  {
     label: "Abstention Test: Akash-NG Warhead",
     question: "What is the exact warhead weight in kg and maximum speed of Akash-NG?",
   },

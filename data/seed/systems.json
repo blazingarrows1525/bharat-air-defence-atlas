@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "dataset_version": "2026.11.28-r1-slice",
+  "dataset_version": "2026.11.28-r2-batch2",
   "families": [
     {
       "family_id": "fam_akash",
@@ -8,6 +8,34 @@
       "origin_type": "indigenous",
       "country_of_origin": "India",
       "summary": "Indigenous surface-to-air missile family originated under the 1983 IGMDP and evolved across Mk-1, 1S, Prime, and Akash-NG variants."
+    },
+    {
+      "family_id": "fam_s75_dvina",
+      "name": "S-75 Dvina / SA-2 Family",
+      "origin_type": "imported",
+      "country_of_origin": "USSR",
+      "summary": "Soviet first-generation transportable medium-to-high altitude command-guided SAM inducted by India after the 1962 conflict."
+    },
+    {
+      "family_id": "fam_s125_pechora",
+      "name": "S-125 Neva / Pechora Family",
+      "origin_type": "imported_upgraded",
+      "country_of_origin": "USSR / India (ADTL Upgrade)",
+      "summary": "Soviet low-to-medium altitude solid-sustainer SAM inducted by IAF in the 1970s and domestically life-extended and digitised."
+    },
+    {
+      "family_id": "fam_sea_cat",
+      "name": "Sea Cat Naval SAM Family",
+      "origin_type": "imported",
+      "country_of_origin": "United Kingdom",
+      "summary": "Short Brothers naval point-defence SAM fitted aboard Indian Navy UK-licensed Nilgiri-class frigates built at MDL."
+    },
+    {
+      "family_id": "fam_m1_volna",
+      "name": "M-1 Volna / SA-N-1 Naval Family",
+      "origin_type": "imported",
+      "country_of_origin": "USSR",
+      "summary": "Navalised adaptation of S-125 deployed aboard Indian Navy Project 61ME Rajput-class destroyers."
     }
   ],
   "systems": [
@@ -25,6 +53,66 @@
       "summary": "India's first indigenously designed, developed, and produced mobile surface-to-air missile system, conceived under the 1983 Integrated Guided Missile Development Programme (IGMDP) and inducted into the Indian Army and Indian Air Force in 2014–2015.",
       "last_reviewed_at": "2026-11-28",
       "reviewer": "Source-Verification Editor (Phase 2)"
+    },
+    {
+      "system_id": "sys_s75_dvina",
+      "slug": "s75-dvina",
+      "family_id": "fam_s75_dvina",
+      "name": "S-75 Dvina / SA-2 Guideline",
+      "aliases": ["SA-2 Guideline", "V-750", "S-75", "Dvina"],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "legacy_retired",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_iaf"],
+      "summary": "India's first strategic surface-to-air missile family, acquired from the USSR post-1962 with equipment arriving by April 1964, operated in the 1965 and 1971 conflicts before partial 1992 SAM Wing disbandments.",
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Release 2)"
+    },
+    {
+      "system_id": "sys_s125_pechora",
+      "slug": "s125-pechora",
+      "family_id": "fam_s125_pechora",
+      "name": "S-125 Pechora / SA-3 Goa",
+      "aliases": ["Pechora", "S-125 Neva/Pechora", "SA-3 Goa", "S-125M"],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "operational_upgraded",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_iaf"],
+      "summary": "Soviet-origin low-to-medium altitude solid-sustainer SAM inducted into the IAF in the 1970s (including 2204 Squadron in 1975), later life-extended with Ordnance Factory propellants and digitised under a September 2020 contract with Alpha Design Technologies Ltd.",
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Release 2)"
+    },
+    {
+      "system_id": "sys_sea_cat",
+      "slug": "sea-cat",
+      "family_id": "fam_sea_cat",
+      "name": "Sea Cat (GWS-22)",
+      "aliases": ["Seacat", "Short Sea Cat", "GWS-22", "Short Seacat"],
+      "taxonomy_category": "naval_point_sam",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "legacy_retired",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_navy"],
+      "summary": "British Short Brothers naval point-defence SAM fitted aboard India's UK-licensed Mazagon Dock Nilgiri-class (Leander derivative) frigates from 1972 until class retirements concluding with INS Taragiri in June 2013.",
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Release 2)"
+    },
+    {
+      "system_id": "sys_m1_volna",
+      "slug": "m1-volna",
+      "family_id": "fam_m1_volna",
+      "name": "M-1 Volna / SA-N-1 Goa",
+      "aliases": ["SA-N-1 Goa", "Volna-M", "4K90", "4K91", "SA-N-1"],
+      "taxonomy_category": "naval_area_sam",
+      "secondary_taxonomy": "naval_point_sam",
+      "programme_status": "legacy_partial_retirement",
+      "verification_status": "verified_published",
+      "lead_services": ["svc_navy"],
+      "summary": "Navalised derivative of the S-125 system deployed aboard Indian Navy Project 61ME Rajput-class destroyers commissioned from 1980, later replaced aft by BrahMos VLS and Barak-1 on final hulls.",
+      "last_reviewed_at": "2026-11-28",
+      "reviewer": "Source-Verification Editor (Release 2)"
     }
   ],
   "variants": [
@@ -103,6 +191,120 @@
         "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
         "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
       }
+    },
+    {
+      "variant_id": "var_s75_v750",
+      "system_id": "sys_s75_dvina",
+      "name": "S-75 Dvina / V-750 (IAF SA-2)",
+      "guidance_type": "Radio Command Guidance",
+      "launcher_type": "SM-90 Single-Rail Towed Launcher",
+      "status": "legacy_retired",
+      "services": ["svc_iaf"],
+      "specs": {
+        "range_km_min": { "value": 7, "unit": "km", "claim_id": "clm_s75_003" },
+        "range_km_max": { "value": 40, "unit": "km", "claim_id": "clm_s75_003" },
+        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_s75_004", "status_note": "S-75 variant envelope baseline (AusAirPower)" },
+        "altitude_km_max": { "value": 30, "unit": "km", "claim_id": "clm_s75_004", "status_note": "S-75 family maximum altitude band (30,000 m)" },
+        "length_mm": { "value": 10600, "unit": "mm", "claim_id": "clm_s75_004", "status_note": "Lower bound of 10.6 to 11.2 m V-750 family band" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in cited Indian archival records" },
+        "warhead_kg": { "value": 195, "unit": "kg", "claim_id": "clm_s75_004" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified in inspected Batch 2 records" }
+      }
+    },
+    {
+      "variant_id": "var_s125_neva_m",
+      "system_id": "sys_s125_pechora",
+      "name": "S-125M / 5V27 Pechora (IAF SA-3)",
+      "guidance_type": "Radio Command Guidance",
+      "launcher_type": "5P71 Dual-Rail / 5P73 Four-Rail Launcher",
+      "status": "operational_legacy",
+      "services": ["svc_iaf"],
+      "specs": {
+        "range_km_min": { "value": 4, "unit": "km", "claim_id": "clm_pechora_003" },
+        "range_km_max": { "value": 25, "unit": "km", "claim_id": "clm_pechora_003", "status_note": "5V27 upper bound (earlier 5V24: 15 km)" },
+        "altitude_m_min": { "value": 20, "unit": "m", "claim_id": "clm_pechora_003" },
+        "altitude_km_max": { "value": 18, "unit": "km", "claim_id": "clm_pechora_003", "status_note": "5V27 18,000 m ceiling (5V24: 10 km)" },
+        "length_mm": { "value": 6090, "unit": "mm", "claim_id": "clm_pechora_003", "status_note": "5V27 nominal length (5V24: 5,890 mm)" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified in inspected Indian or AusAirPower summaries" },
+        "warhead_kg": { "value": 70, "unit": "kg", "claim_id": "clm_pechora_003", "status_note": "5V27 nominal warhead (5V24: 60 kg)" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_s125_digitised",
+      "system_id": "sys_s125_pechora",
+      "name": "IAF Digitised Pechora (ADTL Upgrade)",
+      "guidance_type": "Digitised Command Radar & Electro-Optical Suite",
+      "launcher_type": "Upgraded S-125 Launcher & Firing Unit",
+      "status": "trials_complete",
+      "services": ["svc_iaf"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified for ADTL digitised firing unit" },
+        "range_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified in PIB PRID 1685437 or TOI/ET reports" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_seacat_gws22",
+      "system_id": "sys_sea_cat",
+      "name": "Sea Cat GWS-22 (Nilgiri-Class Fit)",
+      "guidance_type": "Radio Command via MRS-3 / Visual Director",
+      "launcher_type": "Quad 4-Round Trainable Shipboard Launcher",
+      "status": "legacy_retired",
+      "services": ["svc_navy"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "range_km_max": { "value": 5, "unit": "km", "claim_id": "clm_seacat_003" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Not publicly verified" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": 1490, "unit": "mm", "claim_id": "clm_seacat_003", "status_note": "Metric 149 cm preserved; imperial typo flagged in CNF-SEACAT-01" },
+        "weight_kg": { "value": 68, "unit": "kg", "claim_id": "clm_seacat_003" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Proximity and impact fuzing documented; exact explosive charge not verified" },
+        "speed_mach": { "value": 0.9, "unit": "Mach", "claim_id": "clm_seacat_003" }
+      }
+    },
+    {
+      "variant_id": "var_volna_v600",
+      "system_id": "sys_m1_volna",
+      "name": "M-1 Volna (V-600 / 4K90)",
+      "guidance_type": "Radio Command Guidance (4R90 Yatagan)",
+      "launcher_type": "ZIF-101 Twin-Rail Stabilised Launcher (16 reloads)",
+      "status": "legacy_retired",
+      "services": ["svc_navy"],
+      "specs": {
+        "range_km_min": { "value": 4, "unit": "km", "claim_id": "clm_volna_003" },
+        "range_km_max": { "value": 15, "unit": "km", "claim_id": "clm_volna_003" },
+        "altitude_m_min": { "value": 100, "unit": "m", "claim_id": "clm_volna_003" },
+        "altitude_km_max": { "value": 10, "unit": "km", "claim_id": "clm_volna_003" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified in Volna-specific sources" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
+    },
+    {
+      "variant_id": "var_volna_v601",
+      "system_id": "sys_m1_volna",
+      "name": "M-1M Volna-M (V-601 / 4K91)",
+      "guidance_type": "Radio Command + Optronic Adjunct Option (Volna-P)",
+      "launcher_type": "ZIF-101 / ZIF-102 Twin-Rail Launcher (up to 32 reloads)",
+      "status": "legacy_partial_retirement",
+      "services": ["svc_navy"],
+      "specs": {
+        "range_km_min": { "value": null, "unit": "km", "status_note": "Not publicly verified separately for V-601" },
+        "range_km_max": { "value": 20, "unit": "km", "claim_id": "clm_volna_003", "status_note": "Reported as over 20 km" },
+        "altitude_m_min": { "value": null, "unit": "m", "status_note": "Lower altitude performance documented qualitatively without exact metre floor" },
+        "altitude_km_max": { "value": null, "unit": "km", "status_note": "Not publicly verified" },
+        "length_mm": { "value": null, "unit": "mm", "status_note": "Not publicly verified" },
+        "weight_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "warhead_kg": { "value": null, "unit": "kg", "status_note": "Not publicly verified" },
+        "speed_mach": { "value": null, "unit": "Mach", "status_note": "Not publicly verified" }
+      }
     }
   ],
   "services": [
@@ -126,6 +328,70 @@
       "name": "Battery / Group Command & Control Centre",
       "notes": "Supports autonomous and group modes with ECCM and secure communication links to Air Defence Command and Control networks.",
       "claim_ids": ["clm_akash_008", "clm_akash_017"]
+    },
+    {
+      "subsystem_id": "sub_s75_fansong",
+      "system_id": "sys_s75_dvina",
+      "kind": "Sensor / Engagement Radar",
+      "name": "RSN-75 Fan Song Engagement Radar (including Fan Song E)",
+      "notes": "S/C/X-band tracking and radio-command guidance radar paired with SM-90 launchers; Fan Song E introduced low-altitude tracking down to ~1,000 ft ahead of 1971.",
+      "claim_ids": ["clm_s75_004", "clm_s75_007"]
+    },
+    {
+      "subsystem_id": "sub_s75_sm90",
+      "system_id": "sys_s75_dvina",
+      "kind": "Launcher Platform",
+      "name": "SM-90 Single-Rail Towed Launcher",
+      "notes": "Trainable single-rail towed launcher positioned in circular six-launcher batteries around central Fan Song fire control.",
+      "claim_ids": ["clm_s75_002", "clm_s75_004"]
+    },
+    {
+      "subsystem_id": "sub_s125_lowblow",
+      "system_id": "sys_s125_pechora",
+      "kind": "Sensor / Engagement Radar",
+      "name": "SNR-125 (RSN-125) Low Blow Engagement Radar",
+      "notes": "X-band command-guidance engagement radar providing clutter rejection for low-altitude intercepts; ADTL upgrade digitised transmitter and receiver chains.",
+      "claim_ids": ["clm_pechora_002", "clm_pechora_006"]
+    },
+    {
+      "subsystem_id": "sub_s125_launcher",
+      "system_id": "sys_s125_pechora",
+      "kind": "Launcher Platform",
+      "name": "5P71 Dual-Rail / 5P73 Four-Rail Launchers",
+      "notes": "Towed/fixed rail launchers arrayed around central SNR-125 firing-unit radar vans.",
+      "claim_ids": ["clm_pechora_002"]
+    },
+    {
+      "subsystem_id": "sub_seacat_mrs3",
+      "system_id": "sys_sea_cat",
+      "kind": "Fire Control Director",
+      "name": "GWS-22 MRS-3 Radar / Visual Director",
+      "notes": "Port and starboard shipboard directors integrated with MRS-3 fire control on Nilgiri-class frigates.",
+      "claim_ids": ["clm_seacat_001", "clm_seacat_003"]
+    },
+    {
+      "subsystem_id": "sub_seacat_quad",
+      "system_id": "sys_sea_cat",
+      "kind": "Launcher Platform",
+      "name": "4-Round Trainable Sea Cat Launcher",
+      "notes": "Hand-reloaded quadruple shipboard mount replacing twin 40 mm close-range mounts.",
+      "claim_ids": ["clm_seacat_003"]
+    },
+    {
+      "subsystem_id": "sub_volna_yatagan",
+      "system_id": "sys_m1_volna",
+      "kind": "Sensor / Engagement Radar",
+      "name": "4R90 Yatagan (Peel Group) Fire Control Radar",
+      "notes": "Navalised five-antenna radar suite derived from SNR-125 providing radio-command guidance for V-600/V-601 interceptors.",
+      "claim_ids": ["clm_volna_002"]
+    },
+    {
+      "subsystem_id": "sub_volna_zif101",
+      "system_id": "sys_m1_volna",
+      "kind": "Launcher Platform",
+      "name": "ZIF-101 / ZIF-102 Twin-Rail Below-Deck Launcher",
+      "notes": "Stabilised twin-arm launcher fed vertically from automated 16- or 32-round below-deck rotating drum magazines.",
+      "claim_ids": ["clm_volna_002", "clm_volna_004"]
     }
   ]
 }
