@@ -82,12 +82,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 3 Slice 3 Coverage, 3D Exterior & Conflict Ledger Strip */}
+      {/* Section 2: Release 3 Slice 5 Coverage, Museum Trails & Glossary Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 4) Global Atlas, Research Gaps &amp; Public Datasets
+              Release 3 (Slice 5) Museum Exhibition, EN/HI Glossary &amp; Global Datasets
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -109,28 +109,28 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/research-gaps"
+              href="/museum"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">CoverageUniverse &amp; Gaps Heatmap</p>
-              <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {gaps.length} Gaps · {totalConflicts} Conflicts
+              <p className="font-mono text-xs text-[#F3AE5C]">Interactive Museum Mode</p>
+              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+                3 Guided Trails · Kiosk-Safe
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Versioned country/category × decade gap heatmap preserving unknown ≠ zero.
+                Classroom &amp; public exhibitions over approved IDs with no-WebGL parity and zero autoplay.
               </p>
             </Link>
 
             <Link
-              href="/countries"
+              href="/glossary"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Global Origins &amp; Safe Maps</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Multilingual Lexicon (EN / HI)</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                India, Russia, Israel, UK &amp; Anchors
+                14 Canonical Concepts
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Coarse public-history geography ({totalMedia} media items) with zero operational site coordinates.
+                Devanagari &amp; transliteration search separating human-reviewed Hindi from machine drafts.
               </p>
             </Link>
 
@@ -138,12 +138,12 @@ export default function HomePage() {
               href="/datasets"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Open Research Dataset Releases</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Open Datasets &amp; Gap Heatmap</p>
               <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
-                JSON, CSV, JSONL &amp; SHA-256
+                {gaps.length} Gaps · {totalConflicts} Conflicts
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Immutable checksummed releases separating compilation CC BY 4.0 from underlying source rights.
+                JSON, CSV &amp; JSONL releases with SHA-256 digests ({totalMedia} media assets).
               </p>
             </Link>
           </div>

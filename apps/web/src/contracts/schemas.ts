@@ -65,8 +65,36 @@ export const ExportDatasetSchema = z.enum([
   "coverage",
   "countries",
   "research_gaps",
+  "glossary",
 ]);
 export const ExportFormatSchema = z.enum(["json", "csv", "jsonl"]);
+
+export const GlossaryQuerySchema = z.object({
+  q: z.string().trim().max(120).optional().default(""),
+  lang: z.enum(["", "en", "hi", "fr"]).optional().default(""),
+  systemId: z.string().trim().max(64).optional().default(""),
+});
+
+export const MuseumTrailsQuerySchema = z.object({
+  theme: z.string().trim().max(64).optional().default(""),
+});
+
+export const EditorialLoginSchema = z.object({
+  username: z.string().trim().min(2).max(64),
+  password: z.string().min(4).max(128),
+});
+
+export const CorrectionDecisionSchema = z.object({
+  decision: z.enum(["approved_noted", "rejected", "pending"]),
+  reviewerNote: z.string().trim().min(3).max(500),
+});
+
+export const GlossaryTranslationDecisionSchema = z.object({
+  languageTag: z.enum(["hi", "fr"]),
+  status: z.enum(["human_reviewed", "approved", "rejected"]),
+  reviewedTerm: z.string().trim().min(1).max(200).optional(),
+  reviewedDefinition: z.string().trim().min(5).max(1000).optional(),
+});
 
 export const ResearchGapsQuerySchema = z.object({
   countryId: z.string().trim().max(64).optional().default(""),

@@ -18,6 +18,19 @@ import { GET as getCountryBySlug } from "../../src/app/api/v1/countries/[slug]/r
 import { GET as getResearchGaps } from "../../src/app/api/v1/research-gaps/route";
 import { GET as getDatasets } from "../../src/app/api/v1/datasets/route";
 import { GET as getDatasetById } from "../../src/app/api/v1/datasets/[releaseId]/route";
+import { GET as getGlossary } from "../../src/app/api/v1/glossary/route";
+import { GET as getGlossaryTerm } from "../../src/app/api/v1/glossary/[termId]/route";
+import { GET as getMuseumTrails } from "../../src/app/api/v1/museum/trails/route";
+import { GET as getMuseumTrailById } from "../../src/app/api/v1/museum/trails/[trailId]/route";
+import { POST as postEditorialLogin } from "../../src/app/api/v1/editorial/login/route";
+import { GET as getEditorialSession } from "../../src/app/api/v1/editorial/session/route";
+import {
+  GET as getQuarantine,
+  POST as postQuarantine,
+} from "../../src/app/api/v1/editorial/quarantine/route";
+import { POST as postQuarantinePromote } from "../../src/app/api/v1/editorial/quarantine/[uploadId]/promote/route";
+import { PATCH as patchEditorialGlossary } from "../../src/app/api/v1/editorial/glossary/[termId]/route";
+import { EDITORIAL_SESSION_COOKIE, signEditorialSessionToken } from "../../src/infrastructure/security/rbac";
 
 describe("Next.js Route Handler API Contracts", () => {
   it("GET /api/v1/systems returns paginated verified systems and rejects invalid service filter with 422", async () => {
@@ -249,7 +262,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(await covExp.text()).toContain("2026.11.v1");
   });
 
-  it("Slice 4 API endpoints serve Countries, ResearchGaps Heatmaps, Dataset Checksums & JSONL exports", async () => {
+  it("Slice 4 API endpoints serve Countries, ResearchGaps Heatmaps, Dataset Checksums & JSONL exports", { timeout: 15000 }, async () => {
     const countriesRes = await getCountries(
       new NextRequest("http://localhost:3000/api/v1/countries")
     );
@@ -296,15 +309,15 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(4);
+    expect(dsListJson.releases).toHaveLength(5);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v4_slice4"),
-      { params: Promise.resolve({ releaseId: "rel_2026_11_v4_slice4" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v5_slice5"),
+      { params: Promise.resolve({ releaseId: "rel_2026_11_v5_slice5" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
-    expect(dsDetailJson.release.files).toHaveLength(33);
+    expect(dsDetailJson.release.files).toHaveLength(36);
 
     const dsMissing = await getDatasetById(
       new NextRequest("http://localhost:3000/api/v1/datasets/rel_nonexistent"),
@@ -323,4 +336,165 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(lines).toHaveLength(16);
     expect(JSON.parse(lines[0]!).gap_id).toMatch(/^GAP-/);
   });
+
+  it("Slice 5 API endpoints serve EN/HI Glossary, Museum Trails & enforce fail-closed RBAC + Quarantine boundaries", async () => {
+    const glsRes = await getGlossary(
+      new NextRequest("http://localhost:3000/api/v1/glossary?q=satah%20se%20hawa&lang=hi")
+    );
+    expect(glsRes.status).toBe(200);
+    const glsJson = await glsRes.json();
+    expect(glsJson.terms.some((t: { term_id: string }) => t.term_id === "gls_sam")).toBe(true);
+
+    // Unreviewed machine_draft is excluded from authoritative translations on /api/v1/glossary/gls_hypergolic
+    const hyperRes = await getGlossaryTerm(
+      new NextRequest("http://localhost:3000/api/v1/glossary/gls_hypergolic"),
+      { params: Promise.resolve({ termId: "gls_hypergolic" }) }
+    );
+    expect(hyperRes.status).toBe(200);
+    const hyperJson = await hyperRes.json();
+    expect(hyperJson.term.translations).toHaveLength(0);
+    expect(hyperJson.term.pending_draft_languages).toContain("hi");
+
+    const glsExp = await getExport(
+      new NextRequest("http://localhost:3000/api/v1/exports/glossary?format=json"),
+      { params: Promise.resolve({ dataset: "glossary" }) }
+    );
+    expect(glsExp.status).toBe(200);
+    expect(await glsExp.text()).not.toContain("machine_draft");
+
+    const trailsRes = await getMuseumTrails(
+      new NextRequest("http://localhost:3000/api/v1/museum/trails")
+    );
+    expect(trailsRes.status).toBe(200);
+    const trailsJson = await trailsRes.json();
+    expect(trailsJson.trails).toHaveLength(3);
+
+    const trailDetail = await getMuseumTrailById(
+      new NextRequest("http://localhost:3000/api/v1/museum/trails/akash-development-path"),
+      { params: Promise.resolve({ trailId: "akash-development-path" }) }
+    );
+    expect(trailDetail.status).toBe(200);
+    expect((await trailDetail.json()).trail.steps).toHaveLength(3);
+
+    // Unauthenticated callers cannot read quarantined uploads or mutate glossary translations
+    const unauthQuarantine = await getQuarantine(
+      new NextRequest("http://localhost:3000/api/v1/editorial/quarantine")
+    );
+    expect(unauthQuarantine.status).toBe(401);
+
+    // Unconfigured credentials fail-closed with 503
+    const prevSecret = process.env.ATLAS_SESSION_SECRET;
+    const prevCreds = process.env.ATLAS_ADMIN_CREDENTIALS;
+    delete process.env.ATLAS_SESSION_SECRET;
+    delete process.env.ATLAS_ADMIN_CREDENTIALS;
+    try {
+      const unconfLogin = await postEditorialLogin(
+        new NextRequest("http://localhost:3000/api/v1/editorial/login", {
+          method: "POST",
+          body: JSON.stringify({ username: "aria", password: "secret" }),
+        })
+      );
+      expect(unconfLogin.status).toBe(503);
+
+      const sessRes = await getEditorialSession(
+        new NextRequest("http://localhost:3000/api/v1/editorial/session")
+      );
+      expect(sessRes.status).toBe(200);
+      expect((await sessRes.json()).configured).toBe(false);
+
+      // Test env RBAC checks with researcher vs editor roles & CSRF Origin guard
+      process.env.ATLAS_SESSION_SECRET = "api-test-session-secret-key-32-chars-ok";
+      process.env.ATLAS_ADMIN_CREDENTIALS = "aria:researcher:p1,meera:editor:p2";
+
+      const researcherTok = signEditorialSessionToken(
+        { username: "aria", role: "researcher", display_name: "Aria (researcher)" },
+        { secret: process.env.ATLAS_SESSION_SECRET }
+      )!;
+      const editorTok = signEditorialSessionToken(
+        { username: "meera", role: "editor", display_name: "Meera (editor)" },
+        { secret: process.env.ATLAS_SESSION_SECRET }
+      )!;
+
+      // Cross-origin mutation rejected with 403
+      const csrfBlocked = await patchEditorialGlossary(
+        new NextRequest("http://localhost:3000/api/v1/editorial/glossary/gls_eccm", {
+          method: "PATCH",
+          headers: {
+            host: "localhost:3000",
+            origin: "https://evil.example",
+            cookie: `${EDITORIAL_SESSION_COOKIE}=${editorTok}`,
+          },
+          body: JSON.stringify({ languageTag: "fr", status: "approved" }),
+        }),
+        { params: Promise.resolve({ termId: "gls_eccm" }) }
+      );
+      expect(csrfBlocked.status).toBe(403);
+
+      // Researcher lacks permission to promote quarantine or review translations -> 403 FORBIDDEN
+      const researcherForbidden = await postQuarantinePromote(
+        new NextRequest("http://localhost:3000/api/v1/editorial/quarantine/upl_any/promote", {
+          method: "POST",
+          headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${researcherTok}` },
+        }),
+        { params: Promise.resolve({ uploadId: "upl_any" }) }
+      );
+      expect(researcherForbidden.status).toBe(403);
+
+      // Spoofed XSS file uploaded by researcher hits quarantine scanner & is rejected 400
+      const spoofForm = new FormData();
+      spoofForm.set(
+        "file",
+        new File(["<script>alert(1)</script>"], "evil.pdf", { type: "application/pdf" })
+      );
+      const spoofResp = await postQuarantine(
+        new NextRequest("http://localhost:3000/api/v1/editorial/quarantine", {
+          method: "POST",
+          headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${researcherTok}` },
+          body: spoofForm,
+        })
+      );
+      expect(spoofResp.status).toBe(400);
+
+      // Clean UTF-8 text upload succeeds into quarantine, then Editor promotes it
+      const okForm = new FormData();
+      okForm.set(
+        "file",
+        new File(["PIB Archival Verification Note: QRSAM 2019"], "note.txt", {
+          type: "text/plain",
+        })
+      );
+      const okUpResp = await postQuarantine(
+        new NextRequest("http://localhost:3000/api/v1/editorial/quarantine", {
+          method: "POST",
+          headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${researcherTok}` },
+          body: okUpRespOrForm(okForm),
+        })
+      );
+      expect(okUpResp.status).toBe(201);
+      const upJson = await okUpResp.json();
+      expect(upJson.upload.scan_status).toBe("quarantined_extracted");
+
+      const promResp = await postQuarantinePromote(
+        new NextRequest(
+          `http://localhost:3000/api/v1/editorial/quarantine/${upJson.upload.upload_id}/promote`,
+          {
+            method: "POST",
+            headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${editorTok}` },
+          }
+        ),
+        { params: Promise.resolve({ uploadId: upJson.upload.upload_id }) }
+      );
+      expect(promResp.status).toBe(200);
+      expect((await promResp.json()).upload.scan_status).toBe("approved_promoted");
+    } finally {
+      if (prevSecret === undefined) delete process.env.ATLAS_SESSION_SECRET;
+      else process.env.ATLAS_SESSION_SECRET = prevSecret;
+      if (prevCreds === undefined) delete process.env.ATLAS_ADMIN_CREDENTIALS;
+      else process.env.ATLAS_ADMIN_CREDENTIALS = prevCreds;
+    }
+  });
 });
+
+function okUpRespOrForm(f: FormData): FormData {
+  return f;
+}

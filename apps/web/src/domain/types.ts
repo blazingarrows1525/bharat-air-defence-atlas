@@ -235,10 +235,113 @@ export interface ServiceRecord {
   short_name: string;
 }
 
+export type GlossaryTranslationStatus =
+  | "machine_draft"
+  | "human_reviewed"
+  | "approved"
+  | "rejected";
+
+export interface GlossaryTranslationRecord {
+  language_tag: string;
+  term: string;
+  transliteration: string;
+  definition: string;
+  translator_or_reviewer: string | null;
+  reviewed_at: string | null;
+  status: GlossaryTranslationStatus;
+  evidence_ids: string[];
+}
+
 export interface GlossaryTermRecord {
   term_id: string;
   term: string;
+  canonical_term: string;
+  language_tag: string;
+  source_language_term: string | null;
+  acronym: string | null;
+  aliases: string[];
+  transliterations: string[];
   definition: string;
+  context_note: string | null;
+  related_term_ids: string[];
+  related_system_ids: string[];
+  source_evidence_ids: string[];
+  translations: GlossaryTranslationRecord[];
+}
+
+export type MuseumTrailReviewHealth =
+  | "verified_clean"
+  | "needs_review_pending_correction"
+  | "needs_review_missing_reference";
+
+export interface MuseumTrailStepRecord {
+  step_id: string;
+  step_order: number;
+  title: string;
+  learning_takeaway: string;
+  narrative: string;
+  evidence_caveat: string;
+  caption_text: string;
+  system_id: string;
+  variant_id: string | null;
+  claim_ids: string[];
+  event_id: string | null;
+  media_id: string | null;
+  conflict_id: string | null;
+  glossary_term_ids: string[];
+}
+
+export interface MuseumTrailRecord {
+  trail_id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  theme: string;
+  estimated_minutes: number;
+  learning_outcomes: string[];
+  approval_status: ReviewStatus;
+  curator: string;
+  last_reviewed_at: string;
+  steps: MuseumTrailStepRecord[];
+  review_health?: MuseumTrailReviewHealth;
+  flagged_correction_ids?: string[];
+  missing_reference_ids?: string[];
+}
+
+export type EditorialRole = "researcher" | "reviewer" | "editor" | "admin";
+
+export interface EditorialSessionUser {
+  username: string;
+  role: EditorialRole;
+  display_name: string;
+}
+
+export type QuarantineScanStatus = "quarantined_extracted" | "rejected_unsafe" | "approved_promoted";
+
+export interface QuarantinedUploadRecord {
+  upload_id: string;
+  original_filename: string;
+  declared_mime: string;
+  detected_kind: string;
+  sha256: string;
+  byte_size: number;
+  page_count: number | null;
+  extracted_text_preview: string;
+  scan_status: QuarantineScanStatus;
+  safety_notes: string;
+  uploaded_by: string;
+  uploaded_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+}
+
+export interface AuditLogEntry {
+  audit_id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  actor: string;
+  created_at: string;
 }
 
 export interface CandidateRegisterEntry {
@@ -284,7 +387,7 @@ export interface CorrectionSubmissionRecord {
   description: string;
   suggested_source_url: string | null;
   contact_note: string | null;
-  status: "pending";
+  status: "pending" | "approved_noted" | "rejected";
   created_at: string;
 }
 
