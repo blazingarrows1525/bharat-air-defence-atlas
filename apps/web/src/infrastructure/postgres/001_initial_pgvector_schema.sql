@@ -262,6 +262,58 @@ CREATE TABLE IF NOT EXISTS source_conflicts (
   disposition_history_json JSONB NOT NULL DEFAULT '[]'::jsonb
 );
 
+CREATE TABLE IF NOT EXISTS country_profiles (
+  country_id TEXT PRIMARY KEY,
+  iso_alpha3 TEXT NOT NULL,
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  region_band TEXT NOT NULL,
+  atlas_role TEXT NOT NULL,
+  in_coverage_universe BOOLEAN NOT NULL DEFAULT TRUE,
+  map_point_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  relationship_summary TEXT NOT NULL,
+  notes TEXT NOT NULL,
+  origin_or_joint_system_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  safe_public_sites_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  last_reviewed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS research_gaps (
+  gap_id TEXT PRIMARY KEY,
+  coverage_universe_id TEXT NOT NULL,
+  subject_type TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  country_id TEXT REFERENCES country_profiles(country_id) ON DELETE SET NULL,
+  category TEXT,
+  decade_start INTEGER,
+  decade_end INTEGER,
+  domain TEXT NOT NULL,
+  gap_type TEXT NOT NULL,
+  batch_status TEXT NOT NULL,
+  priority_tier TEXT NOT NULL,
+  description TEXT NOT NULL,
+  search_log_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  last_reviewed_at TEXT NOT NULL,
+  review_status TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS dataset_releases (
+  release_id TEXT PRIMARY KEY,
+  version TEXT NOT NULL,
+  schema_version TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  data_cutoff TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  record_counts_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  excluded_record_counts_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  included_record_ids_sample_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  licence_statement TEXT NOT NULL,
+  third_party_rights_caveat TEXT NOT NULL,
+  citation_text TEXT NOT NULL,
+  changelog_url TEXT NOT NULL,
+  approval_status TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_versions (
   version TEXT PRIMARY KEY,
   applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

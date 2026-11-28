@@ -1,6 +1,6 @@
 # Known Issues, Defects & Roadmap Gaps (`KNOWN_ISSUES.md`)
 
-- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 1 Status Sync:** `2026-11-28` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-008` resolved; `ISS-005` & `ISS-007` partially delivered)
+- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **Slice 4 Status Sync:** `2026-11-28` (`ISS-001`..`ISS-004`, `ISS-006`, `ISS-007` & `ISS-012` link monitor resolved; `ISS-009` `15/22`, `ISS-010` `7/9`)
 - **Classification Vocabulary:** `bug`, `usability`, `visual quality`, `accessibility`, `performance`, `research gap`, `architecture risk`, `technical debt`
 - **Owner:** QA & Accessibility Lead / Integrator
 
@@ -119,23 +119,19 @@
 
 ## Roadmap & Target Scope Gaps (`ISS-009` .. `ISS-012` — Master Upgrade Sections 3, 9, 12, 16, 23)
 
-### `ISS-009` — Remaining `14 / 22` India candidate families unverified; global country register not started (`8 / 22` verified through `BATCH-03`)
+### `ISS-009` — **[SLICE 4 DELIVERED `15 / 22` + `CoverageUniverse`]** Remaining `7 / 22` legacy/naval/MANPADS candidate families held `unverified_candidate`
+- **Slice 4 Progress:** Completed India `BATCH-04` (`QRSAM`, `VSHORADS`, `SPYDER / SAKSHAM`, `SAMAR`) & `BATCH-05` (`Barak-8`, `S-400 Triumf`, `Project Kusha`) alongside `VL-SRSAM` (`15 / 22` verified systems, `23` variants) and launched `universe_global_2026_11` (`/countries`, `8` country anchors including queued comparator anchors `USA`, `France`, `China`). The remaining `7 / 22` items (`2K12 Kub`, `9K35 Strela-10`, `Strela/Igla`, `2K22 Tunguska`, `Osa-M`, `Shtil/VL-Shtil`, `Barak-1`) are explicitly tracked in `research_gaps.jsonl`.
 - **Category:** `research gap`
 - **Severity:** High
-- **Priority:** `P1` (Batches `04..05` in Slice 4)
-- **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/`
-- **Reproducible Evidence:** `8 / 22` India systems verified (`Akash`, `VL-SRSAM`, `Trishul`, `9K33 Osa`, `S-75`, `S-125 Pechora`, `Sea Cat`, `M-1 Volna`; `2K12 Kub` held `unverified_candidate` per finite primary-source stop rule); zero non-India country profiles exist yet.
-- **Proposed Fix:** Execute sequential, bounded primary-source research batches (`BATCH-04..05`) and define an explicit `CoverageUniverse` before adding global country modules in Slice 4.
-- **Verification Test:** `validate_seed_and_export.mjs` clean pass + zero unverified specs in `CataloguePage` or API outputs.
+- **Priority:** `P1` (Slice 6 Batch 06 follow-up)
+- **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/countries.json`, `data/seed/research_gaps.jsonl`
 
-### `ISS-010` — Remaining `4 / 9` Section 23 signature models and views queued after Slice 3 (`23.1`–`23.4`, `23.10` DELIVERED IN SLICES 2–3)
+### `ISS-010` — **[`7 / 9` DELIVERED THROUGH SLICE 4]** Remaining `2 / 9` Section 23 signature models and views queued for Slice 5 (`23.7`, `23.9`)
 - **Category:** `architecture risk` / `research gap`
 - **Severity:** High
-- **Priority:** `P1`–`P2` (Slices 4–5)
+- **Priority:** `P2` (Slice 5)
 - **Affected Location:** `apps/web/src/domain/types.ts`, `apps/web/src/app/`, `apps/web/src/app/api/v1/`
-- **Reproducible Evidence:** Items 1–5 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`, Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage`, and first-class `SourceConflict` + `/conflicts` + `/conflicts/[conflictId]`) are delivered and tested across Slices 2–3; remaining items queued:
-  6. `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` (`23.6` — Slice 4)
-  7. Immutable versioned `DatasetRelease` `/datasets` & checksum manifests (`23.8` — Slice 4)
+- **Reproducible Evidence:** Items 1–7 (`LineageRelationship` + `/lineage`, `OrganisationRelationship` + `/industry` + `/organisations/[slug]`, `ProcurementMilestoneView` + `/procurement`, Rubric-versioned `EvidenceCoverageSnapshot` + `/evidence/coverage`, first-class `SourceConflict` + `/conflicts` + `/conflicts/[conflictId]`, `ResearchGap` + `CoverageUniverse` heatmap `/research-gaps` [`23.6`], and immutable SHA-256 `DatasetRelease` `/datasets` + `jsonl` [`23.8`]) are delivered and tested across Slices 2–4; remaining items queued:
   8. Multilingual `GlossaryTerm` `/glossary` EN + HI (`23.9` — Slice 5)
   9. Kiosk-safe `MuseumTrail` `/museum` (`23.7` — Slice 5)
 - **Proposed Fix:** Implement in strict dependency order per `UPGRADE_PLAN.md`, reusing canonical `AtlasRepository` contracts and golden fixture suites (Section 17.2B).
@@ -150,11 +146,5 @@
 - **Proposed Fix:** Wire full async Postgres repository implementation + connection tests when a Neon/Postgres `DATABASE_URL` is provisioned, followed by isolated upload quarantine (`Python 3.12+` / `pypdf`) and authenticated RBAC editorial workflow.
 - **Verification Test:** Postgres container/branch integration test + RBAC auth bypass negative tests (`THREAT_MODEL.md` `THR-02`, `THR-04`, `THR-07`).
 
-### `ISS-012` — Automated source link-rot monitor (`RSK-15`) & optional Section 12 ML Research Lab unbuilt
-- **Category:** `technical debt` / `research gap`
-- **Severity:** Medium
-- **Priority:** `P2`–`P3`
-- **Affected Location:** `docs/operations/RISK_REGISTER.md` (`RSK-15`), `.github/workflows/ci.yml`, `apps/web/src/app/`
-- **Reproducible Evidence:** No scheduled HTTP URL health checker (`availabilityStatus` / tombstone detector) or CPU/GPU ML module + model card exists in CI or repository.
-- **Proposed Fix:** Add conservative rate-limited source & media health check script generating review-flagged availability reports cleanly in Slice 4, and add one reproducible offline/CPU-fallback ML Research Lab prototype with model card in Slice 6.
-- **Verification Test:** Link-check mock HTTP status test (`200/404/410` -> review queue) + reproducible ML dataset/eval runner script.
+### `ISS-012` — **[LINK MONITOR DELIVERED IN SLICE 4; ML LAB QUEUED SLICE 6]** Conservative source link-rot monitor (`RSK-15`) & optional Section 12 ML Research Lab
+- **Slice 4 Progress:** Delivered rate-limited CLI `scripts/check_source_links.mjs` classifying `2xx`, `3xx`, temporary `403/429/503/504`, timeouts, and `404/410` editorial tombstone review queues cleanly without mutating historical seed records (`docs/audits/LINK_HEALTH_REPORT.json`). Optional Section 12 offline/CPU-fallback ML Research Lab + model card remains cleanly queued for Slice 6.

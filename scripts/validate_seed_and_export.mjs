@@ -42,6 +42,9 @@ const mediaLinks = readJsonl(path.join(seedDir, 'media_claim_links.jsonl'));
 const lineageEdges = readJsonl(path.join(seedDir, 'lineage.jsonl'));
 const orgRelationships = readJsonl(path.join(seedDir, 'organisation_relationships.jsonl'));
 const conflicts = readJsonl(path.join(seedDir, 'conflicts.jsonl'));
+const researchGaps = readJsonl(path.join(seedDir, 'research_gaps.jsonl'));
+const releases = readJsonl(path.join(seedDir, 'releases.jsonl'));
+const countriesData = JSON.parse(fs.readFileSync(path.join(seedDir, 'countries.json'), 'utf8'));
 const orgData = JSON.parse(fs.readFileSync(path.join(seedDir, 'organisations.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(seedDir, 'systems.json'), 'utf8'));
 
@@ -388,4 +391,75 @@ writeCsv(
   }))
 );
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s).`);
+const ALLOWED_GAP_TYPES = new Set([
+  'not_yet_researched',
+  'no_accessible_primary_source',
+  'source_conflict',
+  'media_unavailable',
+  'identity_uncertain',
+  'translation_needed',
+  'rights_blocked',
+  'public_information_limited',
+  'other',
+]);
+const universe = countriesData.coverage_universe;
+const countryIds = new Set((countriesData.countries || []).map((c) => c.country_id));
+if (!universe || !universe.coverage_universe_id) {
+  throw new Error('Missing coverage_universe definition in data/seed/countries.json');
+}
+for (const c of countriesData.countries || []) {
+  for (const sid of c.origin_or_joint_system_ids || []) {
+    if (!systemIds.has(sid)) {
+      throw new Error(`Country ${c.country_id} references unknown system ${sid}`);
+    }
+  }
+}
+const gapIds = new Set();
+for (const g of researchGaps) {
+  if (!g.gap_id || gapIds.has(g.gap_id)) {
+    throw new Error(`Duplicate or missing gap_id: ${g.gap_id}`);
+  }
+  if (g.coverage_universe_id !== universe.coverage_universe_id) {
+    throw new Error(`ResearchGap ${g.gap_id} references unknown universe ${g.coverage_universe_id}`);
+  }
+  if (!ALLOWED_GAP_TYPES.has(g.gap_type)) {
+    throw new Error(`ResearchGap ${g.gap_id} has invalid gap_type ${g.gap_type}`);
+  }
+  if (g.country_id && !countryIds.has(g.country_id)) {
+    throw new Error(`ResearchGap ${g.gap_id} references unknown country_id ${g.country_id}`);
+  }
+  gapIds.add(g.gap_id);
+}
+const releaseIds = new Set();
+for (const rel of releases) {
+  if (!rel.release_id || releaseIds.has(rel.release_id)) {
+    throw new Error(`Duplicate or missing release_id: ${rel.release_id}`);
+  }
+  if (!rel.licence_statement || !rel.third_party_rights_caveat) {
+    throw new Error(`DatasetRelease ${rel.release_id} missing licence/rights separation disclosures`);
+  }
+  releaseIds.add(rel.release_id);
+}
+
+writeCsv(
+  path.join(docsDir, 'COUNTRY_PROFILES.csv'),
+  ['country_id', 'iso_alpha3', 'name', 'slug', 'region_band', 'atlas_role', 'origin_or_joint_system_ids', 'last_reviewed_at'],
+  (countriesData.countries || []).map((c) => ({
+    ...c,
+    origin_or_joint_system_ids: (c.origin_or_joint_system_ids || []).join('; '),
+  }))
+);
+
+writeCsv(
+  path.join(docsDir, 'RESEARCH_GAP_REGISTER.csv'),
+  ['gap_id', 'coverage_universe_id', 'subject_type', 'subject_id', 'country_id', 'category', 'decade_start', 'decade_end', 'gap_type', 'priority_tier', 'batch_status', 'last_reviewed_at'],
+  researchGaps
+);
+
+writeCsv(
+  path.join(docsDir, 'RELEASE_REGISTER.csv'),
+  ['release_id', 'version', 'schema_version', 'created_at', 'data_cutoff', 'approval_status', 'summary'],
+  releases
+);
+
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${releases.length} release(s).`);

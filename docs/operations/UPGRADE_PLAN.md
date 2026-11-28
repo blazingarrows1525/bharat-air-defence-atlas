@@ -78,14 +78,13 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Implemented versioned rubric `RUBRIC_VERSION = "2026.11.v1"` (`apps/web/src/domain/coverage-rubric.ts`) evaluating deduplicated approved claims/sources across 14 dimensions, surfacing separate completeness bands, confidence counts, Tier-1 source share, freshness, and explicit hard-stops on `/evidence/coverage`, `/api/v1/evidence/coverage`, `/api/v1/exports/coverage`, and system dossier summary panels (`23.4`).
   - Expanded `docs/3D_ASSET_REGISTER.csv` across all `8 / 8` verified SAMs via `asset-register-parser.ts` and built reusable `System3DViewerShell` + `System3DScene` with non-operational exterior-only `"Explode Exterior"` separation and `"Model Provenance"` disclosures (`ISS-003` resolved).
 
-### Slice 4 — Global Atlas (`CoverageUniverse`), Research Gap Heatmap, Safe Maps, `BATCH-04..05`, Link Monitor & Public Dataset Releases (`23.6`, `23.8`, Section 8)
-- **Prerequisite:** Slice 3 rubric & conflict propagation verified.
-- **Deliverables:**
-  - Define versioned `CoverageUniverse` and `ResearchGap` reason codes; launch `/research-gaps` heatmap (`country x decade`, `category x decade` + accessible table fallback preserving `unknown !== 0`) (`23.6`).
-  - Launch `/countries` & `/countries/[countryId]` profiles strictly backed by verified denominators; add safe 2D historical geography visualizers with zero operational battery coordinates.
-  - Complete India `BATCH-04` (`QRSAM`, `VSHORADS`, `SPYDER`, `SAMAR`) & `BATCH-05` (`Barak-8`, `S-400`, `VL-SRSAM`, `Project Kusha`) plus starter global anchors.
-  - Publish immutable `DatasetRelease` manifests (`/datasets`, `/datasets/[releaseId]`, JSON/CSV/JSONL, SHA-256 checksums, compilation CC BY 4.0 vs underlying rights separation) (`23.8`).
-  - Automate rate-limited external source & media availability checker (`RSK-15`, `ISS-012`).
+### Slice 4 — Global Atlas (`CoverageUniverse`), Research Gap Heatmap, Safe Maps, `BATCH-04..05`, Link Monitor & Public Dataset Releases (`23.6`, `23.8`, Section 8) — **[DELIVERED `0.6.0-slice4`]**
+- **Delivered:**
+  - Defined versioned `CoverageUniverse` (`universe_global_2026_11`, `v2026.11.v1`) and `16` `ResearchGap` reason-coded records (`data/seed/research_gaps.jsonl`, `RESEARCH_GAP_REGISTER.csv`); launched `/research-gaps` interactive `Country × Decade` & `Category × Decade` heatmaps preserving `unknown !== 0` and `/api/v1/research-gaps` (`23.6`).
+  - Launched `/countries`, `/countries/[slug]` (`SafeAtlasMap`), `/api/v1/countries`, `/api/v1/countries/[slug]` across `8` anchored profiles (`India`, `Russia / USSR`, `Israel`, `United Kingdom`, `Armenia` export link, plus queued comparator countries `United States`, `France`, `China` with zero fabricated dossiers) and public non-operational Indian test/industrial hubs (`COUNTRY_PROFILES.csv`).
+  - Promoted India `BATCH-04` (`QRSAM`, `VSHORADS`, `SPYDER / SAKSHAM`, `SAMAR`) & `BATCH-05` (`Barak-8`, `S-400 Triumf`, `Project Kusha`) alongside `VL-SRSAM` (`15 / 22` verified systems; `7` remaining held as `unverified_candidate`).
+  - Published immutable `DatasetRelease` manifests (`data/seed/releases.jsonl`, `RELEASE_REGISTER.csv`, `/datasets`, `/datasets/[releaseId]`, `/api/v1/datasets*`, `json | csv | jsonl` across `11` datasets with live SHA-256 digests and CC BY 4.0 vs third-party rights separation) (`23.8`).
+  - Delivered conservative rate-limited external URL audit CLI (`scripts/check_source_links.mjs`, `LINK_HEALTH_REPORT.json`) flagging `404/410` tombstones without auto-deleting provenance (`RSK-15`, `ISS-012`).
 
 ### Slice 5 — Multilingual Glossary, Museum Mode, Managed PostgreSQL/Cloud AI & Quarantined Editorial Workspace (`23.7`, `23.9`, Section 13.3)
 - **Prerequisite:** Slice 4 immutable release IDs & gap tracking verified.

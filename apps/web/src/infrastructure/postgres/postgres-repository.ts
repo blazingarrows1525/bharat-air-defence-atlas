@@ -95,4 +95,12 @@ export const POSTGRES_ATLAS_SQL = {
     "SELECT c.*, s.slug AS subject_slug, s.name AS subject_name FROM source_conflicts c JOIN systems s ON s.system_id = c.subject_id ORDER BY c.conflict_id ASC",
   getSourceConflictById:
     "SELECT c.*, s.slug AS subject_slug, s.name AS subject_name FROM source_conflicts c JOIN systems s ON s.system_id = c.subject_id WHERE c.conflict_id = $1 LIMIT 1",
+  listCountries:
+    "SELECT * FROM country_profiles ORDER BY in_coverage_universe DESC, name ASC",
+  getCountryBySlug:
+    "SELECT * FROM country_profiles WHERE slug = $1 LIMIT 1",
+  listResearchGaps:
+    "SELECT * FROM research_gaps ORDER BY CASE priority_tier WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, gap_id ASC",
+  listDatasetReleases:
+    "SELECT * FROM dataset_releases ORDER BY release_id DESC",
 } as const;
