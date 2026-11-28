@@ -41,7 +41,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: path.join(__dirname, "..", ".."),
   outputFileTracingIncludes: {
-    "/*": ["./../../data/seed/**/*", "./../../docs/SYSTEM_CANDIDATES.md"],
+    "/*": [
+      "./../../data/seed/**/*",
+      "./../../docs/SYSTEM_CANDIDATES.md",
+      "./src/infrastructure/postgres/*.sql",
+    ],
   },
   async headers() {
     return [

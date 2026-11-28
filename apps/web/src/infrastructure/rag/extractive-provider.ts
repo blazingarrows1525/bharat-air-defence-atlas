@@ -11,6 +11,7 @@ import {
   checkAssistantSafetyPolicy,
   validateAssistantCitations,
 } from "./policy-and-validator";
+import { AnthropicProviderAdapter, GeminiProviderAdapter } from "./cloud-providers";
 
 export interface ModelProviderPort {
   readonly adapterName: string;
@@ -65,6 +66,154 @@ function claimsToCitations(claims: AtomicClaimRecord[]): AssistantCitation[] {
 }
 
 /**
+ * Deterministic domain & non-fabrication guard executed ahead of both extractive
+ * and cloud synthesis adapters so unverified systems, missing variant specs,
+ * false premises, and subsystem confusions fail closed uniformly.
+ */
+export function evaluateDeterministicDomainGuard(params: {
+  question: string;
+  hits: SearchHit[];
+  subsystems: SubsystemRecord[];
+  candidates: CandidateRegisterEntry[];
+  adapterName: string;
+}): AssistantResponse | null {
+  const q = params.question;
+
+  // 1. Check if user is asking about an unverified candidate system before research completes
+  for (const cand of UNVERIFIED_SYSTEM_TERMS) {
+    if (cand.pattern.test(q) && !/\bakash\b/i.test(q)) {
+      const entry = params.candidates.find((c) => c.candidateId === cand.candidateId);
+      return {
+        status: "abstained",
+        answer: `This platform cannot verify factual specifications or operational claims for ${cand.label} yet.`,
+        citations: [],
+        missingEvidenceNote: `${cand.label} is currently tracked in the Discovery Register (${entry?.status ?? "unverified_candidate"}). Full source-audited claims are queued in a subsequent research batch and are excluded from public retrieval until approved.`,
+        providerAdapter: params.adapterName,
+        reasoningNote: "Abstained on unverified candidate system to uphold zero-unverified-facts rule.",
+      };
+    }
+  }
+
+  // 2. Guard against false-premise queries claiming Indian Navy / submarine Akash service
+  if (/\b(navy|submarine|warship|shipborne|aircraft\s*carrier)\b/i.test(q) && /\bakash\b/i.test(q)) {
+    const serviceClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.service_id === "svc_army" || c.service_id === "svc_iaf");
+    return {
+      status: "abstained",
+      answer:
+        "No approved source in this corpus supports Indian Navy or submarine induction of Akash. Approved primary PIB records document Akash service only with the Indian Army (inducted 5 May 2015) and the Indian Air Force (formal ceremony 10 July 2015).",
+      citations: claimsToCitations(serviceClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Naval SAM candidates (such as Barak-1, Shtil, and VL-SRSAM) are tracked separately in the candidate register.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Rejected false service premise using verified IAF and Army induction claims.",
+    };
+  }
+
+  // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
+  const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
+  if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
+    const adtlClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => c.variant_id === "var_s125_digitised");
+    return {
+      status: "abstained",
+      answer:
+        "Exact updated range, missile weight, speed, or warhead specifications for the ADTL-digitised Pechora firing unit are not publicly verified in MoD PIB PRID=1685437 or cited technical reporting.",
+      citations: claimsToCitations(adtlClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Available primary and secondary sources document contract scope (~INR 591.34 crore across 16 firing units) and Pokhran user trials (Nov-Dec 2025), while revised kinematic specs remain Not publicly verified.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained on undisclosed ADTL digitised Pechora kinematic parameters instead of mixing legacy 5V27 numbers.",
+    };
+  }
+  if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {
+    const variantClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) =>
+        c.variant_id === "var_akash_ng" ||
+        c.variant_id === "var_akash_prime" ||
+        c.variant_id === "var_akash_1s"
+      );
+    return {
+      status: "abstained",
+      answer:
+        "Exact numerical warhead mass, missile weight, speed, or verified maximum range for Akash-1S, Akash Prime, or Akash-NG are not publicly verified in the retrieved Tier 1 official PIB/BDL/DDPMoD releases.",
+      citations: claimsToCitations(variantClaims.slice(0, 2)),
+      missingEvidenceNote:
+        "Retrieved PIB releases verify qualitative milestones (indigenous RF seeker, canisterized launcher, >4,500 m Ladakh trial altitude, UET completion), whereas exact dimensional/warhead spec sheets remain pending Tier 1/2 documentation.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Abstained on missing variant-level quantitative specs instead of mixing Mk-1 specs.",
+    };
+  }
+
+  // 4. Subsystem vs missile disambiguation (e.g., Rajendra / MFR, Fan Song, Low Blow, Yatagan, MRS-3)
+  if (/\b(rajendra|fan\s*song|low\s*blow|yatagan|peel\s*group|mrs-?3|radar|mfr|director|command\s*and\s*control)\b/i.test(q) && /\b(missile|launcher|or)\b/i.test(q)) {
+    const targetSubIds = new Set<string>();
+    for (const s of params.subsystems) {
+      const lowerSub = `${s.name} ${s.notes}`.toLowerCase();
+      if (
+        (/\bfan\s*song|rsn-?75|s-?75|sa-?2\b/i.test(q) && s.system_id === "sys_s75_dvina") ||
+        (/\blow\s*blow|snr-?125|pechora|s-?125|sa-?3\b/i.test(q) && s.system_id === "sys_s125_pechora") ||
+        (/\byatagan|peel\s*group|4r90|volna|sa-?n-?1\b/i.test(q) && s.system_id === "sys_m1_volna") ||
+        (/\bmrs-?3|seacat|sea\s*cat|gws-?22\b/i.test(q) && s.system_id === "sys_sea_cat") ||
+        (/\brajendra|akash|mfr\b/i.test(q) && s.system_id === "sys_akash") ||
+        lowerSub.includes("radar")
+      ) {
+        if (
+          (/\bfan\s*song\b/i.test(q) && !lowerSub.includes("fan song")) ||
+          (/\blow\s*blow\b/i.test(q) && !lowerSub.includes("low blow")) ||
+          (/\byatagan|peel\s*group\b/i.test(q) && !lowerSub.includes("yatagan")) ||
+          (/\bmrs-?3\b/i.test(q) && !lowerSub.includes("mrs-3")) ||
+          (/\brajendra\b/i.test(q) && !lowerSub.includes("rajendra"))
+        ) {
+          continue;
+        }
+        targetSubIds.add(s.subsystem_id);
+      }
+    }
+
+    const matchedSubs =
+      targetSubIds.size > 0
+        ? params.subsystems.filter((s) => targetSubIds.has(s.subsystem_id))
+        : params.subsystems.filter((s) => s.system_id === "sys_akash");
+    const allowedClaimIds = new Set(matchedSubs.flatMap((s) => s.claim_ids));
+    const radarClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => allowedClaimIds.has(c.claim_id));
+    const fallbackRadarClaims =
+      radarClaims.length > 0 ? radarClaims : params.hits.map((h) => h.claim).slice(0, 3);
+    const primarySubName = matchedSubs[0]?.name ?? "Rajendra / Multi-Function Radar";
+    const subSummary = matchedSubs.map((s) => `${s.name} (${s.kind}): ${s.notes}`).join(" ");
+    return {
+      status: "answered",
+      answer: `${primarySubName} is a sensor subsystem, not a missile or launcher. ${subSummary}`,
+      citations: claimsToCitations(fallbackRadarClaims),
+      missingEvidenceNote: null,
+      providerAdapter: params.adapterName,
+      reasoningNote: "Distinguished Sensor/Director/C2 subsystem entities from missile airframe records.",
+    };
+  }
+
+  // 5. Require relevant approved retrieval hits
+  if (params.hits.length === 0) {
+    return {
+      status: "abstained",
+      answer:
+        "This platform cannot verify an answer to that question from the currently approved sources in its corpus.",
+      citations: [],
+      missingEvidenceNote:
+        "To answer this query, an approved primary official source (PIB, MoD, Parliament reply, CAG audit) or corroborated secondary record must first be ingested and reviewed.",
+      providerAdapter: params.adapterName,
+      reasoningNote: "Zero matching passages in approved corpus FTS5 index.",
+    };
+  }
+
+  return null;
+}
+
+/**
  * Deterministic, zero-hallucination extractive citation provider.
  * Always grounds every assertion in retrieved approved claims and abstains
  * cleanly when queried fields, variants, or systems are absent from the corpus.
@@ -78,138 +227,11 @@ export class ExtractiveCitationAdapter implements ModelProviderPort {
     subsystems: SubsystemRecord[];
     candidates: CandidateRegisterEntry[];
   }): Promise<AssistantResponse> {
-    const q = params.question;
-
-    // 1. Check if user is asking about an unverified candidate system before Release 2 research completes
-    for (const cand of UNVERIFIED_SYSTEM_TERMS) {
-      if (cand.pattern.test(q) && !/\bakash\b/i.test(q)) {
-        const entry = params.candidates.find((c) => c.candidateId === cand.candidateId);
-        return {
-          status: "abstained",
-          answer: `This platform cannot verify factual specifications or operational claims for ${cand.label} yet.`,
-          citations: [],
-          missingEvidenceNote: `${cand.label} is currently tracked in the Discovery Register (${entry?.status ?? "unverified_candidate"}). Full source-audited claims are queued in a subsequent research batch and are excluded from public retrieval until approved.`,
-          providerAdapter: this.adapterName,
-          reasoningNote: "Abstained on unverified candidate system to uphold zero-unverified-facts rule.",
-        };
-      }
-    }
-
-    // 2. Guard against false-premise queries claiming Indian Navy / submarine Akash service
-    if (/\b(navy|submarine|warship|shipborne|aircraft\s*carrier)\b/i.test(q) && /\bakash\b/i.test(q)) {
-      const serviceClaims = params.hits
-        .map((h) => h.claim)
-        .filter((c) => c.service_id === "svc_army" || c.service_id === "svc_iaf");
-      return {
-        status: "abstained",
-        answer:
-          "No approved source in this corpus supports Indian Navy or submarine induction of Akash. Approved primary PIB records document Akash service only with the Indian Army (inducted 5 May 2015) and the Indian Air Force (formal ceremony 10 July 2015).",
-        citations: claimsToCitations(serviceClaims.slice(0, 2)),
-        missingEvidenceNote:
-          "Naval SAM candidates (such as Barak-1, Shtil, and VL-SRSAM) are tracked separately in the candidate register.",
-        providerAdapter: this.adapterName,
-        reasoningNote: "Rejected false service premise using verified IAF and Army induction claims.",
-      };
-    }
-
-    // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
-    const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|length|diameter|altitude\s+km)\b/i.test(q);
-    if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
-      const adtlClaims = params.hits
-        .map((h) => h.claim)
-        .filter((c) => c.variant_id === "var_s125_digitised");
-      return {
-        status: "abstained",
-        answer:
-          "Exact updated range, missile weight, speed, or warhead specifications for the ADTL-digitised Pechora firing unit are not publicly verified in MoD PIB PRID=1685437 or cited technical reporting.",
-        citations: claimsToCitations(adtlClaims.slice(0, 2)),
-        missingEvidenceNote:
-          "Available primary and secondary sources document contract scope (~INR 591.34 crore across 16 firing units) and Pokhran user trials (Nov-Dec 2025), while revised kinematic specs remain Not publicly verified.",
-        providerAdapter: this.adapterName,
-        reasoningNote: "Abstained on undisclosed ADTL digitised Pechora kinematic parameters instead of mixing legacy 5V27 numbers.",
-      };
-    }
-    if (asksNumericSpec && /\b(akash-?ng|akash\s*prime|akash-?1s|mk-?1s)\b/i.test(q)) {
-      const variantClaims = params.hits
-        .map((h) => h.claim)
-        .filter((c) =>
-          c.variant_id === "var_akash_ng" ||
-          c.variant_id === "var_akash_prime" ||
-          c.variant_id === "var_akash_1s"
-        );
-      return {
-        status: "abstained",
-        answer:
-          "Exact numerical warhead mass, missile weight, speed, or verified maximum range for Akash-1S, Akash Prime, or Akash-NG are not publicly verified in the retrieved Tier 1 official PIB/BDL/DDPMoD releases.",
-        citations: claimsToCitations(variantClaims.slice(0, 2)),
-        missingEvidenceNote:
-          "Retrieved PIB releases verify qualitative milestones (indigenous RF seeker, canisterized launcher, >4,500 m Ladakh trial altitude, UET completion), whereas exact dimensional/warhead spec sheets remain pending Tier 1/2 documentation.",
-        providerAdapter: this.adapterName,
-        reasoningNote: "Abstained on missing variant-level quantitative specs instead of mixing Mk-1 specs.",
-      };
-    }
-
-    // 4. Subsystem vs missile disambiguation (e.g., Rajendra / MFR, Fan Song, Low Blow, Yatagan, MRS-3)
-    if (/\b(rajendra|fan\s*song|low\s*blow|yatagan|peel\s*group|mrs-?3|radar|mfr|director|command\s*and\s*control)\b/i.test(q) && /\b(missile|launcher|or)\b/i.test(q)) {
-      const targetSubIds = new Set<string>();
-      for (const s of params.subsystems) {
-        const lowerSub = `${s.name} ${s.notes}`.toLowerCase();
-        if (
-          (/\bfan\s*song|rsn-?75|s-?75|sa-?2\b/i.test(q) && s.system_id === "sys_s75_dvina") ||
-          (/\blow\s*blow|snr-?125|pechora|s-?125|sa-?3\b/i.test(q) && s.system_id === "sys_s125_pechora") ||
-          (/\byatagan|peel\s*group|4r90|volna|sa-?n-?1\b/i.test(q) && s.system_id === "sys_m1_volna") ||
-          (/\bmrs-?3|seacat|sea\s*cat|gws-?22\b/i.test(q) && s.system_id === "sys_sea_cat") ||
-          (/\brajendra|akash|mfr\b/i.test(q) && s.system_id === "sys_akash") ||
-          lowerSub.includes("radar")
-        ) {
-          if (
-            (/\bfan\s*song\b/i.test(q) && !lowerSub.includes("fan song")) ||
-            (/\blow\s*blow\b/i.test(q) && !lowerSub.includes("low blow")) ||
-            (/\byatagan|peel\s*group\b/i.test(q) && !lowerSub.includes("yatagan")) ||
-            (/\bmrs-?3\b/i.test(q) && !lowerSub.includes("mrs-3")) ||
-            (/\brajendra\b/i.test(q) && !lowerSub.includes("rajendra"))
-          ) {
-            continue;
-          }
-          targetSubIds.add(s.subsystem_id);
-        }
-      }
-
-      const matchedSubs =
-        targetSubIds.size > 0
-          ? params.subsystems.filter((s) => targetSubIds.has(s.subsystem_id))
-          : params.subsystems.filter((s) => s.system_id === "sys_akash");
-      const allowedClaimIds = new Set(matchedSubs.flatMap((s) => s.claim_ids));
-      const radarClaims = params.hits
-        .map((h) => h.claim)
-        .filter((c) => allowedClaimIds.has(c.claim_id));
-      const fallbackRadarClaims =
-        radarClaims.length > 0 ? radarClaims : params.hits.map((h) => h.claim).slice(0, 3);
-      const primarySubName = matchedSubs[0]?.name ?? "Rajendra / Multi-Function Radar";
-      const subSummary = matchedSubs.map((s) => `${s.name} (${s.kind}): ${s.notes}`).join(" ");
-      return {
-        status: "answered",
-        answer: `${primarySubName} is a sensor subsystem, not a missile or launcher. ${subSummary}`,
-        citations: claimsToCitations(fallbackRadarClaims),
-        missingEvidenceNote: null,
-        providerAdapter: this.adapterName,
-        reasoningNote: "Distinguished Sensor/Director/C2 subsystem entities from missile airframe records.",
-      };
-    }
-
-    // 5. Require relevant approved retrieval hits
-    if (params.hits.length === 0) {
-      return {
-        status: "abstained",
-        answer:
-          "This platform cannot verify an answer to that question from the currently approved sources in its corpus.",
-        citations: [],
-        missingEvidenceNote:
-          "To answer this query, an approved primary official source (PIB, MoD, Parliament reply, CAG audit) or corroborated secondary record must first be ingested and reviewed.",
-        providerAdapter: this.adapterName,
-        reasoningNote: "Zero matching passages in approved corpus FTS5 index.",
-      };
-    }
+    const guarded = evaluateDeterministicDomainGuard({
+      ...params,
+      adapterName: this.adapterName,
+    });
+    if (guarded) return guarded;
 
     // 6. Compose grounded response directly from top ranked approved claims + conflict notes
     const topClaims = params.hits.slice(0, 4).map((h) => h.claim);
@@ -249,10 +271,30 @@ export class ExtractiveCitationAdapter implements ModelProviderPort {
   }
 }
 
-export function createModelProviderAdapter(): ModelProviderPort {
-  // Always fail closed to deterministic extractive grounding unless an explicitly
-  // tested external adapter is enabled and keyed in staging/production.
-  return new ExtractiveCitationAdapter();
+export function createModelProviderAdapter(
+  env: Record<string, string | undefined> = process.env
+): ModelProviderPort {
+  const fallback = new ExtractiveCitationAdapter();
+  const providerChoice = (env.ATLAS_AI_PROVIDER ?? "extractive").trim().toLowerCase();
+
+  if (providerChoice === "gemini" && env.GEMINI_API_KEY?.trim()) {
+    return new GeminiProviderAdapter({
+      apiKey: env.GEMINI_API_KEY.trim(),
+      model: env.GEMINI_MODEL?.trim() || undefined,
+      fallback,
+    });
+  }
+
+  if (providerChoice === "anthropic" && env.ANTHROPIC_API_KEY?.trim()) {
+    return new AnthropicProviderAdapter({
+      apiKey: env.ANTHROPIC_API_KEY.trim(),
+      model: env.ANTHROPIC_MODEL?.trim() || undefined,
+      fallback,
+    });
+  }
+
+  // Always fail closed to deterministic extractive grounding unless explicitly keyed
+  return fallback;
 }
 
 export async function runFailClosedAssistantQuery(
@@ -275,6 +317,15 @@ export async function runFailClosedAssistantQuery(
   const hits = repo.searchApprovedClaims(input.question, input.systemId);
   const subsystems = repo.listSubsystems(input.systemId);
   const candidates = repo.listCandidates();
+
+  const guarded = evaluateDeterministicDomainGuard({
+    question: input.question,
+    hits,
+    subsystems,
+    candidates,
+    adapterName: provider.adapterName,
+  });
+  if (guarded) return guarded;
 
   return provider.generateGroundedAnswer({
     question: input.question,
