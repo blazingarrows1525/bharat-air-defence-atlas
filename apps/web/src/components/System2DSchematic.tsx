@@ -24,7 +24,7 @@ function formatDimensionsHeader(variants: VariantRecord[]): string {
 }
 
 function getSystemProfileMeta(system: SamSystemRecord, variants: VariantRecord[]): {
-  silhouetteType: "two_stage_command" | "naval_short" | "naval_twinstage";
+  silhouetteType: "two_stage_command" | "naval_short" | "naval_twinstage" | "vertical_launch_naval";
   dimensionCallout: string;
   zones: ProfileZone[];
   guidanceLabel: string;
@@ -147,6 +147,45 @@ function getSystemProfileMeta(system: SamSystemRecord, variants: VariantRecord[]
     };
   }
 
+  if (system.system_id === "sys_vlsrsam") {
+    return {
+      silhouetteType: "vertical_launch_naval",
+      dimensionCallout: "Reference Length & Weight: Not publicly verified (Tier 1 PIB)",
+      guidanceLabel: "Indigenous Active RF Seeker & Proximity Fuse",
+      propulsionLabel: "Vertical-Launch Solid Rocket Motor + Pitch-Over Control",
+      zones: [
+        {
+          id: "guidance",
+          label: "1. Nosecone & Indigenous RF Seeker Bay",
+          summary:
+            "Houses an indigenously developed active Radio Frequency (RF) seeker and updated proximity fuse validated against low-altitude sea-skimming targets (2024 to 2025 PIB).",
+          sourceRef: "src_pib_2054307 · src_pib_2115509",
+        },
+        {
+          id: "midbody",
+          label: "2. High-Agility Interceptor Airframe",
+          summary:
+            "Built for high turn-rate manoeuvrability during close-range Near-Boundary-Low Altitude shipborne defence; numerical dimensions omitted from primary PIB releases.",
+          sourceRef: "src_pib_2115509",
+        },
+        {
+          id: "propulsion",
+          label: "3. Shipborne / Static Vertical Canister Interface",
+          summary:
+            "Vertically launched from static land test rigs and Indian Naval Ship VLS modules across ITR Chandipur flight-trial campaigns (2021 to 2025).",
+          sourceRef: "src_pib_1700039 · src_pib_1836721",
+        },
+        {
+          id: "fins",
+          label: "4. Aft Thrust-Vector / Tail Stabiliser Bay",
+          summary:
+            "Controls rapid post-launch pitch-over toward incoming close-range aerial and sea-skimming threats following vertical egress.",
+          sourceRef: "src_pib_2115509 · src_yt_mod_qLJ9uD3umWk",
+        },
+      ],
+    };
+  }
+
   return {
     silhouetteType: "naval_twinstage",
     dimensionCallout: formatDimensionsHeader(variants),
@@ -183,6 +222,33 @@ function getSystemProfileMeta(system: SamSystemRecord, variants: VariantRecord[]
       },
     ],
   };
+}
+
+export type SilhouetteType = "two_stage_command" | "naval_short" | "naval_twinstage" | "vertical_launch_naval";
+
+export function getPinsForSilhouette(silhouetteType: SilhouetteType) {
+  if (silhouetteType === "naval_short") {
+    return [
+      { id: "guidance", cx: 215, cy: 122, num: "1" },
+      { id: "midbody", cx: 360, cy: 122, num: "2" },
+      { id: "propulsion", cx: 545, cy: 122, num: "3" },
+      { id: "fins", cx: 632, cy: 82, num: "4" },
+    ];
+  }
+  if (silhouetteType === "vertical_launch_naval") {
+    return [
+      { id: "guidance", cx: 190, cy: 122, num: "1" },
+      { id: "midbody", cx: 345, cy: 122, num: "2" },
+      { id: "propulsion", cx: 530, cy: 122, num: "3" },
+      { id: "fins", cx: 650, cy: 78, num: "4" },
+    ];
+  }
+  return [
+    { id: "guidance", cx: 165, cy: 122, num: "1" },
+    { id: "midbody", cx: 345, cy: 122, num: "2" },
+    { id: "propulsion", cx: 560, cy: 122, num: "3" },
+    { id: "fins", cx: 675, cy: 76, num: "4" },
+  ];
 }
 
 export function System2DSchematic({
@@ -293,6 +359,82 @@ export function System2DSchematic({
                 onClick={() => setSelectedZone("fins")}
               />
             </>
+          ) : meta.silhouetteType === "vertical_launch_naval" ? (
+            <>
+              <rect
+                x="445"
+                y="78"
+                width="265"
+                height="88"
+                rx="4"
+                fill="none"
+                stroke="#3B4C66"
+                strokeDasharray="6 4"
+                strokeWidth="1.5"
+              />
+              <polygon
+                points="120,122 225,99 225,145"
+                fill={selectedZone === "guidance" ? "#E08E36" : "#1E293B"}
+                stroke="#F3AE5C"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("guidance")}
+              />
+              <rect
+                x="225"
+                y="99"
+                width="245"
+                height="46"
+                fill={selectedZone === "midbody" ? "#334155" : "#172130"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("midbody")}
+              />
+              <polygon
+                points="320,99 360,72 425,72 440,99"
+                fill={selectedZone === "midbody" ? "#E08E36" : "#1E293B"}
+                stroke="#64748B"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("midbody")}
+              />
+              <polygon
+                points="320,145 360,172 425,172 440,145"
+                fill={selectedZone === "midbody" ? "#E08E36" : "#1E293B"}
+                stroke="#64748B"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("midbody")}
+              />
+              <rect
+                x="470"
+                y="99"
+                width="220"
+                height="46"
+                fill={selectedZone === "propulsion" ? "#334155" : "#121923"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("propulsion")}
+              />
+              <polygon
+                points="605,99 640,64 688,64 688,99"
+                fill={selectedZone === "fins" ? "#E08E36" : "#1E293B"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("fins")}
+              />
+              <polygon
+                points="605,145 640,180 688,180 688,145"
+                fill={selectedZone === "fins" ? "#E08E36" : "#1E293B"}
+                stroke="#94A3B8"
+                strokeWidth="1.5"
+                className="cursor-pointer transition"
+                onClick={() => setSelectedZone("fins")}
+              />
+            </>
           ) : (
             <>
               {/* Nose / guidance section */}
@@ -390,12 +532,7 @@ export function System2DSchematic({
             </>
           )}
 
-          {[
-            { id: "guidance", cx: 165, cy: 122, num: "1" },
-            { id: "midbody", cx: 345, cy: 122, num: "2" },
-            { id: "propulsion", cx: 560, cy: 122, num: "3" },
-            { id: "fins", cx: 675, cy: 76, num: "4" },
-          ].map((pin) => {
+          {getPinsForSilhouette(meta.silhouetteType).map((pin) => {
             const active = selectedZone === pin.id;
             return (
               <g

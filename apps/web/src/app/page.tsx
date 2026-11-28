@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   const service = getAtlasService();
   const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-  const akashDossier = service.getSystemDossier("akash");
+  const totalMedia = service.listMedia({}).media.length;
   const allApprovedClaims = service.listAllApprovedClaims();
   const totalSources = service.listSources({}).sources.length;
   const allTimelineEvents = service.listTimeline({}).events;
@@ -25,12 +25,12 @@ export default function HomePage() {
     (c) => !c.status.startsWith("verified_published") && c.candidateId !== "ctx_iadws"
   ).length;
 
-  const teaserEvents = (akashDossier?.events ?? []).filter((e) =>
+  const teaserEvents = allTimelineEvents.filter((e) =>
     [
-      "evt_akash_1983_dev",
-      "evt_akash_2015_05_army",
-      "evt_akash_2017_07_cag",
-      "evt_akash_2025_12_ng_uet",
+      "evt_s75_1965_10_rb57f",
+      "evt_akash_2015_07_iaf",
+      "evt_pechora_2020_09_adtl",
+      "evt_vlsrsam_2025_03_near_boundary",
     ].includes(e.event_id)
   );
 
@@ -53,17 +53,23 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/systems/akash"
+                href="/catalogue"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-[#E08E36] px-5 py-3 text-sm font-semibold text-[#0B1016] transition hover:bg-[#F3AE5C] active:scale-[0.98]"
               >
-                <span>Explore Akash Dossier</span>
+                <span>Browse Verified Catalogue ({verifiedCount})</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
               </Link>
               <Link
-                href="/catalogue"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-5 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+                href="/systems/akash"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
               >
-                <span>Browse Catalogue</span>
+                <span>Akash 3D &amp; Media</span>
+              </Link>
+              <Link
+                href="/systems/vlsrsam"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+              >
+                <span>VL-SRSAM Naval Trials</span>
               </Link>
             </div>
           </div>
@@ -74,12 +80,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 2 Evidence Discipline Strip (Distinct Horizontal Ledger) */}
+      {/* Section 2: Release 3 Slice 1 Evidence Discipline Strip (Distinct Horizontal Ledger) */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 2 Corpus Coverage &amp; Evidence Discipline
+              Release 3 (Slice 1) Coverage &amp; Documentary Evidence
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -93,7 +99,7 @@ export default function HomePage() {
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Akash (4 variants) plus S-75, S-125 Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
+                Akash (4 variants), VL-SRSAM, S-75, S-125 Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
                 {queuedCandidates} candidates queued.
               </p>
             </div>
@@ -109,12 +115,13 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Audited Primary &amp; Secondary Sources</p>
+              <p className="font-mono text-xs text-[#8FA1B3]">Verified Sources &amp; Media</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {totalSources}
+                {totalSources} / {totalMedia}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Includes GoI PIB, DDPMoD, BDL, Lok Sabha replies, CAG Report No. 24, and technical monographs.
+                {totalSources} bibliographic records plus {totalMedia} rights-labelled official
+                flight-test clips &amp; photographs.
               </p>
             </div>
 
@@ -122,7 +129,8 @@ export default function HomePage() {
               <p className="font-mono text-xs text-[#8FA1B3]">Fabricated or Guessed Specs</p>
               <p className="mt-2 font-display text-3xl font-bold text-emerald-300">0</p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {akashDossier?.variants.length ?? 4} Akash variants + Batch 2 legacy rounds render gaps as &ldquo;Not publicly verified&rdquo;.
+                Undisclosed variant dimensions across VL-SRSAM, Akash-NG &amp; ADTL Pechora render
+                as &ldquo;Not publicly verified&rdquo;.
               </p>
             </div>
           </div>
@@ -135,7 +143,7 @@ export default function HomePage() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9] sm:text-3xl">
-                Chronological Anchor: Four Decades of Akash Evolution
+                Chronological Anchor: Six Decades of Air-Defence History
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
                 Every milestone preserves exact date precision (year, month, or day) and

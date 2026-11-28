@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   assertApprovedClaimHasEvidence,
   formatSpecValue,
+  isAllowlistedEmbedUrl,
   NOT_PUBLICLY_VERIFIED,
   sanitizeExternalUrl,
+  validateMediaClaimAntiInflation,
 } from "../../src/domain/invariants";
+import { getPinsForSilhouette } from "../../src/components/System2DSchematic";
 import { checkAssistantSafetyPolicy, validateAssistantCitations } from "../../src/infrastructure/rag/policy-and-validator";
 import { SlidingWindowRateLimiter } from "../../src/infrastructure/security/rate-limiter";
 import type { AtomicClaimRecord } from "../../src/domain/types";
@@ -86,5 +89,28 @@ describe("Domain invariants and safety guards", () => {
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSec).toBeGreaterThanOrEqual(1);
     expect(limiter.consume("ip1", 1200).allowed).toBe(true);
+  });
+
+  it("enforces allowlisted embeds, media-to-claim anti-inflation, and Sea Cat SVG fin bounds", () => {
+    expect(isAllowlistedEmbedUrl("https://www.youtube-nocookie.com/embed/qLJ9uD3umWk")).toBe(true);
+    expect(isAllowlistedEmbedUrl("https://www.youtube.com/embed/qLJ9uD3umWk")).toBe(false);
+    expect(isAllowlistedEmbedUrl("javascript:alert(1)")).toBe(false);
+
+    expect(() =>
+      validateMediaClaimAntiInflation("flight_test", "direct_support", "performance", "range_km")
+    ).toThrow(/anti-inflation|cannot carry direct_support/i);
+    expect(() =>
+      validateMediaClaimAntiInflation("flight_test", "direct_support", "loss_engagement", "text")
+    ).toThrow(/cannot carry direct_support/i);
+    expect(() =>
+      validateMediaClaimAntiInflation("flight_test", "shows_event_occurrence", "test", "text")
+    ).not.toThrow();
+
+    const seaCatPins = getPinsForSilhouette("naval_short");
+    const tailPin = seaCatPins.find((p) => p.id === "fins");
+    expect(tailPin).toBeDefined();
+    // Sea Cat rear stabilizer polygons end at x=655 (lines 279-286 in System2DSchematic)
+    expect(tailPin!.cx).toBeLessThanOrEqual(650);
+    expect(tailPin!.cx).toBeGreaterThanOrEqual(580);
   });
 });

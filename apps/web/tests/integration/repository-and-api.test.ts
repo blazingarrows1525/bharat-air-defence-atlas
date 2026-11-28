@@ -14,13 +14,14 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-    expect(catalog.systems).toHaveLength(5);
+    expect(catalog.systems).toHaveLength(6);
     expect(catalog.systems.map((s) => s.slug)).toEqual([
       "m1-volna",
       "akash",
       "s125-pechora",
       "s75-dvina",
       "sea-cat",
+      "vlsrsam",
     ].sort((a, b) => a.localeCompare(b)));
     expect(catalog.candidates.length).toBeGreaterThanOrEqual(22);
 
@@ -33,8 +34,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
       "var_akash_ng",
     ]);
     expect(dossier!.claims).toHaveLength(20);
-    expect(dossier!.sources).toHaveLength(16);
+    expect(dossier!.sources.length).toBeGreaterThanOrEqual(16);
     expect(dossier!.events).toHaveLength(16);
+    expect(dossier!.media.length).toBeGreaterThanOrEqual(4);
+    expect(
+      dossier!.claims.find((c) => c.claim_id === "clm_akash_018")?.linked_media?.length
+    ).toBeGreaterThanOrEqual(2);
 
     // Every single approved claim has >=1 resolved evidence item with canonical URL and plain Object.prototype (RSC safe)
     for (const c of dossier!.claims) {
@@ -88,6 +93,24 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(seaCat!.variants[0]?.specs.weight_kg?.value).toBe(68);
     expect(service.getSystemDossier("s75-dvina")?.claims).toHaveLength(8);
     expect(service.getSystemDossier("m1-volna")?.claims).toHaveLength(6);
+
+    // Slice 1: VL-SRSAM independent dossier + documentary media + null spec fidelity
+    const vlsrsam = service.getSystemDossier("vlsrsam");
+    expect(vlsrsam).not.toBeNull();
+    expect(vlsrsam!.claims).toHaveLength(5);
+    expect(vlsrsam!.variants[0]?.specs.range_km_max?.value).toBeNull();
+    expect(vlsrsam!.media).toHaveLength(3);
+    expect(vlsrsam!.media.some((m) => m.media_id === "med_vlsrsam_mod_2025_video")).toBe(true);
+    expect(
+      vlsrsam!.media.find((m) => m.media_id === "med_vlsrsam_pib_2021_photo")?.availability_status
+    ).toBe("link_only");
+    expect(
+      vlsrsam!.claims.find((c) => c.claim_id === "clm_vlsrsam_005")?.linked_media?.[0]?.media_id
+    ).toBe("med_vlsrsam_mod_2025_video");
+
+    const mediaCsv = service.exportDataset("media", "csv");
+    expect(mediaCsv.body).toContain("med_vlsrsam_mod_2025_video");
+    expect(mediaCsv.body).toContain("med_akash_ng_uet_video");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

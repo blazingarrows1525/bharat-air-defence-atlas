@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { ArrowUpRight, WarningCircle, X } from "@phosphor-icons/react";
-import { KNOWN_CONFLICTS, sanitizeExternalUrl } from "@/domain/invariants";
+import { ArrowUpRight, FilmSlate, WarningCircle, X } from "@phosphor-icons/react";
+import {
+  formatMediaRelationLabel,
+  formatMediaRoleLabel,
+  KNOWN_CONFLICTS,
+  sanitizeExternalUrl,
+} from "@/domain/invariants";
 import type { AtomicClaimRecord } from "@/domain/types";
 import { EvidenceBadge } from "./EvidenceBadge";
 
@@ -154,6 +159,53 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
               })}
             </div>
           </div>
+
+          {claim.linked_media && claim.linked_media.length > 0 && (
+            <div>
+              <h3 className="font-mono text-xs uppercase tracking-widest text-[#8FA1B3]">
+                Related Documentary Media ({claim.linked_media.length})
+              </h3>
+              <div className="mt-3 space-y-3">
+                {claim.linked_media.map((med) => {
+                  const safeMediaUrl = sanitizeExternalUrl(med.canonical_url);
+                  const hasWindow = med.start_seconds !== null || med.end_seconds !== null;
+                  const fmt = (sec: number) =>
+                    `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+                  return (
+                    <article
+                      key={med.link_id}
+                      className="rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-[#F3AE5C]">
+                          <FilmSlate size={13} weight="bold" aria-hidden="true" />
+                          <span>{formatMediaRoleLabel(med.evidence_role)}</span>
+                        </span>
+                        <span className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5]">
+                          {formatMediaRelationLabel(med.relation_type)}
+                          {hasWindow ? ` · ${fmt(med.start_seconds ?? 0)}–${med.end_seconds !== null ? fmt(med.end_seconds) : "end"}` : ""}
+                        </span>
+                      </div>
+                      <h4 className="mt-1.5 text-sm font-semibold text-[#F1F5F9]">{med.title}</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">{med.rationale}</p>
+                      <p className="mt-1.5 font-mono text-[11px] text-[#8FA1B3]">{med.attribution}</p>
+                      {safeMediaUrl && (
+                        <a
+                          href={safeMediaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+                        >
+                          <span>Open Source Media Record</span>
+                          <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+                        </a>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
