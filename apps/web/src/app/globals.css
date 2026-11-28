@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #0b1016;
+  --color-surface: #121923;
+  --color-surface-alt: #172130;
+  --color-border-subtle: #263244;
+  --color-border-strong: #3b4c66;
+  --color-ink-primary: #f1f5f9;
+  --color-ink-secondary: #b0bec5;
+  --color-ink-muted: #8fa1b3;
+  --color-accent-solid: #e08e36;
+  --color-accent-text: #f3ae5c;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0b1016;
+  color: #f1f5f9;
+  font-family: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* Precision engineering grid backdrop for hero & technical profile panels */
+.atlas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(38, 50, 68, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 50, 68, 0.28) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Visible accessible keyboard focus treatment across all interactive elements */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #f3ae5c;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
