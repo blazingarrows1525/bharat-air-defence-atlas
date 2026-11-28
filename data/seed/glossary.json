@@ -34,6 +34,21 @@
       "term_id": "gls_uet",
       "term": "User Evaluation Trials (UET)",
       "definition": "Acceptance flight and operational trials conducted with armed-service representatives prior to formal procurement or induction."
+    },
+    {
+      "term_id": "gls_clos_radio",
+      "term": "Command to Line of Sight (CLOS) Radio Uplink",
+      "definition": "Command-guidance method used across S-75, S-125 Pechora, Sea Cat, and M-1 Volna in which tracking radars or optical directors keep target and missile on the line of sight via radio steering signals."
+    },
+    {
+      "term_id": "gls_hypergolic",
+      "term": "Hypergolic Liquid Propellant",
+      "definition": "Storable liquid fuel and oxidiser combination that ignites spontaneously on contact without a separate ignition source, used in the S-75 Dvina sustain stage prior to solid-propellant tactical SAM transitions."
+    },
+    {
+      "term_id": "gls_vls",
+      "term": "Vertical Launching System (VLS) & Magazine Reloads",
+      "definition": "Shipboard vertical missile cell configuration contrasted with earlier trainable deck rail launchers such as ZIF-101/102 below-deck magazines (M-1 Volna) or hand-loaded quad Sea Cat mounts."
     }
   ]
 }

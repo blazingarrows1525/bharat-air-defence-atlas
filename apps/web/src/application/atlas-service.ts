@@ -97,6 +97,10 @@ export class AtlasService {
     return this.repo.getSourceDetail(sourceId);
   }
 
+  listAllApprovedClaims() {
+    return this.repo.listAllApprovedClaims();
+  }
+
   submitCorrection(input: {
     targetType: "system" | "claim" | "source" | "timeline_event";
     targetId: string;
@@ -172,8 +176,7 @@ export class AtlasService {
     }
 
     // Approved claims only (never leaks pending corrections or unverified drafts)
-    const akash = this.repo.getSystemDetailBySlug("akash");
-    const claims = akash?.claims ?? [];
+    const claims = this.repo.listAllApprovedClaims();
     if (format === "csv") {
       return {
         contentType: "text/csv; charset=utf-8",

@@ -35,6 +35,15 @@ describe("Next.js Route Handler API Contracts", () => {
       params: Promise.resolve({ slug: "s-400" }),
     });
     expect(notFound.status).toBe(404);
+
+    const pechoraRes = await getSystemBySlug(
+      new NextRequest("http://localhost:3000/api/v1/systems/s125-pechora"),
+      { params: Promise.resolve({ slug: "s125-pechora" }) }
+    );
+    expect(pechoraRes.status).toBe(200);
+    const pechoraJson = await pechoraRes.json();
+    expect(pechoraJson.system.system_id).toBe("sys_s125_pechora");
+    expect(pechoraJson.claims).toHaveLength(6);
   });
 
   it("POST /api/v1/assistant/query enforces schema and returns cited answers", async () => {

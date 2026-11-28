@@ -14,8 +14,14 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
-    expect(catalog.systems).toHaveLength(1);
-    expect(catalog.systems[0]?.slug).toBe("akash");
+    expect(catalog.systems).toHaveLength(5);
+    expect(catalog.systems.map((s) => s.slug)).toEqual([
+      "m1-volna",
+      "akash",
+      "s125-pechora",
+      "s75-dvina",
+      "sea-cat",
+    ].sort((a, b) => a.localeCompare(b)));
     expect(catalog.candidates.length).toBeGreaterThanOrEqual(22);
 
     const dossier = service.getSystemDossier("akash");
@@ -59,7 +65,29 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const csv = service.exportDataset("claims", "csv");
     expect(csv.contentType).toContain("text/csv");
     expect(csv.body).toContain("clm_akash_001");
+    expect(csv.body).toContain("clm_s75_001");
+    expect(csv.body).toContain("clm_pechora_005");
+    expect(csv.body).toContain("clm_seacat_003");
+    expect(csv.body).toContain("clm_volna_001");
     expect(csv.body).not.toContain("pending");
+  });
+
+  it("loads Release 2 Batch 2 dossiers with variant isolation and reverse source citations", () => {
+    const repo = new SqliteAtlasRepository({ dbPath: ":memory:", repoRoot });
+    const service = new AtlasService(repo);
+
+    const pechora = service.getSystemDossier("s125-pechora");
+    expect(pechora).not.toBeNull();
+    expect(pechora!.variants).toHaveLength(2);
+    const adtlVar = pechora!.variants.find((v) => v.variant_id === "var_s125_digitised");
+    expect(adtlVar?.specs.range_km_max?.value).toBeNull();
+
+    const seaCat = service.getSystemDossier("sea-cat");
+    expect(seaCat).not.toBeNull();
+    expect(seaCat!.variants[0]?.specs.length_mm?.value).toBe(1490);
+    expect(seaCat!.variants[0]?.specs.weight_kg?.value).toBe(68);
+    expect(service.getSystemDossier("s75-dvina")?.claims).toHaveLength(8);
+    expect(service.getSystemDossier("m1-volna")?.claims).toHaveLength(6);
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

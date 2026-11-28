@@ -15,11 +15,17 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const service = getAtlasService();
-  const dossier = service.getSystemDossier("akash");
-  const candidates = service.listCandidates();
-  const verifiedCount = service.listSystemsCatalog({ page: 1, pageSize: 20 }).systems.length;
+  const catalog = service.listSystemsCatalog({ page: 1, pageSize: 20 });
+  const akashDossier = service.getSystemDossier("akash");
+  const allApprovedClaims = service.listAllApprovedClaims();
+  const totalSources = service.listSources({}).sources.length;
+  const allTimelineEvents = service.listTimeline({}).events;
+  const verifiedCount = catalog.systems.length;
+  const queuedCandidates = catalog.candidates.filter(
+    (c) => !c.status.startsWith("verified_published") && c.candidateId !== "ctx_iadws"
+  ).length;
 
-  const teaserEvents = (dossier?.events ?? []).filter((e) =>
+  const teaserEvents = (akashDossier?.events ?? []).filter((e) =>
     [
       "evt_akash_1983_dev",
       "evt_akash_2015_05_army",
@@ -68,12 +74,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 1 Evidence Discipline Strip (Distinct Horizontal Ledger) */}
+      {/* Section 2: Release 2 Evidence Discipline Strip (Distinct Horizontal Ledger) */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 1 Vertical Slice Metrics
+              Release 2 Corpus Coverage &amp; Evidence Discipline
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 28 November 2026 · Independent non-government resource
@@ -84,30 +90,31 @@ export default function HomePage() {
             <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
               <p className="font-mono text-xs text-[#8FA1B3]">Verified Published Systems</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F3AE5C]">
-                {verifiedCount} / {candidates.length}
+                {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Akash Weapon System audited across 4 distinct variants; 21 candidates queued.
+                Akash (4 variants) plus S-75, S-125 Pechora, Sea Cat &amp; M-1 Volna audited;{" "}
+                {queuedCandidates} candidates queued.
               </p>
             </div>
 
             <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
               <p className="font-mono text-xs text-[#8FA1B3]">Approved Atomic Claims</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {dossier?.claims.length ?? 0}
+                {allApprovedClaims.length}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                100% linked to canonical URLs, locators, and verbatim primary excerpts.
+                100% linked to canonical URLs, locators, and verbatim primary/technical excerpts.
               </p>
             </div>
 
             <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5">
-              <p className="font-mono text-xs text-[#8FA1B3]">Audited Primary &amp; Press Sources</p>
+              <p className="font-mono text-xs text-[#8FA1B3]">Audited Primary &amp; Secondary Sources</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {dossier?.sources.length ?? 0}
+                {totalSources}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Includes GoI PIB, DDPMoD, BDL, Lok Sabha replies, and CAG Report No. 24 of 2017.
+                Includes GoI PIB, DDPMoD, BDL, Lok Sabha replies, CAG Report No. 24, and technical monographs.
               </p>
             </div>
 
@@ -115,7 +122,7 @@ export default function HomePage() {
               <p className="font-mono text-xs text-[#8FA1B3]">Fabricated or Guessed Specs</p>
               <p className="mt-2 font-display text-3xl font-bold text-emerald-300">0</p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                Unverified fields render explicitly as &ldquo;Not publicly verified&rdquo;.
+                {akashDossier?.variants.length ?? 4} Akash variants + Batch 2 legacy rounds render gaps as &ldquo;Not publicly verified&rdquo;.
               </p>
             </div>
           </div>
@@ -140,7 +147,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#F3AE5C] hover:underline"
             >
               <ClockCounterClockwise size={15} weight="bold" aria-hidden="true" />
-              <span>Open Full Chronology ({dossier?.events.length ?? 0} Events)</span>
+              <span>Open Full Chronology ({allTimelineEvents.length} Events)</span>
             </Link>
           </div>
 
@@ -263,8 +270,8 @@ export default function HomePage() {
                 Inspect Primary Sources &amp; Audits
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
-                Browse all 16 verified records across Tier 1 GoI/Parliament/CAG documents, DPSU
-                product pages, and secondary journalism.
+                Browse all {totalSources} verified records across Tier 1 GoI/Parliament/CAG
+                documents, DPSU pages, naval archives, and technical monographs.
               </p>
             </div>
             <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
