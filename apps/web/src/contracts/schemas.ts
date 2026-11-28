@@ -53,8 +53,28 @@ export const CorrectionCreateSchema = z.object({
   contactNote: z.string().trim().max(120).optional().or(z.literal("")),
 });
 
-export const ExportDatasetSchema = z.enum(["systems", "claims", "sources", "timeline"]);
+export const ExportDatasetSchema = z.enum(["systems", "claims", "sources", "timeline", "media"]);
 export const ExportFormatSchema = z.enum(["json", "csv"]);
+
+export const MediaQuerySchema = z.object({
+  systemId: z.string().trim().max(64).optional().default(""),
+  mediaType: z.enum(["", "video", "image", "diagram", "3d_model", "document"]).optional().default(""),
+  evidenceRole: z
+    .enum([
+      "",
+      "launch_test",
+      "flight_test",
+      "exercise",
+      "induction",
+      "static_display",
+      "historical",
+      "combat_claim",
+      "illustration",
+      "other",
+    ])
+    .optional()
+    .default(""),
+});
 
 export interface ApiErrorBody {
   error: {

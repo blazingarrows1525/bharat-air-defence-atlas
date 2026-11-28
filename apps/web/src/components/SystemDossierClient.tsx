@@ -13,86 +13,9 @@ import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-reposito
 import { AkashViewerShell } from "./AkashViewerShell";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
+import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { System2DSchematic } from "./System2DSchematic";
-
-interface KnownUnknownProfile {
-  knownBullets: string[];
-  unknownBullets: string[];
-}
-
-function getKnownUnknownProfile(dossier: SystemDetailPayload): KnownUnknownProfile {
-  const id = dossier.system.system_id;
-  if (id === "sys_akash") {
-    return {
-      knownBullets: [
-        "1983 IGMDP initiation & INR 604 crore development cost (Lok Sabha relid=124003).",
-        "Baseline Mk-1 dimensions: 5,870 mm length, 710 kg weight, 4.5-25 km range, 100 m-20 km altitude.",
-        "2008 & 2010 IAF squadron orders (2 + 6 sqns); 2015 Army & IAF formal induction dates.",
-        "May 2019 Akash-1S, Jul 2025 Akash Prime (>4,500 m), & Dec 2025 Akash-NG UET milestones.",
-      ],
-      unknownBullets: [
-        "Exact numerical range, speed, warhead kg, and length of Akash-NG / Akash Prime / Mk-1S remain undisclosed in GoI PIB releases.",
-        "Armenia export contract value remains disputed in secondary reporting (CNF-AKASH-03).",
-        "Live squadron site coordinates and radar ECCM parameters are deliberately excluded.",
-      ],
-    };
-  }
-  if (id === "sys_s75_dvina") {
-    return {
-      knownBullets: [
-        "Post-1962 USSR procurement agreement (17 firing, 4 tech, 1 trg bn); 144 SA-2 missiles delivered by Oct 1965 and 1968-1972 follow-on expansion.",
-        "Design engagement range 7 to 40 km with radio-command V-750 interceptor, RSN-75 Fan Song (and Fan Song E from 1971), and SM-90 launcher.",
-        "1965-10-10 salvo damaged PAF RB-57F; 1971-12-05 Halwara and Agra firings missed B-57 bombers; 24 & 31 Wings disbanded in 1992.",
-      ],
-      unknownBullets: [
-        "Exact launch weight in kg in IAF configuration and total lifetime missile expenditure across 1965-1992+ remain Not publicly verified.",
-        "1965-09-08 Delhi firing C-130 shootdown claim rejected against self-destruct debris analysis (CNF-S75-01).",
-        "Exact final decommission date of the last post-1992 active SA-2 unit lacks an official Tier 1 circular.",
-      ],
-    };
-  }
-  if (id === "sys_s125_pechora") {
-    return {
-      knownBullets: [
-        "Inducted in the 1970s (including 2204 Sqn raised 1975-10-03 at Bhatinda) with two-stage solid-sustainer 5V24/5V27 rounds and SNR-125 Low Blow.",
-        "Official PIB confirms 10-year refurbishment with indigenous Ordnance Factory propellants (2017) and Sep 2020 Firing Unit digitisation contract.",
-        "Alpha Design Technologies Ltd (ADTL) upgraded 16 firing units and completed user trials at Pokhran from 6 Nov to 26 Dec 2025.",
-      ],
-      unknownBullets: [
-        "Updated post-digitisation slant range and kinematic envelopes for the ADTL configuration remain Not publicly verified.",
-        "Secondary reports cite INR 591, 591.3, and 591.34 crore contract totals (rounding variance tracked in CNF-PECHORA-01).",
-        "Total IAF squadron inventory across all decades is outside public Tier 1 disclosure.",
-      ],
-    };
-  }
-  if (id === "sys_sea_cat") {
-    return {
-      knownBullets: [
-        "Short Brothers point-defence SAM deployed aboard Indian Navy UK-licensed MDL Nilgiri-class frigates (1972 to 2013).",
-        "Baseline GWS-22 MRS-3 director paired with trainable quad launcher; metric baseline 1,490 mm length, 68 kg mass, Mach 0.9 speed, 5,000 m range.",
-        "Official PIB dates verify Leander retirements: Nilgiri (1996), Himgiri (2005), Dunagiri (2010), Vindhyagiri (2012), and Taragiri (2013).",
-      ],
-      unknownBullets: [
-        "Exact explosive charge mass of the proximity/impact warhead is Not publicly verified in cited archival records.",
-        "Erroneous imperial dimension string printed by NavWeaps is isolated and excluded (CNF-SEACAT-01).",
-        "Exact round-by-round naval magazine expenditure totals during service remain undisclosed.",
-      ],
-    };
-  }
-  return {
-    knownBullets: [
-      "Navalised M-1 Volna / SA-N-1 Goa derived from S-125 aboard 5 Project 61ME Rajput-class destroyers led by INS Rajput (1980-05-04 to 2021-05-21).",
-      "Dual-arm ZIF-101 (16 reloads) / ZIF-102 (32 reloads) launchers cued by 4R90 Yatagan (Peel Group) radar; V-600 (4-15 km) & V-601 (>20 km) envelopes.",
-      "Official PIB decommissioning milestones verified for INS Ranjit (2019-05-06) and INS Rajput (2021-05-21).",
-    ],
-    unknownBullets: [
-      "Exact missile mass and warhead kg breakdowns for V-600/V-601 in Indian naval service are Not publicly verified.",
-      "Final two Rajput-class hulls replaced the aft M-1 Volna launcher with BrahMos VLS and Barak-1 (CNF-VOLNA-01).",
-      "Per-hull magazine stock transitions over 40+ years of Fleet refits lack Tier 1 itemised records.",
-    ],
-  };
-}
 
 function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPayload["services"]) {
   const relevant = new Set(system.lead_services);
@@ -124,7 +47,8 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     .map((id) => KNOWN_CONFLICTS[id])
     .filter((c): c is ConflictDetail => Boolean(c));
 
-  const { knownBullets, unknownBullets } = getKnownUnknownProfile(dossier);
+  const knownBullets = dossier.system.known_highlights ?? [];
+  const unknownBullets = dossier.system.evidence_gaps ?? [];
   const serviceOptions = getServicePillLabels(dossier.system, dossier.services);
 
   const specRows: Array<{ label: string; key: string }> = [
@@ -328,6 +252,14 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           </ul>
         </div>
       </section>
+
+      {/* Launch, Test & Documentary Media Gallery */}
+      <DocumentaryMediaGallery
+        systemName={dossier.system.name}
+        media={dossier.media}
+        claims={dossier.claims}
+        onInspectClaim={setActiveClaim}
+      />
 
       {/* Subsystems & Industrial/Service Graph */}
       <section aria-labelledby="graph-heading" className="grid grid-cols-1 gap-6 lg:grid-cols-2">

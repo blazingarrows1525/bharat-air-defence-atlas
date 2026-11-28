@@ -12,11 +12,11 @@
 
 | Layer | Runner / Tool | Scope Verified | Target Execution Time |
 |---|---|---|---|
-| **Data & Provenance Integrity** | `node scripts/validate_seed_and_export.mjs` | Zero unresolved URLs, zero approved claims without evidence/locator, zero `unknown -> 0` coercion, valid foreign keys | `< 1s` |
-| **Unit & Domain Logic** | `vitest` | Search normalization, variant spec formatting (`null -> "Not publicly verified"`), RAG policy gate, citation validator, export formatters | `< 3s` |
-| **Repository & API Integration / Contract** | `vitest` (real `node:sqlite` DB seeded from `data/seed/`) | SQLite FTS5 seeding, `/api/v1/systems`, `/api/v1/systems/akash`, `/api/v1/sources`, `/api/v1/timeline`, `/api/v1/assistant/query`, `/api/v1/corrections` validation, `/api/v1/exports/*` | `< 5s` |
-| **RAG Benchmark Suite** | `vitest` (`EVAL-01`..`EVAL-12`) | Citation precision, abstention, conflict preservation, prompt injection & operational refusal | `< 2s` |
-| **E2E & Responsive Browser + A11y** | `@playwright/test` + `@axe-core/playwright` (real Chromium) | Critical journeys (landing, catalogue filter, Akash detail -> citation drawer click-through -> 3D/2D fallback toggle -> assistant citation & abstention -> correction submission -> mobile 360px/430px overflow check -> `axe-core` AA check) | `< 30s` |
+| **Data & Provenance Integrity** | `node scripts/validate_seed_and_export.mjs` | Zero unresolved URLs, zero approved claims without evidence/locator, zero `unknown -> 0` coercion, valid media/claim links & anti-inflation rules, valid foreign keys | `< 1s` |
+| **Unit & Domain Logic** | `vitest` | Search normalization, variant spec formatting (`null -> "Not publicly verified"`), media embed allowlist, anti-inflation checks, schematic pin bounds, RAG policy gate, citation validator | `< 3s` |
+| **Repository & API Integration / Contract** | `vitest` (real `node:sqlite` DB seeded from `data/seed/`) | SQLite FTS5 seeding, `/api/v1/systems`, `/api/v1/systems/akash`, `/api/v1/systems/vlsrsam`, `/api/v1/media`, `/api/v1/sources`, `/api/v1/timeline`, `/api/v1/assistant/query`, `/api/v1/corrections`, `/api/v1/exports/*` | `< 5s` |
+| **RAG Benchmark Suite** | `vitest` (`EVAL-01`..`EVAL-18` + `cloud-providers.test.ts`) | Citation precision, abstention, conflict preservation, prompt injection & operational refusal, mocked Gemini/Anthropic fail-closed checks | `< 2s` |
+| **E2E & Responsive Browser + A11y** | `@playwright/test` + `@axe-core/playwright` (real Chromium) | Full-route journeys (`/`, `/catalogue`, `/systems/akash`, `/systems/vlsrsam`, `/systems/s125-pechora`, `/systems/sea-cat`, `/systems/unknown-missile`, `/timeline`, `/sources`, `/methodology`, `/assistant`), click-to-load video embed, CitationDrawer reverse media link, mobile `360px` & `1440px` `axe-core` WCAG 2.1 AA sweeps | `< 40s` |
 | **Static Hygiene** | `tsc --noEmit`, `eslint` | Zero type errors, zero lint errors, JSX-a11y rules enforced | `< 10s` |
 
 ## 2. Mandatory User Journeys Covered in Release 1 Slice

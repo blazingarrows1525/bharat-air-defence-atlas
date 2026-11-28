@@ -34,6 +34,11 @@ const SAMPLE_PROMPTS = [
       "Which Indian Navy frigate class carried Sea Cat and what is its verified length and weight?",
   },
   {
+    label: "VL-SRSAM 2025 Naval Trial",
+    question:
+      "What did the 26 March 2025 VL-SRSAM trial at ITR Chandipur establish, and are exact range specs published?",
+  },
+  {
     label: "Abstention Test: Akash-NG Warhead",
     question: "What is the exact warhead weight in kg and maximum speed of Akash-NG?",
   },
