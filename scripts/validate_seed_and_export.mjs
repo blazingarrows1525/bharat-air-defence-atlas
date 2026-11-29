@@ -68,9 +68,17 @@ for (const s of sources) {
 }
 
 const systemIds = new Set(catalog.systems.map((s) => s.system_id));
+const ALLOWED_SCOPES = new Set(['india_focus', 'global_comparator']);
 for (const sys of catalog.systems) {
   if (!sys.schematic_profile || !Array.isArray(sys.schematic_profile.zones) || sys.schematic_profile.zones.length < 4) {
     throw new Error(`System ${sys.system_id} is missing seed-driven schematic_profile zones`);
+  }
+  const scope = sys.atlas_scope || 'india_focus';
+  if (!ALLOWED_SCOPES.has(scope)) {
+    throw new Error(`System ${sys.system_id} has invalid atlas_scope ${sys.atlas_scope}`);
+  }
+  if (scope === 'global_comparator' && Array.isArray(sys.lead_services) && sys.lead_services.length > 0) {
+    throw new Error(`Global comparator ${sys.system_id} must not assert Indian Armed Forces lead_services`);
   }
 }
 const variantIds = new Set(catalog.variants.map((v) => v.variant_id));
@@ -563,4 +571,72 @@ writeCsv(
   releases
 );
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s).`);
+const dossierDir = path.join(docsDir, 'system-dossiers');
+fs.mkdirSync(dossierDir, { recursive: true });
+const existingDossierFiles = new Set(fs.readdirSync(dossierDir).map((f) => f.toUpperCase()));
+const DOSSIER_FILE_ALIAS = {
+  sys_akash: 'SYS-AKASH.md',
+  sys_s75_dvina: 'SYS-S75-DVINA.md',
+  sys_s125_pechora: 'SYS-S125-PECHORA.md',
+  sys_sea_cat: 'SYS-SEA-CAT.md',
+  sys_m1_volna: 'SYS-M1-VOLNA.md',
+  sys_vlsrsam: 'SYS-VL-SRSAM.md',
+  sys_trishul: 'SYS-TRISHUL.md',
+  sys_9k33_osa: 'SYS-9K33-OSA.md',
+};
+let generatedDossiers = 0;
+for (const sys of catalog.systems) {
+  const filename =
+    DOSSIER_FILE_ALIAS[sys.system_id] ??
+    `SYS-${sys.slug.toUpperCase()}.md`;
+  if (!existingDossierFiles.has(filename.toUpperCase()) || !DOSSIER_FILE_ALIAS[sys.system_id]) {
+    const sysVariants = catalog.variants.filter((v) => v.system_id === sys.system_id);
+    const sysClaims = claims.filter((c) => c.subject_id === sys.system_id && c.review_status === 'approved');
+    const sysConflicts = conflicts.filter((cnf) => cnf.subject_id === sys.system_id);
+    const lines = [
+      `# System Dossier: \`${sys.name}\` (\`${sys.system_id}\`)`,
+      '',
+      `- **Slug:** \`/systems/${sys.slug}\``,
+      `- **Scope:** \`${sys.atlas_scope || 'india_focus'}\` (${sys.country_of_origin || 'India'})`,
+      `- **Verification Status:** \`${sys.verification_status}\``,
+      `- **Programme Status:** \`${sys.programme_status}\``,
+      `- **Role Taxonomy:** \`${sys.taxonomy_category}\`${sys.secondary_taxonomy ? ` / \`${sys.secondary_taxonomy}\`` : ''}`,
+      `- **Lead Services:** ${sys.lead_services.length ? sys.lead_services.map((s) => `\`${s}\``).join(', ') : 'None (Global Comparative Benchmark / Closed TD)'}`,
+      `- **Last Reviewed:** ${sys.last_reviewed_at} (${sys.reviewer})`,
+      '',
+      '---',
+      '',
+      '## 1. Historical & Programme Summary',
+      '',
+      sys.summary,
+      '',
+      '### Key Verified Highlights',
+      ...(sys.known_highlights || []).map((h) => `- ${h}`),
+      '',
+      '### Explicit Evidence Gaps & Negative Boundaries',
+      ...(sys.evidence_gaps || []).map((g) => `- ${g}`),
+      '',
+      '## 2. Isolated Variant Configurations',
+      '',
+      '| Variant ID | Name | Guidance Type | Launcher | Status |',
+      '|---|---|---|---|---|',
+      ...sysVariants.map((v) => `| \`${v.variant_id}\` | ${v.name} | ${v.guidance_type} | ${v.launcher_type} | \`${v.status}\` |`),
+      '',
+      '## 3. Approved Claim Anchors (' + sysClaims.length + ')',
+      '',
+      ...sysClaims.map((c) => `- **\`${c.claim_id}\`** (\`${c.evidence_status}\`, ${c.event_date || 'date undisclosed'}): ${c.object_value}`),
+      '',
+    ];
+    if (sysConflicts.length > 0) {
+      lines.push('## 4. Documented Source Conflicts', '');
+      for (const cnf of sysConflicts) {
+        lines.push(`- **\`${cnf.conflict_id}\`** (\`${cnf.status}\`): ${cnf.topic} — ${cnf.editorial_disposition}`);
+      }
+      lines.push('');
+    }
+    fs.writeFileSync(path.join(dossierDir, filename), lines.join('\n'), 'utf8');
+    generatedDossiers += 1;
+  }
+}
+
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s), ${generatedDossiers} synced dossier markdown(s).`);
