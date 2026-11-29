@@ -221,7 +221,7 @@ export function evaluateDeterministicDomainGuard(params: {
   }
   if (
     (asksNumericSpec || /\b(squadron\s+numbers?|total\s+(?:units?|indian\s+inventory)|inventory|regiment|hull\s+count|ship\s+count)\b/i.test(q)) &&
-    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22|igla|igla-?s|igla-?1m|strela-?10|strela|9k35|kvadrat|2k12|kub|hq-?9|patriot|mim-?104)\b/i.test(q)
+    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22|igla|igla-?s|igla-?1m|strela-?10|strela|9k35|kvadrat|2k12|kub|osa-?m|sa-?n-?4|4k33|9m33m|hq-?9|patriot|mim-?104)\b/i.test(q)
   ) {
     const targetClaims = params.hits
       .map((h) => h.claim)
@@ -239,6 +239,7 @@ export function evaluateDeterministicDomainGuard(params: {
           "sys_igla_family",
           "sys_2k12_kub",
           "sys_9k35_strela10",
+          "sys_osa_m",
           "sys_hq9_cmp",
           "sys_patriot_cmp",
         ].includes(c.subject_id)
@@ -266,7 +267,7 @@ export function evaluateDeterministicDomainGuard(params: {
     return {
       status: "abstained",
       answer:
-        "India does NOT operate MIM-104 Patriot, Eurosam SAMP/T (Aster 30), or PLA HQ-9. In Bharat Air Defence Atlas these systems are tagged strictly as Global Comparative Benchmarks (atlas_scope='global_comparator') alongside US, European, and Chinese country baselines—excluded from India's 21/22 Armed Forces verification denominator.",
+        "India does NOT operate MIM-104 Patriot, Eurosam SAMP/T (Aster 30), or PLA HQ-9. In Bharat Air Defence Atlas these systems are tagged strictly as Global Comparative Benchmarks (atlas_scope='global_comparator') alongside US, European, and Chinese country baselines—excluded from India's 22/22 Armed Forces verification denominator.",
       citations: claimsToCitations(cmpClaims.slice(0, 2)),
       missingEvidenceNote:
         "Comparative dossiers use CSIS Missile Threat, U.S. CRS IF13264.3, and MBDA datasheets solely for cross-system architectural comparison.",

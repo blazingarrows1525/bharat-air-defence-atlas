@@ -23,7 +23,7 @@ export function SiteFooter() {
           <div className="space-y-1.5">
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
-              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (21 India + 3 Comparators)</Link></li>
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (22 India + 3 Comparators)</Link></li>
               <li><Link href="/technology" className="hover:text-[#F3AE5C]">Guidance, Sensors &amp; C2 Guide</Link></li>
               <li><Link href="/operational-history" className="hover:text-[#F3AE5C]">Operational History Story</Link></li>
               <li><Link href="/media" className="hover:text-[#F3AE5C]">Documentary Media Archive</Link></li>

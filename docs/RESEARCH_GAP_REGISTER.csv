@@ -3,7 +3,7 @@ GAP-IND-KUB-01,universe_global_2026_11,system_family,sys_2k12_kub,country_ind,mr
 GAP-IND-IGLA-01,universe_global_2026_11,system_family,sys_igla_family,country_ind,manpads,1980,2020,public_information_limited,low,active_batch_07,2026-11-29
 GAP-IND-STRELA10-01,universe_global_2026_11,system_family,sys_9k35_strela10,country_ind,vehicle_vshorad,1980,2020,source_conflict,medium,active_batch_08,2026-11-29
 GAP-IND-TUNGUSKA-01,universe_global_2026_11,system_family,sys_2k22_tunguska,country_ind,gun_missile_hybrid,1990,2020,public_information_limited,low,active_batch_06,2026-11-29
-GAP-IND-OSAM-01,universe_global_2026_11,system_family,sys_osa_m,country_ind,naval_point_sam,1970,2010,no_accessible_primary_source,medium,held_unverified_candidate,2026-11-29
+GAP-IND-OSAM-01,universe_global_2026_11,system_family,sys_osa_m,country_ind,naval_point_sam,1970,2010,public_information_limited,medium,active_batch_09,2026-11-29
 GAP-IND-SHTIL-01,universe_global_2026_11,system_family,sys_shtil,country_ind,naval_area_sam,2000,2020,public_information_limited,low,active_batch_06,2026-11-29
 GAP-IND-BARAK1-01,universe_global_2026_11,system_family,sys_barak_1,country_ind,naval_point_sam,2000,2020,public_information_limited,low,active_batch_06,2026-11-29
 GAP-IND-SPECS-01,universe_global_2026_11,claim_domain,sys_kusha,country_ind,lr_area_sam,2020,2020,public_information_limited,medium,active_batch_05,2026-11-28

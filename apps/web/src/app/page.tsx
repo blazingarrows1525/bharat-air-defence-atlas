@@ -119,7 +119,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (v1.0.0) Batch 08 Verification, Global Comparators &amp; Open Research Lab
+              Release 3 (v1.1.0) Full 22 / 22 India Verification, Global Comparators &amp; Open Research Lab
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 29 November 2026 · Independent non-government resource
@@ -131,12 +131,12 @@ export default function HomePage() {
               href="/catalogue"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–08)</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–09)</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates} candidate held).
+                {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates === 0 ? "100% India baseline verified" : `${queuedCandidates} candidate held`}).
               </p>
             </Link>
 

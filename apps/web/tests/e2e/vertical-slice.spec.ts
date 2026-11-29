@@ -608,6 +608,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     for (const slug of [
       "2k12-kub-kvadrat",
       "9k35-strela-10",
+      "osa-m",
       "mim-104-patriot",
       "sampt-aster-30",
       "hq-9",

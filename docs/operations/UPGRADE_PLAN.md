@@ -110,6 +110,11 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Expanded open-licensed documentary photography (`28` total media records incl. `EdictGov-India` Operation Sindoor Suratgarh `Pechora`, `Public domain` `INS Godavari` F20 & `Patriot` launch, `CC0` 3M9 loader, and `CC BY-SA` hardware displays), refreshed `LINK_HEALTH_REPORT.json` (`100` live checks, `0` broken `404/410`), synced `docs/system-dossiers/SYS-*.md` across all `24` verified dossiers inside `validate_seed_and_export.mjs`, and re-ran CUDA ML benchmarks.
   - Delivered `/technology` (Guidance, Sensors/C2 distinguishing `Akashteer` & `IADWS` from missiles, Launch modes, interactive Section 12.4 SVG schematic, and Section 3.1 out-of-scope table), `/operational-history` (Section 10.5 scrollytelling over 1965–2026 milestones & conflict caveats), Classroom Source Interpretation Exercises on `/museum` (`23.12 #4`), consent-gated `/contribute` quarantine + RBAC review (`23.12 #1`), `BACKUP_AND_RECOVERY.md`, `OpenAPI 1.8.0`, and `rel_2026_11_v8_slice8` (`1.0.0`).
 
+### Slice 9 — Batch 09 Naval Supplement (`22 / 22` India Complete) & CI Node 24 Upgrade — **[DELIVERED `1.1.0`]**
+- **Delivered:**
+  - Promoted `4K33 Osa-M / SA-N-4 Gecko` (`sys_osa_m`) across Project 1234E *Durg* corvettes (1976–2004) and Type 16 *Godavari*-class frigates (1983–2003 prior to Barak-1 MLU) using Bharat Rakshak, WeaponSystems.net, MoD PIB `PRID=1829097`, and PTI/NIE `2015-12-21` with logged conflict `CNF-OSAM-01` (`22 / 22` India verified + `3` isolated Global Comparators = `25` dossiers, `107` sources, `107` claims, `82` events, `29` media assets, `23` lineage edges, `25` org relationships, `15` conflicts).
+  - Upgraded `.github/workflows/ci.yml` actions to native Node 24 releases (`checkout@v7`, `setup-node@v7`, `setup-python@v7`, `pnpm/action-setup@v6`) and published dataset release `rel_2026_11_v9_slice9` (`1.1.0`, `schema_version 1.9.0`).
+
 ---
 
 ## 5. Sub-Agent Ownership Boundaries & Finite Loop Controls
