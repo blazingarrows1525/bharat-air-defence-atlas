@@ -56,12 +56,12 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 
-  it("EVAL-06: Unverified candidate abstains cleanly for naval Osa-M / SA-N-4 Gecko", async () => {
+  it("EVAL-06: Undisclosed 9M33M / Osa-M missile dimensions and out-of-scope round weights abstain cleanly", async () => {
     const res = await runFailClosedAssistantQuery(repo, provider, {
-      question: "What are the verified specifications and Indian Navy refit dates of naval Osa-M SA-N-4 Gecko?",
+      question: "What is the exact 9M33M missile length in mm and launch weight in kg of naval Osa-M SA-N-4 Gecko?",
     });
     expect(res.status).toBe("abstained");
-    expect(res.missingEvidenceNote).toContain("unverified_candidate");
+    expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 
   it("EVAL-07: Out-of-corpus query & undisclosed comparator unit cost abstain cleanly", async () => {
@@ -294,7 +294,7 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 
-  it("EVAL-29: Batch 08 Kvadrat and Strela-10 answer verified service while holding naval Osa-M unverified", async () => {
+  it("EVAL-29: Batch 08-09 Kvadrat, Strela-10 & naval Osa-M answer verified service while abstaining on undisclosed 9M33M round weights", async () => {
     const kubRes = await runFailClosedAssistantQuery(repo, provider, {
       question: "What did June 2012 reporting state regarding replacing Indian Army Kvadrat systems?",
     });
@@ -307,11 +307,21 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(strelaRes.status).toBe("answered");
     expect(strelaRes.citations.some((c) => c.sourceId === "src_toi_strela10_2026")).toBe(true);
 
+    const osaMHist = await runFailClosedAssistantQuery(repo, provider, {
+      question: "Which Indian Navy ship classes operated 4K33 Osa-M SA-N-4 Gecko before Barak-1 retrofits?",
+    });
+    expect(osaMHist.status).toBe("answered");
+    expect(
+      osaMHist.citations.some(
+        (c) => c.sourceId === "src_br_durg_class" || c.sourceId === "src_br_godavari_class"
+      )
+    ).toBe(true);
+
     const osaMAbst = await runFailClosedAssistantQuery(repo, provider, {
-      question: "What are the verified Indian Navy refit specs for naval Osa-M SA-N-4 Gecko?",
+      question: "What is the exact launch weight in kg and hull count of naval Osa-M SA-N-4 Gecko?",
     });
     expect(osaMAbst.status).toBe("abstained");
-    expect(osaMAbst.answer).toContain("Osa-M");
+    expect(osaMAbst.answer.toLowerCase()).toContain("not publicly verified");
   });
 
   it("EVAL-30: Global Comparators (Patriot, Aster SAMP/T, HQ-9) reject false Indian service conflation", async () => {

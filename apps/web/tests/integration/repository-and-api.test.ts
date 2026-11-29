@@ -15,10 +15,11 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
-    expect(catalog.systems).toHaveLength(24);
+    expect(catalog.systems).toHaveLength(25);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
+        "osa-m",
         "2k12-kub-kvadrat",
         "9k35-strela-10",
         "akash",
@@ -153,8 +154,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const verifiedLineage = service.listLineage({ includeDisputed: false }).edges;
     const allLineage = service.listLineage({ includeDisputed: true }).edges;
-    expect(verifiedLineage.length).toBe(20);
-    expect(allLineage.length).toBe(21);
+    expect(verifiedLineage.length).toBe(22);
+    expect(allLineage.length).toBe(23);
     expect(verifiedLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(false);
     expect(allLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(true);
 
@@ -173,7 +174,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     // Slice 3: Canonical SourceConflicts, Versioned Evidence Coverage Rubric & Multi-System 3D Register
     const conflicts = service.listConflicts({}).conflicts;
-    expect(conflicts).toHaveLength(14);
+    expect(conflicts).toHaveLength(15);
     expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-01")?.status).toBe("editorially_resolved");
     expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-03")?.status).toBe("unresolved");
 
@@ -185,12 +186,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(24);
+    expect(coverage.snapshots).toHaveLength(25);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
 
-    expect(service.listThreeDAssets()).toHaveLength(25);
+    expect(service.listThreeDAssets()).toHaveLength(26);
     expect(vlsrsam!.threeDAssets.some((a) => a.asset_id === "ast_vlsrsam_3d_01")).toBe(true);
     expect(osa!.threeDAssets.some((a) => a.asset_id === "ast_osa_3d_01")).toBe(true);
     expect(service.exportDataset("conflicts", "csv").body).toContain("CNF-TRISHUL-01");
@@ -219,10 +220,10 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(8);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v8_slice8");
+    expect(releases).toHaveLength(9);
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v9_slice9");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.0.0");
+    expect(latestRelease!.version).toBe("1.1.0");
     expect(latestRelease!.files).toHaveLength(36);
 
     const gapsJsonl = service.exportDataset("research_gaps", "jsonl");
@@ -282,7 +283,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(7);
+    expect(labPayload.releaseDiffs).toHaveLength(8);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 
@@ -297,19 +298,20 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(igla!.claims.some((c) => c.claim_id === "clm_igla_003")).toBe(true);
 
     const allMedia = service.listMedia({}).media;
-    expect(allMedia.length).toBeGreaterThanOrEqual(28);
+    expect(allMedia.length).toBeGreaterThanOrEqual(29);
     expect(allMedia.some((m) => m.media_id === "med_kusha_mod_2026_video")).toBe(true);
     expect(allMedia.some((m) => m.media_id === "med_vshorads_mod_2026_video")).toBe(true);
     expect(allMedia.some((m) => m.media_id === "med_pechora_sindoor_2025")).toBe(true);
+    expect(allMedia.some((m) => m.media_id === "med_osam_nanuchka_pd")).toBe(true);
 
     const compare = service.getCompareWorkspace(["akash", "barak-8", "strela-igla-manpads"]);
     expect(compare.entries).toHaveLength(3);
     expect(compare.editorialNotice).toContain("Not publicly verified");
 
-    // Slice 8: Batch 08 (2K12 Kub & Strela-10), Global Comparator Scope Isolation & Consent Quarantine
+    // Slice 8-9: Batch 08-09 (Kvadrat, Strela-10, 4K33 Osa-M -> 22/22 India), Global Comparator Scope Isolation & Consent Quarantine
     const indiaScoped = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
     const cmpScoped = service.listSystemsCatalog({ page: 1, pageSize: 20, scope: "global_comparator" });
-    expect(indiaScoped.systems).toHaveLength(21);
+    expect(indiaScoped.systems).toHaveLength(22);
     expect(cmpScoped.systems).toHaveLength(3);
 
     const contrib = service.submitArchiveContribution({

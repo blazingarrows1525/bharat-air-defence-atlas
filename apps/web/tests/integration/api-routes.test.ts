@@ -62,10 +62,16 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(okJson.system.system_id).toBe("sys_akash");
     expect(okJson.claims).toHaveLength(20);
 
-    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/osa-m"), {
-      params: Promise.resolve({ slug: "osa-m" }),
+    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/nonexistent-sam"), {
+      params: Promise.resolve({ slug: "nonexistent-sam" }),
     });
     expect(notFound.status).toBe(404);
+
+    const osaMRes = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/osa-m"), {
+      params: Promise.resolve({ slug: "osa-m" }),
+    });
+    expect(osaMRes.status).toBe(200);
+    expect((await osaMRes.json()).system.system_id).toBe("sys_osa_m");
 
     const pechoraRes = await getSystemBySlug(
       new NextRequest("http://localhost:3000/api/v1/systems/s125-pechora"),
@@ -164,13 +170,13 @@ describe("Next.js Route Handler API Contracts", () => {
     const verifiedLinRes = await getLineage(new NextRequest("http://localhost:3000/api/v1/lineage"));
     expect(verifiedLinRes.status).toBe(200);
     const verifiedLinJson = await verifiedLinRes.json();
-    expect(verifiedLinJson.edges).toHaveLength(20);
+    expect(verifiedLinJson.edges).toHaveLength(22);
 
     const allLinRes = await getLineage(
       new NextRequest("http://localhost:3000/api/v1/lineage?includeDisputed=true")
     );
     expect(allLinRes.status).toBe(200);
-    expect((await allLinRes.json()).edges).toHaveLength(21);
+    expect((await allLinRes.json()).edges).toHaveLength(23);
 
     const indRes = await getIndustry(
       new NextRequest("http://localhost:3000/api/v1/industry?status=mou_proposed_only")
@@ -211,7 +217,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const cnfListRes = await getConflicts(new NextRequest("http://localhost:3000/api/v1/conflicts"));
     expect(cnfListRes.status).toBe(200);
     const cnfListJson = await cnfListRes.json();
-    expect(cnfListJson.conflicts).toHaveLength(14);
+    expect(cnfListJson.conflicts).toHaveLength(15);
 
     const cnfFilterRes = await getConflicts(
       new NextRequest("http://localhost:3000/api/v1/conflicts?subjectId=sys_trishul")
@@ -245,7 +251,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(covRes.status).toBe(200);
     const covJson = await covRes.json();
     expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
-    expect(covJson.snapshots).toHaveLength(24);
+    expect(covJson.snapshots).toHaveLength(25);
 
     const covBad = await getEvidenceCoverage(
       new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
@@ -316,11 +322,11 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(8);
+    expect(dsListJson.releases).toHaveLength(9);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v8_slice8"),
-      { params: Promise.resolve({ releaseId: "rel_2026_11_v8_slice8" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v9_slice9"),
+      { params: Promise.resolve({ releaseId: "rel_2026_11_v9_slice9" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
@@ -506,13 +512,13 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(7);
+    expect(labJson.releaseDiffs).toHaveLength(8);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
     const indiaScopeRes = await getSystems(
       new NextRequest("http://localhost:3000/api/v1/systems?scope=india_focus&pageSize=50")
     );
-    expect((await indiaScopeRes.json()).pagination.totalItems).toBe(21);
+    expect((await indiaScopeRes.json()).pagination.totalItems).toBe(22);
 
     const cmpScopeRes = await getSystems(
       new NextRequest("http://localhost:3000/api/v1/systems?scope=global_comparator&pageSize=50")
@@ -526,6 +532,7 @@ describe("Next.js Route Handler API Contracts", () => {
       "strela-igla-manpads",
       "2k12-kub-kvadrat",
       "9k35-strela-10",
+      "osa-m",
       "mim-104-patriot",
       "sampt-aster-30",
       "hq-9",

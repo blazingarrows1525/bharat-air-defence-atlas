@@ -73,7 +73,8 @@
         "sys_s125_pechora",
         "sys_9k33_osa",
         "sys_2k12_kub",
-        "sys_9k35_strela10"
+        "sys_9k35_strela10",
+        "sys_osa_m"
       ],
       "safe_public_sites": [
         {
@@ -128,7 +129,8 @@
         "sys_2k22_tunguska",
         "sys_igla_family",
         "sys_2k12_kub",
-        "sys_9k35_strela10"
+        "sys_9k35_strela10",
+        "sys_osa_m"
       ],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-29"

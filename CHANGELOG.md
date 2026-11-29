@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [1.1.0-slice9] - 2026-11-29 (Release 3 v1.1.0 — Batch 09: `4K33 Osa-M / SA-N-4 Gecko` -> `22 / 22` India Coverage & CI Node 24 Upgrade)
+
+- **Added / Verified (`100%` of Inventoried India SAM Candidate Families):**
+  - **Batch 09 Naval Archival Verification (`21 / 22 -> 22 / 22` India Families):** Promoted **`4K33 Osa-M / SA-N-4 Gecko`** (`sys_osa_m`) across two isolated configurations (`var_osam_durg` for Leningrad-built Project 1234E *Durg* corvettes 1976–2004; `var_osam_godavari` for indigenous Type 16 *Godavari*-class frigates 1983–2003 pre-Barak-1 MLU), backed by *Bharat Rakshak* Indian Navy ship registers (`src_br_durg_class`, `src_br_godavari_class`), *WeaponSystems.net* (`src_ws_osam`), MoD PIB (`PRID=1829097`, *INS Gomati* decommissioning), and PTI/*New Indian Express* (`src_nie_godavari_2015`, *INS Godavari* decommissioning).
+  - **Logged Naval Source Conflict (`CNF-OSAM-01`) & Strict Null Discipline:** Preserved Bharat Rakshak (`SAR homing`, `15 km`, `20` rounds) vs WeaponSystems.net (`RF command guidance`, `10 km`, `40` Soviet magazine rounds) without averaging, while keeping undisclosed Indian `9M33M` length/mass strictly `null -> Not publicly verified`.
+  - **Media, Lineage, Industry, 3D Register & Release `v1.1.0`:** Added US DoD public-domain *Nanuchka*-class photo (`med_osam_nanuchka_pd`, `29` assets), `lin_osa_to_osam` (`naval_adaptation_of`) and `lin_osam_to_barak1_godavari` (`predecessor_to`), `orel_ussr_mod_osam` & `orel_mdl_navy_godavari_osam`, `ast_osam_3d_01` (`27` 3D register rows / `26` procedural 3D meshes), updated `SYS-OSA-M.md` (`25` verified dossiers total = `22` India + `3` isolated Global Comparators), updated `catalogue`/`home`/`footer`/assistant guards (`22/22`), and published dataset release `rel_2026_11_v9_slice9` (`version 1.1.0`, `schema_version 1.9.0`).
+  - **CI Infrastructure Upgrade:** Upgraded `.github/workflows/ci.yml` actions to native Node 24 releases (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7`, `pnpm/action-setup@v6`), eliminating Node 20 deprecation warnings.
+
 ## [1.0.0-slice8] - 2026-11-29 (Release 3 v1.0.0 — Batch 08, Global Comparators, `/technology`, `/operational-history`, Classroom Exercises & `/contribute` Quarantine)
 
 - **Added:**

@@ -275,8 +275,8 @@ export default async function CataloguePage({
           </h2>
           <p className="mt-1 text-xs text-[#B0BEC5]">
             Tracked in <code className="font-mono text-[#F3AE5C]">SYSTEM_CANDIDATES.md</code>.
-            Specifications and induction claims are intentionally omitted until source verification
-            is completed in Batches 02 through 05.
+            Whenever an unverified candidate remains queued, specifications and induction claims
+            are intentionally omitted until source verification completes.
           </p>
         </div>
 
@@ -297,19 +297,27 @@ export default async function CataloguePage({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#263244]">
-              {unverifiedCandidates.map((cand) => (
-                <tr key={cand.candidateId} className="hover:bg-[#172130]/60">
-                  <td className="px-4 py-3 font-medium text-[#F1F5F9]">{cand.name}</td>
-                  <td className="px-4 py-3 font-mono text-[#B0BEC5]">{cand.taxonomy}</td>
-                  <td className="px-4 py-3 text-[#B0BEC5]">{cand.services}</td>
-                  <td className="px-4 py-3 text-[#8FA1B3]">{cand.initialLead}</td>
-                  <td className="px-4 py-3">
-                    <span className="inline-flex rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 font-mono text-[11px] text-[#B0BEC5]">
-                      {cand.status}
-                    </span>
+              {unverifiedCandidates.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-5 text-center font-mono text-xs text-emerald-300">
+                    All 22 / 22 India candidate families in SYSTEM_CANDIDATES.md are verified &amp; published — 0 unverified SAM families remain.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                unverifiedCandidates.map((cand) => (
+                  <tr key={cand.candidateId} className="hover:bg-[#172130]/60">
+                    <td className="px-4 py-3 font-medium text-[#F1F5F9]">{cand.name}</td>
+                    <td className="px-4 py-3 font-mono text-[#B0BEC5]">{cand.taxonomy}</td>
+                    <td className="px-4 py-3 text-[#B0BEC5]">{cand.services}</td>
+                    <td className="px-4 py-3 text-[#8FA1B3]">{cand.initialLead}</td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 font-mono text-[11px] text-[#B0BEC5]">
+                        {cand.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
