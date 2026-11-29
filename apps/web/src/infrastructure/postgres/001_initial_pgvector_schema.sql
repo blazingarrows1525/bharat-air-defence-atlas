@@ -373,6 +373,9 @@ CREATE TABLE IF NOT EXISTS dataset_releases (
 
 ALTER TABLE systems ADD COLUMN IF NOT EXISTS atlas_scope TEXT NOT NULL DEFAULT 'india_focus';
 ALTER TABLE systems ADD COLUMN IF NOT EXISTS country_of_origin TEXT;
+ALTER TABLE correction_submissions ADD COLUMN IF NOT EXISTS reviewer_note TEXT;
+ALTER TABLE correction_submissions ADD COLUMN IF NOT EXISTS reviewed_by TEXT;
+ALTER TABLE correction_submissions ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS archive_contributions (
   contribution_id TEXT PRIMARY KEY,

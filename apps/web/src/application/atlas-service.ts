@@ -15,6 +15,7 @@ import type {
   CandidateRegisterEntry,
   CompareSystemEntry,
   CompareWorkspacePayload,
+  CorrectionSubmissionRecord,
   DatasetFileEntry,
   DatasetReleaseRecord,
   LinkHealthSummary,
@@ -846,4 +847,22 @@ export function getSharedAtlasRepository(): SqliteAtlasRepository {
 
 export function getAtlasService(): AtlasService {
   return new AtlasService(getSharedAtlasRepository());
+}
+
+/**
+ * Overlays live PostgreSQL correction & consent-quarantine counts cleanly onto the
+ * baseline ResearchLabPayload when managed PostgreSQL storage is activated.
+ */
+export function mergeResearchLabGovernance(
+  base: ResearchLabPayload,
+  corrections: CorrectionSubmissionRecord[],
+  contributions: ArchiveContributionRecord[]
+): ResearchLabPayload {
+  const sanitized = sanitizePublicCorrectionLog(corrections);
+  return {
+    ...base,
+    publicCorrectionLog: sanitized.entries,
+    correctionCounts: sanitized.counts,
+    contributionSummary: sanitizePublicContributionSummary(contributions),
+  };
 }

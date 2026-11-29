@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { requireEditorialPermission } from "@/infrastructure/security/editorial-auth-guard";
 
 export const runtime = "nodejs";
@@ -15,7 +16,10 @@ export async function POST(
   if (guard.response) return guard.response;
 
   const { uploadId } = await context.params;
-  const promoted = getAtlasService().promoteQuarantinedUpload(uploadId, guard.user.username);
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const promoted = pgRepo
+    ? await pgRepo.promoteQuarantinedUpload(uploadId, guard.user.username)
+    : getAtlasService().promoteQuarantinedUpload(uploadId, guard.user.username);
   if (!promoted) {
     return NextResponse.json(
       apiError(

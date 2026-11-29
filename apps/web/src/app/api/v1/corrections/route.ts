@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError, CorrectionCreateSchema } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { SlidingWindowRateLimiter } from "@/infrastructure/security/rate-limiter";
 
 export const runtime = "nodejs";
@@ -34,7 +35,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const record = getAtlasService().submitCorrection(parsed.data);
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const record = pgRepo
+    ? await pgRepo.createCorrection(parsed.data)
+    : getAtlasService().submitCorrection(parsed.data);
   return NextResponse.json(
     {
       correction: {
