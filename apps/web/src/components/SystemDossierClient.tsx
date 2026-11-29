@@ -144,6 +144,19 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
         </nav>
 
         {/* Compact Non-Conflated Evidence Coverage Summary */}
+        {dossier.system.atlas_scope === "global_comparator" && (
+          <div
+            role="note"
+            className="rounded-[4px] border border-amber-500/40 bg-[#23190F] px-4 py-3 text-xs text-amber-100"
+          >
+            <strong className="font-mono uppercase tracking-wider text-[#F3AE5C]">
+              Global Comparative Benchmark Only (NOT in Indian Service):
+            </strong>{" "}
+            Profiled from CSIS / official origin references strictly for cross-architecture comparison
+            under <code className="text-[#F3AE5C]">{dossier.system.country_of_origin ?? "Global"}</code>. Excluded
+            from India&apos;s verified armed forces inventory denominator.
+          </div>
+        )}
         <div
           role="region"
           aria-label="Evidence coverage rubric summary"

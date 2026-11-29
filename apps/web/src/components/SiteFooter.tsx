@@ -23,10 +23,13 @@ export function SiteFooter() {
           <div className="space-y-1.5">
             <p className="font-mono uppercase tracking-wider text-[#F1F5F9]">Research</p>
             <ul className="space-y-1">
-              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (19)</Link></li>
+              <li><Link href="/catalogue" className="hover:text-[#F3AE5C]">Verified Catalogue (21 India + 3 Comparators)</Link></li>
+              <li><Link href="/technology" className="hover:text-[#F3AE5C]">Guidance, Sensors &amp; C2 Guide</Link></li>
+              <li><Link href="/operational-history" className="hover:text-[#F3AE5C]">Operational History Story</Link></li>
               <li><Link href="/media" className="hover:text-[#F3AE5C]">Documentary Media Archive</Link></li>
               <li><Link href="/compare" className="hover:text-[#F3AE5C]">Side-by-Side Compare</Link></li>
-              <li><Link href="/museum" className="hover:text-[#F3AE5C]">Museum Exhibition Mode</Link></li>
+              <li><Link href="/museum" className="hover:text-[#F3AE5C]">Museum &amp; Classroom Exercises</Link></li>
+              <li><Link href="/contribute" className="hover:text-[#F3AE5C]">Oral History &amp; Archive Contribute</Link></li>
               <li><Link href="/museum/trails" className="hover:text-[#F3AE5C]">Curated Museum Trails</Link></li>
               <li><Link href="/glossary" className="hover:text-[#F3AE5C]">Multilingual Glossary (EN/HI)</Link></li>
               <li><Link href="/research-lab" className="hover:text-[#F3AE5C]">ML Research Lab &amp; Model Card</Link></li>

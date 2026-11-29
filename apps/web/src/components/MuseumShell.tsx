@@ -28,6 +28,7 @@ import type {
 } from "@/domain/types";
 import { System2DSchematic } from "./System2DSchematic";
 import { System3DViewerShell } from "./System3DViewerShell";
+import { ClassroomExercisesPanel } from "./ClassroomExercisesPanel";
 
 export interface MuseumResolvedBundle {
   trails: MuseumTrailRecord[];
@@ -549,6 +550,8 @@ export function MuseumShell({
             </section>
           </aside>
         </article>
+
+        {!kioskMode && <ClassroomExercisesPanel />}
       </div>
     </div>
   );

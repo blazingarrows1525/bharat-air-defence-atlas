@@ -377,6 +377,57 @@
           "claim_id": "clm_tunguska_001"
         }
       ]
+    },
+    {
+      "org_id": "org_raytheon_rtx",
+      "slug": "raytheon-rtx-us",
+      "name": "Raytheon (RTX) & Patriot US Industry Team",
+      "org_type": "foreign_oem",
+      "country": "United States",
+      "summary": "Prime U.S. Army contractor for the MIM-104 Patriot air and missile defence comparative baseline (alongside PAC-3 sub-tier suppliers).",
+      "roles": [
+        {
+          "role_type": "oem_developer",
+          "system_ids": [
+            "sys_patriot_cmp"
+          ],
+          "provenance_claim_id": "clm_patriot_001"
+        }
+      ]
+    },
+    {
+      "org_id": "org_eurosam_mbda",
+      "slug": "eurosam-mbda-thales",
+      "name": "Eurosam (MBDA & Thales Joint Venture)",
+      "org_type": "joint_venture",
+      "country": "France / Italy",
+      "summary": "Franco-Italian industrial joint venture developing the SAMP/T battery and Aster 15/30 interceptor family.",
+      "roles": [
+        {
+          "role_type": "oem_developer",
+          "system_ids": [
+            "sys_sampt_aster_cmp"
+          ],
+          "provenance_claim_id": "clm_sampt_001"
+        }
+      ]
+    },
+    {
+      "org_id": "org_casic",
+      "slug": "casic-hq9",
+      "name": "China Aerospace Science and Industry Corporation (CASIC) — Comparator Ref",
+      "org_type": "foreign_oem",
+      "country": "China",
+      "summary": "PLA defence industrial group referenced in CSIS comparative documentation of HQ-9 / FD-2000 long-range air defence systems.",
+      "roles": [
+        {
+          "role_type": "oem_developer",
+          "system_ids": [
+            "sys_hq9_cmp"
+          ],
+          "provenance_claim_id": "clm_hq9_001"
+        }
+      ]
     }
   ]
 }

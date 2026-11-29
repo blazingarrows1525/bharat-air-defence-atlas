@@ -15,20 +15,25 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
-    expect(catalog.systems).toHaveLength(19);
+    expect(catalog.systems).toHaveLength(24);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
+        "2k12-kub-kvadrat",
+        "9k35-strela-10",
         "akash",
         "barak-1",
         "barak-8",
+        "hq-9",
         "m1-volna",
+        "mim-104-patriot",
         "project-kusha",
         "qrsam",
         "s125-pechora",
         "s400-triumf",
         "s75-dvina",
         "samar",
+        "sampt-aster-30",
         "sea-cat",
         "spyder",
         "strela-igla-manpads",
@@ -148,13 +153,13 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const verifiedLineage = service.listLineage({ includeDisputed: false }).edges;
     const allLineage = service.listLineage({ includeDisputed: true }).edges;
-    expect(verifiedLineage.length).toBe(18);
-    expect(allLineage.length).toBe(19);
+    expect(verifiedLineage.length).toBe(20);
+    expect(allLineage.length).toBe(21);
     expect(verifiedLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(false);
     expect(allLineage.some((e) => e.relationship_id === "lin_kub_akash_disputed_layout")).toBe(true);
 
     const industry = service.listIndustry({});
-    expect(industry.organisations.length).toBe(15);
+    expect(industry.organisations.length).toBe(18);
     expect(industry.relationships.find((r) => r.relationship_id === "orgrel_tetraedr_bdl_osa_talks")?.status).toBe("mou_proposed_only");
     expect(service.getOrganisationDetail("bdl")?.relatedSystems.some((s) => s.system_id === "sys_9k33_osa")).toBe(true);
     expect(service.getOrganisationDetail("nonexistent-org")).toBeNull();
@@ -168,7 +173,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     // Slice 3: Canonical SourceConflicts, Versioned Evidence Coverage Rubric & Multi-System 3D Register
     const conflicts = service.listConflicts({}).conflicts;
-    expect(conflicts).toHaveLength(13);
+    expect(conflicts).toHaveLength(14);
     expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-01")?.status).toBe("editorially_resolved");
     expect(conflicts.find((c) => c.conflict_id === "CNF-AKASH-03")?.status).toBe("unresolved");
 
@@ -180,12 +185,12 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(19);
+    expect(coverage.snapshots).toHaveLength(24);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
 
-    expect(service.listThreeDAssets()).toHaveLength(20);
+    expect(service.listThreeDAssets()).toHaveLength(25);
     expect(vlsrsam!.threeDAssets.some((a) => a.asset_id === "ast_vlsrsam_3d_01")).toBe(true);
     expect(osa!.threeDAssets.some((a) => a.asset_id === "ast_osa_3d_01")).toBe(true);
     expect(service.exportDataset("conflicts", "csv").body).toContain("CNF-TRISHUL-01");
@@ -205,18 +210,19 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(countriesRes.countries).toHaveLength(8);
     const usaDetail = service.getCountryDetail("united-states");
     expect(usaDetail).not.toBeNull();
-    expect(usaDetail!.verifiedSystems).toHaveLength(0);
+    expect(usaDetail!.verifiedSystems.map((s) => s.slug)).toEqual(["mim-104-patriot"]);
     expect(usaDetail!.researchGaps.length).toBeGreaterThanOrEqual(1);
 
     const gapsRes = service.listResearchGaps({});
     expect(gapsRes.coverageUniverse.coverage_universe_id).toBe("universe_global_2026_11");
     expect(gapsRes.gaps).toHaveLength(16);
-    expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_usa" && c.cell_state === "gap_documented")).toBe(true);
+    expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(7);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v7_slice7");
+    expect(releases).toHaveLength(8);
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v8_slice8");
     expect(latestRelease).not.toBeNull();
+    expect(latestRelease!.version).toBe("1.0.0");
     expect(latestRelease!.files).toHaveLength(36);
 
     const gapsJsonl = service.exportDataset("research_gaps", "jsonl");
@@ -226,7 +232,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     // Slice 5: Multilingual EN/HI Glossary, Museum Trails, Correction Flagging & Editorial Quarantine Separation
     const terms = service.listGlossary({});
-    expect(terms).toHaveLength(14);
+    expect(terms).toHaveLength(16);
     expect(service.listGlossary({ q: "satah se hawa" }).map((t) => t.term_id)).toContain("gls_sam");
     expect(service.listGlossary({ q: "सतह से हवा" }).map((t) => t.term_id)).toContain("gls_sam");
 
@@ -276,7 +282,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(6);
+    expect(labPayload.releaseDiffs).toHaveLength(7);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 
@@ -291,13 +297,36 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(igla!.claims.some((c) => c.claim_id === "clm_igla_003")).toBe(true);
 
     const allMedia = service.listMedia({}).media;
-    expect(allMedia.length).toBeGreaterThanOrEqual(19);
+    expect(allMedia.length).toBeGreaterThanOrEqual(28);
     expect(allMedia.some((m) => m.media_id === "med_kusha_mod_2026_video")).toBe(true);
     expect(allMedia.some((m) => m.media_id === "med_vshorads_mod_2026_video")).toBe(true);
+    expect(allMedia.some((m) => m.media_id === "med_pechora_sindoor_2025")).toBe(true);
 
     const compare = service.getCompareWorkspace(["akash", "barak-8", "strela-igla-manpads"]);
     expect(compare.entries).toHaveLength(3);
     expect(compare.editorialNotice).toContain("Not publicly verified");
+
+    // Slice 8: Batch 08 (2K12 Kub & Strela-10), Global Comparator Scope Isolation & Consent Quarantine
+    const indiaScoped = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
+    const cmpScoped = service.listSystemsCatalog({ page: 1, pageSize: 20, scope: "global_comparator" });
+    expect(indiaScoped.systems).toHaveLength(21);
+    expect(cmpScoped.systems).toHaveLength(3);
+
+    const contrib = service.submitArchiveContribution({
+      contributorName: "Private Veteran Oral Witness",
+      contributionType: "oral_history",
+      systemId: "sys_s125_pechora",
+      narrativeSummary: "Confidential oral history note recalling 1984 Pechora maintenance logistics without operational positions.",
+      rightsDeclaration: "Contributor retains privacy pending triage; no auto-publish.",
+      attributionPreference: "anonymous_archival",
+      consentConfirmed: true,
+      consentVersion: "consent_v1_2026_11",
+    });
+    expect(contrib.status).toBe("quarantined_pending");
+    expect(repo.searchApprovedClaims("Private Veteran Oral Witness Pechora maintenance logistics")).toHaveLength(0);
+    const updatedLab = service.getResearchLabPayload(repoRoot);
+    expect(updatedLab.contributionSummary?.total).toBeGreaterThanOrEqual(1);
+    expect(JSON.stringify(updatedLab.contributionSummary)).not.toContain("Private Veteran Oral Witness");
   });
 
   it("queues public corrections separately without altering approved claims or search corpus", () => {

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-11-29",
   "policy": "Conservative rate-limited monitor; temporary 403/429/timeouts never trigger auto-deletion.",
   "mode": "live",
   "counts": {
-    "total_checked": 15,
-    "ok": 15,
-    "redirected": 0,
+    "total_checked": 100,
+    "ok": 97,
+    "redirected": 1,
     "broken_404_410": 0,
     "rate_limited_or_blocked": 0,
-    "timeout_or_network_error": 0
+    "timeout_or_network_error": 2
   },
   "review_queue": [],
   "results": [
@@ -128,6 +128,686 @@
       "record_id": "src_pib_2145517",
       "kind": "source",
       "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2145517&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2207971",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2207971&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_iafhist_ads_1965_71",
+      "kind": "source",
+      "url": "https://iafhistory.in/2022/04/07/eyes-in-the-skies-how-indian-air-defence-shaped-war-outcomes/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ausair_rus_sam_configs",
+      "kind": "source",
+      "url": "https://www.ausairpower.net/APA-Rus-SAM-Site-Configs-A.html",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ausair_s125_neva",
+      "kind": "source",
+      "url": "https://www.ausairpower.net/APA-S-125-Neva.html",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_indiatoday_2204_pechora",
+      "kind": "source",
+      "url": "https://www.indiatoday.in/defence/story/boost-to-iaf-s-air-defence-with-new-missile-system-for-aerial-threats-1851092-2021-09-09",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1513066",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1513066&lang=2&reg=48",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1685437",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1685437&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_et_pechora_2020",
+      "kind": "source",
+      "url": "https://economictimes.indiatimes.com/news/defence/india-ropes-in-private-sector-to-upgrade-pechora-surface-to-air-systems/articleshow/78426749.cms?from=mdr",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ra_pechora_2020",
+      "kind": "source",
+      "url": "https://raksha-anirveda.com/mod-signs-rs-591-34-cr-contract-with-alpha-design-technologies-for-missile-and-radar-systems-upgrade/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_toi_pechora_2026",
+      "kind": "source",
+      "url": "https://timesofindia.indiatimes.com/science/upgraded-pechora-missile-by-alpha-design-clears-key-test/articleshow/127758662.cms",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ra_nilgiri_2019",
+      "kind": "source",
+      "url": "https://raksha-anirveda.com/ins-nilgiri-to-nilgiri-the-saga-of-modern-day-warships-building-and-technology/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_navweaps_seacat",
+      "kind": "source",
+      "url": "https://www.navweaps.com/Weapons/WMBR_Sea_Cat.php",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2150864",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2150864&reg=3&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2247142",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2247142&reg=3&lang=1",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2342700",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2342700&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2196229",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2196229&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1720758",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1720758&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1571660",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1571660&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ws_m1_volna",
+      "kind": "source",
+      "url": "https://weaponsystems.net/system/465-M-1%20Volna",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ws_rajput_class",
+      "kind": "source",
+      "url": "https://weaponsystems.net/system/1101-Rajput+class",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1700039",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1700039&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1836721",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1836721&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2054307",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2054307&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2054488",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2054488&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2115509",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2115509&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_yt_mod_qLJ9uD3umWk",
+      "kind": "source",
+      "url": "https://www.youtube.com/watch?v=qLJ9uD3umWk",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_yt_ani_pPDF6ooCxpY",
+      "kind": "source",
+      "url": "https://www.youtube.com/watch?v=pPDF6ooCxpY",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_yt_ani_TXE6j1UFsMQ",
+      "kind": "source",
+      "url": "https://www.youtube.com/watch?v=TXE6j1UFsMQ",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_akash_dec2017",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:Akash_missile_test_on_5_December_2017.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_28044",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=28044&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_35689",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?relid=35689&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_45524",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=45524&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_bs_trishul_2006",
+      "kind": "source",
+      "url": "https://www.business-standard.com/article/economy-policy/trishul-missile-test-fired-successfully-106072300005_1.html",
+      "http_status": null,
+      "classification": "timeout_or_network_error",
+      "note": "This operation was aborted"
+    },
+    {
+      "record_id": "src_gs_trishul_specs",
+      "kind": "source",
+      "url": "https://www.globalsecurity.org/military/world/india/trishul-specs.htm",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_53377",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?relid=53377&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1555285",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1555285&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2128746",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2128746&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_ausair_9k33_osa",
+      "kind": "source",
+      "url": "https://www.ausairpower.net/APA-9K33-Osa.html",
+      "http_status": null,
+      "classification": "timeout_or_network_error",
+      "note": "This operation was aborted"
+    },
+    {
+      "record_id": "src_gs_osa_specs",
+      "kind": "source",
+      "url": "https://www.globalsecurity.org/military/world/russia/sa-8-specs.htm",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_missilery_osa",
+      "kind": "source",
+      "url": "https://en.missilery.info/missile/osa",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1597212",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1597212&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2233776",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2233776&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2160257",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2160257&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1925529",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1925529&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2001820",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2001820&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2152742",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2152742&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1481713",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1481713&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1777612",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1777612&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2288526",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2288526&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2234987",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2234987&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2338016",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2338016&reg=48&lang=1",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2246008",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2246008&reg=3&lang=1",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_rel_92361",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=92361&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_rel_138170",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=138170&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_rel_145547",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/printrelease.aspx?relid=145547&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_rel_151778",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/newsite/printrelease.aspx?relid=151778&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1677819",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1677819&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_1700423",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1700423&reg=48&lang=2",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_hindu_igla_s_2024",
+      "kind": "source",
+      "url": "https://www.thehindu.com/news/national/army-set-to-receive-igla-s-air-defence-systems-partly-assembled-in-india/article68179544.ece",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_yt_mod_TXdEW4iTucc",
+      "kind": "source",
+      "url": "https://www.youtube.com/watch?v=TXdEW4iTucc",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_yt_mod_C0iI_aq97Vs",
+      "kind": "source",
+      "url": "https://www.youtube.com/watch?v=C0iI_aq97Vs",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_qrsam_2017",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:Second_test_of_DRDO_QRSAM_(cropped).jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_barak8_kolkata",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:Barak-8_missile_firing_by_Kolkata_class_destroyer.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_sa16_sa18_pd",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:SA-16_and_SA-18_missiles_and_launchers.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_pib_2129453",
+      "kind": "source",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2129453",
+      "http_status": 302,
+      "classification": "redirected",
+      "note": null
+    },
+    {
+      "record_id": "src_carnegie_sindoor_2025",
+      "kind": "source",
+      "url": "https://carnegieendowment.org/research/2025/10/military-lessons-from-operation-sindoor",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_indianexpress_kvadrat_2012",
+      "kind": "source",
+      "url": "https://indianexpress.com/article/news-archive/web/army-set-to-get-air-defence-missiles/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_sps_kvadrat_landforces",
+      "kind": "source",
+      "url": "https://www.spslandforces.com/story/?id=279",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_armytech_kvadrat_2012",
+      "kind": "source",
+      "url": "https://www.army-technology.com/news/newsindian-army-acquire-new-air-defence-missiles/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_toi_strela10_2026",
+      "kind": "source",
+      "url": "https://timesofindia.indiatimes.com/city/jodhpur/indian-armys-konark-corps-tests-strela-10-air-defence-missiles-in-pokhran-hits-targets-with-precision/articleshow/128546896.cms",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_imr_strela10",
+      "kind": "source",
+      "url": "https://imrmedia.in/an-overview-of-indian-air-defence-programmes/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_csis_patriot",
+      "kind": "source",
+      "url": "https://missilethreat.csis.org/system/patriot/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_crs_patriot_if13264",
+      "kind": "source",
+      "url": "https://www.congress.gov/crs_external_products/IF/PDF/IF13264/IF13264.3.pdf",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_csis_sampt",
+      "kind": "source",
+      "url": "https://missilethreat.csis.org/defsys/samp-t/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_mbda_aster_brochure",
+      "kind": "source",
+      "url": "https://www.mbda-systems.com/media/20611/download",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_csis_amti_hq9_2016",
+      "kind": "source",
+      "url": "https://amti.csis.org/seeing-the-forest-through-the-sams-on-woody-island/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_csis_spratly_hq9b_2018",
+      "kind": "source",
+      "url": "https://missilethreat.csis.org/china-installs-first-missile-systems-in-spratly-islands/",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_pechora_sindoor_2025",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:CDS_Visits_Air_Defence_Deployment_at_Suratgarh_and_Naliya_during_Operation_Sindoor.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_s400_launcher_ru",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:Russian_S-400_Triumf_missile_launcher.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_godavari_2008",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:INS_Godavari_(F20)_during_Malabar_2008.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_osa_vdnkh",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:9K33M3_Osa-AKM_in_VDNKh.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_kub_transporter",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:ZiL-157V_with_a_9T22_transporter_vehicle_of_2K12_Kub_missile_system_carries_two_3M9_missiles_pic3.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_strela10_vehicle",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:9A35_combat_vehicle_9K35_Strela-10_-_TankBiathlon14part2-37.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_patriot_launch",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:Patriot_missile_launch_b.jpg",
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
+    },
+    {
+      "record_id": "src_wm_aster_30",
+      "kind": "source",
+      "url": "https://commons.wikimedia.org/wiki/File:MBDA_Aster_p1220947.jpg",
       "http_status": 200,
       "classification": "ok",
       "note": null

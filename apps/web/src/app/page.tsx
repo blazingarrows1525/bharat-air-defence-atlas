@@ -15,7 +15,12 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const service = getAtlasService();
-  const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
+  const indiaCatalog = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
+  const comparatorCatalog = service.listSystemsCatalog({
+    page: 1,
+    pageSize: 20,
+    scope: "global_comparator",
+  });
   const totalMedia = service.listMedia({}).media.length;
   const totalConflicts = service.listConflicts({}).conflicts.length;
   const totalReleases = service.listDatasetReleases().length;
@@ -24,8 +29,9 @@ export default function HomePage() {
   const allApprovedClaims = service.listAllApprovedClaims();
   const totalSources = service.listSources({}).sources.length;
   const allTimelineEvents = service.listTimeline({}).events;
-  const verifiedCount = catalog.systems.length;
-  const queuedCandidates = catalog.candidates.filter(
+  const verifiedCount = indiaCatalog.systems.length;
+  const comparatorCount = comparatorCatalog.systems.length;
+  const queuedCandidates = indiaCatalog.candidates.filter(
     (c) => !c.status.startsWith("verified_published") && c.candidateId !== "ctx_iadws"
   ).length;
 
@@ -70,6 +76,18 @@ export default function HomePage() {
                 <span>Akash 3D &amp; Media</span>
               </Link>
               <Link
+                href="/technology"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+              >
+                <span>SAM Technology &amp; C2</span>
+              </Link>
+              <Link
+                href="/operational-history"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+              >
+                <span>Operational History</span>
+              </Link>
+              <Link
                 href="/media"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
               >
@@ -81,6 +99,12 @@ export default function HomePage() {
               >
                 <span>Compare Systems</span>
               </Link>
+              <Link
+                href="/contribute"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+              >
+                <span>Contribute Lead</span>
+              </Link>
             </div>
           </div>
 
@@ -90,12 +114,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Release 3 Slice 7 Coverage, Media Archive, Glossary & ML Lab Strip */}
+      {/* Section 2: Release 3 (v1.0.0) Coverage, Media Archive, Glossary & ML Lab Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
-              Release 3 (Slice 7) Documentary Media Archive, Side-by-Side Compare, Museum &amp; ML Lab
+              Release 3 (v1.0.0) Batch 08 Verification, Global Comparators &amp; Open Research Lab
             </h2>
             <p className="font-mono text-xs text-[#8FA1B3]">
               Baseline verified as of 29 November 2026 · Independent non-government resource
@@ -107,12 +131,12 @@ export default function HomePage() {
               href="/catalogue"
               className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–07)</p>
+              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–08)</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
                 {verifiedCount} / 22
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
-                {allApprovedClaims.length} claims across {totalSources} primary/technical sources ({queuedCandidates} legacy candidates queued).
+                {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates} candidate held).
               </p>
             </Link>
 

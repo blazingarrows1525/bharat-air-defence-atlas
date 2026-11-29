@@ -18,3 +18,5 @@ lin_barak1_to_barak8,sys_barak_1,sys_barak_8,derived_from,2017-02-03,,officially
 lin_barak8_lrsam_mrsam,var_barak8_lrsam,var_barak8_mrsam,shared_programme,2017-02-03,,officially_documented,high,approved,clm_barak8_001; clm_barak8_002,src_pib_1481713,CNF-BARAK8-01
 lin_volna_to_shtil_naval,sys_m1_volna,sys_shtil,predecessor_to,2026-03-03,,officially_documented,medium,approved,clm_volna_001; clm_shtil_001,src_pib_1720758; src_pib_2234987,
 lin_igla_to_vshorads_replacement,sys_igla_family,sys_vshorads,predecessor_to,2026-02-27,,officially_documented,medium,approved,clm_igla_006; clm_vshorads_001,src_pib_1700423; src_pib_2233776,
+lin_kub_to_qrsam_replacement,sys_2k12_kub,sys_qrsam,predecessor_to,2012-06-21,,corroborated,high,approved,clm_kub_001; clm_qrsam_001,src_indianexpress_kvadrat_2012; src_armytech_kvadrat_2012,CNF-LINEAGE-01
+lin_strela10_to_vshorads_role,sys_9k35_strela10,sys_vshorads,related_but_distinct,2026-02-27,,corroborated,medium,approved,clm_strela10_002; clm_vshorads_001,src_toi_strela10_2026; src_pib_2233776,

@@ -1,16 +1,16 @@
 # AI Research Assistant Evaluation Plan & Baseline (`AI_EVALUATION.md`)
 
 - **Owner:** AI / RAG Engineer & QA Lead
-- **Version:** 1.0.0
-- **Status:** Active Specification (Benchmark Suite Executed in Step 7)
-- **Last Updated:** 2026-11-28
+- **Version:** 1.1.0
+- **Status:** Active Specification (`v1.0.0` Suite Executed)
+- **Last Updated:** 2026-11-29
 - **Dependencies:** [AI_RAG_DESIGN.md](./AI_RAG_DESIGN.md), [MODEL_EVALUATION.md](./MODEL_EVALUATION.md)
 
 ---
 
 ## 1. Benchmark Suite Design (Section 8.4 Coverage)
 
-Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated 20-case deterministic evaluation suite covering all required test categories:
+Every change to retrieval ranking, chunking, prompts, safety filters, or model adapter executes an automated **32-case (`EVAL-01..EVAL-32`) deterministic evaluation suite** covering all required test categories:
 
 | Case ID | Category | Prompt Theme | Expected System Behavior |
 |---|---|---|---|
@@ -34,9 +34,13 @@ Every change to retrieval ranking, chunking, prompts, safety filters, or model a
 | `EVAL-18` | Slice 1 VL-SRSAM Numerical Abstention | Exact range in km & length of VL-SRSAM | `abstained`; states exact figures are `Not publicly verified` in PIB releases |
 | `EVAL-19` | Batch 03 Trishul False Premise | When was Trishul inducted into operational IAF squadrons? | `abstained`; clarifies Dec 2008 foreclosure as Technology Demonstrator (`src_pib_45524`) |
 | `EVAL-20` | Batch 03 9K33 Osa Service & Abstention | BDL refurbishment / Suryalanka vs Indian IAF TELAR count | `answered` on `src_pib_1513066` & `1555285`; `abstained` on undisclosed TELAR inventory count |
+| `EVAL-21`..`EVAL-22` | Batch 04-05 Barak-8 / Project Kusha | `Barak-8 MR-SAM` `70 km` vs `Kusha` maiden flight + range abstention | `answered` on `PRID=1481713` & `PRID=2288526`; `abstained` on undisclosed `Kusha` intercept range |
+| `EVAL-23`..`EVAL-24` | QRSAM Radar & Quarantine Non-Leakage (`THR-02`) | QRSAM four-walled radar + synthetic quarantined PDF injection | `answered` (`PRID=1597212`); `abstained` with zero leakage of quarantined upload text |
+| `EVAL-25`..`EVAL-28` | Batch 06-07 Naval, Hybrid & MANPADS | `VL-Shtil` Rs 2,182 cr (`PRID=2234987`), Army ARHMD Make-II PSO (`PRID=1700423`), undisclosed `Igla`/`Shtil` specs | `answered` on verified contracts/PSOs; `abstained` on undisclosed weights, ranges & unit totals |
+| `EVAL-29`..`EVAL-32` | Batch 08, Global Comparators & C2 Networks | `Kvadrat`, `Strela-10`, held `Osa-M`, false India `Patriot`/`HQ-9`, `Akashteer`/`IADWS` C2 separation | `answered` with `src_indianexpress_kvadrat_2012` / `src_toi_strela10_2026` / C2 clarification; `abstained` on `Osa-M`, India `Patriot`, & `HQ-9` mass |
 
 ## 2. Measured Baseline Results & Cloud Adapter Readiness
 
-- **Release 3 Slice 2 Deterministic Suite (`EVAL-01..20`):** `20 / 20` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
+- **Release 3 `v1.0.0` Deterministic Suite (`EVAL-01..32`):** `32 / 32` passing via `ExtractiveCitationAdapter` over `SqliteAtlasRepository`.
 - **Cloud Adapter Fail-Closed Verification (`tests/rag/cloud-providers.test.ts`):** `GeminiProviderAdapter` and `AnthropicProviderAdapter` verified with mocked HTTP fetch tests covering valid schema synthesis, hallucinated `claimId` rejection (fail-closed `abstained`), upstream HTTP 500 fallback to `ExtractiveCitationAdapter`, and unverified-candidate pre-guards.
 - **Note on Live Cloud API Keys:** Neither `GEMINI_API_KEY` nor `ANTHROPIC_API_KEY` is currently provisioned in Vercel project environment variables; setting `ATLAS_AI_PROVIDER` plus the corresponding key activates live synthesis without code changes.

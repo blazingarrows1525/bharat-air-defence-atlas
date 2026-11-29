@@ -104,6 +104,12 @@ Per Master Prompt **Section 26**, immediately after Gate 0 sign-off, implement O
   - Expanded verified media archive to `19` curated items & claim links (adding `@DefenceMinIndia` Kusha & VSHORADS trial clips, official PIB photos, `GODL-India` QRSAM & Barak-8 imagery, `link_only` high-res Akash-NG photo, and US Navy public-domain reference tube diagram) and launched `/media` (Section 10.6 & Section 23.12 #8 provenance).
   - Launched side-by-side qualified `/compare` & `/api/v1/compare` workspace preserving variant isolation and explicit non-ranking caveats (`10.2 #9`), migrated `vitest.config.ts` -> `.mts` (`ISS-008`), and published `rel_2026_11_v7_slice7` (`0.9.0-slice7`).
 
+### Slice 8 — Batch 08 (`21 / 22`), Global Comparators, `/technology`, `/operational-history`, Classroom Exercises & Consent-Gated `/contribute` — **[DELIVERED `1.0.0`]**
+- **Delivered:**
+  - Promoted `2K12 Kub / Kvadrat` (`sys_2k12_kub`) and `9K35 Strela-10` (`sys_9k35_strela10` + `CNF-STRELA10-01`) via verified Tier-3 national/specialist reports (`21 / 22` India families verified, holding `4K33 Osa-M` naval point-defence system honestly in `unverified_candidate`); activated `3` strictly isolated Global Comparative Benchmarks (`MIM-104 Patriot`, `SAMP/T & Aster 30`, `HQ-9` tagged `atlas_scope: "global_comparator"`, `lead_services: []`) without inflating India's service count.
+  - Expanded open-licensed documentary photography (`28` total media records incl. `EdictGov-India` Operation Sindoor Suratgarh `Pechora`, `Public domain` `INS Godavari` F20 & `Patriot` launch, `CC0` 3M9 loader, and `CC BY-SA` hardware displays), refreshed `LINK_HEALTH_REPORT.json` (`100` live checks, `0` broken `404/410`), synced `docs/system-dossiers/SYS-*.md` across all `24` verified dossiers inside `validate_seed_and_export.mjs`, and re-ran CUDA ML benchmarks.
+  - Delivered `/technology` (Guidance, Sensors/C2 distinguishing `Akashteer` & `IADWS` from missiles, Launch modes, interactive Section 12.4 SVG schematic, and Section 3.1 out-of-scope table), `/operational-history` (Section 10.5 scrollytelling over 1965–2026 milestones & conflict caveats), Classroom Source Interpretation Exercises on `/museum` (`23.12 #4`), consent-gated `/contribute` quarantine + RBAC review (`23.12 #1`), `BACKUP_AND_RECOVERY.md`, `OpenAPI 1.8.0`, and `rel_2026_11_v8_slice8` (`1.0.0`).
+
 ---
 
 ## 5. Sub-Agent Ownership Boundaries & Finite Loop Controls

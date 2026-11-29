@@ -1,10 +1,10 @@
 # Deployment Runbook (`DEPLOYMENT_RUNBOOK.md`)
 
 - **Owner:** DevOps / Release Engineer
-- **Version:** 1.0.0
-- **Status:** Accepted Baseline (Step 6 Complete)
-- **Last Updated:** 2026-11-28
-- **Dependencies:** [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [ROLLBACK_PLAN.md](./ROLLBACK_PLAN.md)
+- **Version:** 1.1.0
+- **Status:** Production v1.0.0 Verified Standard
+- **Last Updated:** 2026-11-29
+- **Dependencies:** [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [ROLLBACK_PLAN.md](./ROLLBACK_PLAN.md), [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md)
 
 ---
 
@@ -50,14 +50,11 @@ Copy `.env.example` to `.env.local` if enabling optional staging integrations:
 
 ## 4. Pre-Release Smoke Checklist
 
-1. Verify `/api/v1/systems` returns `HTTP 200` with `19` verified systems (`2k22-tunguska`, `9k33-osa`, `akash`, `barak-1`, `barak-8`, `m1-volna`, `project-kusha`, `qrsam`, `s125-pechora`, `s400-triumf`, `s75-dvina`, `samar`, `sea-cat`, `spyder`, `strela-igla-manpads`, `trishul`, `vl-shtil`, `vlsrsam`, `vshorads`), `90` approved claims, `79` sources, `72` events, and `13` canonical conflicts.
-2. Verify `/api/v1/lineage` returns `18` verified edges (`19` when `?includeDisputed=true`), `/api/v1/industry` returns `15` organisations and `21` relationships, and `/api/v1/procurement?systemId=sys_trishul` returns `5` Trishul milestones including Dec 2008 cancellation.
-3. Verify `/api/v1/conflicts` returns `13` conflicts, `/api/v1/conflicts/CNF-AKASH-01` returns `HTTP 200` with `disposition_history`, and `/api/v1/evidence/coverage` returns `rubric_version = 2026.11.v1` with `19` snapshots.
-4. Verify `/api/v1/countries` returns `8` `CoverageUniverse` countries (`united-states` showing `0` verified systems), `/api/v1/research-gaps` returns `16` gap records + heatmap matrices, and `/api/v1/datasets/rel_2026_11_v7_slice7` returns `36` live SHA-256 file manifests across `12` datasets (`v0.9.0-slice7`).
-5. Verify `/api/v1/research-lab` returns `HTTP 200` with `mlLabReport`, `timelineAnomalies`, `releaseDiffs` (`6`), `linkHealth`, and PII-free `publicCorrectionLog`.
-6. Verify `/api/v1/compare?systems=akash,barak-8,strela-igla-manpads` returns `HTTP 200` with `3` entries preserving `Not publicly verified` bounds and non-ranking caveats.
-7. Verify `/api/v1/glossary` returns `14` bilingual EN/HI canonical terms excluding `machine_draft` translations (`gls_hypergolic` returns canonical EN fallback), `/api/v1/museum/trails` returns `3` trails with `review_health`, and `/api/v1/editorial/quarantine` returns `HTTP 401` unauthenticated (`503` on `/api/v1/editorial/login` when unset).
-8. Verify `/api/v1/media` returns `HTTP 200` with `19` curated documentary entries (`/api/v1/media?systemId=sys_vlsrsam` returns `3`, `/api/v1/media?systemId=sys_akash` returns `5`, `/api/v1/media?systemId=sys_kusha` returns `2`).
-9. Verify `/api/v1/assistant/query` cites `src_ddp_akash` on baseline range, cites `src_pib_1481713` (`70 km`) on `Barak-8 MR-SAM`, cites `src_pib_1700423` on Army ARHMD Make-II PSO for IGLA (`556` kits), rejects Trishul operational induction citing `relid=45524`, and abstains cleanly on `"Akash-NG warhead mass"`, `"VL-SRSAM maximum range"`, `"OSA-AK TELAR count"`, `"S-400 squadron count"`, `"Project Kusha maximum intercept range"`, `"Igla warhead weight"`, and quarantined uploads.
-10. Verify `/api/v1/exports/{media,lineage,conflicts,coverage,countries,research_gaps,claims,glossary}?format=csv|json|jsonl` leak zero pending corrections, quarantined text, or unreviewed translations.
-11. Verify security headers (`Content-Security-Policy` with scoped `youtube-nocookie.com` frame-src, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
+1. Verify `/api/v1/systems?scope=india_focus&pageSize=50` returns `HTTP 200` with `21` India-verified systems and `/api/v1/systems?scope=global_comparator` returns `3` strictly isolated Global Comparators (`mim-104-patriot`, `sampt-aster-30`, `hq-9`), alongside `102` approved claims, `101` sources, `78` events, and `14` canonical conflicts.
+2. Verify `/api/v1/lineage` returns `20` verified edges (`21` when `?includeDisputed=true`), `/api/v1/industry` returns `18` organisations and `23` relationships, and `/api/v1/procurement?systemId=sys_trishul` returns `5` Trishul milestones including Dec 2008 cancellation.
+3. Verify `/api/v1/conflicts` returns `14` conflicts, `/api/v1/conflicts/CNF-STRELA10-01` returns `HTTP 200`, and `/api/v1/evidence/coverage` returns `rubric_version = 2026.11.v1` with `24` snapshots (`operators = not_applicable` on comparators and closed Trishul TD).
+4. Verify `/api/v1/countries` returns `8` `CoverageUniverse` countries (`united-states`, `france`, `china` linked strictly to comparator baselines), `/api/v1/research-gaps` returns `16` gap records + heatmap matrices, and `/api/v1/datasets/rel_2026_11_v8_slice8` returns `36` live SHA-256 file manifests across `12` datasets (`v1.0.0`).
+5. Verify `/api/v1/research-lab` returns `HTTP 200` with `mlLabReport`, `timelineAnomalies`, `releaseDiffs` (`7`), `linkHealth`, PII-free `publicCorrectionLog`, and PII-free `contributionSummary`.
+6. Verify `/technology`, `/operational-history`, `/museum` Classroom Source Exercises, and `/contribute` consent-gated quarantine (`/api/v1/contributions` returns `422` without `consentConfirmed=true`, `/api/v1/editorial/contributions` fails closed `401` unauthenticated).
+7. Verify `/api/v1/glossary` returns `16` bilingual EN/HI canonical terms (`gls_akashteer`, `gls_iadws` included; `machine_draft` excluded), `/api/v1/museum/trails` returns `3` trails with `review_health`, and `/api/v1/media` returns `28` curated assets.
+8. Verify `/api/v1/assistant/query` rejects false Indian service premises for `Patriot`/`HQ-9`, distinguishes `Akashteer`/`IADWS` as C2/integration architectures, cites `src_indianexpress_kvadrat_2012` & `src_toi_strela10_2026`, and abstains cleanly on `Osa-M`, `HQ-9` mass/length, `Akash-NG` warhead, and quarantined inputs.
