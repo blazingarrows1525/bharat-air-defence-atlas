@@ -1,10 +1,10 @@
 {
   "coverage_universe": {
     "coverage_universe_id": "universe_global_2026_11",
-    "version": "2026.11.v1",
+    "version": "2026.11.v2",
     "defined_at": "2026-11-28",
-    "data_cutoff": "2026-11-28",
-    "scope_note": "India primary focus across 22 candidate SAM families (1964-2026), linked verified OEM/co-development origin countries (Soviet Union/Russia, Israel, United Kingdom), documented Akash export partner (Armenia), and queued comparative country anchors (USA, France, China). Never measures military capability or implies absence where research is incomplete.",
+    "data_cutoff": "2026-11-29",
+    "scope_note": "India primary focus across 22 candidate SAM families (21/22 verified in Batch 08, keeping naval Osa-M honestly unverified_candidate), plus bilateral suppliers (Russia/USSR, Israel, UK), Akash export partner (Armenia), and three strictly isolated Global Comparative Benchmarks (USA Patriot, France/Italy SAMP/T Aster 30, China HQ-9).",
     "country_ids": [
       "country_ind",
       "country_rus",
@@ -15,7 +15,15 @@
       "country_fra",
       "country_chn"
     ],
-    "decades": [1960, 1970, 1980, 1990, 2000, 2010, 2020],
+    "decades": [
+      1960,
+      1970,
+      1980,
+      1990,
+      2000,
+      2010,
+      2020
+    ],
     "categories": [
       "sr_point_sam",
       "sr_mobile_qrsam",
@@ -47,7 +55,10 @@
       "region_band": "South Asia",
       "atlas_role": "primary_focus",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 71.5, "y_pct": 45.0 },
+      "map_point": {
+        "x_pct": 71.5,
+        "y_pct": 45
+      },
       "relationship_summary": "Primary research focus covering indigenous DRDO/IGMDP development (Akash, Trishul, QRSAM, VSHORADS, VL-SRSAM, Kusha), domestic IAF refurbishment/adaptation (SAMAR, ADTL Pechora, BDL OSA-AK), co-developed (Barak-8), and imported legacy/modern air-defence platforms.",
       "notes": "19 of 22 tracked candidate SAM families verified & published through Batch 07 (Slice 7); 3 remaining legacy candidates (2K12 Kub, Strela-10, Osa-M) explicitly held in ResearchGap register.",
       "origin_or_joint_system_ids": [
@@ -60,7 +71,9 @@
         "sys_barak_8",
         "sys_kusha",
         "sys_s125_pechora",
-        "sys_9k33_osa"
+        "sys_9k33_osa",
+        "sys_2k12_kub",
+        "sys_9k35_strela10"
       ],
       "safe_public_sites": [
         {
@@ -89,7 +102,7 @@
           "note": "Documented headquarters and integration facilities for DRDL/RCI/BDL (Hyderabad) and BEL/ADTL (Bengaluru)."
         }
       ],
-      "last_reviewed_at": "2026-11-28"
+      "last_reviewed_at": "2026-11-29"
     },
     {
       "country_id": "country_rus",
@@ -99,7 +112,10 @@
       "region_band": "Eurasia",
       "atlas_role": "verified_origin_partner",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 71.0, "y_pct": 21.5 },
+      "map_point": {
+        "x_pct": 71,
+        "y_pct": 21.5
+      },
       "relationship_summary": "Origin country of India's Cold War land and naval SAM architecture (S-75 Dvina, S-125 Pechora, M-1 Volna, 9K33 Osa) and post-2018 long-range S-400 Triumf deliveries via Rosoboronexport.",
       "notes": "8 verified India-operated origin systems published (S-75, S-125, M-1 Volna, 9K33 Osa, S-400, VL-Shtil, 2K22 Tunguska, Strela/Igla MANPADS); 2K12 Kub, Strela-10, and Osa-M remain tracked in ResearchGap register.",
       "origin_or_joint_system_ids": [
@@ -110,7 +126,9 @@
         "sys_s400",
         "sys_shtil",
         "sys_2k22_tunguska",
-        "sys_igla_family"
+        "sys_igla_family",
+        "sys_2k12_kub",
+        "sys_9k35_strela10"
       ],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-29"
@@ -123,10 +141,17 @@
       "region_band": "Middle East / West Asia",
       "atlas_role": "verified_origin_partner",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 58.2, "y_pct": 37.8 },
+      "map_point": {
+        "x_pct": 58.2,
+        "y_pct": 37.8
+      },
       "relationship_summary": "Strategic air-defence development and supply partner: Rafael Advanced Defense Systems (SPYDER LLQRM contract, 2008 & 2025 SAKSHAM upgrade AoN) and Israel Aerospace Industries (joint Barak-8 LR-SAM/MR-SAM co-development with DRDO and 2026 Barak-1 upgrade).",
       "notes": "3 verified India systems published (SPYDER, Barak-8, and Barak-1).",
-      "origin_or_joint_system_ids": ["sys_spyder", "sys_barak_8", "sys_barak_1"],
+      "origin_or_joint_system_ids": [
+        "sys_spyder",
+        "sys_barak_8",
+        "sys_barak_1"
+      ],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-28"
     },
@@ -138,10 +163,15 @@
       "region_band": "Western Europe",
       "atlas_role": "verified_origin_partner",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 47.8, "y_pct": 24.5 },
+      "map_point": {
+        "x_pct": 47.8,
+        "y_pct": 24.5
+      },
       "relationship_summary": "Origin partner of the Short Brothers Sea Cat (GWS-22) close-range naval SAM licensed onto Mazagon Dock (MDL) Nilgiri-class frigates (1972-2013).",
       "notes": "1 verified India-operated legacy naval SAM verified across specialist memoir, NavWeaps metric sheets, and GoI PIB Nilgiri-class decommissioning dates.",
-      "origin_or_joint_system_ids": ["sys_sea_cat"],
+      "origin_or_joint_system_ids": [
+        "sys_sea_cat"
+      ],
       "safe_public_sites": [],
       "last_reviewed_at": "2026-11-28"
     },
@@ -153,7 +183,10 @@
       "region_band": "Caucasus",
       "atlas_role": "export_recipient",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 61.2, "y_pct": 31.8 },
+      "map_point": {
+        "x_pct": 61.2,
+        "y_pct": 31.8
+      },
       "relationship_summary": "Documented export recipient following 30 Dec 2020 Indian Union Cabinet Akash export clearance (PRID=1684667) and reported Nov 2024 battery shipment (export value flagged unresolved in CNF-AKASH-03).",
       "notes": "Included as bilateral export link; zero Armenia indigenous origin claims asserted.",
       "origin_or_joint_system_ids": [],
@@ -166,14 +199,19 @@
       "name": "United States",
       "slug": "united-states",
       "region_band": "North America",
-      "atlas_role": "universe_queued",
+      "atlas_role": "global_comparator",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 22.0, "y_pct": 35.0 },
-      "relationship_summary": "Included in global CoverageUniverse comparator scope for Batch 06+ Western SAM taxonomy benchmarking (Nike, Hawk, Patriot, Stinger, Standard families — not yet researched into approved dossiers).",
-      "notes": "Zero verified dossiers published yet; queued explicitly via ResearchGap records rather than inventing placeholder specs.",
-      "origin_or_joint_system_ids": [],
+      "map_point": {
+        "x_pct": 22,
+        "y_pct": 35
+      },
+      "relationship_summary": "Activated Global Comparative Benchmark baseline featuring the MIM-104 Patriot (strictly non-Indian benchmark via CSIS Missile Threat & US CRS IF13264.3; Nike, Hawk, Stinger, and Standard remain queued).",
+      "notes": "Comparator systems are tagged atlas_scope='global_comparator' and NEVER counted inside India's 21/22 armed forces verification denominator.",
+      "origin_or_joint_system_ids": [
+        "sys_patriot_cmp"
+      ],
       "safe_public_sites": [],
-      "last_reviewed_at": "2026-11-28"
+      "last_reviewed_at": "2026-11-29"
     },
     {
       "country_id": "country_fra",
@@ -181,14 +219,19 @@
       "name": "France",
       "slug": "france",
       "region_band": "Western Europe",
-      "atlas_role": "universe_queued",
+      "atlas_role": "global_comparator",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 49.6, "y_pct": 29.2 },
-      "relationship_summary": "Included in global CoverageUniverse comparator scope for Batch 06+ European land/naval air-defence lineages (Crotale, Aster, Mistral families — not yet researched into approved dossiers).",
-      "notes": "Zero verified dossiers published yet; queued explicitly via ResearchGap records.",
-      "origin_or_joint_system_ids": [],
+      "map_point": {
+        "x_pct": 49.6,
+        "y_pct": 29.2
+      },
+      "relationship_summary": "Activated Global Comparative Benchmark baseline featuring the Eurosam SAMP/T & Aster 30 (strictly non-Indian Franco-Italian baseline via CSIS & MBDA; Crotale and Mistral remain queued).",
+      "notes": "Comparator systems are tagged atlas_scope='global_comparator' and kept separate from Indian Armed Forces totals.",
+      "origin_or_joint_system_ids": [
+        "sys_sampt_aster_cmp"
+      ],
       "safe_public_sites": [],
-      "last_reviewed_at": "2026-11-28"
+      "last_reviewed_at": "2026-11-29"
     },
     {
       "country_id": "country_chn",
@@ -196,14 +239,19 @@
       "name": "China",
       "slug": "china",
       "region_band": "East Asia",
-      "atlas_role": "universe_queued",
+      "atlas_role": "global_comparator",
       "in_coverage_universe": true,
-      "map_point": { "x_pct": 78.5, "y_pct": 36.2 },
-      "relationship_summary": "Included in global CoverageUniverse comparator scope for Batch 06+ regional SAM comparisons (HQ-2/6/7/9/16/17 families — not yet researched into approved dossiers).",
-      "notes": "Zero verified dossiers published yet; queued explicitly via ResearchGap records with translation requirements flagged.",
-      "origin_or_joint_system_ids": [],
+      "map_point": {
+        "x_pct": 78.5,
+        "y_pct": 36.2
+      },
+      "relationship_summary": "Activated Global Comparative Benchmark baseline featuring PLA HQ-9 / HQ-9B long-range SAM (strictly non-Indian comparative baseline via CSIS AMTI & Missile Threat; HQ-16/17 families remain queued).",
+      "notes": "Mandarin primary OEM manuals stay unverified; mass/length/warhead remain strictly null ('Not publicly verified').",
+      "origin_or_joint_system_ids": [
+        "sys_hq9_cmp"
+      ],
       "safe_public_sites": [],
-      "last_reviewed_at": "2026-11-28"
+      "last_reviewed_at": "2026-11-29"
     }
   ]
 }

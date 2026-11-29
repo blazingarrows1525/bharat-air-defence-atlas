@@ -20,8 +20,15 @@ type LabTab = "ml_eval" | "dedupe_layers" | "anomalies" | "governance";
 
 export function ResearchLabClient({ payload }: ResearchLabClientProps) {
   const [activeTab, setActiveTab] = useState<LabTab>("ml_eval");
-  const { mlLabReport, timelineAnomalies, releaseDiffs, linkHealth, publicCorrectionLog, correctionCounts } =
-    payload;
+  const {
+    mlLabReport,
+    timelineAnomalies,
+    releaseDiffs,
+    linkHealth,
+    publicCorrectionLog,
+    correctionCounts,
+    contributionSummary,
+  } = payload;
 
   const cls = mlLabReport?.classifier_experiment;
   const dedupe = mlLabReport?.dedupe_experiment;
@@ -393,6 +400,14 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 Total: {correctionCounts.total} · Pending Review: {correctionCounts.pending} · Approved/Noted:{" "}
                 {correctionCounts.approved_noted} · Rejected: {correctionCounts.rejected} (personal notes and emails omitted).
               </p>
+              {contributionSummary && (
+                <p className="mt-2 rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 font-mono text-[11px] text-[#B0BEC5]">
+                  Quarantined Oral-History / Archive Leads: {contributionSummary.total} total (
+                  {contributionSummary.quarantined_pending} pending,{" "}
+                  {contributionSummary.approved_for_research} research-approved,{" "}
+                  {contributionSummary.declined} declined — zero PII exposed).
+                </p>
+              )}
               {publicCorrectionLog.length === 0 ? (
                 <p className="mt-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3 text-xs text-[#8FA1B3]">
                   Zero correction tickets currently queued on this ephemeral instance.

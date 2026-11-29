@@ -25,6 +25,12 @@ function getRoleBadge(role: CountryProfileRecord["atlas_role"]) {
         classes: "border-sky-400/40 bg-sky-950/60 text-sky-300",
         pinFill: "#38BDF8",
       };
+    case "global_comparator":
+      return {
+        label: "Global Comparator Baseline",
+        classes: "border-amber-400/50 bg-[#23190F] text-[#F3AE5C]",
+        pinFill: "#FBBF24",
+      };
     case "universe_queued":
     default:
       return {

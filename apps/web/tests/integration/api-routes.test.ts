@@ -32,6 +32,9 @@ import { POST as postQuarantinePromote } from "../../src/app/api/v1/editorial/qu
 import { PATCH as patchEditorialGlossary } from "../../src/app/api/v1/editorial/glossary/[termId]/route";
 import { GET as getResearchLab } from "../../src/app/api/v1/research-lab/route";
 import { GET as getCompare } from "../../src/app/api/v1/compare/route";
+import { POST as postContribution } from "../../src/app/api/v1/contributions/route";
+import { GET as getEditorialContributions } from "../../src/app/api/v1/editorial/contributions/route";
+import { POST as postEditorialContributionDecision } from "../../src/app/api/v1/editorial/contributions/[id]/route";
 import { EDITORIAL_SESSION_COOKIE, signEditorialSessionToken } from "../../src/infrastructure/security/rbac";
 
 describe("Next.js Route Handler API Contracts", () => {
@@ -59,8 +62,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(okJson.system.system_id).toBe("sys_akash");
     expect(okJson.claims).toHaveLength(20);
 
-    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/2k12-kub"), {
-      params: Promise.resolve({ slug: "2k12-kub" }),
+    const notFound = await getSystemBySlug(new NextRequest("http://localhost:3000/api/v1/systems/osa-m"), {
+      params: Promise.resolve({ slug: "osa-m" }),
     });
     expect(notFound.status).toBe(404);
 
@@ -161,13 +164,13 @@ describe("Next.js Route Handler API Contracts", () => {
     const verifiedLinRes = await getLineage(new NextRequest("http://localhost:3000/api/v1/lineage"));
     expect(verifiedLinRes.status).toBe(200);
     const verifiedLinJson = await verifiedLinRes.json();
-    expect(verifiedLinJson.edges).toHaveLength(18);
+    expect(verifiedLinJson.edges).toHaveLength(20);
 
     const allLinRes = await getLineage(
       new NextRequest("http://localhost:3000/api/v1/lineage?includeDisputed=true")
     );
     expect(allLinRes.status).toBe(200);
-    expect((await allLinRes.json()).edges).toHaveLength(19);
+    expect((await allLinRes.json()).edges).toHaveLength(21);
 
     const indRes = await getIndustry(
       new NextRequest("http://localhost:3000/api/v1/industry?status=mou_proposed_only")
@@ -208,7 +211,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const cnfListRes = await getConflicts(new NextRequest("http://localhost:3000/api/v1/conflicts"));
     expect(cnfListRes.status).toBe(200);
     const cnfListJson = await cnfListRes.json();
-    expect(cnfListJson.conflicts).toHaveLength(13);
+    expect(cnfListJson.conflicts).toHaveLength(14);
 
     const cnfFilterRes = await getConflicts(
       new NextRequest("http://localhost:3000/api/v1/conflicts?subjectId=sys_trishul")
@@ -242,7 +245,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(covRes.status).toBe(200);
     const covJson = await covRes.json();
     expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
-    expect(covJson.snapshots).toHaveLength(19);
+    expect(covJson.snapshots).toHaveLength(24);
 
     const covBad = await getEvidenceCoverage(
       new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
@@ -287,7 +290,9 @@ describe("Next.js Route Handler API Contracts", () => {
       { params: Promise.resolve({ slug: "united-states" }) }
     );
     expect(usaRes.status).toBe(200);
-    expect((await usaRes.json()).verifiedSystems).toHaveLength(0);
+    expect((await usaRes.json()).verifiedSystems.map((s: { slug: string }) => s.slug)).toEqual([
+      "mim-104-patriot",
+    ]);
 
     const countryMissing = await getCountryBySlug(
       new NextRequest("http://localhost:3000/api/v1/countries/unknown-land"),
@@ -311,11 +316,11 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(7);
+    expect(dsListJson.releases).toHaveLength(8);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v7_slice7"),
-      { params: Promise.resolve({ releaseId: "rel_2026_11_v7_slice7" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v8_slice8"),
+      { params: Promise.resolve({ releaseId: "rel_2026_11_v8_slice8" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
@@ -496,15 +501,35 @@ describe("Next.js Route Handler API Contracts", () => {
     }
   });
 
-  it("Slice 6 & 7 API endpoints serve /api/v1/research-lab, /api/v1/compare, expanded /api/v1/media & Batch 06-07 dossiers", async () => {
+  it("Slice 6, 7 & 8 API endpoints serve /research-lab, /compare, Batch 06-08 + Global Comparators & Consent Quarantine", async () => {
     const labRes = await getResearchLab();
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(6);
+    expect(labJson.releaseDiffs).toHaveLength(7);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
-    for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska", "strela-igla-manpads"]) {
+    const indiaScopeRes = await getSystems(
+      new NextRequest("http://localhost:3000/api/v1/systems?scope=india_focus&pageSize=50")
+    );
+    expect((await indiaScopeRes.json()).pagination.totalItems).toBe(21);
+
+    const cmpScopeRes = await getSystems(
+      new NextRequest("http://localhost:3000/api/v1/systems?scope=global_comparator&pageSize=50")
+    );
+    expect((await cmpScopeRes.json()).pagination.totalItems).toBe(3);
+
+    for (const slug of [
+      "vl-shtil",
+      "barak-1",
+      "2k22-tunguska",
+      "strela-igla-manpads",
+      "2k12-kub-kvadrat",
+      "9k35-strela-10",
+      "mim-104-patriot",
+      "sampt-aster-30",
+      "hq-9",
+    ]) {
       const sysRes = await getSystemBySlug(
         new NextRequest(`http://localhost:3000/api/v1/systems/${slug}`),
         { params: Promise.resolve({ slug }) }
@@ -523,7 +548,93 @@ describe("Next.js Route Handler API Contracts", () => {
     const medAllRes = await getMedia(new NextRequest("http://localhost:3000/api/v1/media"));
     expect(medAllRes.status).toBe(200);
     const medAllJson = await medAllRes.json();
-    expect(medAllJson.media.length).toBeGreaterThanOrEqual(19);
+    expect(medAllJson.media.length).toBeGreaterThanOrEqual(28);
+
+    // Consent-gated /api/v1/contributions + RBAC protected editorial quarantine triage
+    const missingConsentRes = await postContribution(
+      new NextRequest("http://localhost:3000/api/v1/contributions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contributorName: "Donor Without Consent",
+          contributionType: "oral_history",
+          narrativeSummary: "Oral recollection missing consent checkbox should fail with 422.",
+          rightsDeclaration: "CC BY 4.0",
+          attributionPreference: "named_credit",
+          consentConfirmed: false,
+        }),
+      })
+    );
+    expect(missingConsentRes.status).toBe(422);
+
+    const okContribRes = await postContribution(
+      new NextRequest("http://localhost:3000/api/v1/contributions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contributorName: "Route Handler Donor PII",
+          contributionType: "archival_document_lead",
+          systemId: "sys_s75_dvina",
+          narrativeSummary: "Archival library bibliographic pointer to 1966 gazette exhibition catalogue.",
+          rightsDeclaration: "Public library metadata reference CC BY 4.0",
+          attributionPreference: "anonymous_archival",
+          consentConfirmed: true,
+        }),
+      })
+    );
+    expect(okContribRes.status).toBe(201);
+    const okContribJson = await okContribRes.json();
+    expect(okContribJson.contribution.status).toBe("quarantined_pending");
+    const contributionId = okContribJson.contribution.contributionId;
+
+    const unauthEdContrib = await getEditorialContributions(
+      new NextRequest("http://localhost:3000/api/v1/editorial/contributions")
+    );
+    expect(unauthEdContrib.status).toBe(401);
+
+    const prevSecret = process.env.ATLAS_SESSION_SECRET;
+    const prevCreds = process.env.ATLAS_ADMIN_CREDENTIALS;
+    process.env.ATLAS_SESSION_SECRET = "api-test-session-secret-key-32-chars-ok";
+    process.env.ATLAS_ADMIN_CREDENTIALS = "aria:researcher:p1,meera:editor:p2";
+    try {
+      const researcherTok = signEditorialSessionToken(
+        { username: "aria", role: "researcher", display_name: "Aria" },
+        { secret: process.env.ATLAS_SESSION_SECRET }
+      )!;
+      const editorTok = signEditorialSessionToken(
+        { username: "meera", role: "editor", display_name: "Meera" },
+        { secret: process.env.ATLAS_SESSION_SECRET }
+      )!;
+
+      const forbiddenTriage = await postEditorialContributionDecision(
+        new NextRequest(`http://localhost:3000/api/v1/editorial/contributions/${contributionId}`, {
+          method: "POST",
+          headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${researcherTok}` },
+          body: JSON.stringify({ status: "approved_for_research", reviewerNote: "Attempt by researcher" }),
+        }),
+        { params: Promise.resolve({ id: contributionId }) }
+      );
+      expect(forbiddenTriage.status).toBe(403);
+
+      const editorApprove = await postEditorialContributionDecision(
+        new NextRequest(`http://localhost:3000/api/v1/editorial/contributions/${contributionId}`, {
+          method: "POST",
+          headers: { cookie: `${EDITORIAL_SESSION_COOKIE}=${editorTok}` },
+          body: JSON.stringify({ status: "approved_for_research", reviewerNote: "Rights verified by editor" }),
+        }),
+        { params: Promise.resolve({ id: contributionId }) }
+      );
+      expect(editorApprove.status).toBe(200);
+      expect((await editorApprove.json()).contribution.status).toBe("approved_for_research");
+    } finally {
+      if (prevSecret === undefined) delete process.env.ATLAS_SESSION_SECRET;
+      else process.env.ATLAS_SESSION_SECRET = prevSecret;
+      if (prevCreds === undefined) delete process.env.ATLAS_ADMIN_CREDENTIALS;
+      else process.env.ATLAS_ADMIN_CREDENTIALS = prevCreds;
+    }
+
+    const postLabBody = await (await getResearchLab()).text();
+    expect(postLabBody).not.toContain("Route Handler Donor PII");
   });
 });
 

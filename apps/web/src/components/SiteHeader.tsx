@@ -25,8 +25,11 @@ const NAV_LINKS = [
 
 const MOBILE_EXTRA_LINKS = [
   { href: "/", label: "Overview" },
+  { href: "/technology", label: "Technology" },
+  { href: "/operational-history", label: "Op History" },
   { href: "/media", label: "Media Archive" },
   { href: "/compare", label: "Compare Systems" },
+  { href: "/contribute", label: "Contribute" },
   { href: "/timeline", label: "Timeline" },
   { href: "/methodology", label: "Methodology" },
   { href: "/editorial", label: "Editorial" },

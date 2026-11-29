@@ -36,11 +36,22 @@ export function EditorialConsoleClient({
       status: string;
     }>
   >([]);
+  const [contributions, setContributions] = useState<
+    Array<{
+      contribution_id: string;
+      contributor_name: string;
+      contribution_type: string;
+      narrative_summary: string;
+      rights_declaration: string;
+      status: string;
+    }>
+  >([]);
 
   const loadWorkspaceData = async () => {
-    const [corrRes, quarRes] = await Promise.all([
+    const [corrRes, quarRes, contribRes] = await Promise.all([
       fetch("/api/v1/editorial/corrections"),
       fetch("/api/v1/editorial/quarantine"),
+      fetch("/api/v1/editorial/contributions"),
     ]);
     if (corrRes.ok) {
       const cj = (await corrRes.json()) as { corrections?: typeof corrections };
@@ -49,6 +60,10 @@ export function EditorialConsoleClient({
     if (quarRes.ok) {
       const qj = (await quarRes.json()) as { uploads?: typeof uploads };
       setUploads(qj.uploads ?? []);
+    }
+    if (contribRes.ok) {
+      const cbj = (await contribRes.json()) as { contributions?: typeof contributions };
+      setContributions(cbj.contributions ?? []);
     }
   };
 
@@ -80,7 +95,29 @@ export function EditorialConsoleClient({
     setUser(null);
     setUploads([]);
     setCorrections([]);
+    setContributions([]);
     setStatusMsg("Signed out safely.");
+  };
+
+  const handleContributionDecision = async (
+    contributionId: string,
+    decision: "approved_for_research" | "declined"
+  ) => {
+    setErrorMsg(null);
+    const res = await fetch(`/api/v1/editorial/contributions/${contributionId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status: decision,
+        reviewerNote: `Reviewed inside editorial console (${decision}).`,
+      }),
+    });
+    if (!res.ok) {
+      setErrorMsg("Unable to record contribution decision (check role permissions).");
+      return;
+    }
+    setStatusMsg(`Updated contribution ${contributionId} -> ${decision}`);
+    await loadWorkspaceData();
   };
 
   const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -275,6 +312,60 @@ export function EditorialConsoleClient({
                       <p className="mt-1 font-mono text-[11px] text-[#8FA1B3]">
                         Preview: {u.extracted_text_preview.slice(0, 180)}
                       </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* Quarantined Oral-History & Archive Contributions */}
+          <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
+            <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+              Consent-Gated Archive Contributions Queue ({contributions.length})
+            </h2>
+            {contributions.length === 0 ? (
+              <p className="text-xs text-[#8FA1B3]">
+                No oral-history or community archive contributions queued in this workspace.
+              </p>
+            ) : (
+              <ul className="space-y-2 text-xs">
+                {contributions.map((c) => (
+                  <li
+                    key={c.contribution_id}
+                    className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[#F3AE5C]">
+                      <span>
+                        {c.contribution_id} · {c.contribution_type} · [{c.status}]
+                      </span>
+                      <span className="text-[#8FA1B3]">Donor: {c.contributor_name}</span>
+                    </div>
+                    <p className="text-[#B0BEC5]">{c.narrative_summary}</p>
+                    <p className="font-mono text-[11px] text-[#8FA1B3]">
+                      Rights: {c.rights_declaration}
+                    </p>
+                    {c.status === "quarantined_pending" && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleContributionDecision(c.contribution_id, "approved_for_research")
+                          }
+                          className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-3 py-1 font-mono text-[11px] text-emerald-200"
+                        >
+                          Approve for Research Queue
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleContributionDecision(c.contribution_id, "declined")
+                          }
+                          className="rounded-[4px] border border-red-400/40 bg-red-950/40 px-3 py-1 font-mono text-[11px] text-red-200"
+                        >
+                          Decline
+                        </button>
+                      </div>
                     )}
                   </li>
                 ))}

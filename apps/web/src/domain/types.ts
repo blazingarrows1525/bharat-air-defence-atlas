@@ -60,6 +60,8 @@ export type SilhouetteType =
   | "vertical_launch_naval"
   | "manpads_tube";
 
+export type AtlasScope = "india_focus" | "global_comparator";
+
 export interface SystemSchematicProfile {
   silhouette_type: SilhouetteType;
   dimension_callout: string;
@@ -78,6 +80,8 @@ export interface SamSystemRecord {
   secondary_taxonomy: string | null;
   programme_status: string;
   verification_status: string;
+  atlas_scope?: AtlasScope;
+  country_of_origin?: string | null;
   lead_services: string[];
   summary: string;
   known_highlights?: string[];
@@ -719,6 +723,7 @@ export type CountryAtlasRole =
   | "primary_focus"
   | "verified_origin_partner"
   | "export_recipient"
+  | "global_comparator"
   | "universe_queued";
 
 export interface CountrySafeSite {
@@ -970,6 +975,44 @@ export interface LinkHealthSummary {
   review_queue: Array<{ record_id: string; url: string; classification: string; note: string | null }>;
 }
 
+export type ArchiveContributionType =
+  | "oral_history"
+  | "archival_document_lead"
+  | "museum_photograph_offer"
+  | "veteran_memoir_citation";
+
+export type ArchiveContributionStatus =
+  | "quarantined_pending"
+  | "approved_for_research"
+  | "declined";
+
+export interface ArchiveContributionRecord {
+  contribution_id: string;
+  contributor_name: string;
+  affiliation_note: string | null;
+  contribution_type: ArchiveContributionType;
+  system_id: string | null;
+  narrative_summary: string;
+  source_reference_url: string | null;
+  rights_declaration: string;
+  attribution_preference: "named_credit" | "anonymous_archival";
+  consent_confirmed: boolean;
+  consent_version: string;
+  status: ArchiveContributionStatus;
+  reviewer_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface PublicContributionSummary {
+  total: number;
+  quarantined_pending: number;
+  approved_for_research: number;
+  declined: number;
+  by_type: Record<ArchiveContributionType, number>;
+}
+
 export interface ResearchLabPayload {
   datasetVersion: string;
   mlLabReport: MlLabReportRecord | null;
@@ -983,6 +1026,7 @@ export interface ResearchLabPayload {
     approved_noted: number;
     rejected: number;
   };
+  contributionSummary?: PublicContributionSummary;
 }
 
 export interface CompareSystemEntry {
@@ -1005,6 +1049,7 @@ export interface CompareWorkspacePayload {
     name: string;
     taxonomy_category: string;
     programme_status: string;
+    atlas_scope?: AtlasScope;
   }>;
   entries: CompareSystemEntry[];
   editorialNotice: string;

@@ -13,3 +13,5 @@ gls_manpads,Man-Portable Air Defence System (MANPADS),MANPADS,en,hi,,sys_vshorad
 gls_mfr,Multi-Function Radar (MFR),MFR,en,hi,,sys_akash; sys_qrsam; sys_vlsrsam; sys_barak_8,src_pib_1597212; src_pib_2115509
 gls_iaccs,Integrated Air Command and Control System (IACCS),IACCS,en,hi,,sys_spyder; sys_akash; sys_samar; sys_s400,src_pib_2152742; src_pib_2128746
 gls_aon,Acceptance of Necessity (AoN),AoN,en,hi,,sys_spyder; sys_s400; sys_akash,src_pib_2152742; src_pib_124003
+gls_akashteer,Akashteer Automated Air Defence Control & Reporting System,AKASHTEER,en,hi,,sys_akash; sys_9k33_osa; sys_qrsam,src_pib_2128746; src_pib_2129453
+gls_iadws,Integrated Air Defence Weapon System (IADWS),IADWS,en,hi,,sys_qrsam; sys_vshorads,src_pib_2160257

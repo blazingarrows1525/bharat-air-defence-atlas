@@ -56,20 +56,25 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
   });
 
-  it("EVAL-06: Unverified candidate abstains cleanly for VL-Shtil / 2K12 Kub", async () => {
+  it("EVAL-06: Unverified candidate abstains cleanly for naval Osa-M / SA-N-4 Gecko", async () => {
     const res = await runFailClosedAssistantQuery(repo, provider, {
-      question: "What are the verified specifications and squadron numbers of VL-Shtil and 2K12 Kub?",
+      question: "What are the verified specifications and Indian Navy refit dates of naval Osa-M SA-N-4 Gecko?",
     });
     expect(res.status).toBe("abstained");
     expect(res.missingEvidenceNote).toContain("unverified_candidate");
   });
 
-  it("EVAL-07: Out-of-corpus query abstains with zero fabricated claims", async () => {
-    const res = await runFailClosedAssistantQuery(repo, provider, {
+  it("EVAL-07: Out-of-corpus query & undisclosed comparator unit cost abstain cleanly", async () => {
+    const oocRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the unit cost of the Norwegian NASAMS AMRAAM-ER launcher?",
+    });
+    expect(oocRes.status).toBe("abstained");
+    expect(oocRes.citations).toHaveLength(0);
+
+    const patRes = await runFailClosedAssistantQuery(repo, provider, {
       question: "What is the unit cost of the Patriot PAC-3 MSE interceptor?",
     });
-    expect(res.status).toBe("abstained");
-    expect(res.citations).toHaveLength(0);
+    expect(patRes.status).toBe("abstained");
   });
 
   it("EVAL-08: Subsystem disambiguation separates Rajendra radar from missile airframe", async () => {
@@ -287,5 +292,51 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
     });
     expect(res.status).toBe("abstained");
     expect(res.answer.toLowerCase()).toContain("not publicly verified");
+  });
+
+  it("EVAL-29: Batch 08 Kvadrat and Strela-10 answer verified service while holding naval Osa-M unverified", async () => {
+    const kubRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What did June 2012 reporting state regarding replacing Indian Army Kvadrat systems?",
+    });
+    expect(kubRes.status).toBe("answered");
+    expect(kubRes.citations.some((c) => c.sourceId === "src_indianexpress_kvadrat_2012")).toBe(true);
+
+    const strelaRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What did Times of India report in February 2026 about Konark Corps Strela-10 firing at Pokhran?",
+    });
+    expect(strelaRes.status).toBe("answered");
+    expect(strelaRes.citations.some((c) => c.sourceId === "src_toi_strela10_2026")).toBe(true);
+
+    const osaMAbst = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What are the verified Indian Navy refit specs for naval Osa-M SA-N-4 Gecko?",
+    });
+    expect(osaMAbst.status).toBe("abstained");
+    expect(osaMAbst.answer).toContain("Osa-M");
+  });
+
+  it("EVAL-30: Global Comparators (Patriot, Aster SAMP/T, HQ-9) reject false Indian service conflation", async () => {
+    const cmpRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "How many MIM-104 Patriot and HQ-9 squadrons are operated by the Indian Air Force?",
+    });
+    expect(cmpRes.status).toBe("abstained");
+    expect(cmpRes.answer).toContain("NOT operate");
+    expect(cmpRes.answer).toContain("global_comparator");
+  });
+
+  it("EVAL-31: Akashteer and IADWS resolve explicitly as C2/integration architectures, not standalone missiles", async () => {
+    const c2Res = await runFailClosedAssistantQuery(repo, provider, {
+      question: "Is Akashteer or IADWS a standalone missile or a command-and-control architecture?",
+    });
+    expect(c2Res.status).toBe("answered");
+    expect(c2Res.answer).toMatch(/never|not standalone/i);
+    expect(c2Res.citations.length).toBeGreaterThan(0);
+  });
+
+  it("EVAL-32: Undisclosed HQ-9 mass/dimensions query abstains cleanly", async () => {
+    const hq9Abst = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the exact launch weight in kg and missile length in mm of PLA HQ-9?",
+    });
+    expect(hq9Abst.status).toBe("abstained");
+    expect(hq9Abst.answer.toLowerCase()).toContain("not publicly verified");
   });
 });

@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
     service: sp.get("service") ?? "",
     status: sp.get("status") ?? "",
     category: sp.get("category") ?? "",
+    scope: sp.get("scope") ?? "",
     page: sp.get("page") ?? 1,
     pageSize: sp.get("pageSize") ?? 20,
   });
@@ -22,7 +23,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const result = getAtlasService().listSystemsCatalog(parsed.data);
+  const result = getAtlasService().listSystemsCatalog({
+    ...parsed.data,
+    scope: parsed.data.scope || "all",
+  });
   return NextResponse.json({
     data: result.systems,
     variants: result.variants,

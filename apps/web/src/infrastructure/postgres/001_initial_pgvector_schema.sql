@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS systems (
   secondary_taxonomy TEXT,
   programme_status TEXT NOT NULL,
   verification_status TEXT NOT NULL,
+  atlas_scope TEXT NOT NULL DEFAULT 'india_focus',
+  country_of_origin TEXT,
   lead_services_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   summary TEXT NOT NULL,
   known_highlights_json JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -367,6 +369,28 @@ CREATE TABLE IF NOT EXISTS dataset_releases (
   citation_text TEXT NOT NULL,
   changelog_url TEXT NOT NULL,
   approval_status TEXT NOT NULL
+);
+
+ALTER TABLE systems ADD COLUMN IF NOT EXISTS atlas_scope TEXT NOT NULL DEFAULT 'india_focus';
+ALTER TABLE systems ADD COLUMN IF NOT EXISTS country_of_origin TEXT;
+
+CREATE TABLE IF NOT EXISTS archive_contributions (
+  contribution_id TEXT PRIMARY KEY,
+  contributor_name TEXT NOT NULL,
+  affiliation_note TEXT,
+  contribution_type TEXT NOT NULL,
+  system_id TEXT,
+  narrative_summary TEXT NOT NULL,
+  source_reference_url TEXT,
+  rights_declaration TEXT NOT NULL,
+  attribution_preference TEXT NOT NULL,
+  consent_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+  consent_version TEXT NOT NULL DEFAULT 'consent_v1_2026_11',
+  status TEXT NOT NULL DEFAULT 'quarantined_pending',
+  reviewer_note TEXT,
+  reviewed_by TEXT,
+  reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS schema_versions (

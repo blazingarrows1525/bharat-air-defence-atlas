@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.7.0",
-  "dataset_version": "2026.11.29-r3-slice7",
+  "schema_version": "1.8.0",
+  "dataset_version": "1.0.0-slice8",
   "families": [
     {
       "family_id": "fam_akash",
@@ -200,7 +200,9 @@
             "source_ref": "src_pib_1692258 · src_pib_2207971"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_s75_dvina",
@@ -264,7 +266,9 @@
             "source_ref": "src_ausair_rus_sam_configs"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)"
     },
     {
       "system_id": "sys_s125_pechora",
@@ -328,7 +332,9 @@
             "source_ref": "src_ausair_s125_neva"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR) / Upgraded India"
     },
     {
       "system_id": "sys_sea_cat",
@@ -392,7 +398,9 @@
             "source_ref": "src_ra_nilgiri_2019 · src_pib_2196229"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "United Kingdom"
     },
     {
       "system_id": "sys_m1_volna",
@@ -457,7 +465,9 @@
             "source_ref": "src_ws_rajput_class · CNF-VOLNA-01"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)"
     },
     {
       "system_id": "sys_vlsrsam",
@@ -520,7 +530,9 @@
             "source_ref": "src_pib_2115509 · src_yt_mod_qLJ9uD3umWk"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_trishul",
@@ -585,7 +597,9 @@
             "source_ref": "src_pib_45524"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_9k33_osa",
@@ -651,7 +665,9 @@
             "source_ref": "src_ausair_9k33_osa · src_pib_1555285"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)"
     },
     {
       "system_id": "sys_qrsam",
@@ -713,7 +729,9 @@
             "source_ref": "src_pib_1597212 · src_pib_2160257"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_vshorads",
@@ -775,7 +793,9 @@
             "source_ref": "src_pib_2160257"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_spyder",
@@ -835,7 +855,9 @@
             "source_ref": "src_pib_2152742"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Israel"
     },
     {
       "system_id": "sys_samar",
@@ -895,7 +917,9 @@
             "source_ref": "src_pib_2001820"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India (IAF 7 BRD)"
     },
     {
       "system_id": "sys_barak_8",
@@ -957,7 +981,9 @@
             "source_ref": "src_pib_1481713 · CNF-BARAK8-01"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India / Israel"
     },
     {
       "system_id": "sys_s400",
@@ -1016,7 +1042,9 @@
             "source_ref": "src_pib_1777612"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Russia"
     },
     {
       "system_id": "sys_kusha",
@@ -1076,7 +1104,9 @@
             "source_ref": "src_pib_2288526"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
     },
     {
       "system_id": "sys_shtil",
@@ -1137,7 +1167,9 @@
             "source_ref": "src_pib_2234987"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Russia"
     },
     {
       "system_id": "sys_barak_1",
@@ -1197,7 +1229,9 @@
             "source_ref": "src_pib_2338016"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Israel"
     },
     {
       "system_id": "sys_2k22_tunguska",
@@ -1257,7 +1291,9 @@
             "source_ref": "src_pib_2246008"
           }
         ]
-      }
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union / Russia"
     },
     {
       "system_id": "sys_igla_family",
@@ -1319,6 +1355,331 @@
             "label": "4. Exhaust Nozzle & Rear Tube Protective Ring",
             "summary": "Rear venturi opening on shoulder-launch tube; kinetic details deliberately omitted.",
             "source_ref": "src_pib_rel_145547"
+          }
+        ]
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union / Russia"
+    },
+    {
+      "system_id": "sys_2k12_kub",
+      "slug": "2k12-kub-kvadrat",
+      "family_id": "fam_2k12_kub",
+      "name": "2K12 Kub / Kvadrat (SA-6 Gainful)",
+      "aliases": [
+        "2K12 Kub",
+        "2K12E Kvadrat",
+        "Kvadrat",
+        "SA-6 Gainful",
+        "3M9"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": "sr_mobile_qrsam",
+      "programme_status": "legacy_retired",
+      "verification_status": "verified_published",
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)",
+      "lead_services": [
+        "svc_army"
+      ],
+      "summary": "Soviet-origin tracked mobile medium-range surface-to-air missile system operated historically by the Indian Army (designated 2K12E Kvadrat) and slated for replacement by Indigenous Akash and QRSAM programmes following obsolescence.",
+      "known_highlights": [
+        "Indian Army operation of medium-range Kvadrat / 2K12E batteries verified independently across The Indian Express (2012), SP's Land Forces, and Army Technology.",
+        "June 2012 Defence Acquisition Council review documented Rs 12,000-crore requirement to replace ageing Russian Kvadrat units with modern QRSAM regiments.",
+        "External visual comparisons between Kvadrat and Akash ramjet intakes stay strictly segregated under CNF-LINEAGE-01 without inferring technology transfer."
+      ],
+      "evidence_gaps": [
+        "Original Soviet induction year, total Indian Army battery/TELAR counts, and formal final retirement circular remain Not publicly verified in digitised PIB releases.",
+        "Indian-specific 3M9 interceptor dimensions, range bands, mass, and warhead weights stay null pending primary technical manuals."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 08)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "3M9 Indian Configuration Dimensions: Not publicly verified",
+        "guidance_label": "SARH + Straight-Flow Ramjet Concept Frame",
+        "propulsion_label": "Integral Rocket-Ramjet Solid Propellant Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Ogive Semi-Active Radar Homing Cone",
+            "summary": "Semi-active radar homing forward section guided in conjunction with 1S91 Straight Flush radar in standard 2K12 architecture (Indian Army upgrade specifics undisclosed).",
+            "source_ref": "src_sps_kvadrat_landforces · src_armytech_kvadrat_2012"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Four-Intake Ramjet Midbody (Illustrative)",
+            "summary": "Distinctive four-side air-intake integrated rocket-ramjet housing; exact Indian-service dimensional figures stay Not publicly verified.",
+            "source_ref": "src_indianexpress_kvadrat_2012 · CNF-LINEAGE-01"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Booster / Sustainer Combustion Bay",
+            "summary": "Integral solid-fuel booster accelerates to ramjet transition velocity; exact thrust and propellant weights withheld from Indian records.",
+            "source_ref": "src_armytech_kvadrat_2012"
+          },
+          {
+            "id": "fins",
+            "label": "4. Rear Stabiliser & Wing Assembly",
+            "summary": "Standard cruciform wings and aft control surfaces on triple-rail tracked launcher silhouette (non-operational educational schematic).",
+            "source_ref": "src_wm_kub_transporter"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_9k35_strela10",
+      "slug": "9k35-strela-10",
+      "family_id": "fam_9k35_strela10",
+      "name": "9K35 Strela-10 (SA-13 Gopher)",
+      "aliases": [
+        "Strela-10",
+        "Strela-10M",
+        "9K35",
+        "SA-13 Gopher"
+      ],
+      "taxonomy_category": "vehicle_vshorad",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "in_service",
+      "verification_status": "verified_published",
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)",
+      "lead_services": [
+        "svc_army"
+      ],
+      "summary": "Soviet-origin vehicle-mounted passive electro-optical/infrared short-range air defence missile system introduced in Indian Army service in 1988-89 and demonstrated in Konark Corps Pokhran live-fire readiness drills in February 2026.",
+      "known_highlights": [
+        "Indian Military Review documents induction of Strela-10M missiles alongside Igla during 1988-89 for mechanised air defence.",
+        "The Times of India (19 Feb 2026) documents Blazing Skies Brigade under Indian Army's Konark Corps conducting direct-hit Strela-10 VSHORADS test firing at Pokhran.",
+        "Carrier chassis discrepancy between TOI press wording ('BMP-based mobile platform') and classic 9K35 MT-LB reference is preserved openly in CNF-STRELA10-01."
+      ],
+      "evidence_gaps": [
+        "Primary Tier-1 MoD PIB press release detailing Strela-10M induction numbers, sub-variant upgrade package, and launch mass remains unavailable.",
+        "Missile length, launch mass, warhead weight, and Mach speed in Indian Army service remain Not publicly verified."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 08)",
+      "schematic_profile": {
+        "silhouette_type": "manpads_tube",
+        "dimension_callout": "Indian 9K35 Interceptor Mass/Length: Not publicly verified",
+        "guidance_label": "Optical / Passive Infrared Seeker Window",
+        "propulsion_label": "Single-Stage Solid Canister Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Passive IR / Optical Seeker Head",
+            "summary": "Fire-and-forget optical/IR seeker engaging low-flying fixed-wing, helicopter, and UAV targets without continuous tracking radar emission.",
+            "source_ref": "src_toi_strela10_2026 · src_imr_strela10"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Quad-Rail Sealed Container Housing",
+            "summary": "Armoured vehicle turret carries four box-canister launch tubes; Indian Konark Corps 2026 drill notes 6 to 10 km effective range (chassis description disputed in CNF-STRELA10-01).",
+            "source_ref": "src_toi_strela10_2026"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Solid Rocket Motor Tube",
+            "summary": "Compact solid rocket motor sealed inside the 9M37/9M333 family canister; exact propellant grain specs remain undisclosed.",
+            "source_ref": "src_imr_strela10"
+          },
+          {
+            "id": "fins",
+            "label": "4. Folding Aft Stabilisers & Aft Exhaust",
+            "summary": "Illustrative spring-deployed rear fins inside box launcher frame (educational schematic; non-operational).",
+            "source_ref": "src_wm_strela10_vehicle"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_patriot_cmp",
+      "slug": "mim-104-patriot",
+      "family_id": "fam_patriot_cmp",
+      "name": "MIM-104 Patriot (US Comparative Benchmark)",
+      "aliases": [
+        "MIM-104 Patriot",
+        "Patriot PAC-2",
+        "PAC-3 MSE",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "United States",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): U.S. Army mobile long-range air and missile defence architecture progressing from PAC-2 Track-Via-Missile to hit-to-kill PAC-3 MSE and LTAMDS/IBCS integration.",
+      "known_highlights": [
+        "Global Comparator Baseline Only: documented via CSIS Missile Threat and U.S. Congressional Research Service IF13264.3; never fielded by India.",
+        "Traces U.S. Army service activation (May 1982), PAC-1/PAC-2 software & warhead upgrades, remote-launch area expansion (1993), and ERINT/PAC-3 hit-to-kill Ka-band evolution.",
+        "Supports scholarly architectural comparison on /compare alongside Indian Akash, Barak-8, S-400, and Project Kusha without altering India's N/22 count."
+      ],
+      "evidence_gaps": [
+        "Per-variant metric breakdown across PAC-2 GEM-T and PAC-3 MSE lengths/masses/ranges stays Not publicly verified at uniform OEM sheet granularity in cited CRS IF13264.3 summary.",
+        "Not part of Indian Armed Forces inventory; included strictly for comparative US benchmark context under CoverageUniverse 2026.11.v2."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Comparative Taxonomy Editor (Batch 08)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Global Comparator · Angled Canisterised Launcher Architecture",
+        "guidance_label": "TVM (PAC-2) / Active Ka-Band Hit-to-Kill (PAC-3)",
+        "propulsion_label": "Solid-Propellant Canisterised Interceptor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Radome & Guidance Bay (TVM / PAC-3 Active Ka)",
+            "summary": "CSIS documents shift from Track-Via-Missile (TVM) on baseline Patriot to active hit-to-kill Ka-band seeker on ERINT/PAC-3 MSE.",
+            "source_ref": "src_csis_patriot · src_crs_patriot_if13264"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Slant Canister & Airframe Body",
+            "summary": "Trailers hold quadruple PAC-2 or high-density PAC-3 MSE launch canisters positioned at fixed elevation angle; exact variant weights not collapsed across sub-types.",
+            "source_ref": "src_wm_patriot_launch · src_csis_patriot"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Solid Rocket Sustainer / Dual-Pulse Motor",
+            "summary": "Single-stage solid rocket propulsion enclosed inside transport-launch canisters linked via ECS to AN/MPQ phased-array radar.",
+            "source_ref": "src_csis_patriot"
+          },
+          {
+            "id": "fins",
+            "label": "4. Canister Blast Frame & Stabiliser Section",
+            "summary": "Illustrative canister frame and aft stabilisers for educational structural comparison only.",
+            "source_ref": "src_wm_patriot_launch"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_sampt_aster_cmp",
+      "slug": "sampt-aster-30",
+      "family_id": "fam_aster_sampt_cmp",
+      "name": "SAMP/T & Aster 30 (European Comparative Benchmark)",
+      "aliases": [
+        "SAMP/T",
+        "MAMBA",
+        "Aster 30",
+        "Aster 15",
+        "SAMP/T NG",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": "lr_area_sam",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "France / Italy (Eurosam)",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): Franco-Italian Eurosam mobile medium-to-long-range vertical-launch air defence system coupling the 360-degree Arabel phased-array radar with two-stage Aster 30 interceptors.",
+      "known_highlights": [
+        "Global Comparator Baseline Only: developed by Eurosam (MBDA France/Italy and Thales); entered French/Italian service in 2011 and never operated by India.",
+        "CSIS specifications document Aster 30 (120 km range, 20 km altitude, 4.9 m length, 450 kg mass, Mach 4.5) and Aster 15 (30 km range) propelled off 8-cell vertical TELs.",
+        "Provides European cold/hot vertical-launch architectural baseline on /technology and /compare without inflating India's indigenous system roster."
+      ],
+      "evidence_gaps": [
+        "Classified SAMP/T NG / Aster 30 Block 1 NT kinematic ceilings remain undisclosed in 2021 CSIS baseline sheet and summary MBDA brochure.",
+        "Excluded from Indian service totals; strictly comparative European taxonomy anchor."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Comparative Taxonomy Editor (Batch 08)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Aster 30 Reference Length: 4,900 mm · Weight: 450 kg (CSIS)",
+        "guidance_label": "Active RF + PIF-PAF Terminal Agility Section",
+        "propulsion_label": "Two-Stage Solid Rocket Motor + Detachable Booster",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Active RF Seeker & PIF-PAF Nose Section",
+            "summary": "CSIS notes Aster active radar homing (evolving toward Ka-band Block 1 NT) coupled with direct-force aerodynamic/lateral thrust control.",
+            "source_ref": "src_csis_sampt · src_mbda_aster_brochure"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Vertical Launch Canister & Sustainer Stage",
+            "summary": "8-cell mobile TEL houses Aster 30 (4.9 m length, 0.18 m diameter, 450 kg weight, 120 km CSIS reference range) guided via Arabel 360-degree radar.",
+            "source_ref": "src_csis_sampt"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Tandem Booster Stage",
+            "summary": "Two-stage solid rocket configuration accelerates Aster 30 to Mach 4.5 toward 20 km maximum altitude band.",
+            "source_ref": "src_csis_sampt"
+          },
+          {
+            "id": "fins",
+            "label": "4. Booster Tail Stabilisers",
+            "summary": "Large aft booster stabiliser surfaces depicted on external static frame (educational non-operational schematic).",
+            "source_ref": "src_wm_aster_30"
+          }
+        ]
+      }
+    },
+    {
+      "system_id": "sys_hq9_cmp",
+      "slug": "hq-9",
+      "family_id": "fam_hq9_cmp",
+      "name": "HQ-9 / Hong Qi-9 (PLA Comparative Benchmark)",
+      "aliases": [
+        "HQ-9",
+        "Hong Qi-9",
+        "HQ-9B",
+        "FD-2000",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": "mr_area_sam",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "China",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): PLA canisterized long-range vertical-launch air defence family (HQ-9 and HQ-9B) documented in CSIS AMTI and Missile Threat reporting across South China Sea island deployments.",
+      "known_highlights": [
+        "Global Comparator Baseline Only: PLA system documented by CSIS AMTI (Feb 2016) and CSIS Missile Threat (May 2018); zero Indian operation.",
+        "CSIS AMTI analysis cites baseline HQ-9 aircraft engagement range up to 200 km (125 miles) from road-mobile four-canister vertical TEL vehicles.",
+        "Preserves rigorous refusal boundaries on undisclosed PLA internal specifications (length, mass, warhead weight, speed Mach held strictly Not publicly verified)."
+      ],
+      "evidence_gaps": [
+        "Mandarin OEM technical manuals, exact HQ-9 vs HQ-9B dimensional/mass/warhead specs, and verified PLA battery totals remain Not publicly verified.",
+        "Strict comparative China baseline under CoverageUniverse 2026.11.v2 (GAP-CHN-UNIV-01 translation workflow open)."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Comparative Taxonomy Editor (Batch 08)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Baseline Aircraft Range Cited: 200 km (CSIS AMTI) · Mass/Length: Undisclosed",
+        "guidance_label": "Radar-Guided Long-Range Nose Section",
+        "propulsion_label": "Cold-Launch Canisterized Solid Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Ogive Guidance Section",
+            "summary": "CSIS describes active/SARH radar-guided long-range air-defence interceptor family (HQ-9 and extended HQ-9B).",
+            "source_ref": "src_csis_amti_hq9_2016 · src_csis_spratly_hq9b_2018"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Vertical Cold-Launch Canister Body",
+            "summary": "Four vertical cylindrical missile canisters mounted on heavy wheeled road-mobile TEL; missile dimensions/weights remain Not publicly verified.",
+            "source_ref": "src_wm_hq9_parade"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Sustainer Motor Section",
+            "summary": "Single-stage solid rocket propellant envelope providing cited 200 km anti-aircraft reach (CSIS AMTI 2016).",
+            "source_ref": "src_csis_amti_hq9_2016"
+          },
+          {
+            "id": "fins",
+            "label": "4. Aft Control Fins & Tube Collar",
+            "summary": "Illustrative canister seal and aerodynamic control fins (non-operational educational benchmark schematic).",
+            "source_ref": "src_wm_hq9_parade"
           }
         ]
       }
@@ -2887,6 +3248,426 @@
           "value": null,
           "unit": "Mach",
           "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_2k12_kvadrat",
+      "system_id": "sys_2k12_kub",
+      "name": "2K12E Kvadrat (Indian Army Configuration)",
+      "guidance_type": "Semi-Active Radar Homing (SARH) — Indian Army Legacy Config",
+      "launcher_type": "Self-Propelled Tracked Triple-Rail TEL",
+      "status": "retired",
+      "services": [
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified in Indian Tier-1 MoD archival records"
+        }
+      }
+    },
+    {
+      "variant_id": "var_strela10m_india",
+      "system_id": "sys_9k35_strela10",
+      "name": "9K35 Strela-10M (Indian Army Configuration)",
+      "guidance_type": "Passive Optical / Infrared Homing VSHORADS",
+      "launcher_type": "Tracked Mobile 4-Canister Turret Launcher (Chassis Note: CNF-STRELA10-01)",
+      "status": "in_service",
+      "services": [
+        "svc_army"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Minimum dead-zone undisclosed in 2026 press coverage; overall TOI reported envelope ~6-10 km"
+        },
+        "range_km_max": {
+          "value": 10,
+          "unit": "km",
+          "claim_id": "clm_strela10_002",
+          "status_note": "Reported upper bound (~6 to 10 km effective range) in Times of India Konark Corps drill (19 Feb 2026)"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_patriot_pac2_cmp",
+      "system_id": "sys_patriot_cmp",
+      "name": "Patriot PAC-2 (Global Comparator)",
+      "guidance_type": "Track-Via-Missile (TVM) & Proximity HE Fragmentation",
+      "launcher_type": "Semi-Trailer M901/M902 Slant Quad Canister Launcher",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Comparative metrics omitted where CRS IF13264.3 / CSIS narrative does not specify uniform metric row"
+        }
+      }
+    },
+    {
+      "variant_id": "var_patriot_pac3_cmp",
+      "system_id": "sys_patriot_cmp",
+      "name": "Patriot PAC-3 / PAC-3 MSE (Global Comparator)",
+      "guidance_type": "Active Ka-Band Hit-to-Kill Kinetic Interceptor",
+      "launcher_type": "High-Density 12/16-Round Canisterized Patriot Launcher",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Uniform metric breakdown kept null pending primary MDA/OEM table verification"
+        }
+      }
+    },
+    {
+      "variant_id": "var_aster_30_sampt_cmp",
+      "system_id": "sys_sampt_aster_cmp",
+      "name": "SAMP/T Aster 30 (Global Comparator)",
+      "guidance_type": "Active RF Terminal Homing + PIF-PAF Vector Control",
+      "launcher_type": "8-Cell Mobile Vertical Launch Truck (Arabel Radar)",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Minimum engagement bound undisclosed in CSIS 2021 table"
+        },
+        "range_km_max": {
+          "value": 120,
+          "unit": "km",
+          "claim_id": "clm_sampt_002",
+          "status_note": "CSIS Missile Threat Aster 30 reference range"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Undisclosed in CSIS summary"
+        },
+        "altitude_km_max": {
+          "value": 20,
+          "unit": "km",
+          "claim_id": "clm_sampt_002",
+          "status_note": "CSIS Missile Threat Aster 30 ceiling"
+        },
+        "length_mm": {
+          "value": 4900,
+          "unit": "mm",
+          "claim_id": "clm_sampt_002",
+          "status_note": "4.9 m per CSIS Missile Threat"
+        },
+        "weight_kg": {
+          "value": 450,
+          "unit": "kg",
+          "claim_id": "clm_sampt_002",
+          "status_note": "CSIS Missile Threat launch mass"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Warhead mass undisclosed in CSIS 2021 table"
+        },
+        "speed_mach": {
+          "value": 4.5,
+          "unit": "Mach",
+          "claim_id": "clm_sampt_002",
+          "status_note": "Up to Mach 4.5 per CSIS Missile Threat"
+        }
+      }
+    },
+    {
+      "variant_id": "var_aster_15_cmp",
+      "system_id": "sys_sampt_aster_cmp",
+      "name": "Aster 15 (SAMP/T Family Lower-Tier Reference)",
+      "guidance_type": "Active RF Two-Stage Short/Medium Interceptor",
+      "launcher_type": "Sylver VLS / SAMP/T Family Canister",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Minimum range undisclosed in CSIS 2021 summary"
+        },
+        "range_km_max": {
+          "value": 30,
+          "unit": "km",
+          "claim_id": "clm_sampt_002",
+          "status_note": "CSIS Missile Threat Aster 15 reference range"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified in CSIS summary"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified in CSIS summary"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified in CSIS summary"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified in CSIS summary"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_hq9_base_cmp",
+      "system_id": "sys_hq9_cmp",
+      "name": "HQ-9 / FD-2000 (PLA Global Comparator)",
+      "guidance_type": "Active / Semi-Active Radar Homing",
+      "launcher_type": "Road-Mobile 4-Canister Vertical Cold-Launch TEL",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Undisclosed in CSIS AMTI public brief"
+        },
+        "range_km_max": {
+          "value": 200,
+          "unit": "km",
+          "claim_id": "clm_hq9_001",
+          "status_note": "Cited 125 miles (200 km) aircraft engagement radius in CSIS AMTI Feb 2016 report"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_hq9b_cmp",
+      "system_id": "sys_hq9_cmp",
+      "name": "HQ-9B (Extended PLA Comparative Variant)",
+      "guidance_type": "Long-Range Radar / Dual-Mode Surface-to-Air Interceptor",
+      "launcher_type": "Mobile Canisterized Vertical TEL",
+      "status": "global_comparator",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
         }
       }
     }

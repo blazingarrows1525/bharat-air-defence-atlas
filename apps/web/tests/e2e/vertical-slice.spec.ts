@@ -120,17 +120,18 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.getByRole("region", { name: /Queued discovery candidate SAM families table/i })).toBeVisible();
     await assertRouteClean();
 
-    // 5. Batch 2 Dossiers: S-125 Pechora (empty footage disclosure) & Sea Cat (aligned pin + metrics)
+    // 5. Batch 2 Dossiers: S-125 Pechora (Operation Sindoor archival photo) & Sea Cat (aligned pin + empty footage disclosure)
     await page.goto("/systems/s125-pechora");
     await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
     await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
-    await expect(page.getByText(/No verified public launch footage located/i)).toBeVisible();
+    await expect(page.getByText(/Launch, Test & Documentary Media Archive \(1\)/i)).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/systems/sea-cat");
     await expect(page.getByRole("heading", { level: 1, name: /Sea Cat/i })).toBeVisible();
     await expect(page.getByText("1,490 mm", { exact: true })).toBeVisible();
     await expect(page.getByText("68 kg", { exact: true })).toBeVisible();
+    await expect(page.getByText(/No verified public launch footage located/i)).toBeVisible();
     await assertRouteClean();
 
     // 6. Custom bespoke 404 for unknown/unverified dossier slugs (ISS-004)
@@ -160,9 +161,9 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(
       page.getByRole("heading", { level: 1, name: /SAM Family & Technology Lineage Explorer/i })
     ).toBeVisible();
-    await expect(page.getByText(/2K12 Kub/i)).toHaveCount(0);
+    await expect(page.getByText(/2K12 Kub \/ SA-6 \(Reported Layout\)/i)).toHaveCount(0);
     await page.getByLabel(/Include disputed \/ under-review edges/i).check();
-    await expect(page.locator("svg text", { hasText: /2K12 Kub/i })).toBeVisible();
+    await expect(page.locator("svg text", { hasText: /2K12 Kub \/ SA-6 \(Reported/i })).toBeVisible();
     await page.getByRole("tab", { name: /Accessible Table/i }).click();
     await expect(
       page.getByRole("region", { name: /Verified missile lineage provenance table/i })
@@ -301,7 +302,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(
       page.getByRole("heading", { level: 1, name: /Global Origin Countries & Safe Historical Context Map/i })
     ).toBeVisible();
-    await page.getByRole("button", { name: /United States \(0\)/i }).click();
+    await page.getByRole("button", { name: /United States \(1\)/i }).click();
     await expect(page.getByRole("heading", { level: 3, name: "United States" })).toBeVisible();
     await assertRouteClean();
     if (testInfo.project.name === "desktop-chrome") {
@@ -311,7 +312,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     await page.getByRole("link", { name: /Open Country Dossier & Gaps/i }).click();
     await expect(page.getByRole("heading", { level: 1, name: "United States" })).toBeVisible();
-    await expect(page.getByText(/Zero verified SAM dossiers are published/i)).toBeVisible();
+    await expect(page.getByText(/MIM-104 Patriot \(US Comparative Benchmark\)/i)).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/countries/india");
@@ -550,6 +551,74 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: testInfo.outputPath("slice7-compare-mobile.png"), fullPage: true });
     }
+
+    // 15. Slice 8 Complete Master Features: /technology, /operational-history, Classroom Exercises, /contribute & Batch 08 / Comparators
+    await page.goto("/technology");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /How SAM Guidance, Sensors, Launchers/i })
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Educational schematic only\. Not a physical, aerodynamic, guidance, targeting or operational simulation\./i)
+    ).toBeVisible();
+    await page.getByRole("tab", { name: /Phase 03 · Launch Posture/i }).click();
+    await expect(page.getByText(/Vertical VLS, Canister Rail, TELAR, or Portable Tube/i).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: /Adjacent and excluded air defence categories table/i })).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice8-technology-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice8-technology-mobile.png"), fullPage: true });
+    }
+
+    await page.goto("/operational-history");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Six Decades of Exercises, Crises/i })
+    ).toBeVisible();
+    await expect(page.getByText(/Operation SINDOOR/i).first()).toBeVisible();
+    await expect(page.getByText(/CNF-S75-01/i).first()).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice8-op-history-desktop.png"), fullPage: true });
+    }
+
+    await page.goto("/museum");
+    await expect(
+      page.getByRole("heading", { name: /Primary Source Interpretation & Conflict Verification Exercises/i })
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Record the Dec 2020 clearance/i }).click();
+    await expect(page.getByText(/Score: 1 \/ 4/i)).toBeVisible();
+    await assertRouteClean();
+
+    await page.goto("/contribute");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Contribute Oral Histories or Archival Leads/i })
+    ).toBeVisible();
+    await assertRouteClean();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice8-contribute-desktop.png"), fullPage: true });
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: testInfo.outputPath("slice8-contribute-mobile.png"), fullPage: true });
+    }
+
+    for (const slug of [
+      "2k12-kub-kvadrat",
+      "9k35-strela-10",
+      "mim-104-patriot",
+      "sampt-aster-30",
+      "hq-9",
+    ]) {
+      await page.goto(`/systems/${slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await assertRouteClean();
+    }
+
+    await page.goto("/systems/mim-104-patriot");
+    await expect(page.getByText(/Global Comparative Benchmark Only \(NOT in Indian Service\)/i)).toBeVisible();
 
     if (testInfo.project.name === "desktop-chrome") {
       expect(consoleErrors).toEqual([]);

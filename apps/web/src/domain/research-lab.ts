@@ -1,8 +1,11 @@
 import type {
+  ArchiveContributionRecord,
+  ArchiveContributionType,
   CorrectionSubmissionRecord,
   DatasetReleaseDiffMetric,
   DatasetReleaseDiffRecord,
   DatasetReleaseRecord,
+  PublicContributionSummary,
   PublicCorrectionSummaryEntry,
   SamSystemRecord,
   SourceConflictRecord,
@@ -187,5 +190,39 @@ export function sanitizePublicCorrectionLog(
       approved_noted,
       rejected,
     },
+  };
+}
+
+/**
+ * Produces strictly PII-free aggregate queue counts for quarantined consent-gated
+ * community/archival contributions (never exposing contributor names, emails, URLs, or text).
+ */
+export function sanitizePublicContributionSummary(
+  contributions: ArchiveContributionRecord[]
+): PublicContributionSummary {
+  let quarantined_pending = 0;
+  let approved_for_research = 0;
+  let declined = 0;
+  const by_type: Record<ArchiveContributionType, number> = {
+    oral_history: 0,
+    archival_document_lead: 0,
+    museum_photograph_offer: 0,
+    veteran_memoir_citation: 0,
+  };
+
+  for (const item of contributions) {
+    if (item.status === "approved_for_research") approved_for_research += 1;
+    else if (item.status === "declined") declined += 1;
+    else quarantined_pending += 1;
+
+    by_type[item.contribution_type] = (by_type[item.contribution_type] ?? 0) + 1;
+  }
+
+  return {
+    total: contributions.length,
+    quarantined_pending,
+    approved_for_research,
+    declined,
+    by_type,
   };
 }

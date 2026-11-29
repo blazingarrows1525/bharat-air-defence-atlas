@@ -6,6 +6,7 @@ export const SystemsQuerySchema = z.object({
   service: z.enum(["", "svc_iaf", "svc_army", "svc_navy"]).optional().default(""),
   status: z.string().trim().max(64).optional().default(""),
   category: z.string().trim().max(64).optional().default(""),
+  scope: z.enum(["", "all", "india_focus", "global_comparator"]).optional().default(""),
   page: z.coerce.number().int().min(1).max(100).optional().default(1),
   pageSize: z.coerce.number().int().min(1).max(50).optional().default(20),
 });
@@ -195,6 +196,51 @@ export const MediaQuerySchema = z.object({
 
 export const CompareQuerySchema = z.object({
   systems: z.string().trim().max(240).optional().default(""),
+});
+
+export const ArchiveContributionCreateSchema = z.object({
+  contributorName: z
+    .string()
+    .trim()
+    .min(2, "Please provide a contributor name or archival pseudonym (2+ characters).")
+    .max(120),
+  affiliationNote: z.string().trim().max(160).optional().or(z.literal("")),
+  contributionType: z.enum([
+    "oral_history",
+    "archival_document_lead",
+    "museum_photograph_offer",
+    "veteran_memoir_citation",
+  ]),
+  systemId: z.string().trim().max(64).optional().or(z.literal("")),
+  narrativeSummary: z
+    .string()
+    .trim()
+    .min(20, "Please describe the oral history or archival document lead in at least 20 characters.")
+    .max(3000),
+  sourceReferenceUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .or(z.literal(""))
+    .refine((val) => !val || sanitizeExternalUrl(val) !== null, {
+      message: "Optional reference URL must begin with http:// or https://",
+    }),
+  rightsDeclaration: z
+    .string()
+    .trim()
+    .min(10, "Please specify rights/licence permission (e.g., own photography CC BY 4.0 or public library reference).")
+    .max(400),
+  attributionPreference: z.enum(["named_credit", "anonymous_archival"]),
+  consentConfirmed: z.literal(true, {
+    message: "Explicit informed archival consent confirmation is mandatory before submission.",
+  }),
+  consentVersion: z.string().trim().min(3).max(32).optional().default("consent_v1_2026_11"),
+});
+
+export const ArchiveContributionDecisionSchema = z.object({
+  status: z.enum(["approved_for_research", "declined", "quarantined_pending"]),
+  reviewerNote: z.string().trim().min(3).max(500),
 });
 
 export interface ApiErrorBody {

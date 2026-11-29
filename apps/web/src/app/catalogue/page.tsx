@@ -9,23 +9,33 @@ export const dynamic = "force-dynamic";
 export default async function CataloguePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; service?: string }>;
+  searchParams: Promise<{ q?: string; service?: string; scope?: string }>;
 }) {
   const params = await searchParams;
   const q = params.q ?? "";
   const serviceFilter = params.service ?? "";
+  const scopeFilter =
+    params.scope === "india_focus" || params.scope === "global_comparator" ? params.scope : "all";
 
   const atlas = getAtlasService();
   const catalog = atlas.listSystemsCatalog({
     q,
     service: serviceFilter,
+    scope: scopeFilter,
     page: 1,
     pageSize: 50,
   });
 
+  const indiaVerifiedCount = catalog.systems.filter(
+    (s) => (s.atlas_scope ?? "india_focus") === "india_focus"
+  ).length;
+  const comparatorVerifiedCount = catalog.systems.filter(
+    (s) => s.atlas_scope === "global_comparator"
+  ).length;
+
   const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
   const unverifiedCandidates = catalog.candidates.filter(
-    (c) => !c.status.startsWith("verified_published") && !verifiedIds.has(c.candidateId)
+    (c) => !c.status.startsWith("verified_published") && !verifiedIds.has(c.candidateId) && c.candidateId !== "ctx_iadws"
   );
 
   return (
@@ -68,7 +78,7 @@ export default async function CataloguePage({
         action="/catalogue"
         className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:grid-cols-12 sm:items-end"
       >
-        <div className="flex flex-col gap-2 sm:col-span-6">
+        <div className="flex flex-col gap-2 sm:col-span-4">
           <label htmlFor="cat-search" className="text-xs font-medium text-[#F1F5F9]">
             Search verified systems or variant aliases
           </label>
@@ -106,6 +116,22 @@ export default async function CataloguePage({
           </select>
         </div>
 
+        <div className="flex flex-col gap-2 sm:col-span-2">
+          <label htmlFor="cat-scope" className="text-xs font-medium text-[#F1F5F9]">
+            Atlas Scope
+          </label>
+          <select
+            id="cat-scope"
+            name="scope"
+            defaultValue={scopeFilter}
+            className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+          >
+            <option value="all">All Verified</option>
+            <option value="india_focus">India Focus Only</option>
+            <option value="global_comparator">Global Comparators Only</option>
+          </select>
+        </div>
+
         <div className="flex gap-2 sm:col-span-3">
           <button
             type="submit"
@@ -113,7 +139,7 @@ export default async function CataloguePage({
           >
             Apply Filters
           </button>
-          {(q || serviceFilter) && (
+          {(q || serviceFilter || scopeFilter !== "all") && (
             <Link
               href="/catalogue"
               className="inline-flex items-center justify-center rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-xs text-[#B0BEC5] hover:text-[#F1F5F9]"
@@ -126,9 +152,9 @@ export default async function CataloguePage({
 
       {/* Verified Systems Section */}
       <section aria-labelledby="verified-heading" className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="verified-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
-            Verified Published Dossiers ({catalog.systems.length})
+            Verified Published Dossiers ({catalog.systems.length} total: {indiaVerifiedCount} India Focus + {comparatorVerifiedCount} Global Comparators)
           </h2>
           <span className="font-mono text-xs text-[#8FA1B3]">
             Dataset {catalog.datasetVersion}
@@ -168,13 +194,23 @@ export default async function CataloguePage({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-xs text-emerald-300">
-                          <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                          <span>Verified Published Dossier</span>
-                        </span>
-                        <span className="rounded-[4px] border border-[#3B4C66] px-2 py-0.5 font-mono text-xs text-[#B0BEC5]">
-                          {sys.lead_services.map((s) => s.replace("svc_", "").toUpperCase()).join(" · ")}
-                        </span>
+                        {sys.atlas_scope === "global_comparator" ? (
+                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-amber-500/40 bg-[#23190F] px-2 py-0.5 font-mono text-xs text-[#F3AE5C]">
+                            <span>Global Comparator · Not in Indian Service ({sys.country_of_origin ?? "Global"})</span>
+                          </span>
+                        ) : (
+                          <>
+                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-xs text-emerald-300">
+                              <ShieldCheck size={14} weight="bold" aria-hidden="true" />
+                              <span>Verified Published Dossier</span>
+                            </span>
+                            {sys.lead_services.length > 0 && (
+                              <span className="rounded-[4px] border border-[#3B4C66] px-2 py-0.5 font-mono text-xs text-[#B0BEC5]">
+                                {sys.lead_services.map((s) => s.replace("svc_", "").toUpperCase()).join(" · ")}
+                              </span>
+                            )}
+                          </>
+                        )}
                       </div>
                       <h3 className="font-display text-2xl font-bold text-[#F1F5F9]">
                         <Link href={`/systems/${sys.slug}`} className="hover:text-[#F3AE5C]">

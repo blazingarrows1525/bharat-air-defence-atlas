@@ -16,6 +16,10 @@ import {
 import { buildCoverageHeatmaps } from "../../domain/coverage-universe";
 import { evaluateMuseumTrailIntegrity } from "../../domain/glossary-and-museum";
 import type {
+  ArchiveContributionRecord,
+  ArchiveContributionStatus,
+  ArchiveContributionType,
+  AtlasScope,
   AtomicClaimRecord,
   AuditLogEntry,
   CandidateRegisterEntry,
@@ -86,6 +90,7 @@ export interface AtlasRepository {
     service?: string;
     status?: string;
     category?: string;
+    scope?: "all" | AtlasScope;
   }): SamSystemRecord[];
   listAllVariants(): VariantRecord[];
   listServices(): ServiceRecord[];
@@ -224,6 +229,25 @@ export interface AtlasRepository {
     suggestedSourceUrl?: string;
     contactNote?: string;
   }): CorrectionSubmissionRecord;
+  createArchiveContribution(input: {
+    contributorName: string;
+    affiliationNote?: string;
+    contributionType: ArchiveContributionType;
+    systemId?: string;
+    narrativeSummary: string;
+    sourceReferenceUrl?: string;
+    rightsDeclaration: string;
+    attributionPreference: "named_credit" | "anonymous_archival";
+    consentConfirmed: boolean;
+    consentVersion: string;
+  }): ArchiveContributionRecord;
+  listArchiveContributions(): ArchiveContributionRecord[];
+  decideArchiveContribution(input: {
+    contributionId: string;
+    status: ArchiveContributionStatus;
+    actor: string;
+    reviewerNote: string;
+  }): ArchiveContributionRecord | null;
   getDatasetVersion(): string;
 }
 
@@ -343,6 +367,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         secondary_taxonomy TEXT,
         programme_status TEXT NOT NULL,
         verification_status TEXT NOT NULL,
+        atlas_scope TEXT NOT NULL DEFAULT 'india_focus',
+        country_of_origin TEXT,
         lead_services_json TEXT NOT NULL,
         summary TEXT NOT NULL,
         known_highlights_json TEXT NOT NULL DEFAULT '[]',
@@ -558,6 +584,24 @@ export class SqliteAtlasRepository implements AtlasRepository {
         status TEXT NOT NULL DEFAULT 'pending',
         created_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS archive_contributions (
+        contribution_id TEXT PRIMARY KEY,
+        contributor_name TEXT NOT NULL,
+        affiliation_note TEXT,
+        contribution_type TEXT NOT NULL,
+        system_id TEXT,
+        narrative_summary TEXT NOT NULL,
+        source_reference_url TEXT,
+        rights_declaration TEXT NOT NULL,
+        attribution_preference TEXT NOT NULL,
+        consent_confirmed INTEGER NOT NULL,
+        consent_version TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'quarantined_pending',
+        reviewer_note TEXT,
+        reviewed_by TEXT,
+        reviewed_at TEXT,
+        created_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS audit_logs (
         audit_id TEXT PRIMARY KEY,
         action TEXT NOT NULL,
@@ -750,6 +794,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
     if (!sysCols.includes("schematic_profile_json")) {
       this.db.exec("ALTER TABLE systems ADD COLUMN schematic_profile_json TEXT;");
     }
+    if (!sysCols.includes("atlas_scope")) {
+      this.db.exec("ALTER TABLE systems ADD COLUMN atlas_scope TEXT NOT NULL DEFAULT 'india_focus';");
+    }
+    if (!sysCols.includes("country_of_origin")) {
+      this.db.exec("ALTER TABLE systems ADD COLUMN country_of_origin TEXT;");
+    }
 
     const orgCols = (
       this.db.prepare("PRAGMA table_info(organisations)").all() as Array<Record<string, unknown>>
@@ -839,10 +889,10 @@ export class SqliteAtlasRepository implements AtlasRepository {
       const insSys = this.db.prepare(`
         INSERT INTO systems (
           system_id, slug, family_id, name, aliases_json, taxonomy_category,
-          secondary_taxonomy, programme_status, verification_status,
+          secondary_taxonomy, programme_status, verification_status, atlas_scope, country_of_origin,
           lead_services_json, summary, known_highlights_json, evidence_gaps_json,
           schematic_profile_json, last_reviewed_at, reviewer
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       for (const sys of systemsData.systems) {
         insSys.run(
@@ -855,6 +905,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
           sys.secondary_taxonomy,
           sys.programme_status,
           sys.verification_status,
+          sys.atlas_scope ?? "india_focus",
+          sys.country_of_origin ?? null,
           JSON.stringify(sys.lead_services),
           sys.summary,
           JSON.stringify(sys.known_highlights ?? []),
@@ -1448,6 +1500,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
       secondary_taxonomy: row.secondary_taxonomy ? String(row.secondary_taxonomy) : null,
       programme_status: String(row.programme_status),
       verification_status: String(row.verification_status),
+      atlas_scope:
+        row.atlas_scope === "global_comparator" ? "global_comparator" : "india_focus",
+      country_of_origin: row.country_of_origin ? String(row.country_of_origin) : null,
       lead_services: JSON.parse(String(row.lead_services_json)) as string[],
       summary: String(row.summary),
       known_highlights: row.known_highlights_json
@@ -1543,6 +1598,7 @@ export class SqliteAtlasRepository implements AtlasRepository {
     service?: string;
     status?: string;
     category?: string;
+    scope?: "all" | AtlasScope;
   }): SamSystemRecord[] {
     const rows = this.db
       .prepare("SELECT * FROM systems WHERE verification_status = 'verified_published' ORDER BY name ASC")
@@ -1554,6 +1610,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
     return rows
       .map((r) => this.mapSystemRow(r))
       .filter((sys) => {
+        if (filters.scope && filters.scope !== "all" && (sys.atlas_scope ?? "india_focus") !== filters.scope) {
+          return false;
+        }
         if (filters.service && !sys.lead_services.includes(filters.service)) return false;
         if (filters.status && sys.programme_status !== filters.status) return false;
         if (
@@ -2533,6 +2592,10 @@ export class SqliteAtlasRepository implements AtlasRepository {
         orgCountry.includes("israel") && country.country_id === "country_isr" ||
         (orgCountry.includes("united kingdom") || orgCountry.includes("uk")) &&
           country.country_id === "country_gbr" ||
+        (orgCountry.includes("united states") || orgCountry === "usa") &&
+          country.country_id === "country_usa" ||
+        orgCountry.includes("france") && country.country_id === "country_fra" ||
+        orgCountry.includes("china") && country.country_id === "country_chn" ||
         orgCountry === targetName
       );
     });
@@ -2916,6 +2979,142 @@ export class SqliteAtlasRepository implements AtlasRepository {
       ...existing,
       scan_status: "approved_promoted",
       reviewed_by: actor,
+      reviewed_at: now,
+    };
+  }
+
+  createArchiveContribution(input: {
+    contributorName: string;
+    affiliationNote?: string;
+    contributionType: ArchiveContributionType;
+    systemId?: string;
+    narrativeSummary: string;
+    sourceReferenceUrl?: string;
+    rightsDeclaration: string;
+    attributionPreference: "named_credit" | "anonymous_archival";
+    consentConfirmed: boolean;
+    consentVersion: string;
+  }): ArchiveContributionRecord {
+    if (!input.consentConfirmed) {
+      throw new Error("Informed archival consent confirmation is required.");
+    }
+    const id = `ctr_${randomUUID().slice(0, 12)}`;
+    const now = new Date().toISOString();
+
+    this.db
+      .prepare(`
+        INSERT INTO archive_contributions (
+          contribution_id, contributor_name, affiliation_note, contribution_type,
+          system_id, narrative_summary, source_reference_url, rights_declaration,
+          attribution_preference, consent_confirmed, consent_version, status,
+          reviewer_note, reviewed_by, reviewed_at, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'quarantined_pending', NULL, NULL, NULL, ?)
+      `)
+      .run(
+        id,
+        input.contributorName,
+        input.affiliationNote ? input.affiliationNote : null,
+        input.contributionType,
+        input.systemId ? input.systemId : null,
+        input.narrativeSummary,
+        input.sourceReferenceUrl ? input.sourceReferenceUrl : null,
+        input.rightsDeclaration,
+        input.attributionPreference,
+        1,
+        input.consentVersion,
+        now
+      );
+
+    this.db
+      .prepare(`
+        INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at)
+        VALUES (?, 'archive_contribution_quarantined', 'archive_contribution', ?, 'public_submission', ?)
+      `)
+      .run(`aud_${randomUUID().slice(0, 12)}`, id, now);
+
+    return {
+      contribution_id: id,
+      contributor_name: input.contributorName,
+      affiliation_note: input.affiliationNote ? input.affiliationNote : null,
+      contribution_type: input.contributionType,
+      system_id: input.systemId ? input.systemId : null,
+      narrative_summary: input.narrativeSummary,
+      source_reference_url: input.sourceReferenceUrl ? input.sourceReferenceUrl : null,
+      rights_declaration: input.rightsDeclaration,
+      attribution_preference: input.attributionPreference,
+      consent_confirmed: true,
+      consent_version: input.consentVersion,
+      status: "quarantined_pending",
+      reviewer_note: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      created_at: now,
+    };
+  }
+
+  listArchiveContributions(): ArchiveContributionRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM archive_contributions ORDER BY created_at DESC, contribution_id DESC")
+      .all() as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      contribution_id: String(r.contribution_id),
+      contributor_name: String(r.contributor_name),
+      affiliation_note: r.affiliation_note ? String(r.affiliation_note) : null,
+      contribution_type: String(r.contribution_type) as ArchiveContributionType,
+      system_id: r.system_id ? String(r.system_id) : null,
+      narrative_summary: String(r.narrative_summary),
+      source_reference_url: r.source_reference_url ? String(r.source_reference_url) : null,
+      rights_declaration: String(r.rights_declaration),
+      attribution_preference:
+        r.attribution_preference === "anonymous_archival" ? "anonymous_archival" : "named_credit",
+      consent_confirmed: Number(r.consent_confirmed) === 1,
+      consent_version: String(r.consent_version),
+      status: String(r.status) as ArchiveContributionStatus,
+      reviewer_note: r.reviewer_note ? String(r.reviewer_note) : null,
+      reviewed_by: r.reviewed_by ? String(r.reviewed_by) : null,
+      reviewed_at: r.reviewed_at ? String(r.reviewed_at) : null,
+      created_at: String(r.created_at),
+    }));
+  }
+
+  decideArchiveContribution(input: {
+    contributionId: string;
+    status: ArchiveContributionStatus;
+    actor: string;
+    reviewerNote: string;
+  }): ArchiveContributionRecord | null {
+    const existing = this.listArchiveContributions().find(
+      (c) => c.contribution_id === input.contributionId
+    );
+    if (!existing) return null;
+
+    const now = new Date().toISOString();
+    this.db
+      .prepare(`
+        UPDATE archive_contributions
+        SET status = ?, reviewer_note = ?, reviewed_by = ?, reviewed_at = ?
+        WHERE contribution_id = ?
+      `)
+      .run(input.status, input.reviewerNote, input.actor, now, input.contributionId);
+
+    this.db
+      .prepare(`
+        INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at)
+        VALUES (?, ?, 'archive_contribution', ?, ?, ?)
+      `)
+      .run(
+        `aud_${randomUUID().slice(0, 12)}`,
+        `contribution_${input.status}:${input.reviewerNote.slice(0, 80)}`,
+        input.contributionId,
+        input.actor,
+        now
+      );
+
+    return {
+      ...existing,
+      status: input.status,
+      reviewer_note: input.reviewerNote,
+      reviewed_by: input.actor,
       reviewed_at: now,
     };
   }
