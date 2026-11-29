@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError, CorrectionDecisionSchema } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { requireEditorialPermission } from "@/infrastructure/security/editorial-auth-guard";
 
 export const runtime = "nodejs";
@@ -28,12 +29,20 @@ export async function PATCH(
     );
   }
 
-  const updated = getAtlasService().decideCorrection({
-    correctionId,
-    status: parsed.data.decision,
-    reviewerNote: parsed.data.reviewerNote,
-    actor: guard.user.username,
-  });
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const updated = pgRepo
+    ? await pgRepo.decideCorrection({
+        correctionId,
+        status: parsed.data.decision,
+        reviewerNote: parsed.data.reviewerNote,
+        actor: guard.user.username,
+      })
+    : getAtlasService().decideCorrection({
+        correctionId,
+        status: parsed.data.decision,
+        reviewerNote: parsed.data.reviewerNote,
+        actor: guard.user.username,
+      });
 
   if (!updated) {
     return NextResponse.json(

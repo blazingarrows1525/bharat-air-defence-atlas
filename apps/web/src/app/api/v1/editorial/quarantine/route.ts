@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService, getSharedAtlasRepository } from "@/application/atlas-service";
 import { apiError } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { requireEditorialPermission } from "@/infrastructure/security/editorial-auth-guard";
 import { runIsolatedQuarantineScan } from "@/infrastructure/security/quarantine-worker";
 
@@ -12,9 +13,12 @@ export async function GET(req: NextRequest) {
   const guard = requireEditorialPermission(req, "quarantine:read");
   if (guard.response) return guard.response;
 
-  return NextResponse.json({
-    uploads: getAtlasService().listQuarantinedUploads(),
-  });
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const uploads = pgRepo
+    ? await pgRepo.listQuarantinedUploads()
+    : getAtlasService().listQuarantinedUploads();
+
+  return NextResponse.json({ uploads });
 }
 
 export async function POST(req: NextRequest) {
@@ -56,7 +60,7 @@ export async function POST(req: NextRequest) {
     maxBytes: MAX_UPLOAD_BYTES,
   });
 
-  const record = getAtlasService().recordQuarantinedUpload({
+  const uploadParams = {
     uploadId: scan.uploadId,
     originalFilename: file.name,
     declaredMime: file.type || "application/pdf",
@@ -69,7 +73,11 @@ export async function POST(req: NextRequest) {
     scanStatus: scan.result.scan_status,
     safetyNotes: scan.result.safety_notes,
     uploadedBy: guard.user.username,
-  });
+  };
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const record = pgRepo
+    ? await pgRepo.recordQuarantinedUpload(uploadParams)
+    : getAtlasService().recordQuarantinedUpload(uploadParams);
 
   if (!scan.result.ok) {
     return NextResponse.json(
