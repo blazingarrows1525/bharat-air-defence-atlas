@@ -6,7 +6,7 @@ import type {
   CandidateRegisterEntry,
   SubsystemRecord,
 } from "../../domain/types";
-import type { AtlasRepository, SearchHit } from "../sqlite/atlas-repository";
+import type { SearchHit } from "../sqlite/atlas-repository";
 import {
   checkAssistantSafetyPolicy,
   validateAssistantCitations,
@@ -442,8 +442,14 @@ export function createModelProviderAdapter(
   return fallback;
 }
 
+export interface AssistantRetrievalPort {
+  searchApprovedClaims(query: string, systemId?: string): SearchHit[] | Promise<SearchHit[]>;
+  listSubsystems(systemId?: string): SubsystemRecord[] | Promise<SubsystemRecord[]>;
+  listCandidates(): CandidateRegisterEntry[] | Promise<CandidateRegisterEntry[]>;
+}
+
 export async function runFailClosedAssistantQuery(
-  repo: AtlasRepository,
+  repo: AssistantRetrievalPort,
   provider: ModelProviderPort,
   input: { question: string; systemId?: string }
 ): Promise<AssistantResponse> {
@@ -459,13 +465,13 @@ export async function runFailClosedAssistantQuery(
     };
   }
 
-  const rawHits = repo.searchApprovedClaims(input.question, input.systemId);
+  const rawHits = await repo.searchApprovedClaims(input.question, input.systemId);
   const hits =
     rawHits.length === 0 && /\b(akashteer|iadws|iaccs)\b/i.test(input.question)
-      ? repo.searchApprovedClaims("IACCS QRSAM VSHORADS OSA-AK", input.systemId)
+      ? await repo.searchApprovedClaims("IACCS QRSAM VSHORADS OSA-AK", input.systemId)
       : rawHits;
-  const subsystems = repo.listSubsystems(input.systemId);
-  const candidates = repo.listCandidates();
+  const subsystems = await repo.listSubsystems(input.systemId);
+  const candidates = await repo.listCandidates();
 
   const guarded = evaluateDeterministicDomainGuard({
     question: input.question,

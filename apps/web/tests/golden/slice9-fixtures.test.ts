@@ -1,14 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { createAssistantRetrievalPort } from "../../src/application/assistant-service";
 import { mergeResearchLabGovernance } from "../../src/application/atlas-service";
 import type { ResearchLabPayload } from "../../src/domain/types";
+import {
+  ExtractiveCitationAdapter,
+  runFailClosedAssistantQuery,
+} from "../../src/infrastructure/rag/extractive-provider";
 import {
   getSharedPostgresRepositoryIfConfigured,
   POSTGRES_ATLAS_SQL,
   PostgresAtlasRepository,
   type PgQueryable,
 } from "../../src/infrastructure/postgres/postgres-repository";
+import { SqliteAtlasRepository } from "../../src/infrastructure/sqlite/atlas-repository";
 
 const repoRoot = path.resolve(__dirname, "..", "..", "..", "..");
 
@@ -271,11 +277,143 @@ describe("Release 3 Slice 9 & Postgres/OpenAPI Parity Gates", () => {
       "\n  /contributions:",
       "\n  /editorial/contributions:",
       "\n  /editorial/contributions/{id}:",
+      "\n  /health:",
     ]) {
       const idx = openapiText.indexOf(routeKey);
       expect(idx, `${routeKey.trim()} missing from openapi.yaml`).toBeGreaterThan(pathsIdx);
       expect(idx, `${routeKey.trim()} misplaced inside components:`).toBeLessThan(compIdx);
     }
     expect(openapiText).toContain("contributionSummary: { type: object }");
+    expect(openapiText).toContain("HealthResponse:");
+  });
+
+  it("bridges PostgreSQL hybrid claim retrieval & glossary translation review with audit logging", async () => {
+    const sqliteRepo = new SqliteAtlasRepository({ dbPath: ":memory:", repoRoot });
+    const auditLogs: Array<{ sql: string; params: unknown[] | undefined }> = [];
+    const mockDb: PgQueryable = {
+      async query<T>(sql: string, params?: unknown[]) {
+        if (sql === POSTGRES_ATLAS_SQL.insertAuditLog) {
+          auditLogs.push({ sql, params });
+        }
+        if (sql === POSTGRES_ATLAS_SQL.hybridSearchApprovedClaims) {
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                claim_id: "clm_osam_durg_commissioned",
+                subject_id: "sys_osa_m",
+                variant_id: "var_osam_durg",
+                service_id: "svc_navy",
+                category: "deployment",
+                predicate: "platform_commissioning_window",
+                object_value: "1976-1978 Project 1234E Durg-class corvettes carried SA-N-4 Gecko",
+                value_type: "text",
+                event_date: "1976-01-01",
+                date_precision: "year",
+                evidence_status: "verified_primary",
+                confidence_rationale: "Mock PG test hit",
+                review_status: "approved",
+                reviewer: "editor",
+                contradiction_ids_json: [],
+                rank_score: 0.95,
+              } as unknown as T,
+            ],
+          };
+        }
+        if (sql === POSTGRES_ATLAS_SQL.listEvidenceByClaimIds) {
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                evidence_id: "ev_osam_pg_1",
+                claim_id: "clm_osam_durg_commissioned",
+                source_id: "src_br_durg_class",
+                locator: "Durg Class Register",
+                excerpt: "INS Vijaydurg and sister corvettes entered Indian Navy service with SA-N-4 Gecko.",
+                source_title: "Bharat Rakshak Durg Class",
+                source_publisher: "Bharat Rakshak",
+                canonical_url: "https://www.bharat-rakshak.com/indiannavy/database/ships/durg-class/",
+                publication_date: "2020-01-01",
+                accessed_date: "2026-11-29",
+                tier: 3,
+              } as unknown as T,
+            ],
+          };
+        }
+        if (sql === POSTGRES_ATLAS_SQL.getGlossaryTerm) {
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                term_id: "gls_sam",
+                term: "Surface-to-Air Missile",
+                canonical_term: "Surface-to-Air Missile",
+                language_tag: "en",
+                definition: "Ground or ship-launched anti-aircraft missile.",
+                aliases_json: ["SAM"],
+                transliterations_json: ["Satah se Hawa mein Maar karne wali Missile"],
+                related_term_ids_json: [],
+                related_system_ids_json: ["sys_akash"],
+                source_evidence_ids_json: ["src_ddp_akash"],
+                translations_json: [
+                  {
+                    language_tag: "hi",
+                    term: "सतह से हवा में मार करने वाली मिसाइल",
+                    transliteration: "Satah se Hawa mein Maar karne wali Missile",
+                    definition: "ज़मीन या जहाज़ से दागी जाने वाली विमान-रोधी मिसाइल।",
+                    translator_or_reviewer: "draft",
+                    reviewed_at: "2026-11-28",
+                    status: "machine_draft",
+                    evidence_ids: ["src_ddp_akash"],
+                  },
+                ],
+              } as unknown as T,
+            ],
+          };
+        }
+        if (sql === POSTGRES_ATLAS_SQL.updateGlossaryTranslations) {
+          const translationsJson = JSON.parse(String(params?.[1] ?? "[]"));
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                term_id: String(params?.[0] ?? "gls_sam"),
+                term: "Surface-to-Air Missile",
+                canonical_term: "Surface-to-Air Missile",
+                language_tag: "en",
+                definition: "Ground or ship-launched anti-aircraft missile.",
+                aliases_json: ["SAM"],
+                transliterations_json: ["Satah se Hawa mein Maar karne wali Missile"],
+                related_term_ids_json: [],
+                related_system_ids_json: ["sys_akash"],
+                source_evidence_ids_json: ["src_ddp_akash"],
+                translations_json: translationsJson,
+              } as unknown as T,
+            ],
+          };
+        }
+        return { rowCount: 0, rows: [] as T[] };
+      },
+    };
+
+    const pgRepo = new PostgresAtlasRepository(mockDb);
+    const port = createAssistantRetrievalPort(sqliteRepo, pgRepo);
+    const ans = await runFailClosedAssistantQuery(port, new ExtractiveCitationAdapter(), {
+      question: "Which Project 1234E Durg-class corvettes carried SA-N-4 Gecko?",
+      systemId: "sys_osa_m",
+    });
+    expect(ans.status).toBe("answered");
+    expect(ans.answer).toContain("Durg-class");
+    expect(ans.citations[0]?.claimId).toBe("clm_osam_durg_commissioned");
+
+    const updatedTerm = await pgRepo.reviewGlossaryTranslation({
+      termId: "gls_sam",
+      languageTag: "hi",
+      status: "approved",
+      actor: "senior_editor",
+    });
+    expect(updatedTerm?.translations[0]?.status).toBe("approved");
+    expect(updatedTerm?.translations[0]?.translator_or_reviewer).toBe("senior_editor");
+    expect(auditLogs).toHaveLength(1);
   });
 });

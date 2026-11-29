@@ -18,6 +18,7 @@ import type {
   CorrectionSubmissionRecord,
   DatasetFileEntry,
   DatasetReleaseRecord,
+  GlossaryTermRecord,
   LinkHealthSummary,
   MlLabReportRecord,
   ResearchLabPayload,
@@ -55,7 +56,7 @@ function sha256Hex(content: string): string {
 }
 
 export class AtlasService {
-  constructor(private readonly repo: AtlasRepository) {}
+  constructor(private readonly repo: AtlasRepository) { }
 
   listSystemsCatalog(filters: {
     q?: string;
@@ -104,29 +105,7 @@ export class AtlasService {
   }
 
   listGlossary(filters?: { q?: string; lang?: string; systemId?: string }) {
-    const terms = this.repo.listGlossary();
-    const qLower = (filters?.q ?? "").trim().toLowerCase();
-    const sysId = (filters?.systemId ?? "").trim();
-    return terms.filter((t) => {
-      if (sysId && !t.related_system_ids.includes(sysId)) return false;
-      if (!qLower) return true;
-      const approvedTranslations = t.translations
-        .filter((tr) => tr.status === "approved" || tr.status === "human_reviewed")
-        .flatMap((tr) => [tr.term, tr.transliteration, tr.definition]);
-      const hay = [
-        t.term_id,
-        t.canonical_term,
-        t.source_language_term ?? "",
-        t.acronym ?? "",
-        t.definition,
-        ...t.aliases,
-        ...t.transliterations,
-        ...approvedTranslations,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(qLower);
-    });
+    return filterGlossaryTerms(this.repo.listGlossary(), filters);
   }
 
   getGlossaryTerm(termId: string) {
@@ -843,6 +822,34 @@ export function getSharedAtlasRepository(): SqliteAtlasRepository {
     cachedRepo = new SqliteAtlasRepository();
   }
   return cachedRepo;
+}
+
+export function filterGlossaryTerms(
+  terms: GlossaryTermRecord[],
+  filters?: { q?: string; lang?: string; systemId?: string }
+): GlossaryTermRecord[] {
+  const qLower = (filters?.q ?? "").trim().toLowerCase();
+  const sysId = (filters?.systemId ?? "").trim();
+  return terms.filter((t) => {
+    if (sysId && !t.related_system_ids.includes(sysId)) return false;
+    if (!qLower) return true;
+    const approvedTranslations = t.translations
+      .filter((tr) => tr.status === "approved" || tr.status === "human_reviewed")
+      .flatMap((tr) => [tr.term, tr.transliteration, tr.definition]);
+    const hay = [
+      t.term_id,
+      t.canonical_term,
+      t.source_language_term ?? "",
+      t.acronym ?? "",
+      t.definition,
+      ...t.aliases,
+      ...t.transliterations,
+      ...approvedTranslations,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(qLower);
+  });
 }
 
 export function getAtlasService(): AtlasService {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError, GlossaryTranslationDecisionSchema } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { requireEditorialPermission } from "@/infrastructure/security/editorial-auth-guard";
 
 export const runtime = "nodejs";
@@ -30,14 +31,19 @@ export async function PATCH(
     );
   }
 
-  const updated = getAtlasService().reviewGlossaryTranslation({
+  const input = {
     termId,
     languageTag: parsed.data.languageTag,
     status: parsed.data.status,
     reviewedTerm: parsed.data.reviewedTerm,
     reviewedDefinition: parsed.data.reviewedDefinition,
     actor: guard.user.username,
-  });
+  };
+
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const pgUpdated = pgRepo ? await pgRepo.reviewGlossaryTranslation(input) : null;
+  const sqliteUpdated = getAtlasService().reviewGlossaryTranslation(input);
+  const updated = pgUpdated ?? sqliteUpdated;
 
   if (!updated) {
     return NextResponse.json(
