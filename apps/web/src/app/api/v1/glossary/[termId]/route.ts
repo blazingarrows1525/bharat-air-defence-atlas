@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,8 @@ export async function GET(
 ) {
   const { termId } = await context.params;
   const service = getAtlasService();
-  const term = service.getGlossaryTerm(termId);
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const term = (pgRepo ? await pgRepo.getGlossaryTerm(termId) : null) ?? service.getGlossaryTerm(termId);
 
   if (!term) {
     return NextResponse.json(

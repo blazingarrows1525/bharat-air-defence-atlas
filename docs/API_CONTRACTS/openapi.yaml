@@ -688,6 +688,21 @@ paths:
         "403":
           description: Insufficient role permission or cross-origin request
 
+  /health:
+    get:
+      summary: Non-secret runtime health, corpus totals, active storage backend, and fail-closed adapter readiness
+      responses:
+        "200":
+          description: Service healthy (embedded SQLite or reachable managed PostgreSQL)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+        "503":
+          description: Degraded (PostgreSQL backend explicitly enabled yet unreachable)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+
 components:
   schemas:
     APIError:
@@ -893,3 +908,23 @@ components:
         availableSystems: { type: array, items: { type: object } }
         entries: { type: array, items: { type: object } }
         editorialNotice: { type: string }
+    HealthResponse:
+      type: object
+      required: [status, service, datasetVersion, indiaSystemsVerified, globalComparators, totalPublishedDossiers, storageBackend, editorialAuthConfigured, aiProvider]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        service: { type: string }
+        datasetVersion: { type: string }
+        indiaSystemsVerified: { type: integer }
+        globalComparators: { type: integer }
+        totalPublishedDossiers: { type: integer }
+        storageBackend:
+          type: object
+          required: [mode, configuredDatabaseUrl, postgresSchemaReady, postgresReachable]
+          properties:
+            mode: { type: string, enum: [sqlite, postgres] }
+            configuredDatabaseUrl: { type: boolean }
+            postgresSchemaReady: { type: boolean }
+            postgresReachable: { type: [boolean, "null"] }
+        editorialAuthConfigured: { type: boolean }
+        aiProvider: { type: string, enum: [extractive_deterministic, gemini, anthropic] }

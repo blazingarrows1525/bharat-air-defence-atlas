@@ -35,6 +35,9 @@ import { GET as getCompare } from "../../src/app/api/v1/compare/route";
 import { POST as postContribution } from "../../src/app/api/v1/contributions/route";
 import { GET as getEditorialContributions } from "../../src/app/api/v1/editorial/contributions/route";
 import { POST as postEditorialContributionDecision } from "../../src/app/api/v1/editorial/contributions/[id]/route";
+import { GET as getHealth } from "../../src/app/api/v1/health/route";
+import robots from "../../src/app/robots";
+import sitemap from "../../src/app/sitemap";
 import { EDITORIAL_SESSION_COOKIE, signEditorialSessionToken } from "../../src/infrastructure/security/rbac";
 
 describe("Next.js Route Handler API Contracts", () => {
@@ -642,6 +645,31 @@ describe("Next.js Route Handler API Contracts", () => {
 
     const postLabBody = await (await getResearchLab()).text();
     expect(postLabBody).not.toContain("Route Handler Donor PII");
+  });
+
+  it("GET /api/v1/health, sitemap.xml, and robots.txt report 22/22 + 3 verified runtime metadata without exposing secrets", async () => {
+    const healthRes = await getHealth();
+    expect(healthRes.status).toBe(200);
+    const healthJson = await healthRes.json();
+    expect(healthJson.status).toBe("ok");
+    expect(healthJson.indiaSystemsVerified).toBe(22);
+    expect(healthJson.globalComparators).toBe(3);
+    expect(healthJson.totalPublishedDossiers).toBe(25);
+    expect(healthJson.storageBackend.mode).toBe("sqlite");
+
+    const robotsMeta = robots();
+    const rules = Array.isArray(robotsMeta.rules) ? robotsMeta.rules : [robotsMeta.rules];
+    expect(rules[0]?.disallow).toContain("/editorial");
+    expect(robotsMeta.sitemap).toMatch(/\/sitemap\.xml$/);
+
+    const sitemapEntries = sitemap();
+    const urls = sitemapEntries.map((e) => e.url);
+    expect(urls.some((u) => u.endsWith("/systems/akash"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/systems/osa-m"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/conflicts/CNF-OSAM-01"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/glossary/gls_sam"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/datasets/rel_2026_11_v9_slice9"))).toBe(true);
+    expect(urls.some((u) => u.includes("/editorial"))).toBe(false);
   });
 });
 
