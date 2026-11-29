@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import { MotionPreferenceProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getSiteUrl } from "@/domain/site-url";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -27,9 +28,17 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: "Bharat Air Defence Atlas | Independent Indian SAM Heritage Archive",
   description:
     "Independent, source-audited digital reference archive documenting India's surface-to-air missile history, industrial ecosystem, and primary official records.",
+  openGraph: {
+    type: "website",
+    siteName: "Bharat Air Defence Atlas",
+    title: "Bharat Air Defence Atlas | Independent Indian SAM Heritage Archive",
+    description:
+      "Independent, source-audited digital reference archive documenting India's surface-to-air missile history, industrial ecosystem, and primary official records.",
+  },
 };
 
 export default function RootLayout({
