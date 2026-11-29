@@ -75,10 +75,19 @@ try {
 
     for (const sys of catalog.systems) {
       await client.query(
-        `INSERT INTO systems (system_id, slug, family_id, name, aliases_json, taxonomy_category, secondary_taxonomy, programme_status, verification_status, lead_services_json, summary, known_highlights_json, evidence_gaps_json, schematic_profile_json, last_reviewed_at, reviewer)
-         VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11,$12::jsonb,$13::jsonb,$14::jsonb,$15,$16)
-         ON CONFLICT (system_id) DO UPDATE SET summary = EXCLUDED.summary, programme_status = EXCLUDED.programme_status, verification_status = EXCLUDED.verification_status, schematic_profile_json = EXCLUDED.schematic_profile_json`,
-        [sys.system_id, sys.slug, sys.family_id, sys.name, JSON.stringify(sys.aliases), sys.taxonomy_category, sys.secondary_taxonomy ?? null, sys.programme_status, sys.verification_status, JSON.stringify(sys.lead_services), sys.summary, JSON.stringify(sys.known_highlights || []), JSON.stringify(sys.evidence_gaps || []), sys.schematic_profile ? JSON.stringify(sys.schematic_profile) : null, sys.last_reviewed_at, sys.reviewer]
+        `INSERT INTO systems (system_id, slug, family_id, name, aliases_json, taxonomy_category, secondary_taxonomy, programme_status, verification_status, atlas_scope, country_of_origin, lead_services_json, summary, known_highlights_json, evidence_gaps_json, schematic_profile_json, last_reviewed_at, reviewer)
+         VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12::jsonb,$13,$14::jsonb,$15::jsonb,$16::jsonb,$17,$18)
+         ON CONFLICT (system_id) DO UPDATE SET summary = EXCLUDED.summary, programme_status = EXCLUDED.programme_status, verification_status = EXCLUDED.verification_status, atlas_scope = EXCLUDED.atlas_scope, country_of_origin = EXCLUDED.country_of_origin, schematic_profile_json = EXCLUDED.schematic_profile_json`,
+        [sys.system_id, sys.slug, sys.family_id, sys.name, JSON.stringify(sys.aliases), sys.taxonomy_category, sys.secondary_taxonomy ?? null, sys.programme_status, sys.verification_status, sys.atlas_scope ?? 'india_focus', sys.country_of_origin ?? null, JSON.stringify(sys.lead_services), sys.summary, JSON.stringify(sys.known_highlights || []), JSON.stringify(sys.evidence_gaps || []), sys.schematic_profile ? JSON.stringify(sys.schematic_profile) : null, sys.last_reviewed_at, sys.reviewer]
+      );
+    }
+
+    for (const sub of catalog.subsystems || []) {
+      await client.query(
+        `INSERT INTO subsystems (subsystem_id, system_id, kind, name, notes, claim_ids_json)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb)
+         ON CONFLICT (subsystem_id) DO UPDATE SET kind = EXCLUDED.kind, name = EXCLUDED.name, notes = EXCLUDED.notes, claim_ids_json = EXCLUDED.claim_ids_json`,
+        [sub.subsystem_id, sub.system_id, sub.kind, sub.name, sub.notes, JSON.stringify(sub.claim_ids || [])]
       );
     }
 
@@ -183,10 +192,10 @@ try {
 
     for (const cnf of conflicts) {
       await client.query(
-        `INSERT INTO source_conflicts (conflict_id, subject_id, topic, conflict_type, status, nature_of_difference, summary, side_a_label, side_a_assertion, side_b_label, side_b_assertion, competing_claim_ids_json, source_ids_json, resolution_evidence_ids_json, editorial_disposition, reviewed_at, reviewer_id, disposition_history_json)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14::jsonb,$15,$16,$17,$18::jsonb)
-         ON CONFLICT (conflict_id) DO UPDATE SET status = EXCLUDED.status, editorial_disposition = EXCLUDED.editorial_disposition`,
-        [cnf.conflict_id, cnf.subject_id, cnf.topic, cnf.conflict_type, cnf.status, cnf.nature_of_difference, cnf.summary, cnf.side_a_label, cnf.side_a_assertion, cnf.side_b_label, cnf.side_b_assertion, JSON.stringify(cnf.competing_claim_ids || []), JSON.stringify(cnf.source_ids || []), JSON.stringify(cnf.resolution_evidence_ids || []), cnf.editorial_disposition, cnf.reviewed_at ?? null, cnf.reviewer_id ?? null, JSON.stringify(cnf.disposition_history || [])]
+        `INSERT INTO source_conflicts (conflict_id, subject_id, topic, conflict_type, status, nature_of_difference, summary, editorial_disposition, competing_claim_ids_json, source_ids_json, resolution_evidence_ids_json, competing_claims_side_a_json, competing_claims_side_b_json, reviewed_at, reviewer_id, disposition_history_json)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15,$16::jsonb)
+         ON CONFLICT (conflict_id) DO UPDATE SET status = EXCLUDED.status, editorial_disposition = EXCLUDED.editorial_disposition, competing_claims_side_a_json = EXCLUDED.competing_claims_side_a_json, competing_claims_side_b_json = EXCLUDED.competing_claims_side_b_json`,
+        [cnf.conflict_id, cnf.subject_id, cnf.topic, cnf.conflict_type, cnf.status, cnf.nature_of_difference, cnf.summary, cnf.editorial_disposition, JSON.stringify(cnf.competing_claim_ids || []), JSON.stringify(cnf.source_ids || []), JSON.stringify(cnf.resolution_evidence_ids || []), JSON.stringify(cnf.competing_claims_side_a || {}), JSON.stringify(cnf.competing_claims_side_b || {}), cnf.reviewed_at ?? '', cnf.reviewer_id ?? 'fact_check_editor', JSON.stringify(cnf.disposition_history || [])]
       );
     }
 
