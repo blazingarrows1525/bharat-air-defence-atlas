@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAtlasService } from "@/application/atlas-service";
+import { filterGlossaryTerms, getAtlasService } from "@/application/atlas-service";
 import { apiError, GlossaryQuerySchema } from "@/contracts/schemas";
 import { getAuthoritativeTranslation } from "@/domain/glossary-and-museum";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,12 @@ export async function GET(req: NextRequest) {
   }
 
   const service = getAtlasService();
-  const terms = service.listGlossary(parsed.data).map((t) => {
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const rawTerms = pgRepo
+    ? filterGlossaryTerms(await pgRepo.listGlossary(), parsed.data)
+    : service.listGlossary(parsed.data);
+
+  const terms = rawTerms.map((t) => {
     const authLang = parsed.data.lang || "hi";
     const resolved = getAuthoritativeTranslation(t, authLang);
     // Strip unreviewed machine_draft & rejected entries from public authoritative payload (Section 23.9)

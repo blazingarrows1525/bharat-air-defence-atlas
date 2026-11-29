@@ -27,6 +27,7 @@ import type {
   EvidenceRecord,
   GlossaryTermRecord,
   GlossaryTranslationRecord,
+  GlossaryTranslationStatus,
   LineageRelationshipRecord,
   MediaAssetRecord,
   MediaAssetWithLinks,
@@ -184,6 +185,10 @@ export const POSTGRES_ATLAS_SQL = {
     "SELECT * FROM dataset_releases ORDER BY release_id DESC",
   listGlossary:
     "SELECT * FROM glossary ORDER BY COALESCE(canonical_term, term) ASC",
+  getGlossaryTerm:
+    "SELECT * FROM glossary WHERE term_id = $1 LIMIT 1",
+  updateGlossaryTranslations:
+    "UPDATE glossary SET translations_json = $2::jsonb WHERE term_id = $1 RETURNING *",
   listMuseumTrails:
     "SELECT * FROM museum_trails WHERE approval_status = 'approved' ORDER BY trail_id ASC",
   insertQuarantinedUpload: `
@@ -376,9 +381,8 @@ export class PostgresAtlasRepository {
     }));
   }
 
-  async listGlossary(): Promise<GlossaryTermRecord[]> {
-    const res = await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.listGlossary);
-    return res.rows.map((r) => ({
+  private mapGlossaryRow(r: Record<string, unknown>): GlossaryTermRecord {
+    return {
       term_id: String(r.term_id),
       term: String(r.term),
       canonical_term: String(r.canonical_term ?? r.term),
@@ -393,7 +397,80 @@ export class PostgresAtlasRepository {
       related_system_ids: parseJsonCol<string[]>(r.related_system_ids_json, []),
       source_evidence_ids: parseJsonCol<string[]>(r.source_evidence_ids_json, []),
       translations: parseJsonCol<GlossaryTranslationRecord[]>(r.translations_json, []),
-    }));
+    };
+  }
+
+  async listGlossary(): Promise<GlossaryTermRecord[]> {
+    const res = await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.listGlossary);
+    return res.rows.map((r) => this.mapGlossaryRow(r));
+  }
+
+  async getGlossaryTerm(termId: string): Promise<GlossaryTermRecord | null> {
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.getGlossaryTerm,
+      [termId]
+    );
+    const row = res.rows[0];
+    return row ? this.mapGlossaryRow(row) : null;
+  }
+
+  async reviewGlossaryTranslation(input: {
+    termId: string;
+    languageTag: string;
+    status: GlossaryTranslationStatus;
+    reviewedTerm?: string;
+    reviewedDefinition?: string;
+    actor: string;
+  }): Promise<GlossaryTermRecord | null> {
+    const term = await this.getGlossaryTerm(input.termId);
+    if (!term) return null;
+
+    const now = new Date().toISOString().slice(0, 10);
+    const updatedTranslations = [...term.translations];
+    const idx = updatedTranslations.findIndex(
+      (t) => t.language_tag.toLowerCase() === input.languageTag.toLowerCase()
+    );
+    if (idx >= 0) {
+      const prev = updatedTranslations[idx]!;
+      updatedTranslations[idx] = {
+        ...prev,
+        term: input.reviewedTerm ?? prev.term,
+        definition: input.reviewedDefinition ?? prev.definition,
+        status: input.status,
+        translator_or_reviewer: input.actor,
+        reviewed_at: now,
+      };
+    } else if (input.reviewedTerm && input.reviewedDefinition) {
+      updatedTranslations.push({
+        language_tag: input.languageTag,
+        term: input.reviewedTerm,
+        transliteration: input.reviewedTerm,
+        definition: input.reviewedDefinition,
+        translator_or_reviewer: input.actor,
+        reviewed_at: now,
+        status: input.status,
+        evidence_ids: term.source_evidence_ids,
+      });
+    } else {
+      return null;
+    }
+
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.updateGlossaryTranslations,
+      [input.termId, JSON.stringify(updatedTranslations)]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+
+    await this.db.query(POSTGRES_ATLAS_SQL.insertAuditLog, [
+      `aud_${randomUUID().slice(0, 12)}`,
+      `glossary_translation_${input.status}_${input.languageTag}`,
+      "glossary",
+      input.termId,
+      input.actor,
+    ]);
+
+    return this.mapGlossaryRow(row);
   }
 
   async listMuseumTrails(): Promise<MuseumTrailRecord[]> {
