@@ -4,11 +4,11 @@
   "mode": "live",
   "counts": {
     "total_checked": 100,
-    "ok": 97,
+    "ok": 99,
     "redirected": 1,
     "broken_404_410": 0,
     "rate_limited_or_blocked": 0,
-    "timeout_or_network_error": 2
+    "timeout_or_network_error": 0
   },
   "review_queue": [],
   "results": [
@@ -392,9 +392,9 @@
       "record_id": "src_bs_trishul_2006",
       "kind": "source",
       "url": "https://www.business-standard.com/article/economy-policy/trishul-missile-test-fired-successfully-106072300005_1.html",
-      "http_status": null,
-      "classification": "timeout_or_network_error",
-      "note": "This operation was aborted"
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
     },
     {
       "record_id": "src_gs_trishul_specs",
@@ -432,9 +432,9 @@
       "record_id": "src_ausair_9k33_osa",
       "kind": "source",
       "url": "https://www.ausairpower.net/APA-9K33-Osa.html",
-      "http_status": null,
-      "classification": "timeout_or_network_error",
-      "note": "This operation was aborted"
+      "http_status": 200,
+      "classification": "ok",
+      "note": null
     },
     {
       "record_id": "src_gs_osa_specs",

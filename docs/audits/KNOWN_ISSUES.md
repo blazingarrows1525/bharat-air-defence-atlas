@@ -1,6 +1,6 @@
 # Known Issues, Defects & Roadmap Gaps (`KNOWN_ISSUES.md`)
 
-- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **v1.0.0 Status Sync:** `2026-11-29` (`ISS-001`..`ISS-008`, `ISS-010`, `ISS-012` resolved; `ISS-009` `21/22` India families verified + `3` isolated Global Comparators, `1/22` naval `Osa-M` transparently held; `ISS-011` code/quarantine/RBAC/Postgres parity complete, optional cloud env keys deferrable)
+- **Audit Baseline:** Commit `a732e48` (`main`), audited `2026-11-28` · **v1.1.0 Status Sync:** `2026-11-29` (`ISS-001`..`ISS-010`, `ISS-012` resolved -> **`22 / 22` India SAM families verified (100%) + `3` isolated Global Comparators**; `ISS-011` code/quarantine/RBAC/Postgres parity complete, optional cloud env keys deferrable)
 - **Classification Vocabulary:** `bug`, `usability`, `visual quality`, `accessibility`, `performance`, `research gap`, `architecture risk`, `technical debt`
 - **Owner:** QA & Accessibility Lead / Integrator
 
@@ -121,11 +121,11 @@
 
 ## Roadmap & Target Scope Gaps (`ISS-009` .. `ISS-012` — Master Upgrade Sections 3, 9, 12, 16, 23)
 
-### `ISS-009` — **[v1.0.0 DELIVERED `21 / 22` INDIA + `3` GLOBAL COMPARATORS; `1 / 22` HONEST HOLDOUT]** Naval `Osa-M` (`SA-N-4`) held `unverified_candidate` pending primary Indian Navy archival docs
-- **v1.0.0 Progress:** Promoted `2K12 Kub / Kvadrat` (`The Indian Express` 2012, `SP's Land Forces`, `Army Technology`) and `9K35 Strela-10` (`Indian Military Review`, `Times of India` Feb 2026 Konark Corps drill with open chassis conflict `CNF-STRELA10-01`) to reach **`21 / 22`** India candidate families (`28` media assets, `101` sources, `102` claims, `78` events). Activated `3` Global Comparative Benchmarks (`MIM-104 Patriot` US, `SAMP/T & Aster 30` France/Italy, `HQ-9` China) strictly isolated via `atlas_scope: "global_comparator"`. Held naval `4K33 Osa-M` (`sys_osa_m`) transparently as the single remaining `unverified_candidate` awaiting primary Indian Navy refit records.
+### `ISS-009` — **[RESOLVED IN BATCH 09 / v1.1.0: `22 / 22` INDIA + `3` GLOBAL COMPARATORS]** All `22 / 22` India SAM candidate families verified
+- **v1.1.0 Resolution:** Promoted naval **`4K33 Osa-M / SA-N-4 Gecko`** (`sys_osa_m`) across Project 1234E *Durg* corvettes and Type 16 *Godavari* frigates backed by *Bharat Rakshak*, *WeaponSystems.net*, MoD PIB `PRID=1829097`, and PTI/*New Indian Express* with logged conflict `CNF-OSAM-01` and US DoD Nanuchka PD photo (`med_osam_nanuchka_pd`), reaching **`22 / 22` (100%) verified India candidate families** alongside `3` strictly isolated Global Comparators (`25` total dossiers, `29` media assets, `107` sources, `107` claims, `82` events).
 - **Category:** `research gap`
-- **Severity:** Low (Explicitly Scoped Archival Holdout)
-- **Priority:** `Post-v1.0.0 Archival Supplement`
+- **Severity:** Resolved (`v1.1.0`)
+- **Priority:** `Closed`
 - **Affected Location:** `docs/SYSTEM_CANDIDATES.md`, `data/seed/countries.json`, `data/seed/research_gaps.jsonl`
 
 ### `ISS-010` — **[RESOLVED `9 / 9` THROUGH SLICE 5]** All 9 Section 23 signature models and views delivered
