@@ -1,9 +1,10 @@
 openapi: 3.1.0
 info:
   title: Bharat Air Defence Atlas API
-  version: 1.8.0
+  version: 1.9.0
   description: >
-    Read-only public research API, multilingual EN/HI terminology glossary, kiosk-safe museum trails,
+    Read-only public research API covering all 22 / 22 verified India SAM candidate families and 3 isolated
+    Global Comparative Benchmarks, multilingual EN/HI terminology glossary, kiosk-safe museum trails,
     global CoverageUniverse & country profiles, research gap heatmaps, immutable SHA-256 dataset release
     manifests (JSON/CSV/JSONL), documentary media archive, lineage graph, defence industry participation
     graph, procurement swimlane projection, source conflict explorer, versioned evidence completeness rubric,
@@ -631,6 +632,62 @@ paths:
         "422":
           description: Invalid systems parameter
 
+  /contributions:
+    post:
+      summary: Submit a consent-gated archival document or oral-history lead into quarantine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contributorName, contributionType, narrativeSummary, rightsDeclaration, attributionPreference, consentConfirmed]
+              properties:
+                contributorName: { type: string, minLength: 2, maxLength: 120 }
+                affiliationNote: { type: string, maxLength: 160 }
+                contributionType:
+                  type: string
+                  enum: [oral_history, archival_document_lead, museum_photograph_offer, veteran_memoir_citation]
+                systemId: { type: string, maxLength: 64 }
+                narrativeSummary: { type: string, minLength: 20, maxLength: 3000 }
+                sourceReferenceUrl: { type: string, maxLength: 500 }
+                rightsDeclaration: { type: string, minLength: 10, maxLength: 400 }
+                attributionPreference: { type: string, enum: [named_credit, anonymous_archival] }
+                consentConfirmed: { type: boolean, enum: [true] }
+                consentVersion: { type: string }
+      responses:
+        "201":
+          description: Stored inside quarantined archive_contributions queue
+        "422":
+          description: Validation error (e.g. consentConfirmed not true)
+        "429":
+          description: Rate limit exceeded
+
+  /editorial/contributions:
+    get:
+      summary: List quarantined oral-history/archive contributions (requires quarantine:read RBAC session)
+      responses:
+        "200":
+          description: Authenticated quarantined contribution queue
+        "401":
+          description: Unauthenticated caller rejected
+
+  /editorial/contributions/{id}:
+    post:
+      summary: Transition a quarantined contribution status (requires quarantine:approve_promote RBAC + same-origin CSRF)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated contribution audit state
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Insufficient role permission or cross-origin request
+
 components:
   schemas:
     APIError:
@@ -826,6 +883,7 @@ components:
         linkHealth: { type: [object, "null"] }
         publicCorrectionLog: { type: array, items: { type: object } }
         correctionCounts: { type: object }
+        contributionSummary: { type: object }
     CompareResponse:
       type: object
       required: [datasetVersion, selectedSlugs, availableSystems, entries, editorialNotice]
@@ -835,59 +893,3 @@ components:
         availableSystems: { type: array, items: { type: object } }
         entries: { type: array, items: { type: object } }
         editorialNotice: { type: string }
-
-  /contributions:
-    post:
-      summary: Submit a consent-gated archival document or oral-history lead into quarantine
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [contributorName, contributionType, narrativeSummary, rightsDeclaration, attributionPreference, consentConfirmed]
-              properties:
-                contributorName: { type: string, minLength: 2, maxLength: 120 }
-                affiliationNote: { type: string, maxLength: 160 }
-                contributionType:
-                  type: string
-                  enum: [oral_history, archival_document_lead, museum_photograph_offer, veteran_memoir_citation]
-                systemId: { type: string, maxLength: 64 }
-                narrativeSummary: { type: string, minLength: 20, maxLength: 3000 }
-                sourceReferenceUrl: { type: string, maxLength: 500 }
-                rightsDeclaration: { type: string, minLength: 10, maxLength: 400 }
-                attributionPreference: { type: string, enum: [named_credit, anonymous_archival] }
-                consentConfirmed: { type: boolean, enum: [true] }
-                consentVersion: { type: string }
-      responses:
-        "201":
-          description: Stored inside quarantined archive_contributions queue
-        "422":
-          description: Validation error (e.g. consentConfirmed not true)
-        "429":
-          description: Rate limit exceeded
-
-  /editorial/contributions:
-    get:
-      summary: List quarantined oral-history/archive contributions (requires quarantine:read RBAC session)
-      responses:
-        "200":
-          description: Authenticated quarantined contribution queue
-        "401":
-          description: Unauthenticated caller rejected
-
-  /editorial/contributions/{id}:
-    post:
-      summary: Transition a quarantined contribution status (requires quarantine:approve_promote RBAC + same-origin CSRF)
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Updated contribution audit state
-        "401":
-          description: Unauthenticated
-        "403":
-          description: Insufficient role permission or cross-origin request

@@ -1,9 +1,9 @@
 # Data Dictionary and Relational Schema (`DATA_DICTIONARY.md`)
 
 - **Owner:** Data Architect / Data Engineer
-- **Version:** 1.0.0
-- **Status:** Accepted Baseline (Step 6 Complete)
-- **Last Updated:** 2026-11-28
+- **Version:** 1.1.0
+- **Status:** Release 3 `v1.1.0` Synchronized
+- **Last Updated:** 2026-11-29
 - **Dependencies:** [SCOPE_AND_TAXONOMY.md](./SCOPE_AND_TAXONOMY.md), [RESEARCH_METHODOLOGY.md](./RESEARCH_METHODOLOGY.md), [ARCHITECTURE.md](./architecture/ARCHITECTURE.md)
 
 ---
@@ -20,7 +20,7 @@
 | # | Entity | Primary Key | Key Columns & Relationships | Release 1 Materialized |
 |---|---|---|---|---|
 | 1 | `SystemFamily` | `family_id` | `name`, `origin_type`, `country_of_origin`, `summary` | Yes |
-| 2 | `System` | `system_id` | `slug`, `family_id -> SystemFamily`, `name`, `aliases_json`, `taxonomy_category`, `programme_status`, `verification_status`, `last_reviewed_at`, `reviewer` | Yes |
+| 2 | `System` | `system_id` | `slug`, `family_id -> SystemFamily`, `name`, `aliases_json`, `taxonomy_category`, `programme_status`, `verification_status`, `atlas_scope` (`india_focus` / `global_comparator`), `country_of_origin`, `last_reviewed_at`, `reviewer` | Yes |
 | 3 | `Variant` | `variant_id` | `system_id -> System`, `name`, `guidance_type`, `launcher_type`, `status`, `specs_json` (explicit unit/null objects) | Yes |
 | 4 | `Missile` | `missile_id` | `variant_id -> Variant`, `designation`, `propulsion_summary`, `seeker_class`, `length_mm` (nullable), `mass_kg` (nullable) | Schema Ready (mapped in Variant specs for R1) |
 | 5 | `Launcher` | `launcher_id` | `variant_id -> Variant`, `configuration`, `canisterized`, `mobility_class` | Schema Ready |
@@ -45,6 +45,7 @@
 | 24 | `StatusHistory` | `status_hist_id` | `entity_type`, `entity_id`, `from_status`, `to_status`, `changed_at`, `actor` | Schema Ready |
 | 25 | `MediaAsset` / `AssetLicence` | `asset_id` | `system_id`, `variant_id`, `asset_origin`, `licence`, `attribution_wording`, `accuracy_label`, `format`, `status` | Yes (`3D_ASSET_REGISTER.csv`) |
 | 26 | `GlossaryTerm` / `CorrectionSubmission` / `EditorialReview` / `AuditLog` / `SchemaVersion` | `term_id`, `correction_id`, `review_id`, `audit_id`, `schema_version` | Term definitions; public non-publishing correction queue; editorial decision records; immutable action audit log; migration version tracker | Yes (`glossary`, `corrections`, `audit_logs`, `schema_versions` in R1 SQLite) |
+| 27 | `ArchiveContribution` | `contribution_id` | `contributor_name`, `contribution_type`, `system_id`, `narrative_summary`, `rights_declaration`, `consent_confirmed`, `consent_version`, `status` (`quarantined_pending` / `approved_for_research` / `declined`) | Yes (`archive_contributions` in SQLite & PostgreSQL; PII withheld from public routes) |
 
 ## 3. Core Invariants Enforced in Database & Validators
 
