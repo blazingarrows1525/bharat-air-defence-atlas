@@ -4,9 +4,14 @@ import { createHash } from "node:crypto";
 import {
   auditTimelineAnomalies,
   buildReleaseChangelogDiffs,
+  sanitizePublicContributionSummary,
   sanitizePublicCorrectionLog,
 } from "../domain/research-lab";
 import type {
+  ArchiveContributionRecord,
+  ArchiveContributionStatus,
+  ArchiveContributionType,
+  AtlasScope,
   CandidateRegisterEntry,
   CompareSystemEntry,
   CompareWorkspacePayload,
@@ -56,6 +61,7 @@ export class AtlasService {
     service?: string;
     status?: string;
     category?: string;
+    scope?: "all" | AtlasScope;
     page: number;
     pageSize: number;
   }): {
@@ -719,6 +725,9 @@ export class AtlasService {
     const releases = this.repo.listDatasetReleases();
     const corrections = this.repo.listCorrections();
     const sanitized = sanitizePublicCorrectionLog(corrections);
+    const contributionSummary = sanitizePublicContributionSummary(
+      this.repo.listArchiveContributions()
+    );
 
     return {
       datasetVersion: this.repo.getDatasetVersion(),
@@ -728,7 +737,36 @@ export class AtlasService {
       linkHealth,
       publicCorrectionLog: sanitized.entries,
       correctionCounts: sanitized.counts,
+      contributionSummary,
     };
+  }
+
+  submitArchiveContribution(input: {
+    contributorName: string;
+    affiliationNote?: string;
+    contributionType: ArchiveContributionType;
+    systemId?: string;
+    narrativeSummary: string;
+    sourceReferenceUrl?: string;
+    rightsDeclaration: string;
+    attributionPreference: "named_credit" | "anonymous_archival";
+    consentConfirmed: boolean;
+    consentVersion: string;
+  }): ArchiveContributionRecord {
+    return this.repo.createArchiveContribution(input);
+  }
+
+  listArchiveContributions(): ArchiveContributionRecord[] {
+    return this.repo.listArchiveContributions();
+  }
+
+  decideArchiveContribution(input: {
+    contributionId: string;
+    status: ArchiveContributionStatus;
+    actor: string;
+    reviewerNote: string;
+  }): ArchiveContributionRecord | null {
+    return this.repo.decideArchiveContribution(input);
   }
 
   getCompareWorkspace(requestedSlugs?: string[]): CompareWorkspacePayload {
@@ -788,6 +826,7 @@ export class AtlasService {
         name: s.name,
         taxonomy_category: s.taxonomy_category,
         programme_status: s.programme_status,
+        atlas_scope: s.atlas_scope ?? "india_focus",
       })),
       entries,
       editorialNotice:

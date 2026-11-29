@@ -2,6 +2,16 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [1.0.0-slice8] - 2026-11-29 (Release 3 v1.0.0 — Batch 08, Global Comparators, `/technology`, `/operational-history`, Classroom Exercises & `/contribute` Quarantine)
+
+- **Added:**
+  - **Batch 08A (`21 / 22` India Families Verified):** Promoted `2K12 Kub / Kvadrat` (`sys_2k12_kub`, 3 independent Tier-3 reports, undisclosed Indian metric fields left null) and `9K35 Strela-10` (`sys_9k35_strela10`, IMR + Feb 2026 Pokhran drill reporting + logged chassis conflict `CNF-STRELA10-01`), corroborated `9K33 Osa` Operation SINDOOR deployment (`PRID=2129453`, Carnegie), and transparently held `4K33 Osa-M / SA-N-4` as the sole remaining `unverified_candidate` (`1 / 22`).
+  - **Batch 08B (`3` Strictly Isolated Global Comparators):** Activated `MIM-104 Patriot` (`sys_patriot_cmp`), `SAMP/T & Aster 30` (`sys_sampt_aster_cmp`), and `HQ-9` (`sys_hq9_cmp`) with `atlas_scope: "global_comparator"`, `lead_services: []`, and explicit non-Indian-service warning banners across `/catalogue`, `/systems/[slug]`, `/countries`, `/compare`, and `/assistant`.
+  - **Conceptual Technology Guide (`/technology`):** Interactive 4-phase sensor → C2 → launcher → interceptor educational schematic (`Section 12.4`), guidance/launcher taxonomy, explicit C2 architecture disambiguation (`Akashteer`, `IACCS`, `IADWS` — never double-counted as single missiles), and `Section 3.1` excluded-category boundary table.
+  - **Operational History Narrative (`/operational-history`):** Three source-linked chapters (`1964–1972`, `1983–2020`, `2018–2026`) pairing curated pull-quotes, atomic claim verification pills, and preserved conflict caveats (`CNF-S75-01`, `CNF-LINEAGE-01`, `CNF-STRELA10-01`).
+  - **Classroom Exercises (`/museum`) & Consent-Gated Archive Quarantine (`/contribute`):** Interactive source-interpretation & conflict-verification quiz (`ClassroomExercisesPanel`) in non-kiosk `/museum`, consent-enforced (`consentConfirmed: true`) submission endpoint (`POST /api/v1/contributions`), PII-free queue counts in `/research-lab`, and RBAC-protected `/editorial` moderation routes (`/api/v1/editorial/contributions*`).
+  - **Media Expansion (`19 -> 28` Assets) & Governance Docs:** Added open-licensed Pechora (Suratgarh 2025), Kub loader, Osa-AKM, Strela-10, S-400, Aster 30, Patriot, HQ-9, and *INS Godavari* imagery (`docs/operations/BACKUP_AND_RECOVERY.md`, OpenAPI `1.8.0`, AI Eval `EVAL-01..32`, and dataset release `rel_2026_11_v8_slice8`).
+
 ## [0.9.0-slice7] - 2026-11-29 (Master Upgrade Slice 7 — Batch 07, Media Archive Expansion & Compare Workspace)
 
 ### Added

@@ -114,6 +114,7 @@ export function computeSystemCoverageSnapshot(input: {
 
   const isClosedTd = input.system.programme_status === "cancelled_closed";
   const isDevTrial = input.system.programme_status === "under_development_trial";
+  const isGlobalComparator = input.system.atlas_scope === "global_comparator";
 
   const makeResult = (
     dimension: string,
@@ -194,11 +195,8 @@ export function computeSystemCoverageSnapshot(input: {
   );
 
   // 5. Operators
-  const opExpected: CoverageExpectedLevel = isClosedTd
-    ? "not_applicable"
-    : isDevTrial
-    ? "recommended"
-    : "required";
+  const opExpected: CoverageExpectedLevel =
+    isClosedTd || isGlobalComparator ? "not_applicable" : isDevTrial ? "recommended" : "required";
   const opClaims = approvedClaims.filter(
     (c) =>
       c.service_id !== null ||
@@ -210,7 +208,7 @@ export function computeSystemCoverageSnapshot(input: {
     "operators",
     "Service Operators",
     opExpected,
-    isClosedTd
+    isClosedTd || isGlobalComparator
       ? "not_applicable"
       : input.system.lead_services.length > 0 && opClaims.length > 0
       ? "covered"
@@ -220,7 +218,9 @@ export function computeSystemCoverageSnapshot(input: {
     opClaims.map((c) => c.claim_id),
     opClaims.flatMap((c) => c.evidence.map((e) => e.source_id)),
     [],
-    isClosedTd
+    isGlobalComparator
+      ? "Not applicable to Indian Armed Forces service denominator: Global Comparative Benchmark system."
+      : isClosedTd
       ? "Not applicable: programme formally foreclosed as non-inducted Technology Demonstrator."
       : `${input.system.lead_services.length} lead service(s) verified.`
   );
@@ -242,7 +242,9 @@ export function computeSystemCoverageSnapshot(input: {
 
   // 7. Procurement
   const procExpected: CoverageExpectedLevel =
-    input.system.programme_status === "legacy_retired" || isDevTrial ? "recommended" : "required";
+    input.system.programme_status === "legacy_retired" || isDevTrial || isGlobalComparator
+      ? "recommended"
+      : "required";
   const procClaims = approvedClaims.filter((c) =>
     ["contract", "cost", "approval", "export", "procurement"].includes(c.category)
   );

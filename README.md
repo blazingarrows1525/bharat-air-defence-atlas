@@ -5,8 +5,8 @@
 
 **Repository:** `https://github.com/blazingarrows1525/bharat-air-defence-atlas`  
 **Live Deployment:** `https://bharat-air-defence-atlas.vercel.app`  
-**Research Baseline Cut-Off:** 29 November 2026 (Slice 7 Complete)  
-**Current Delivery Stage:** Release 3 Slice 7 (`19 / 22` Verified SAM Families across Batches 01–07; `29` Variants, `79` Sources, `90` Claims, `72` Timeline Events, `19` Documentary Media Assets & `/media`, Qualified `/compare` Workspace, `14` EN/HI Glossary Terms, `3` Curated Museum Trails, Reproducible CUDA/CPU ML Research Lab + Model Card, Fail-Closed RBAC `/editorial` & Python `pypdf` Upload Quarantine, Async `PostgresAtlasRepository`, `7` SHA-256 Dataset Releases across `12` datasets)
+**Research Baseline Cut-Off:** 29 November 2026 (Release 3 `v1.0.0` Complete)  
+**Current Delivery Stage:** Release 3 `v1.0.0` (`21 / 22` Verified India SAM Families across Batches 01–08 + `3` Isolated Global Comparators, `1 / 22` Honest Holdout [`Osa-M`]; `37` Variants, `101` Sources, `102` Claims, `78` Timeline Events, `28` Documentary Media Assets & `/media`, `/technology`, `/operational-history`, Qualified `/compare`, `16` EN/HI Glossary Terms, `3` Curated Museum Trails + Classroom Exercises, Consent-Gated `/contribute` Quarantine, Reproducible CUDA/CPU ML Research Lab + Model Card, Fail-Closed RBAC `/editorial` & Python `pypdf` Upload Quarantine, Async `PostgresAtlasRepository`, `8` SHA-256 Dataset Releases across `12` datasets)
 
 ---
 
@@ -62,4 +62,4 @@ pnpm test:e2e
 - **Architecture & Contracts:** [ARCHITECTURE.md](./docs/architecture/ARCHITECTURE.md) · [TOOLING_EVALUATION.md](./docs/architecture/TOOLING_EVALUATION.md) · [DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md) · [openapi.yaml](./docs/API_CONTRACTS/openapi.yaml) · [ADRs](./docs/adr/ADR-001-unified-nextjs-and-modular-domain.md)
 - **Design & 3D:** [DESIGN_RESEARCH.md](./docs/DESIGN_RESEARCH.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [3D_ASSET_REGISTER.csv](./docs/3D_ASSET_REGISTER.csv)
 - **AI & Security:** [MODEL_EVALUATION.md](./docs/ai/MODEL_EVALUATION.md) · [MODEL_CARD_SLICE6.md](./docs/ai/MODEL_CARD_SLICE6.md) · [AI_RAG_DESIGN.md](./docs/ai/AI_RAG_DESIGN.md) · [AI_EVALUATION.md](./docs/ai/AI_EVALUATION.md) · [THREAT_MODEL.md](./docs/security/THREAT_MODEL.md) · [PRIVACY_AND_RETENTION.md](./docs/security/PRIVACY_AND_RETENTION.md) · [COPYRIGHT_AND_ATTRIBUTION.md](./docs/security/COPYRIGHT_AND_ATTRIBUTION.md)
-- **Testing & Operations:** [TEST_STRATEGY.md](./docs/testing/TEST_STRATEGY.md) · [RISK_REGISTER.md](./docs/operations/RISK_REGISTER.md) · [DEPLOYMENT_RUNBOOK.md](./docs/operations/DEPLOYMENT_RUNBOOK.md) · [ROLLBACK_PLAN.md](./docs/operations/ROLLBACK_PLAN.md) · [LINK_HEALTH_REPORT.json](./docs/audits/LINK_HEALTH_REPORT.json) · [RELEASE_3_SLICE_7_REPORT.md](./docs/qa/RELEASE_3_SLICE_7_REPORT.md)
+- **Testing & Operations:** [TEST_STRATEGY.md](./docs/testing/TEST_STRATEGY.md) · [RISK_REGISTER.md](./docs/operations/RISK_REGISTER.md) · [DEPLOYMENT_RUNBOOK.md](./docs/operations/DEPLOYMENT_RUNBOOK.md) · [ROLLBACK_PLAN.md](./docs/operations/ROLLBACK_PLAN.md) · [BACKUP_AND_RECOVERY.md](./docs/operations/BACKUP_AND_RECOVERY.md) · [LINK_HEALTH_REPORT.json](./docs/audits/LINK_HEALTH_REPORT.json) · [RELEASE_3_SLICE_8_REPORT.md](./docs/qa/RELEASE_3_SLICE_8_REPORT.md)

@@ -89,6 +89,7 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
                 }`}
               >
                 {sys.name}
+                {sys.atlas_scope === "global_comparator" ? " [Comparator]" : ""}
               </button>
             );
           })}
