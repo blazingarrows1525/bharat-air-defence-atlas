@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { mergeResearchLabGovernance } from "../../src/application/atlas-service";
+import type { ResearchLabPayload } from "../../src/domain/types";
 import {
+  getSharedPostgresRepositoryIfConfigured,
   POSTGRES_ATLAS_SQL,
   PostgresAtlasRepository,
   type PgQueryable,
@@ -33,7 +36,10 @@ function extractPgSchemaColumns(sqlText: string): Map<string, Set<string>> {
 }
 
 describe("Release 3 Slice 9 & Postgres/OpenAPI Parity Gates", () => {
-  it("enforces scope filtering, country_of_origin mapping, and consent-gated archive contributions in PostgresAtlasRepository", async () => {
+  it("enforces scope filtering, archive contributions, corrections, upload promotion, and fail-closed PG activation", async () => {
+    expect(await getSharedPostgresRepositoryIfConfigured({ ATLAS_STORAGE_BACKEND: "sqlite", DATABASE_URL: "" })).toBeNull();
+    expect(await getSharedPostgresRepositoryIfConfigured({ ATLAS_STORAGE_BACKEND: "postgres", DATABASE_URL: "" })).toBeNull();
+
     const queries: Array<{ sql: string; params: unknown[] | undefined }> = [];
     const mockDb: PgQueryable = {
       async query<T>(sql: string, params?: unknown[]) {
@@ -107,6 +113,46 @@ describe("Release 3 Slice 9 & Postgres/OpenAPI Parity Gates", () => {
             ],
           };
         }
+        if (sql === POSTGRES_ATLAS_SQL.updateCorrectionDecision) {
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                correction_id: String(params?.[0] ?? "cor_1"),
+                target_type: "system",
+                target_id: "sys_osa_m",
+                description: "Clarify Durg class pennant K71 commission date",
+                suggested_source_url: null,
+                contact_note: "private@example.com",
+                status: String(params?.[1] ?? "approved_noted"),
+                created_at: "2026-11-29T09:10:00Z",
+              } as unknown as T,
+            ],
+          };
+        }
+        if (sql === POSTGRES_ATLAS_SQL.promoteQuarantinedUpload) {
+          return {
+            rowCount: 1,
+            rows: [
+              {
+                upload_id: String(params?.[0] ?? "upl_1"),
+                original_filename: "archive.pdf",
+                declared_mime: "application/pdf",
+                detected_kind: "application/pdf",
+                sha256: "abc",
+                byte_size: 1200,
+                page_count: 2,
+                extracted_text_preview: "Preview text",
+                scan_status: "approved_promoted",
+                safety_notes: "Clean PDF",
+                uploaded_by: "researcher1",
+                uploaded_at: "2026-11-29T09:15:00Z",
+                reviewed_by: String(params?.[1] ?? "editor"),
+                reviewed_at: "2026-11-29T09:20:00Z",
+              } as unknown as T,
+            ],
+          };
+        }
         return { rowCount: 0, rows: [] as T[] };
       },
     };
@@ -152,7 +198,35 @@ describe("Release 3 Slice 9 & Postgres/OpenAPI Parity Gates", () => {
       reviewerNote: "Corroborates declassified hull chronology.",
     });
     expect(decided?.status).toBe("approved_for_research");
-    expect(queries.filter((q) => q.sql === POSTGRES_ATLAS_SQL.insertAuditLog)).toHaveLength(2);
+
+    const corrDecided = await pgRepo.decideCorrection({
+      correctionId: "cor_1",
+      status: "approved_noted",
+      actor: "senior_editor",
+      reviewerNote: "Verified against Naval List.",
+    });
+    expect(corrDecided?.status).toBe("approved_noted");
+
+    const promoted = await pgRepo.promoteQuarantinedUpload("upl_1", "senior_editor");
+    expect(promoted?.scan_status).toBe("approved_promoted");
+    expect(queries.filter((q) => q.sql === POSTGRES_ATLAS_SQL.insertAuditLog)).toHaveLength(4);
+
+    const baseLab: ResearchLabPayload = {
+      datasetVersion: "1.1.0-slice9",
+      mlLabReport: null,
+      timelineAnomalies: [],
+      releaseDiffs: [],
+      linkHealth: null,
+      publicCorrectionLog: [],
+      correctionCounts: { total: 0, pending: 0, approved_noted: 0, rejected: 0 },
+    };
+    const mergedLab = mergeResearchLabGovernance(baseLab, [corrDecided!], [decided!]);
+    expect(mergedLab.correctionCounts.approved_noted).toBe(1);
+    expect(mergedLab.contributionSummary?.approved_for_research).toBe(1);
+    const serialized = JSON.stringify(mergedLab);
+    expect(serialized).not.toContain("private@example.com");
+    expect(serialized).not.toContain("Cdr. X (Retd.)");
+    expect(serialized).not.toContain("Refit recollection stored cleanly");
   });
 
   it("verifies scripts/postgres_migrate_and_seed.mjs INSERT columns match 001_initial_pgvector_schema.sql 1:1", () => {

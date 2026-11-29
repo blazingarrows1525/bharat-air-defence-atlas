@@ -1,8 +1,8 @@
 # Deployment Runbook (`DEPLOYMENT_RUNBOOK.md`)
 
 - **Owner:** DevOps / Release Engineer
-- **Version:** 1.1.0
-- **Status:** Production v1.0.0 Verified Standard
+- **Version:** 1.2.0
+- **Status:** Production `v1.1.0` (`22 / 22` India + Runtime PostgreSQL Bridge) Verified Standard
 - **Last Updated:** 2026-11-29
 - **Dependencies:** [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [ROLLBACK_PLAN.md](./ROLLBACK_PLAN.md), [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md)
 
@@ -58,3 +58,33 @@ Copy `.env.example` to `.env.local` if enabling optional staging integrations:
 6. Verify `/technology`, `/operational-history`, `/museum` Classroom Source Exercises, and `/contribute` consent-gated quarantine (`/api/v1/contributions` returns `422` without `consentConfirmed=true`, `/api/v1/editorial/contributions` fails closed `401` unauthenticated).
 7. Verify `/api/v1/glossary` returns `16` bilingual EN/HI canonical terms (`gls_akashteer`, `gls_iadws` included; `machine_draft` excluded), `/api/v1/museum/trails` returns `3` trails with `review_health`, and `/api/v1/media` returns `29` curated assets.
 8. Verify `/api/v1/assistant/query` rejects false Indian service premises for `Patriot`/`HQ-9`, distinguishes `Akashteer`/`IADWS` as C2/integration architectures, cites `src_indianexpress_kvadrat_2012`, `src_toi_strela10_2026`, & `src_br_durg_class` (`4K33 Osa-M`), and abstains cleanly on undisclosed `9M33M` / `HQ-9` round masses/dimensions, `Akash-NG` warhead, and quarantined inputs.
+
+---
+
+## 5. Owner Cloud Activation Guide (When Moving Beyond Zero-Config SQLite)
+
+The production app works cleanly out of the box with zero cloud credentials (`sqlite` + deterministic `ExtractiveCitationAdapter`). Whenever you decide to enable persistent multi-instance PostgreSQL storage, live `/editorial` login, or cloud LLM answer synthesis on Vercel:
+
+1. **Managed PostgreSQL (`pgvector`) Persistence:**
+   - Provision a managed Postgres database (e.g., Vercel Marketplace **Neon Postgres** linked to `bharat-air-defence-atlas`) to populate `DATABASE_URL`.
+   - Run the idempotent migration and seeder once from repo root:
+     ```powershell
+     $env:DATABASE_URL="postgresql://..."
+     node scripts/postgres_migrate_and_seed.mjs
+     ```
+   - Set Vercel Project Environment Variables:
+     - `DATABASE_URL` = `<your Neon connection string>`
+     - `ATLAS_STORAGE_BACKEND` = `postgres`
+   - Once set, `/api/v1/contributions`, `/api/v1/corrections`, `/api/v1/editorial/*`, and `/api/v1/research-lab` automatically route persistent writes and PII-safe counts through `PostgresAtlasRepository`.
+
+2. **Fail-Closed `/editorial` RBAC Authentication:**
+   - Generate a random >=32-byte HMAC session secret:
+     ```powershell
+     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     ```
+   - Set Vercel Project Environment Variables:
+     - `ATLAS_SESSION_SECRET` = `<generated 64-char hex string>`
+     - `ATLAS_ADMIN_CREDENTIALS` = `lead_editor:admin:<strong-password>,reviewer_in:reviewer:<strong-password>`
+
+3. **Optional Cloud LLM Grounded Synthesis (Still Fail-Closed):**
+   - Set either `ATLAS_AI_PROVIDER=gemini` + `GEMINI_API_KEY=<key>` **or** `ATLAS_AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY=<key>` in Vercel Project Environment Variables, then redeploy from the Vercel Dashboard.

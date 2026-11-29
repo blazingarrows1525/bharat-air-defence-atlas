@@ -146,6 +146,20 @@ export const POSTGRES_ATLAS_SQL = {
   `,
   listCorrections:
     "SELECT * FROM correction_submissions ORDER BY created_at DESC, correction_id DESC",
+  updateCorrectionDecision: `
+    UPDATE correction_submissions
+    SET status = $2, reviewer_note = $3, reviewed_by = $4, reviewed_at = NOW()
+    WHERE correction_id = $1
+    RETURNING *
+  `,
+  promoteQuarantinedUpload: `
+    UPDATE quarantined_uploads
+    SET scan_status = 'approved_promoted', reviewed_by = $2, reviewed_at = NOW()
+    WHERE upload_id = $1 AND scan_status = 'quarantined_extracted'
+    RETURNING *
+  `,
+  listAuditLogs:
+    "SELECT * FROM audit_logs ORDER BY created_at DESC, audit_id DESC LIMIT $1",
   listApprovedMediaBySystem:
     "SELECT * FROM media_assets WHERE system_id = $1 AND review_status = 'approved' ORDER BY COALESCE(event_date, publication_date, '9999') DESC, media_id ASC",
   listApprovedMediaClaimLinks:
@@ -729,6 +743,128 @@ export class PostgresAtlasRepository {
       created_at: String(r.created_at),
     };
   }
+
+  async listCorrections(): Promise<CorrectionSubmissionRecord[]> {
+    const res = await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.listCorrections);
+    return res.rows.map((r) => ({
+      correction_id: String(r.correction_id),
+      target_type: String(r.target_type) as CorrectionSubmissionRecord["target_type"],
+      target_id: String(r.target_id),
+      description: String(r.description),
+      suggested_source_url: r.suggested_source_url ? String(r.suggested_source_url) : null,
+      contact_note: r.contact_note ? String(r.contact_note) : null,
+      status: String(r.status) as CorrectionSubmissionRecord["status"],
+      created_at: String(r.created_at),
+    }));
+  }
+
+  async decideCorrection(input: {
+    correctionId: string;
+    status: "approved_noted" | "rejected" | "pending";
+    actor: string;
+    reviewerNote: string;
+  }): Promise<CorrectionSubmissionRecord | null> {
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.updateCorrectionDecision,
+      [input.correctionId, input.status, input.reviewerNote, input.actor]
+    );
+    const r = res.rows[0];
+    if (!r) return null;
+
+    await this.db.query(POSTGRES_ATLAS_SQL.insertAuditLog, [
+      `aud_${randomUUID().slice(0, 12)}`,
+      `correction_${input.status}:${input.reviewerNote.slice(0, 80)}`,
+      "correction_submission",
+      input.correctionId,
+      input.actor,
+    ]);
+
+    return {
+      correction_id: String(r.correction_id),
+      target_type: String(r.target_type) as CorrectionSubmissionRecord["target_type"],
+      target_id: String(r.target_id),
+      description: String(r.description),
+      suggested_source_url: r.suggested_source_url ? String(r.suggested_source_url) : null,
+      contact_note: r.contact_note ? String(r.contact_note) : null,
+      status: String(r.status) as CorrectionSubmissionRecord["status"],
+      created_at: String(r.created_at),
+    };
+  }
+
+  async promoteQuarantinedUpload(
+    uploadId: string,
+    actor: string
+  ): Promise<QuarantinedUploadRecord | null> {
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.promoteQuarantinedUpload,
+      [uploadId, actor]
+    );
+    const r = res.rows[0];
+    if (!r) return null;
+
+    await this.db.query(POSTGRES_ATLAS_SQL.insertAuditLog, [
+      `aud_${randomUUID().slice(0, 12)}`,
+      "upload_approved_promoted",
+      "quarantined_upload",
+      uploadId,
+      actor,
+    ]);
+
+    return {
+      upload_id: String(r.upload_id),
+      original_filename: String(r.original_filename),
+      declared_mime: String(r.declared_mime),
+      detected_kind: String(r.detected_kind),
+      sha256: String(r.sha256),
+      byte_size: Number(r.byte_size),
+      page_count: r.page_count !== null && r.page_count !== undefined ? Number(r.page_count) : null,
+      extracted_text_preview: String(r.extracted_text_preview),
+      scan_status: String(r.scan_status) as QuarantineScanStatus,
+      safety_notes: String(r.safety_notes),
+      uploaded_by: String(r.uploaded_by),
+      uploaded_at: String(r.uploaded_at),
+      reviewed_by: r.reviewed_by ? String(r.reviewed_by) : null,
+      reviewed_at: r.reviewed_at ? String(r.reviewed_at) : null,
+    };
+  }
+
+  async listAuditLogs(limit = 50): Promise<AuditLogEntry[]> {
+    const res = await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.listAuditLogs, [
+      limit,
+    ]);
+    return res.rows.map((r) => ({
+      audit_id: String(r.audit_id),
+      action: String(r.action),
+      entity_type: String(r.entity_type),
+      entity_id: String(r.entity_id),
+      actor: String(r.actor),
+      created_at: String(r.created_at),
+    }));
+  }
+}
+
+let cachedPgRepo: { dbUrl: string; instance: PostgresAtlasRepository } | null = null;
+
+/**
+ * Returns a shared PostgresAtlasRepository when ATLAS_STORAGE_BACKEND=postgres
+ * and DATABASE_URL are both configured; returns null in safe SQLite mode.
+ */
+export async function getSharedPostgresRepositoryIfConfigured(
+  env: Record<string, string | undefined> = process.env
+): Promise<PostgresAtlasRepository | null> {
+  const status = getStorageBackendStatus(env);
+  if (status.mode !== "postgres") return null;
+
+  const dbUrl = (env.DATABASE_URL ?? "").trim();
+  if (!dbUrl) return null;
+
+  if (!cachedPgRepo || cachedPgRepo.dbUrl !== dbUrl) {
+    cachedPgRepo = {
+      dbUrl,
+      instance: await PostgresAtlasRepository.fromEnv(dbUrl),
+    };
+  }
+  return cachedPgRepo.instance;
 }
 
 export {

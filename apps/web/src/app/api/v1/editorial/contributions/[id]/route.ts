@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAtlasService } from "@/application/atlas-service";
 import { apiError, ArchiveContributionDecisionSchema } from "@/contracts/schemas";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 import { requireEditorialPermission } from "@/infrastructure/security/editorial-auth-guard";
 
 export const runtime = "nodejs";
@@ -30,12 +31,20 @@ export async function POST(
     );
   }
 
-  const updated = getAtlasService().decideArchiveContribution({
-    contributionId: id,
-    status: parsed.data.status,
-    actor: guard.user.username,
-    reviewerNote: parsed.data.reviewerNote,
-  });
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  const updated = pgRepo
+    ? await pgRepo.decideArchiveContribution({
+        contributionId: id,
+        status: parsed.data.status,
+        actor: guard.user.username,
+        reviewerNote: parsed.data.reviewerNote,
+      })
+    : getAtlasService().decideArchiveContribution({
+        contributionId: id,
+        status: parsed.data.status,
+        actor: guard.user.username,
+        reviewerNote: parsed.data.reviewerNote,
+      });
 
   if (!updated) {
     return NextResponse.json(apiError("NOT_FOUND", `Contribution ${id} not found.`), {

@@ -1,13 +1,22 @@
 import React from "react";
 import Link from "next/link";
-import { getAtlasService } from "@/application/atlas-service";
+import { getAtlasService, mergeResearchLabGovernance } from "@/application/atlas-service";
 import { ResearchLabClient } from "@/components/ResearchLabClient";
+import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
 
 export const dynamic = "force-dynamic";
 
-export default function ResearchLabPage() {
+export default async function ResearchLabPage() {
   const service = getAtlasService();
-  const payload = service.getResearchLabPayload();
+  let payload = service.getResearchLabPayload();
+  const pgRepo = await getSharedPostgresRepositoryIfConfigured();
+  if (pgRepo) {
+    const [corrections, contributions] = await Promise.all([
+      pgRepo.listCorrections(),
+      pgRepo.listArchiveContributions(),
+    ]);
+    payload = mergeResearchLabGovernance(payload, corrections, contributions);
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
