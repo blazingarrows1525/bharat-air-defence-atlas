@@ -12,6 +12,10 @@ import {
 } from "../../domain/invariants";
 import { evaluateMuseumTrailIntegrity } from "../../domain/glossary-and-museum";
 import type {
+  ArchiveContributionRecord,
+  ArchiveContributionStatus,
+  ArchiveContributionType,
+  AtlasScope,
   AtomicClaimRecord,
   AuditLogEntry,
   CorrectionSubmissionRecord,
@@ -178,6 +182,23 @@ export const POSTGRES_ATLAS_SQL = {
   `,
   listQuarantinedUploads:
     "SELECT * FROM quarantined_uploads ORDER BY uploaded_at DESC, upload_id DESC",
+  insertArchiveContribution: `
+    INSERT INTO archive_contributions (
+      contribution_id, contributor_name, affiliation_note, contribution_type,
+      system_id, narrative_summary, source_reference_url, rights_declaration,
+      attribution_preference, consent_confirmed, consent_version, status,
+      reviewer_note, reviewed_by, reviewed_at
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'quarantined_pending',NULL,NULL,NULL)
+    RETURNING created_at
+  `,
+  listArchiveContributions:
+    "SELECT * FROM archive_contributions ORDER BY created_at DESC, contribution_id DESC",
+  updateArchiveContributionDecision: `
+    UPDATE archive_contributions
+    SET status = $2, reviewer_note = $3, reviewed_by = $4, reviewed_at = NOW()
+    WHERE contribution_id = $1
+    RETURNING *
+  `,
   insertAuditLog: `
     INSERT INTO audit_logs (audit_id, action, entity_type, entity_id, actor, created_at)
     VALUES ($1, $2, $3, $4, $5, NOW())
@@ -221,6 +242,7 @@ export class PostgresAtlasRepository {
     service?: string;
     status?: string;
     category?: string;
+    scope?: "all" | AtlasScope;
   }): Promise<SamSystemRecord[]> {
     const res = await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.listVerifiedSystems);
     const systems = res.rows.map(
@@ -234,6 +256,9 @@ export class PostgresAtlasRepository {
         secondary_taxonomy: row.secondary_taxonomy ? String(row.secondary_taxonomy) : null,
         programme_status: String(row.programme_status),
         verification_status: String(row.verification_status),
+        atlas_scope:
+          row.atlas_scope === "global_comparator" ? "global_comparator" : "india_focus",
+        country_of_origin: row.country_of_origin ? String(row.country_of_origin) : undefined,
         lead_services: parseJsonCol<string[]>(row.lead_services_json, []),
         summary: String(row.summary),
         known_highlights: parseJsonCol<string[]>(row.known_highlights_json, []),
@@ -249,6 +274,13 @@ export class PostgresAtlasRepository {
 
     const qLower = (filters?.q ?? "").trim().toLowerCase();
     return systems.filter((s) => {
+      if (
+        filters?.scope &&
+        filters.scope !== "all" &&
+        (s.atlas_scope ?? "india_focus") !== filters.scope
+      ) {
+        return false;
+      }
       if (filters?.service && !s.lead_services.includes(filters.service)) return false;
       if (filters?.status && s.programme_status !== filters.status) return false;
       if (filters?.category && s.taxonomy_category !== filters.category) return false;
@@ -569,6 +601,133 @@ export class PostgresAtlasRepository {
       changelog_url: String(r.changelog_url),
       approval_status: String(r.approval_status) as DatasetReleaseRecord["approval_status"],
     }));
+  }
+
+  async createArchiveContribution(input: {
+    contributorName: string;
+    affiliationNote?: string;
+    contributionType: ArchiveContributionType;
+    systemId?: string;
+    narrativeSummary: string;
+    sourceReferenceUrl?: string;
+    rightsDeclaration: string;
+    attributionPreference: "named_credit" | "anonymous_archival";
+    consentConfirmed: boolean;
+    consentVersion: string;
+  }): Promise<ArchiveContributionRecord> {
+    if (!input.consentConfirmed) {
+      throw new Error("Informed archival consent confirmation is required.");
+    }
+    const id = `ctr_${randomUUID().slice(0, 12)}`;
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.insertArchiveContribution,
+      [
+        id,
+        input.contributorName,
+        input.affiliationNote || null,
+        input.contributionType,
+        input.systemId || null,
+        input.narrativeSummary,
+        input.sourceReferenceUrl || null,
+        input.rightsDeclaration,
+        input.attributionPreference,
+        true,
+        input.consentVersion,
+      ]
+    );
+    await this.db.query(POSTGRES_ATLAS_SQL.insertAuditLog, [
+      `aud_${randomUUID().slice(0, 12)}`,
+      "archive_contribution_quarantined",
+      "archive_contribution",
+      id,
+      "public_submission",
+    ]);
+    const r = res.rows[0] ?? {};
+    return {
+      contribution_id: id,
+      contributor_name: input.contributorName,
+      affiliation_note: input.affiliationNote || null,
+      contribution_type: input.contributionType,
+      system_id: input.systemId || null,
+      narrative_summary: input.narrativeSummary,
+      source_reference_url: input.sourceReferenceUrl || null,
+      rights_declaration: input.rightsDeclaration,
+      attribution_preference: input.attributionPreference,
+      consent_confirmed: true,
+      consent_version: input.consentVersion,
+      status: "quarantined_pending",
+      reviewer_note: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      created_at: String(r.created_at ?? new Date().toISOString()),
+    };
+  }
+
+  async listArchiveContributions(): Promise<ArchiveContributionRecord[]> {
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.listArchiveContributions
+    );
+    return res.rows.map((r) => ({
+      contribution_id: String(r.contribution_id),
+      contributor_name: String(r.contributor_name),
+      affiliation_note: r.affiliation_note ? String(r.affiliation_note) : null,
+      contribution_type: String(r.contribution_type) as ArchiveContributionType,
+      system_id: r.system_id ? String(r.system_id) : null,
+      narrative_summary: String(r.narrative_summary),
+      source_reference_url: r.source_reference_url ? String(r.source_reference_url) : null,
+      rights_declaration: String(r.rights_declaration),
+      attribution_preference:
+        r.attribution_preference === "anonymous_archival" ? "anonymous_archival" : "named_credit",
+      consent_confirmed: Boolean(r.consent_confirmed),
+      consent_version: String(r.consent_version),
+      status: String(r.status) as ArchiveContributionStatus,
+      reviewer_note: r.reviewer_note ? String(r.reviewer_note) : null,
+      reviewed_by: r.reviewed_by ? String(r.reviewed_by) : null,
+      reviewed_at: r.reviewed_at ? String(r.reviewed_at) : null,
+      created_at: String(r.created_at),
+    }));
+  }
+
+  async decideArchiveContribution(input: {
+    contributionId: string;
+    status: ArchiveContributionStatus;
+    actor: string;
+    reviewerNote: string;
+  }): Promise<ArchiveContributionRecord | null> {
+    const res = await this.db.query<Record<string, unknown>>(
+      POSTGRES_ATLAS_SQL.updateArchiveContributionDecision,
+      [input.contributionId, input.status, input.reviewerNote, input.actor]
+    );
+    const r = res.rows[0];
+    if (!r) return null;
+
+    await this.db.query(POSTGRES_ATLAS_SQL.insertAuditLog, [
+      `aud_${randomUUID().slice(0, 12)}`,
+      `contribution_${input.status}:${input.reviewerNote.slice(0, 80)}`,
+      "archive_contribution",
+      input.contributionId,
+      input.actor,
+    ]);
+
+    return {
+      contribution_id: String(r.contribution_id),
+      contributor_name: String(r.contributor_name),
+      affiliation_note: r.affiliation_note ? String(r.affiliation_note) : null,
+      contribution_type: String(r.contribution_type) as ArchiveContributionType,
+      system_id: r.system_id ? String(r.system_id) : null,
+      narrative_summary: String(r.narrative_summary),
+      source_reference_url: r.source_reference_url ? String(r.source_reference_url) : null,
+      rights_declaration: String(r.rights_declaration),
+      attribution_preference:
+        r.attribution_preference === "anonymous_archival" ? "anonymous_archival" : "named_credit",
+      consent_confirmed: Boolean(r.consent_confirmed),
+      consent_version: String(r.consent_version),
+      status: String(r.status) as ArchiveContributionStatus,
+      reviewer_note: r.reviewer_note ? String(r.reviewer_note) : null,
+      reviewed_by: r.reviewed_by ? String(r.reviewed_by) : null,
+      reviewed_at: r.reviewed_at ? String(r.reviewed_at) : null,
+      created_at: String(r.created_at),
+    };
   }
 }
 

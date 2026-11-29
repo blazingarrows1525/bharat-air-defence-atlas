@@ -48,7 +48,14 @@
 | **Source Link Audit Snapshot** | `node scripts/check_source_links.mjs --write-report` | Exited `0` (`total_checked: 100`, `ok: 99`, `redirected: 1`, `broken_404_410: 0`, `rate_limited_or_blocked: 0`, `errors: 0`, `review_queue: []` -> `docs/audits/LINK_HEALTH_REPORT.json`) |
 | **Seed & Export Integrity** | `node scripts/validate_seed_and_export.mjs` | Exited `0` (`107` sources, `107` claims, `82` timeline events, `25` verified systems, `39` variants, `29` media assets, `23` lineage edges, `25` industry links, `15` conflicts, `8` countries, `16` gaps, `16` glossary terms, `3` museum trails, `9` releases, `17` synced dossier markdowns incl. `SYS-OSA-M.md`) |
 | **TypeScript & ESLint** | `pnpm --dir apps/web typecheck` & `pnpm --dir apps/web lint` | Exited `0` (`0` TypeScript errors, `0` ESLint errors/warnings) |
-| **Unit, Golden, Integration & RAG Eval** | `pnpm --dir apps/web test` | `Test Files 12 passed (12)`, `Tests 79 passed (79)` in `8.12s` |
-| **Production Build** | `pnpm --dir apps/web build` | Next.js `16.4.6` (Turbopack) compiled in `3.3s`, TypeScript `15.3s`, `27/27` static pages generated in `1299ms` |
-| **Playwright E2E & Axe WCAG 2.1 AA** | `pnpm --dir apps/web test:e2e` | `6 passed (3.4m)` across `desktop-chrome` (`1440x900`) & `mobile-chrome` (`360x800`), `0` overflow, `0` Axe violations |
-| **Dependency Security Audit** | `pnpm --dir apps/web audit --audit-level=high` | Exited `0` (`2 moderate`, `0` high or critical vulnerabilities) |
+| **Unit, Golden, Integration & RAG Eval** | `pnpm --dir apps/web test` | `Test Files 13 passed (13)`, `Tests 82 passed (82)` in `7.17s` (includes `slice9-fixtures.test.ts` Postgres schema/repository & OpenAPI path parity checks) |
+| **Production Build** | `pnpm --dir apps/web build` | Next.js `16.4.6` (Turbopack) compiled in `3.4s`, TypeScript `12.0s`, `27/27` static pages generated in `655ms` |
+| **Playwright E2E & Axe WCAG 2.1 AA** | `pnpm --dir apps/web test:e2e` | `6 passed (2.8m)` across `desktop-chrome` (`1440x900`) & `mobile-chrome` (`360x800`), `0` overflow, `0` Axe violations |
+| **Dependency Security Audit** | `pnpm --dir apps/web audit` | Exited `0` (`No known vulnerabilities found` — patched via `fflate >=0.6.11 <0.7.0` & `baseline-browser-mapping >=2.11.0 <3.0.0` overrides in `apps/web/package.json`) |
+
+---
+
+## 4. Schema, OpenAPI & Dependency Hardening Follow-Up (`Slice 9 Hardening`)
+
+- **PostgreSQL Migration & Repository Parity (`scripts/postgres_migrate_and_seed.mjs` & `postgres-repository.ts`):** Aligned `source_conflicts` `INSERT` columns (`competing_claims_side_a_json`, `competing_claims_side_b_json`) with `001_initial_pgvector_schema.sql`, added `atlas_scope`, `country_of_origin`, and `subsystems` seeding, and implemented `scope` filtering + `createArchiveContribution` / `listArchiveContributions` / `decideArchiveContribution` in `PostgresAtlasRepository`.
+- **OpenAPI 3.1 Contract Fix (`docs/API_CONTRACTS/openapi.yaml`):** Bumped spec to `1.9.0`, relocated `/contributions`, `/editorial/contributions`, and `/editorial/contributions/{id}` under `paths:` prior to `components:`, and documented `contributionSummary` on `ResearchLabResponse` alongside `DATA_DICTIONARY.md` `v1.1.0`.
