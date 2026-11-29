@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.8.0",
-  "dataset_version": "1.0.0-slice8",
+  "schema_version": "1.9.0",
+  "dataset_version": "1.1.0-slice9",
   "families": [
     {
       "family_id": "fam_akash",
@@ -134,6 +134,12 @@
       "origin_type": "imported",
       "country_of_origin": "Russia / USSR",
       "summary": "Shoulder-fired infrared-homing surface-to-air missile family operated across Indian Army, Air Force, and Navy formations (legacy Igla plus reported 2024 Igla-S tranches), documented ahead of indigenous DRDO VSHORADS."
+    },
+    {
+      "family_id": "fam_osa_m",
+      "name": "4K33 Osa-M / SA-N-4 Gecko",
+      "origin_country": "Soviet Union (USSR)",
+      "notes": "Naval point-defence surface-to-air missile family inducted aboard Project 1234E Durg corvettes (1976) and Type 16 Godavari frigates (1983)."
     }
   ],
   "systems": [
@@ -1683,6 +1689,74 @@
           }
         ]
       }
+    },
+    {
+      "system_id": "sys_osa_m",
+      "slug": "osa-m",
+      "family_id": "fam_osa_m",
+      "name": "4K33 Osa-M / SA-N-4 Gecko",
+      "aliases": [
+        "Osa-M",
+        "M-4",
+        "SA-N-4",
+        "SA-N-4 Gecko",
+        "ZIF-122",
+        "9M33M"
+      ],
+      "taxonomy_category": "naval_point_sam",
+      "secondary_taxonomy": "sr_point_sam",
+      "programme_status": "legacy_retired",
+      "verification_status": "verified_published",
+      "lead_services": [
+        "svc_navy"
+      ],
+      "summary": "Soviet-origin naval point-defence SAM derived from the 9K33 Osa, deployed aboard Indian Navy Project 1234E Durg-class corvettes (1976–2004) and early Type 16 Godavari-class frigates (from 1983) before Barak-1 VLS mid-life replacements.",
+      "known_highlights": [
+        "Introduced aboard Leningrad-built Durg (Nanuchka II) corvettes (INS Vijaydurg Dec 1976, INS Sindhudurg, INS Hosdurg) of the 21st Missile Vessel Squadron — described as the harbinger of India's naval SAM era.",
+        "Initially fitted on all three indigenous Type 16 Godavari-class frigates (INS Godavari 1983, INS Ganga 1985, INS Gomati 1988) prior to Barak-1 mid-life VLS retrofits (~2002–2003).",
+        "Uses a retractable ZIF-122 twin-rail below-deck launcher paired with MPZ-310 / Pop Group fire-control radar."
+      ],
+      "evidence_gaps": [
+        "Exact 9M33M round length (mm) and launch mass (kg) in Indian naval inventory remain Not publicly verified.",
+        "Bharat Rakshak (SAR homing, 15 km, 20 rounds) vs WeaponSystems.net (RF command guidance, 10 km, 40 Soviet hull rounds) discrepancy is preserved in CNF-OSAM-01.",
+        "Per-hull Indian Navy internal ship-refit circulars across individual Type 16 mid-life upgrades remain outside public archives."
+      ],
+      "last_reviewed_at": "2026-11-29",
+      "reviewer": "Source-Verification Editor (Batch 09)",
+      "schematic_profile": {
+        "silhouette_type": "naval_short",
+        "dimension_callout": "10–15 km Reported Envelope · 9M33M Dimensions Not Publicly Verified",
+        "guidance_label": "Pop Group / MPZ-310 Radio-Command & Tracking Assembly (CNF-OSAM-01)",
+        "propulsion_label": "Single-Frame Solid Propulsion · ZIF-122 Twin-Rail Retractable Silo",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Nosecone & Guidance Assembly",
+            "summary": "WeaponSystems.net records RF command guidance via Pop Group; Bharat Rakshak lists SAR homing phrasing (CNF-OSAM-01).",
+            "source_ref": "src_ws_osam · CNF-OSAM-01"
+          },
+          {
+            "id": "midbody",
+            "label": "2. 9M33M Airframe & Warhead",
+            "summary": "Compact navalised interceptor sharing ~70% architecture with land 9K33 Osa; Indian warhead reported ~50 kg in Bharat Rakshak.",
+            "source_ref": "src_ws_osam · src_br_durg_class"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor & ZIF-122 Silo Interface",
+            "summary": "Stored below deck under a circular armored hatch in the ZIF-122 twin-rail retractable launcher (20-round Indian magazine cited).",
+            "source_ref": "src_ws_osam · src_br_godavari_class"
+          },
+          {
+            "id": "fins",
+            "label": "4. Control Fins & Stabilisers",
+            "summary": "Dual-plane aerodynamic control fins sized for shipboard point defence against aircraft and sea-skimming missiles.",
+            "source_ref": "src_ws_osam"
+          }
+        ]
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "Soviet Union (USSR)"
     }
   ],
   "variants": [
@@ -3670,6 +3744,117 @@
           "status_note": "Exact HQ-9B numeric limits withheld from verified CSIS Spratly deployment note"
         }
       }
+    },
+    {
+      "variant_id": "var_osam_durg",
+      "system_id": "sys_osa_m",
+      "name": "4K33 Osa-M (Project 1234E Durg-Class Fitment)",
+      "guidance_type": "Pop Group Fire Control (RF CLOS vs SAR conflict CNF-OSAM-01)",
+      "launcher_type": "ZIF-122 Retractable Twin-Rail Launcher (20 missiles onboard)",
+      "status": "legacy_retired",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 15,
+          "unit": "km",
+          "claim_id": "clm_osam_002",
+          "status_note": "Bharat Rakshak 15 km vs WeaponSystems 10 km (CNF-OSAM-01)"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 3.048,
+          "unit": "km",
+          "claim_id": "clm_osam_002",
+          "status_note": "3,048 m in Bharat Rakshak vs >3.5 km in WeaponSystems (CNF-OSAM-01)"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": 50,
+          "unit": "kg",
+          "claim_id": "clm_osam_002",
+          "status_note": "Reported in Bharat Rakshak register"
+        },
+        "speed_mach": {
+          "value": 2.5,
+          "unit": "Mach",
+          "claim_id": "clm_osam_002",
+          "status_note": "Reported in Bharat Rakshak register"
+        }
+      }
+    },
+    {
+      "variant_id": "var_osam_godavari",
+      "system_id": "sys_osa_m",
+      "name": "4K33 Osa-M (Type 16 Godavari-Class Original Fitment)",
+      "guidance_type": "MPZ-310 Pop Group Fire Control (Replaced by Barak-1 MLU)",
+      "launcher_type": "ZIF-122 Retractable Silo -> Replaced by Barak-1 VLS (2002–2003)",
+      "status": "legacy_retired",
+      "services": [
+        "svc_navy"
+      ],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 15,
+          "unit": "km",
+          "claim_id": "clm_osam_002",
+          "status_note": "See CNF-OSAM-01"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 3.048,
+          "unit": "km",
+          "claim_id": "clm_osam_002"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": 50,
+          "unit": "kg",
+          "claim_id": "clm_osam_002"
+        },
+        "speed_mach": {
+          "value": 2.5,
+          "unit": "Mach",
+          "claim_id": "clm_osam_002"
+        }
+      }
     }
   ],
   "services": [
@@ -3975,6 +4160,18 @@
       "notes": "Indian Army Make-II Project Sanction Order (22 Feb 2021, PRID=1700423) upgrading shoulder-fired IGLA operators with fused radar/thermal overlays.",
       "claim_ids": [
         "clm_igla_003"
+      ]
+    },
+    {
+      "subsystem_id": "sub_osam_popgroup_zif122",
+      "system_id": "sys_osa_m",
+      "kind": "Retractable Naval Launcher & Fire-Control Radar",
+      "name": "ZIF-122 Twin-Rail Silo & MPZ-310 (Pop Group) Director",
+      "notes": "Retractable below-deck 2-rail launcher paired with F/H/I-band Pop Group radar aboard Indian Durg and early Godavari hulls.",
+      "claim_ids": [
+        "clm_osam_002",
+        "clm_osam_003",
+        "clm_osam_004"
       ]
     }
   ]

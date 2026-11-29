@@ -99,3 +99,9 @@ For the verified **Akash** anchor record (`sys_akash`), the following fields rem
 - **Field:** External claims alleging technical derivation of `Akash` from Soviet `2K12 Kub` (`SA-6`)
 - **Claimed discrepancy:** Third-party commentary frequently compares Akash's integrated rocket-ramjet configuration to the Soviet `2K12 Kub`, whereas Tier-1 GoI/DRDO records (`relid=124003`, `relid=35689`) establish indigenous IGMDP origin without any documented Kub ToT or engineering derivation claim.
 - **Resolution protocol:** Recorded explicitly as a `claimed_disputed` / `fact_checked` (`not approved`) edge filtered out of default verified lineage views unless toggled cleanly via `"Include disputed / under-review edges"`.
+
+## 13. 4K33 Osa-M / SA-N-4 Guidance & Envelope Divergence (`CNF-OSAM-01`)
+
+- **Field:** Guidance mode, range envelope, and onboard magazine capacity across naval `4K33 Osa-M`
+- **Claimed discrepancy:** *Bharat Rakshak* Indian Navy ship class registers (*Durg* and *Godavari* classes) cite `SAR homing`, `15 km (8 nm)`, `Mach 2.5`, `3,048 m` ceiling, `50 kg` warhead, and `20` onboard missiles, whereas *WeaponSystems.net* (`464-M-4 Osa-M`) documents `RF command guidance` (*Pop Group* CLOS), `10 km` max range, `>3.5 km` ceiling, and `40`-missile Soviet hull magazines.
+- **Resolution protocol:** Preserved both datasets openly without coercion (`status: "open"`) across `clm_osam_002` and `clm_osam_004`; exact Indian `9M33M` round dimensions and mass stay `Not publicly verified`.
