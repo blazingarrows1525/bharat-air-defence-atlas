@@ -34,7 +34,7 @@ export function GlossaryClient({
 
   return (
     <div className="space-y-8">
-      {/* Scope & Machine-Draft Separation Banner (Section 23.9) */}
+      {/* Scope & Machine-Draft Separation Banner */}
       <div
         role="note"
         className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs text-ink"
@@ -42,7 +42,7 @@ export function GlossaryClient({
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
           <p className="font-mono font-semibold text-accent-ink">
-            Authoritative Source Terminology vs Human-Reviewed Hindi Pilot (Section 23.9)
+            Authoritative Source Terminology vs Human-Reviewed Hindi Pilot
           </p>
           <p className="leading-relaxed text-ink-2">
             Glossary concepts preserve canonical technical designations without overwriting original

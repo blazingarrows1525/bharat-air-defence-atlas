@@ -11,6 +11,8 @@ interface DocumentaryMediaGalleryProps {
   media: MediaAssetWithLinks[];
   claims: AtomicClaimRecord[];
   onInspectClaim: (claim: AtomicClaimRecord) => void;
+  /** Media shown as the dossier hero; its card keeps provenance but does not repeat the image. */
+  heroMediaId?: string | null;
 }
 
 export function DocumentaryMediaGallery({
@@ -18,6 +20,7 @@ export function DocumentaryMediaGallery({
   media,
   claims,
   onInspectClaim,
+  heroMediaId = null,
 }: DocumentaryMediaGalleryProps) {
   const claimMap = new Map(claims.map((c) => [c.claim_id, c]));
   const videos = media.filter((m) => m.media_type === "video");
@@ -104,6 +107,7 @@ export function DocumentaryMediaGallery({
               claimMap={claimMap}
               onInspectClaim={onInspectClaim}
               showFullProvenance
+              suppressPreview={item.media_id === heroMediaId}
             />
           ))}
         </div>
@@ -118,6 +122,7 @@ export function DocumentaryMediaGallery({
               claimMap={claimMap}
               onInspectClaim={onInspectClaim}
               showFullProvenance
+              suppressPreview={item.media_id === heroMediaId}
             />
           ))}
         </div>

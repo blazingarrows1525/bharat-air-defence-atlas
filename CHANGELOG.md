@@ -2,6 +2,33 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slices F3–F5: site-wide Museum Light, homepage narrative, dossier exhibit (2026-11-30)
+
+- **Changed (F3):**
+  - Every public route now renders Museum Light (`<html data-theme="museum">`), with exhibits and diagrams on midnight stage panels. There are no hybrid legacy-dark pages left.
+  - 30 internal "Section NN" spec references were removed from public headings.
+  - Breadcrumbs now appear on every non-home route.
+  - Coverage denominators come from the new `AtlasService.getCoverageSummary()`; the catalogue's hardcoded "22 / 22" and stale "Release 2" copy are gone.
+  - Inline text links are underlined (WCAG 1.4.1).
+  - The `/sources` filter no longer collapses at 360 px.
+- **Added (F3):**
+  - Round 2 brand kit: horizontal and stacked lockups, symbol, monochrome and favicon SVGs, plus `docs/brand/LOGO_ASSET_SPEC.md`.
+  - A generated social preview image (`app/opengraph-image.tsx`).
+  - A colour-literal guard test.
+- **Changed (F4):** the homepage is rebuilt from canonical data.
+  - Era-spread exhibits (`selectEraExhibits`) never repeat the hero photograph, and each shows its photo date.
+  - A decade rail (`selectDecadeHighlights`) replaces the hardcoded teaser event IDs.
+  - Official clips are listed as text records, so no third-party request is made before a click.
+  - A live-count trust index and a tools list follow.
+  - The release-jargon heading, hardcoded trail count and unlinked architecture-stage claims are removed.
+- **Changed (F5):** the dossier is now an object-first exhibit.
+  - It opens with a breadcrumb, the title and the photograph; the sticky chapter navigator and "At a glance" summary follow.
+  - Variant tabs implement the full WAI-ARIA tabs pattern.
+  - The broken `correction-heading` label is fixed.
+  - Gallery cards no longer repeat the hero photograph.
+  - Reference images are labelled as possibly not showing the Indian configuration.
+- **Tests:** `homepage-curation.test.ts`, `colour-literal-guard.test.ts`; e2e WCAG 2.2 AA plus overflow sweep across 32 routes; dossier keyboard and navigation tests. Details are in `docs/qa/FRONTEND_SLICE_F3_F5_REPORT.md`.
+
 ## [Unreleased] - Frontend Slice F2: brand, semantic tokens, grouped navigation and source deep links (2026-11-30)
 
 - **Fixed (P0, audit VISUAL_AND_INTERACTION_BASELINE §3):** `/sources/<sourceId>` links from `/lineage`, `/industry` and `/organisations/*` returned 404, because no page route existed. Added `app/sources/[sourceId]/page.tsx`, backed by the existing `getSourceDetail` service (the same contract as `GET /api/v1/sources/{sourceId}`). It shows bibliographic facts, the original-record link and the approved claims citing the source, with locators. Unknown IDs return 404.

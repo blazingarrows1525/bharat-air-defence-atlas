@@ -103,7 +103,7 @@ export function IndustryGraphClient({
             <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div>
               <p className="font-semibold text-ink">
-                Exploratory Talks &amp; MoUs Never Equal Completed ToT (Section 17.2A)
+                Exploratory Talks &amp; MoUs Never Equal Completed ToT
               </p>
               <p className="mt-1">
                 Pre-contract discussions (e.g., Oct 2009 BDL-Tetraedr OSA-AK talks) remain pinned
