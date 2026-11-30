@@ -53,7 +53,7 @@ export default async function MuseumPage({
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.7 · Kiosk-Safe Guided Digital Exhibition Mode
+            Explore · Guided digital exhibition
           </p>
           <Link
             href="/museum/trails"

@@ -97,7 +97,7 @@ export function ProcurementTrackerClient({
             <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div>
               <p className="font-semibold text-ink">
-                Single-Source Projection Over Canonical Chronology · No Stage Summation (Section 17.2A)
+                Single-Source Projection Over Canonical Chronology · No Stage Summation
               </p>
               <p className="mt-1">
                 Projected directly from audited timeline records. Ordered vs delivered vs audited

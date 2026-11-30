@@ -1,6 +1,6 @@
 # Brand Guidelines: DRAFT (pending logo selection)
 
-- **Status:** DRAFT. The rules below apply to whichever concept the owner selects. Lockups, clear space and minimum sizes are finalised in logo Round 2.
+- **Status:** FINAL (2026-11-30). The owner selected Concept C, Open Folio. Lockups, clear space and minimum sizes are specified in [LOGO_ASSET_SPEC.md](./LOGO_ASSET_SPEC.md), with files in `docs/brand/logo/`.
 - **Name:** Bharat Air Defence Atlas (working name; unchanged unless the owner decides otherwise).
 
 ## Identity boundary (non-negotiable)

@@ -111,7 +111,7 @@ const ADJACENT_OUT_OF_SCOPE = [
   {
     category: "Exoatmospheric ABM / Ballistic Missile Defence",
     examples: "Prithvi Air Defence (PAD), AAD, AD-1 / AD-2",
-    reason: "Excluded from tactical/theatre SAM Atlas baseline; governed by separate ballistic interceptor taxonomy (Section 3.1).",
+    reason: "Excluded from tactical/theatre SAM Atlas baseline; governed by separate ballistic interceptor taxonomy.",
   },
   {
     category: "Counter-UAS Soft-Kill & RF Jammers",
@@ -156,7 +156,7 @@ export function TechnologyExplainerClient({
       {/* Persistent Section 12.4 Non-Operational Disclaimer */}
       <div
         role="region"
-        aria-label="Section 12.4 conceptual technology disclaimer"
+        aria-label="Conceptual technology disclaimer"
         className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-xs text-amber-100"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
@@ -214,7 +214,7 @@ export function TechnologyExplainerClient({
         </div>
 
         {/* Clean Accessible Inline Vector Schematic */}
-        <div className="grid grid-cols-1 items-center gap-6 rounded-[4px] border border-line bg-canvas p-4 lg:grid-cols-12">
+        <div data-theme="stage" className="grid grid-cols-1 items-center gap-6 rounded-[4px] border border-line bg-canvas p-4 text-ink lg:grid-cols-12">
           <div className="lg:col-span-7">
             <svg
               viewBox="0 0 680 210"
@@ -416,7 +416,7 @@ export function TechnologyExplainerClient({
         <div>
           <h2 id="scope-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
             <Broadcast size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
-            <span>Section 3.1 Adjacent &amp; Excluded Air-Defence Categories</span>
+            <span>Adjacent &amp; Excluded Air-Defence Categories</span>
           </h2>
           <p className="mt-1 text-xs text-ink-2">
             Clear taxonomic scope prevents conflating SAM interceptors with ballistic BMD shields,
