@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F1: rights-aware documentary imagery foundation (2026-11-30)
+
+- **Fixed (data integrity, audit F-01):** 10 media rows (`med_pechora_sindoor_2025`, `med_osa_vdnkh_2026`, `med_s400_launcher_ru`, `med_godavari_usn_2008`, `med_kub_transporter_cc0`, `med_strela10_vehicle`, `med_patriot_launch_pd`, `med_aster30_display`, `med_hq9_parade_pd`, `med_osam_nanuchka_pd`) used the non-canonical `availability_status: "active"`, which hid their rights-annotated stills behind "Image preview unavailable". Corrected to `available`. `scripts/validate_seed_and_export.mjs` now rejects non-canonical `media_type`, `evidence_role` and `availability_status`, and `docs/MEDIA_REGISTER.csv` was regenerated. Note: the current release's media checksums are computed live (audit F-09), so `media.*` SHA-256 values for `rel_2026_11_v9_slice9` change with this correction.
+- **Added:** `domain/media-presentation.ts`, a pure, non-fabricating hero-still selector. It accepts only approved, `available` stills with rights, attribution and evidentiary boundaries, and never promotes `other` (contract-ceremony) or `combat_claim` media. It also adds `formatMediaDateLine` (event vs publication date) and `formatRightsStatusLabel`. Unit tests are in `tests/unit/media-presentation.test.ts`.
+- **Added:** `components/DocumentaryFigure.tsx`, a museum-style figure with an always-visible credit line (attribution · dates · rights · source ID), the "Does not establish" boundary, a link to the original record, and a tombstone fallback instead of a substitute image.
+- **Changed:** the dossier header is now a 7/5 editorial split with a larger title and the canonical hero still. 18 of 25 dossiers have one; the other 7 show an honest "No verified photograph in this release" state that points to the illustrative schematic.
+- **Changed:** the homepage hero is led by a credited canonical documentary still. The 7 equal-weight CTAs are reduced to 2 primary actions plus a secondary text-link row. Hero stats are derived from the service, and the `22` India denominator now comes from the candidate register instead of a JSX literal. The Akash 2D/3D exhibit moved into its own labelled section with unchanged behaviour.
+- **Docs:** `docs/audits/FRONTEND_EXPERIENCE_AUDIT_2026-11-30.md` (full frontend audit, backlog and risks) and `docs/qa/FRONTEND_SLICE_F1_REPORT.md`.
+
 ## [1.1.0-slice9] - 2026-11-29 (Release 3 v1.1.0 — Batch 09: `4K33 Osa-M / SA-N-4 Gecko` -> `22 / 22` India Coverage & CI Node 24 Upgrade)
 
 - **Added / Verified (`100%` of Inventoried India SAM Candidate Families):**

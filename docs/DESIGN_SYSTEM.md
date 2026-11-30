@@ -65,3 +65,11 @@ Every evidence badge renders **Icon + Text Label + Border Style**:
 7. `Akash3DViewer` (lazy-loaded React Three Fiber + Three.js exterior reconstruction with OrbitControls, Zoom min/max, Reset Camera, annotated exterior zones, Static 2D Technical Profile SVG/Canvas Fallback, and explicit *"Illustrative Exterior Reconstruction"* badge)
 8. `GroundedAssistantPanel` (natural-language query box -> `/api/v1/assistant/query` -> cited answer or explicit abstention)
 9. `EmptyState`, `LoadingSkeleton`, `ErrorBanner`, `NotVerifiedValue`
+10. `DocumentaryFigure` (Frontend Slice F1, 2026-11-30): a hero-scale documentary still with a `4:3` reserved aspect box, an evidence-role badge, an always-visible credit line (attribution · event vs publication date · rights · source ID), a "Does not establish" boundary, and a link to the original record. A tombstone replaces the image on load failure; no substitute image is ever shown. Its input comes only from `selectHeroStill()` in `domain/media-presentation.ts`, never from hardcoded URLs.
+
+## 6. Editorial Hero Rules (Frontend Slice F1)
+
+- **Split:** 7/5 columns at `lg` (text left, documentary figure right), stacking text-first on mobile.
+- **Display type:** homepage `text-5xl → xl:text-[5.25rem]`; dossier title `text-4xl → xl:text-7xl`; hero lead copy `text-lg`/`text-xl` (no `text-xs` body copy in heroes).
+- **Actions:** at most 2 primary buttons, with secondary routes as a mono text-link row.
+- **Stats:** only service-derived values with an explicit denominator source.
