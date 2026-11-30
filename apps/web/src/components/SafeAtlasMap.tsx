@@ -10,7 +10,7 @@ function getRoleBadge(role: CountryProfileRecord["atlas_role"]) {
     case "primary_focus":
       return {
         label: "Primary Focus",
-        classes: "border-[#E08E36] bg-[#2A1F12] text-[#F3AE5C]",
+        classes: "border-accent-edge bg-accent-tint text-accent-ink",
         pinFill: "#E08E36",
       };
     case "verified_origin_partner":
@@ -28,7 +28,7 @@ function getRoleBadge(role: CountryProfileRecord["atlas_role"]) {
     case "global_comparator":
       return {
         label: "Global Comparator Baseline",
-        classes: "border-amber-400/50 bg-[#23190F] text-[#F3AE5C]",
+        classes: "border-amber-400/50 bg-accent-tint-3 text-accent-ink",
         pinFill: "#FBBF24",
       };
     case "universe_queued":
@@ -66,14 +66,14 @@ export function SafeAtlasMap({
       {/* Safety & Coarse Geography Notice */}
       <div
         role="note"
-        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-4 text-xs text-[#F1F5F9]"
+        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs text-ink"
       >
-        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-mono font-semibold text-[#F3AE5C]">
+          <p className="font-mono font-semibold text-accent-ink">
             Strict Non-Operational Geography &amp; Coarse-Graining Policy
           </p>
-          <p className="leading-relaxed text-[#B0BEC5]">
+          <p className="leading-relaxed text-ink-2">
             Plots generalised country-level origin/export relationships and officially disclosed public
             test ranges only ({universe.version} · cut-off {universe.data_cutoff}). Active unit
             deployments, squadron sites, radar coverage rings, and targeting corridors are strictly omitted.
@@ -83,18 +83,18 @@ export function SafeAtlasMap({
 
       {/* Interactive Stylized World Schematic + Selected Country Inspector */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 lg:col-span-8">
+        <div className="rounded-[4px] border border-line bg-surface p-4 lg:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-[#F1F5F9]">
-              <GlobeHemisphereEast size={18} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <GlobeHemisphereEast size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
               <span>CoverageUniverse Country Graph ({countries.length} Countries)</span>
             </h2>
-            <span className="font-mono text-[11px] text-[#8FA1B3]">
+            <span className="font-mono text-[11px] text-ink-3">
               Select any country node to inspect origins &amp; gaps
             </span>
           </div>
 
-          <div className="relative overflow-hidden rounded-[4px] border border-[#263244] bg-[#0B1016]">
+          <div className="relative overflow-hidden rounded-[4px] border border-line bg-canvas">
             <svg
               viewBox="0 0 1000 500"
               role="img"
@@ -226,8 +226,8 @@ export function SafeAtlasMap({
                   onClick={() => setSelectedCountryId(c.country_id)}
                   className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
                     active
-                      ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                      : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                      ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                      : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                   }`}
                 >
                   {c.name} ({c.origin_or_joint_system_ids.length})
@@ -241,11 +241,11 @@ export function SafeAtlasMap({
         {selected && (
           <aside
             aria-label="Selected country summary"
-            className="flex flex-col justify-between space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 lg:col-span-4"
+            className="flex flex-col justify-between space-y-4 rounded-[4px] border border-line bg-surface p-5 lg:col-span-4"
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                <span className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 text-[#F1F5F9]">
+                <span className="rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 text-ink">
                   {selected.iso_alpha3} · {selected.region_band}
                 </span>
                 <span
@@ -255,22 +255,22 @@ export function SafeAtlasMap({
                 </span>
               </div>
 
-              <h3 className="font-display text-2xl font-bold text-[#F1F5F9]">{selected.name}</h3>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{selected.relationship_summary}</p>
-              <p className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3 text-xs leading-relaxed text-[#F1F5F9]">
+              <h3 className="font-display text-2xl font-bold text-ink">{selected.name}</h3>
+              <p className="text-xs leading-relaxed text-ink-2">{selected.relationship_summary}</p>
+              <p className="rounded-[4px] border border-line bg-canvas p-3 text-xs leading-relaxed text-ink">
                 {selected.notes}
               </p>
 
               {selected.safe_public_sites.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#F3AE5C]">
+                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink">
                     <MapPin size={14} weight="bold" aria-hidden="true" />
                     <span>Public Test &amp; Industrial References ({selected.safe_public_sites.length})</span>
                   </p>
-                  <ul className="space-y-1.5 text-xs text-[#B0BEC5]">
+                  <ul className="space-y-1.5 text-xs text-ink-2">
                     {selected.safe_public_sites.slice(0, 3).map((s) => (
-                      <li key={s.site_name} className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-2">
-                        <strong className="text-[#F1F5F9]">{s.site_name}</strong> ({s.region})
+                      <li key={s.site_name} className="rounded-[4px] border border-line bg-canvas p-2">
+                        <strong className="text-ink">{s.site_name}</strong> ({s.region})
                       </li>
                     ))}
                   </ul>
@@ -280,7 +280,7 @@ export function SafeAtlasMap({
 
             <Link
               href={`/countries/${selected.slug}`}
-              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#E08E36] px-4 py-2.5 font-mono text-xs font-semibold text-[#0B1016] hover:bg-[#F3AE5C]"
+              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2.5 font-mono text-xs font-semibold text-on-accent hover:bg-accent-hover"
             >
               <span>Open Country Dossier &amp; Gaps</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -291,18 +291,18 @@ export function SafeAtlasMap({
 
       {/* Accessible Full Country Table */}
       <section aria-labelledby="country-table-heading" className="space-y-3">
-        <h2 id="country-table-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
+        <h2 id="country-table-heading" className="font-display text-xl font-bold text-ink">
           Verified &amp; Queued Country Denominator Table ({countries.length})
         </h2>
         <div
           tabIndex={0}
           role="region"
           aria-label="Global CoverageUniverse country index"
-          className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923]"
+          className="overflow-x-auto rounded-[4px] border border-line bg-surface"
         >
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#263244] bg-[#141D29] font-mono text-[11px] uppercase tracking-wider text-[#B0BEC5]">
+              <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
                 <th className="px-4 py-3">Country</th>
                 <th className="px-4 py-3">Region</th>
                 <th className="px-4 py-3">Atlas Role</th>
@@ -311,13 +311,13 @@ export function SafeAtlasMap({
                 <th className="px-4 py-3">Profile</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E293B]">
+            <tbody className="divide-y divide-line-soft">
               {countries.map((c) => {
                 const badge = getRoleBadge(c.atlas_role);
                 return (
-                  <tr key={c.country_id} className="align-top hover:bg-[#0B1016]/60">
-                    <td className="px-4 py-3 font-semibold text-[#F1F5F9]">{c.name}</td>
-                    <td className="px-4 py-3 font-mono text-[#8FA1B3]">{c.region_band}</td>
+                  <tr key={c.country_id} className="align-top hover:bg-canvas/60">
+                    <td className="px-4 py-3 font-semibold text-ink">{c.name}</td>
+                    <td className="px-4 py-3 font-mono text-ink-3">{c.region_band}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium ${badge.classes}`}
@@ -325,14 +325,14 @@ export function SafeAtlasMap({
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono font-semibold text-[#F3AE5C]">
+                    <td className="px-4 py-3 font-mono font-semibold text-accent-ink">
                       {c.origin_or_joint_system_ids.length}
                     </td>
-                    <td className="px-4 py-3 text-[#B0BEC5]">{c.notes}</td>
+                    <td className="px-4 py-3 text-ink-2">{c.notes}</td>
                     <td className="px-4 py-3">
                       <Link
                         href={`/countries/${c.slug}`}
-                        className="whitespace-nowrap font-mono text-[#F3AE5C] hover:underline"
+                        className="whitespace-nowrap font-mono text-accent-ink hover:underline"
                       >
                         Inspect →
                       </Link>

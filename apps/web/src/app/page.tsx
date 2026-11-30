@@ -59,18 +59,18 @@ export default function HomePage() {
   );
 
   return (
-    <div className="bg-[#0B1016] text-[#F1F5F9]">
+    <div data-theme="museum" className="bg-canvas text-ink">
       {/* Section 1: Editorial split hero (7/5) led by a credited canonical documentary still */}
-      <section className="border-b border-[#263244] pt-10 pb-16 lg:pt-16 lg:pb-20">
+      <section className="border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-20">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">
           <div className="space-y-7 lg:col-span-7">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
               Independent Air-Defence Research Archive
             </p>
-            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-[#F1F5F9] sm:text-6xl xl:text-[5.25rem]">
+            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl xl:text-[5.25rem]">
               Indian SAM history, verified claim by claim.
             </h1>
-            <p className="max-w-[54ch] text-lg leading-relaxed text-[#B0BEC5] sm:text-xl">
+            <p className="max-w-[54ch] text-lg leading-relaxed text-ink-2 sm:text-xl">
               Explore primary official records, parliamentary answers, and industrial history
               without unverified claims.
             </p>
@@ -78,20 +78,20 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/catalogue"
-                className="inline-flex items-center gap-2 rounded-[4px] bg-[#E08E36] px-5 py-3.5 text-sm font-semibold text-[#0B1016] transition hover:bg-[#F3AE5C] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover active:scale-[0.98]"
               >
                 <span>Browse Verified Catalogue ({verifiedCount})</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
               </Link>
               <Link
                 href="/media"
-                className="inline-flex items-center gap-2 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-5 py-3.5 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-line-strong bg-surface px-5 py-3.5 text-sm font-semibold text-ink transition hover:border-accent-line hover:text-accent-ink"
               >
                 <span>Documentary Archive ({totalMedia})</span>
               </Link>
             </div>
 
-            <nav aria-label="More ways in" className="border-t border-[#263244] pt-5">
+            <nav aria-label="More ways in" className="border-t border-line pt-5">
               <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
                 {[
                   { href: "/technology", label: "SAM Technology & C2" },
@@ -103,7 +103,7 @@ export default function HomePage() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-[#B0BEC5] underline-offset-4 transition hover:text-[#F3AE5C] hover:underline"
+                      className="text-ink-2 underline-offset-4 transition hover:text-accent-ink hover:underline"
                     >
                       {item.label}
                     </Link>
@@ -114,26 +114,26 @@ export default function HomePage() {
 
             <dl className="grid max-w-xl grid-cols-3 gap-4 pt-1">
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
                   India families verified
                 </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                <dd className="mt-1 font-display text-2xl font-bold text-ink">
                   {verifiedCount} / {indiaInventoried}
                 </dd>
               </div>
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
                   Approved claims
                 </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                <dd className="mt-1 font-display text-2xl font-bold text-ink">
                   {allApprovedClaims.length}
                 </dd>
               </div>
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
                   Cited sources
                 </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                <dd className="mt-1 font-display text-2xl font-bold text-ink">
                   {totalSources}
                 </dd>
               </div>
@@ -157,23 +157,27 @@ export default function HomePage() {
 
       {/* Section 1b: Exhibit — illustrative exterior profile (moved out of the hero, behaviour unchanged) */}
       {featuredStill && (
-        <section aria-labelledby="exhibit-heading" className="border-b border-[#263244] py-14">
+        <section
+          aria-labelledby="exhibit-heading"
+          data-theme="stage"
+          className="border-b border-line bg-canvas py-16 text-ink"
+        >
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-4">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
                 Exhibit · Illustrative, not a photograph
               </p>
-              <h2 id="exhibit-heading" className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9]">
+              <h2 id="exhibit-heading" className="font-display text-3xl font-bold tracking-tight text-ink">
                 Exterior profile, labelled for what it is
               </h2>
-              <p className="text-base leading-relaxed text-[#B0BEC5]">
+              <p className="text-base leading-relaxed text-ink-2">
                 Profiles and 3D silhouettes are illustrative reconstructions from documented public
                 references. Internal geometry is deliberately omitted, and every model carries its
                 provenance and accuracy label.
               </p>
               <Link
                 href="/systems/akash"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
               >
                 <span>Open the Akash dossier</span>
                 <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -187,13 +191,13 @@ export default function HomePage() {
       )}
 
       {/* Section 2: Release 3 (v1.0.0) Coverage, Media Archive, Glossary & ML Lab Strip */}
-      <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
+      <section className="border-b border-line bg-surface/60 py-10">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9]">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
               Release 3 (v1.1.0) Full 22 / 22 India Verification, Global Comparators &amp; Open Research Lab
             </h2>
-            <p className="font-mono text-xs text-[#8FA1B3]">
+            <p className="font-mono text-xs text-ink-3">
               Baseline verified as of 29 November 2026 · Independent non-government resource
             </p>
           </div>
@@ -201,52 +205,52 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               href="/catalogue"
-              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–09)</p>
-              <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
+              <p className="font-mono text-xs text-accent-ink">Verified India Families (Batches 01–09)</p>
+              <p className="mt-2 font-display text-3xl font-bold text-ink">
                 {verifiedCount} / {indiaInventoried}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+              <p className="mt-1 text-xs leading-relaxed text-ink-2">
                 {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates === 0 ? "100% India baseline verified" : `${queuedCandidates} candidate held`}).
               </p>
             </Link>
 
             <Link
               href="/museum"
-              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Interactive Museum Mode</p>
-              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+              <p className="font-mono text-xs text-accent-ink">Interactive Museum Mode</p>
+              <p className="mt-2 font-display text-lg font-bold text-ink">
                 3 Guided Trails · Kiosk-Safe
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+              <p className="mt-1 text-xs leading-relaxed text-ink-2">
                 Classroom &amp; public exhibitions over approved IDs with no-WebGL parity and zero autoplay.
               </p>
             </Link>
 
             <Link
               href="/glossary"
-              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">Multilingual Lexicon (EN / HI)</p>
-              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+              <p className="font-mono text-xs text-accent-ink">Multilingual Lexicon (EN / HI)</p>
+              <p className="mt-2 font-display text-lg font-bold text-ink">
                 {totalGlossary} Canonical Concepts
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+              <p className="mt-1 text-xs leading-relaxed text-ink-2">
                 Devanagari &amp; transliteration search separating human-reviewed Hindi from machine drafts.
               </p>
             </Link>
 
             <Link
               href="/research-lab"
-              className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5 transition hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
             >
-              <p className="font-mono text-xs text-[#F3AE5C]">ML Research Lab &amp; Datasets</p>
-              <p className="mt-2 font-display text-lg font-bold text-[#F1F5F9]">
+              <p className="font-mono text-xs text-accent-ink">ML Research Lab &amp; Datasets</p>
+              <p className="mt-2 font-display text-lg font-bold text-ink">
                 Model Card · {gaps.length} Gaps · {totalReleases} Releases
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+              <p className="mt-1 text-xs leading-relaxed text-ink-2">
                 Reproducible CUDA/CPU benchmarks, timeline audits, link health &amp; SHA-256 exports ({totalConflicts} conflicts, {totalMedia} media).
               </p>
             </Link>
@@ -255,21 +259,21 @@ export default function HomePage() {
       </section>
 
       {/* Section 3: Decade & Milestone Preview */}
-      <section className="border-b border-[#263244] py-14">
+      <section className="border-b border-line py-14">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#F1F5F9] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 Chronological Anchor: Six Decades of Air-Defence History
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Every milestone preserves exact date precision (year, month, or day) and
                 distinguishes contract approval, testing, commissioning, and formal handover.
               </p>
             </div>
             <Link
               href="/timeline"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#F3AE5C] hover:underline"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-ink hover:underline"
             >
               <ClockCounterClockwise size={15} weight="bold" aria-hidden="true" />
               <span>Open Full Chronology ({allTimelineEvents.length} Events)</span>
@@ -281,23 +285,23 @@ export default function HomePage() {
               <Link
                 key={ev.event_id}
                 href={`/timeline?highlight=${ev.event_id}`}
-                className="group flex flex-col justify-between rounded-[4px] border border-[#263244] bg-[#121923] p-5 transition hover:border-[#F3AE5C]"
+                className="group flex flex-col justify-between rounded-[4px] border border-line bg-surface p-5 transition hover:border-accent-line"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-[#F3AE5C]">
+                    <span className="font-mono text-sm font-semibold text-accent-ink">
                       {ev.event_date}
                     </span>
-                    <span className="rounded-[4px] border border-[#3B4C66] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#8FA1B3]">
+                    <span className="rounded-[4px] border border-line-strong px-1.5 py-0.5 font-mono text-[10px] uppercase text-ink-3">
                       {ev.date_precision}
                     </span>
                   </div>
-                  <h3 className="mt-3 font-display text-base font-semibold text-[#F1F5F9] group-hover:text-[#F3AE5C]">
+                  <h3 className="mt-3 font-display text-base font-semibold text-ink group-hover:text-accent-ink">
                     {ev.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#B0BEC5]">{ev.summary}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-2">{ev.summary}</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#263244]">
+                <div className="mt-4 pt-3 border-t border-line">
                   <EvidenceBadge status={ev.evidence_status} />
                 </div>
               </Link>
@@ -307,16 +311,16 @@ export default function HomePage() {
       </section>
 
       {/* Section 4: Conceptual Air-Defence Architecture (Non-Operational Explainer) */}
-      <section className="border-b border-[#263244] bg-[#121923]/40 py-14">
+      <section className="border-b border-line bg-surface/40 py-14">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
           <div className="mb-8 max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
               Conceptual · Not Operational Guidance
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F1F5F9] sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               How a Surface-to-Air Weapon System Separates Components
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">
               Public histories often confuse missiles with launchers or radars. This platform models
               each architectural layer independently at an abstract educational level.
             </p>
@@ -347,15 +351,15 @@ export default function HomePage() {
             ].map((stage) => (
               <div
                 key={stage.step}
-                className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-5"
+                className="rounded-[4px] border border-line bg-canvas p-5"
               >
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                   {stage.step}
                 </p>
-                <h3 className="mt-2 font-display text-base font-semibold text-[#F1F5F9]">
+                <h3 className="mt-2 font-display text-base font-semibold text-ink">
                   {stage.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#B0BEC5]">{stage.body}</p>
+                <p className="mt-2 text-xs leading-relaxed text-ink-2">{stage.body}</p>
               </div>
             ))}
           </div>
@@ -367,19 +371,19 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-3">
           <Link
             href="/assistant"
-            className="flex flex-col justify-between rounded-[4px] border border-[#263244] bg-[#121923] p-6 transition hover:border-[#F3AE5C]"
+            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
           >
             <div>
-              <Sparkle size={22} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-[#F1F5F9]">
+              <Sparkle size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
+              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
                 Ask the Fail-Closed Research Assistant
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Answers strictly from retrieved approved sources with clickable locators, and
                 explicitly abstains when public evidence is missing.
               </p>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
+            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
               <span>Open Assistant</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
             </span>
@@ -387,19 +391,19 @@ export default function HomePage() {
 
           <Link
             href="/sources"
-            className="flex flex-col justify-between rounded-[4px] border border-[#263244] bg-[#121923] p-6 transition hover:border-[#F3AE5C]"
+            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
           >
             <div>
-              <BookOpenText size={22} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-[#F1F5F9]">
+              <BookOpenText size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
+              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
                 Inspect Primary Sources &amp; Audits
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Browse all {totalSources} verified records across Tier 1 GoI/Parliament/CAG
                 documents, DPSU pages, naval archives, and technical monographs.
               </p>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
+            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
               <span>Browse Source Library</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
             </span>
@@ -407,19 +411,19 @@ export default function HomePage() {
 
           <Link
             href="/methodology"
-            className="flex flex-col justify-between rounded-[4px] border border-[#263244] bg-[#121923] p-6 transition hover:border-[#F3AE5C]"
+            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
           >
             <div>
-              <Database size={22} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-[#F1F5F9]">
+              <Database size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
+              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
                 Methodology, Conflicts &amp; Open Data
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#B0BEC5]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Read our 6-tier evidence protocol, conflict reconciliation log, safety boundaries,
                 and download CC BY 4.0 CSV/JSON snapshots.
               </p>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
+            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
               <span>View Methodology</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
             </span>

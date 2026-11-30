@@ -40,17 +40,17 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[#263244] bg-[#0B1016] p-6 text-[#F1F5F9] shadow-2xl"
+        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-line bg-canvas p-6 text-ink shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#263244] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#F3AE5C]">
+            <p className="font-mono text-xs uppercase tracking-widest text-accent-ink">
               Claim Provenance · {claim.claim_id}
             </p>
             <h2
               id="citation-drawer-title"
-              className="mt-1 font-display text-lg font-semibold text-[#F1F5F9]"
+              className="mt-1 font-display text-lg font-semibold text-ink"
             >
               {claim.predicate.replace(/_/g, " ")}
             </h2>
@@ -60,24 +60,24 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close evidence drawer"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[#263244] bg-[#121923] text-[#F1F5F9] transition hover:border-[#F3AE5C]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface text-ink transition hover:border-accent-line"
           >
             <X size={18} weight="bold" aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-5 space-y-5">
-          <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4">
+          <div className="rounded-[4px] border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <EvidenceBadge status={claim.evidence_status} />
-              <span className="font-mono text-xs text-[#8FA1B3]">
+              <span className="font-mono text-xs text-ink-3">
                 Review: {claim.review_status} · Precision: {claim.date_precision}
               </span>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#F1F5F9]">
+            <p className="mt-3 text-sm leading-relaxed text-ink">
               {claim.object_value}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#B0BEC5]">
+            <p className="mt-2 text-xs leading-relaxed text-ink-2">
               Rationale: {claim.confidence_rationale}
             </p>
           </div>
@@ -90,19 +90,19 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                 return (
                   <div
                     key={cid}
-                    className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12]/60 p-4"
+                    className="rounded-[4px] border border-accent-line/40 bg-accent-tint/60 p-4"
                   >
-                    <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#F3AE5C]">
+                    <div className="flex items-center gap-2 font-mono text-xs font-semibold text-accent-ink">
                       <WarningCircle size={16} weight="bold" aria-hidden="true" />
                       <span>Recorded Source Discrepancy · {cnf.conflictId}</span>
                     </div>
-                    <h3 className="mt-1.5 text-sm font-semibold text-[#F1F5F9]">
+                    <h3 className="mt-1.5 text-sm font-semibold text-ink">
                       {cnf.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
+                    <p className="mt-1 text-xs leading-relaxed text-ink-2">
                       {cnf.summary}
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[#F1F5F9]">
+                    <p className="mt-2 text-xs leading-relaxed text-ink">
                       Reconciliation: {cnf.resolution}
                     </p>
                   </div>
@@ -112,7 +112,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
           )}
 
           <div>
-            <h3 className="font-mono text-xs uppercase tracking-widest text-[#8FA1B3]">
+            <h3 className="font-mono text-xs uppercase tracking-widest text-ink-3">
               Supporting Source Records ({claim.evidence.length})
             </h3>
             <div className="mt-3 space-y-3">
@@ -123,24 +123,24 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                 return (
                   <article
                     key={ev.evidence_id}
-                    className="rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+                    className="rounded-[4px] border border-line bg-surface p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#F3AE5C]">
+                      <span className="font-mono text-xs text-accent-ink">
                         {ev.source_id} · Tier {ev.tier ?? "?"}
                       </span>
-                      <span className="font-mono text-xs text-[#8FA1B3]">
+                      <span className="font-mono text-xs text-ink-3">
                         Accessed {ev.accessed_date ?? "2026-11-28"}
                       </span>
                     </div>
-                    <h4 className="mt-1 text-sm font-semibold text-[#F1F5F9]">
+                    <h4 className="mt-1 text-sm font-semibold text-ink">
                       {ev.source_title ?? ev.source_id}
                     </h4>
-                    <p className="text-xs text-[#B0BEC5]">{ev.source_publisher}</p>
-                    <p className="mt-2 font-mono text-xs text-[#8FA1B3]">
+                    <p className="text-xs text-ink-2">{ev.source_publisher}</p>
+                    <p className="mt-2 font-mono text-xs text-ink-3">
                       Locator: {ev.locator}
                     </p>
-                    <blockquote className="mt-2 border-l-2 border-[#E08E36] pl-3 text-xs italic leading-relaxed text-[#F1F5F9]">
+                    <blockquote className="mt-2 border-l-2 border-accent-edge pl-3 text-xs italic leading-relaxed text-ink">
                       &ldquo;{ev.excerpt}&rdquo;
                     </blockquote>
                     {safeHref && (
@@ -148,7 +148,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                         href={safeHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+                        className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
                       >
                         <span>Open Primary Record</span>
                         <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
 
           {claim.linked_media && claim.linked_media.length > 0 && (
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-widest text-[#8FA1B3]">
+              <h3 className="font-mono text-xs uppercase tracking-widest text-ink-3">
                 Related Documentary Media ({claim.linked_media.length})
               </h3>
               <div className="mt-3 space-y-3">
@@ -174,27 +174,27 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                   return (
                     <article
                       key={med.link_id}
-                      className="rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+                      className="rounded-[4px] border border-line bg-surface p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                        <span className="inline-flex items-center gap-1 text-[#F3AE5C]">
+                        <span className="inline-flex items-center gap-1 text-accent-ink">
                           <FilmSlate size={13} weight="bold" aria-hidden="true" />
                           <span>{formatMediaRoleLabel(med.evidence_role)}</span>
                         </span>
-                        <span className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5]">
+                        <span className="rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 text-ink-2">
                           {formatMediaRelationLabel(med.relation_type)}
                           {hasWindow ? ` · ${fmt(med.start_seconds ?? 0)}–${med.end_seconds !== null ? fmt(med.end_seconds) : "end"}` : ""}
                         </span>
                       </div>
-                      <h4 className="mt-1.5 text-sm font-semibold text-[#F1F5F9]">{med.title}</h4>
-                      <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">{med.rationale}</p>
-                      <p className="mt-1.5 font-mono text-[11px] text-[#8FA1B3]">{med.attribution}</p>
+                      <h4 className="mt-1.5 text-sm font-semibold text-ink">{med.title}</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{med.rationale}</p>
+                      <p className="mt-1.5 font-mono text-[11px] text-ink-3">{med.attribution}</p>
                       {safeMediaUrl && (
                         <a
                           href={safeMediaUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+                          className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
                         >
                           <span>Open Source Media Record</span>
                           <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
