@@ -17,31 +17,31 @@ export default function OperationalHistoryPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
             Section 2.2 &amp; 10.5 · Editorial History Story
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/timeline"
-              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink hover:border-accent-line"
             >
               Full Chronology ({events.length} Events)
             </Link>
             <Link
               href="/conflicts"
-              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
             >
               Source Conflicts ({conflicts.length})
             </Link>
           </div>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Six Decades of Exercises, Crises &amp; Disputed Claims
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           Editorial narrative tracing India&apos;s surface-to-air operational milestones from 1965 S-75
           engagements to May 2025 Operation SINDOOR and February 2026 field firings, pairing every
           pull-quote with its underlying claim status and preserved conflict caveats.

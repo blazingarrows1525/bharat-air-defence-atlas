@@ -1,6 +1,10 @@
 # Design Tokens: "Bharat Titanium / Museum Light" (Proposal, not yet implemented)
 
-- **Status:** PROPOSAL, awaiting owner selection. No application code uses these tokens yet.
+- **Status:** APPROVED by the owner on 2026-11-30 and IMPLEMENTED in Slice F2.
+  - Runtime tokens are defined in `apps/web/src/app/globals.css` under `[data-theme="museum"]` and `[data-theme="stage"]`.
+  - Contrast is enforced by `apps/web/tests/unit/design-tokens.test.ts`.
+  - Final values differ from section 2 where the tests required it: museum `accent-ink`/`accent-line` is `#9A4D0B` (≥4.98 on all museum surfaces), and stage `line-strong` is `#6A88A2`.
+  - Pages still on the legacy dark theme: every route except `/`, `/systems/[slug]` and the header/footer.
 - **Date:** 2026-11-30
 - **Source:** master specification section 4.1 candidate palette, validated below.
 - **Method:** WCAG 2.x relative-luminance contrast, computed with a Node script (formula from WCAG 2.2 SC 1.4.3 / 1.4.11). The ratios are computed values, not estimates.

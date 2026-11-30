@@ -47,68 +47,68 @@ export function MediaArchiveClient({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
-      <header className="max-w-3xl space-y-3 border-b border-[#263244] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+      <header className="max-w-3xl space-y-3 border-b border-line pb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
           Documentary Media Archive &amp; Photographic Provenance (Section 23.5 / 23.12 #8)
         </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Official Launch Videos, Trial Stills &amp; Rights Registry
         </h1>
-        <p className="text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="text-sm leading-relaxed text-ink-2">
           Verified official MoD/DRDO launch videos, GODL-India government release photographs, and
           public-domain hardware reference plates across dataset{" "}
-          <span className="font-mono text-[#F1F5F9]">{datasetVersion}</span>. Third-party embeds load
+          <span className="font-mono text-ink">{datasetVersion}</span>. Third-party embeds load
           only after explicit user click; high-bandwidth multi-megabyte files stay external link-only.
         </p>
       </header>
 
       {/* Coverage Strip */}
       <section aria-label="Media rights summary" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4">
-          <p className="flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
+        <div className="rounded-[4px] border border-line bg-surface p-4">
+          <p className="flex items-center gap-1.5 font-mono text-xs text-accent-ink">
             <FilmSlate size={15} weight="bold" aria-hidden="true" />
             <span>Official &amp; Broadcast Videos</span>
           </p>
-          <p className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">{videoCount}</p>
-          <p className="mt-0.5 text-xs text-[#B0BEC5]">
+          <p className="mt-1 font-display text-2xl font-bold text-ink">{videoCount}</p>
+          <p className="mt-0.5 text-xs text-ink-2">
             Privacy-enhanced youtube-nocookie embeds (0 frames auto-loaded)
           </p>
         </div>
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4">
-          <p className="flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C]">
+        <div className="rounded-[4px] border border-line bg-surface p-4">
+          <p className="flex items-center gap-1.5 font-mono text-xs text-accent-ink">
             <Camera size={15} weight="bold" aria-hidden="true" />
             <span>Reviewed Still Photographs</span>
           </p>
-          <p className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">{imageCount}</p>
-          <p className="mt-0.5 text-xs text-[#B0BEC5]">
+          <p className="mt-1 font-display text-2xl font-bold text-ink">{imageCount}</p>
+          <p className="mt-0.5 text-xs text-ink-2">
             {linkOnlyCount} heavy original(s) flagged link-only for mobile bandwidth efficiency
           </p>
         </div>
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4">
+        <div className="rounded-[4px] border border-line bg-surface p-4">
           <p className="flex items-center gap-1.5 font-mono text-xs text-emerald-300">
             <ShieldCheck size={15} weight="bold" aria-hidden="true" />
             <span>Photographic Rights Policy</span>
           </p>
-          <p className="mt-1 font-display text-lg font-bold text-[#F1F5F9]">
+          <p className="mt-1 font-display text-lg font-bold text-ink">
             Attribution &amp; Non-Inflation
           </p>
-          <p className="mt-0.5 text-xs text-[#B0BEC5]">
+          <p className="mt-0.5 text-xs text-ink-2">
             No cropped attribution marks, stock photos, or unreviewed web scrapes
           </p>
         </div>
       </section>
 
       {/* Filter Controls */}
-      <section aria-label="Filter media assets" className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:grid-cols-3">
+      <section aria-label="Filter media assets" className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="media-system-filter" className="font-mono text-xs text-[#B0BEC5]">
+          <label htmlFor="media-system-filter" className="font-mono text-xs text-ink-2">
             Filter by System
           </label>
           <select
             id="media-system-filter"
             value={selectedSystem}
             onChange={(e) => setSelectedSystem(e.target.value)}
-            className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Systems ({media.length} items)</option>
             {systems
@@ -122,14 +122,14 @@ export function MediaArchiveClient({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="media-type-filter" className="font-mono text-xs text-[#B0BEC5]">
+          <label htmlFor="media-type-filter" className="font-mono text-xs text-ink-2">
             Media Format
           </label>
           <select
             id="media-type-filter"
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Formats</option>
             <option value="video">Launch &amp; Trial Video ({videoCount})</option>
@@ -138,14 +138,14 @@ export function MediaArchiveClient({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="media-role-filter" className="font-mono text-xs text-[#B0BEC5]">
+          <label htmlFor="media-role-filter" className="font-mono text-xs text-ink-2">
             Evidence Role
           </label>
           <select
             id="media-role-filter"
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Evidence Roles</option>
             {roles.map((r) => (
@@ -159,7 +159,7 @@ export function MediaArchiveClient({
 
       {/* Media Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-6 text-sm text-[#B0BEC5]">
+        <div className="rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
           No curated media records match the active filter combination.{" "}
           <button
             type="button"
@@ -168,7 +168,7 @@ export function MediaArchiveClient({
               setSelectedType("all");
               setSelectedRole("all");
             }}
-            className="font-mono text-xs text-[#F3AE5C] underline"
+            className="font-mono text-xs text-accent-ink underline"
           >
             Reset Filters
           </button>
@@ -186,11 +186,11 @@ export function MediaArchiveClient({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#263244] pt-6 text-xs text-[#8FA1B3]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-xs text-ink-3">
         <span>
           Systems without verified open-licensed media display explicit non-substitution tombstones on their dossiers.
         </span>
-        <Link href="/catalogue" className="font-mono text-[#F3AE5C] hover:underline">
+        <Link href="/catalogue" className="font-mono text-accent-ink hover:underline">
           Return to Verified Catalogue &rarr;
         </Link>
       </div>

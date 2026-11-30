@@ -52,12 +52,12 @@ interface Akash2DFallbackProps {
  */
 export function Akash2DFallback({ selectedZone, onSelectZone }: Akash2DFallbackProps) {
   return (
-    <div className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 sm:p-6">
+    <div className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-line bg-canvas p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
           2D Technical Profile · Reference Length 5,870 mm (src_bdl_akash)
         </span>
-        <span className="font-mono text-[11px] text-[#8FA1B3]">
+        <span className="font-mono text-[11px] text-ink-3">
           Illustrative Exterior Silhouette (Not Engineering CAD)
         </span>
       </div>
@@ -213,8 +213,8 @@ export function Akash2DFallback({ selectedZone, onSelectZone }: Akash2DFallbackP
               onClick={() => onSelectZone(z.id)}
               className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs transition ${
                 active
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
               }`}
             >
               {z.label}

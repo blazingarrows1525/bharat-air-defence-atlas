@@ -22,31 +22,31 @@ export default async function LineagePage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
             Section 23.1 · Directed Programme &amp; Variant Relationships
           </p>
           <a
             href="/api/v1/exports/lineage?format=json"
             download
-            className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+            className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
           >
             Export Verified Lineage (JSON)
           </a>
         </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           SAM Family &amp; Technology Lineage Explorer
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           Inspect explicitly source-cited derivation, variant, naval adaptation, shared IGMDP
           programme, and procurement substitution links. Explore cleanly with interactive SVG
           mapping, chronology, or accessible tabular records without requiring 3D/WebGL.{" "}
-          <Link href="/procurement" className="text-[#F3AE5C] hover:underline">
+          <Link href="/procurement" className="text-accent-ink hover:underline">
             Jump to Procurement Swimlanes
           </Link>{" "}
           or{" "}
-          <Link href="/industry" className="text-[#F3AE5C] hover:underline">
+          <Link href="/industry" className="text-accent-ink hover:underline">
             Defence Industry Graph
           </Link>
           .

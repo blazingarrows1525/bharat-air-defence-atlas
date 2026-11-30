@@ -27,7 +27,7 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
       icon: <GitMerge size={14} weight="bold" aria-hidden="true" />,
     },
     reported: {
-      classes: "border-[#F3AE5C]/40 bg-[#2A1F12] text-[#F3AE5C]",
+      classes: "border-accent-line/40 bg-accent-tint text-accent-ink",
       icon: <Newspaper size={14} weight="bold" aria-hidden="true" />,
     },
     claimed_disputed: {
@@ -43,7 +43,7 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
       icon: <WarningCircle size={14} weight="bold" aria-hidden="true" />,
     },
     unknown: {
-      classes: "border-[#3B4C66] bg-[#172130] text-[#B0BEC5]",
+      classes: "border-line-strong bg-surface-2 text-ink-2",
       icon: <Question size={14} weight="bold" aria-hidden="true" />,
     },
   };

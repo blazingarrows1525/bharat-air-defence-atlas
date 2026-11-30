@@ -17,7 +17,7 @@ function getBandClasses(band: EvidenceCoverageSnapshot["completeness_band"]): st
     case "moderate":
       return "border-sky-400/40 bg-sky-950/60 text-sky-300";
     case "limited":
-      return "border-[#F3AE5C]/50 bg-[#2A1F12] text-[#F3AE5C]";
+      return "border-accent-line/50 bg-accent-tint text-accent-ink";
     case "insufficient":
     default:
       return "border-rose-400/50 bg-rose-950/60 text-rose-300";
@@ -33,7 +33,7 @@ function getDimensionStatusClasses(status: CoverageDimensionStatus): string {
     case "conflicted":
       return "border-rose-400/40 bg-rose-950/50 text-rose-300";
     case "missing":
-      return "border-[#F3AE5C]/40 bg-[#2A1F12] text-[#F3AE5C]";
+      return "border-accent-line/40 bg-accent-tint text-accent-ink";
     case "not_applicable":
     default:
       return "border-slate-500/40 bg-slate-900 text-slate-300";
@@ -82,22 +82,22 @@ export function EvidenceCoverageClient({
       {/* Rubric Definition & Non-Conflation Contract */}
       <section
         aria-labelledby="rubric-heading"
-        className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
+        className="space-y-3 rounded-[4px] border border-line bg-surface p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="rubric-heading" className="font-display text-lg font-semibold text-[#F1F5F9]">
-            Versioned Coverage Rubric · <span className="text-[#F3AE5C]">{rubric.rubric_version}</span>
+          <h2 id="rubric-heading" className="font-display text-lg font-semibold text-ink">
+            Versioned Coverage Rubric · <span className="text-accent-ink">{rubric.rubric_version}</span>
           </h2>
-          <span className="font-mono text-xs text-[#8FA1B3]">
+          <span className="font-mono text-xs text-ink-3">
             Reference cut-off: {rubric.data_cutoff} · {rubric.dimensions.length} Dimensions
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-[#B0BEC5]">
-          <strong className="text-[#F1F5F9]">Formula: </strong>
+        <p className="text-xs leading-relaxed text-ink-2">
+          <strong className="text-ink">Formula: </strong>
           {rubric.formula_description}
         </p>
-        <p className="rounded-[4px] border border-[#F3AE5C]/30 bg-[#17120B] p-3 text-xs leading-relaxed text-[#F1F5F9]">
-          <strong className="text-[#F3AE5C]">Rubric Limitations &amp; Anti-Reductionism Rule: </strong>
+        <p className="rounded-[4px] border border-accent-line/30 bg-accent-tint-2 p-3 text-xs leading-relaxed text-ink">
+          <strong className="text-accent-ink">Rubric Limitations &amp; Anti-Reductionism Rule: </strong>
           {rubric.limitations_note}
         </p>
       </section>
@@ -105,11 +105,11 @@ export function EvidenceCoverageClient({
       {/* Filter Controls */}
       <section
         aria-label="Filter coverage snapshots"
-        className="flex flex-wrap items-end justify-between gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+        className="flex flex-wrap items-end justify-between gap-4 rounded-[4px] border border-line bg-surface p-4"
       >
         <div className="flex w-full flex-wrap items-end gap-4 lg:w-auto">
           <div className="w-full min-w-0 space-y-1 sm:w-auto">
-            <label htmlFor="coverage-system" className="block font-mono text-xs text-[#B0BEC5]">
+            <label htmlFor="coverage-system" className="block font-mono text-xs text-ink-2">
               Verified System
             </label>
             <select
@@ -122,7 +122,7 @@ export function EvidenceCoverageClient({
                   setExpandedSystems((prev) => ({ ...prev, [next]: true }));
                 }
               }}
-              className="w-full max-w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#F3AE5C] focus:outline-none sm:w-auto"
+              className="w-full max-w-full rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink focus:border-accent-line focus:outline-none sm:w-auto"
             >
               <option value="">All Systems ({snapshots.length})</option>
               {snapshots.map((s) => (
@@ -134,14 +134,14 @@ export function EvidenceCoverageClient({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="coverage-band" className="block font-mono text-xs text-[#B0BEC5]">
+            <label htmlFor="coverage-band" className="block font-mono text-xs text-ink-2">
               Completeness Band
             </label>
             <select
               id="coverage-band"
               value={bandFilter}
               onChange={(e) => setBandFilter(e.target.value)}
-              className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#F3AE5C] focus:outline-none"
+              className="rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink focus:border-accent-line focus:outline-none"
             >
               <option value="">All Bands</option>
               <option value="substantial">Substantial Coverage</option>
@@ -151,19 +151,19 @@ export function EvidenceCoverageClient({
             </select>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 pb-2 font-mono text-xs text-[#F1F5F9]">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 font-mono text-xs text-ink">
             <input
               type="checkbox"
               checked={onlyHardStops}
               onChange={(e) => setOnlyHardStops(e.target.checked)}
-              className="h-4 w-4 accent-[#E08E36]"
+              className="h-4 w-4 accent-accent-edge"
             />
             <span>Only systems with active hard-stops</span>
           </label>
         </div>
 
-        <p className="font-mono text-xs text-[#8FA1B3]">
-          Showing <span className="font-semibold text-[#F1F5F9]">{filtered.length}</span> of{" "}
+        <p className="font-mono text-xs text-ink-3">
+          Showing <span className="font-semibold text-ink">{filtered.length}</span> of{" "}
           {snapshots.length} snapshots
         </p>
       </section>
@@ -177,7 +177,7 @@ export function EvidenceCoverageClient({
           return (
             <article
               key={snap.snapshot_id}
-              className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
+              className="space-y-4 rounded-[4px] border border-line bg-surface p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
@@ -187,15 +187,15 @@ export function EvidenceCoverageClient({
                     >
                       {formatCompletenessBandLabel(snap.completeness_band)} ({pct}%)
                     </span>
-                    <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#8FA1B3]">
+                    <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
                       {snap.programme_status.replace(/_/g, " ")}
                     </span>
-                    <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#8FA1B3]">
+                    <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
                       {snap.snapshot_id}
                     </span>
                   </div>
-                  <h2 className="font-display text-xl font-bold text-[#F1F5F9]">
-                    <Link href={`/systems/${snap.subject_slug}`} className="hover:text-[#F3AE5C]">
+                  <h2 className="font-display text-xl font-bold text-ink">
+                    <Link href={`/systems/${snap.subject_slug}`} className="hover:text-accent-ink">
                       {snap.subject_name}
                     </Link>
                   </h2>
@@ -204,7 +204,7 @@ export function EvidenceCoverageClient({
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/systems/${snap.subject_slug}`}
-                    className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+                    className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
                   >
                     Open Dossier
                   </Link>
@@ -212,7 +212,7 @@ export function EvidenceCoverageClient({
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => toggleExpanded(snap.subject_id)}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E08E36] bg-[#0B1016] px-3 py-1.5 font-mono text-xs font-medium text-[#F3AE5C] hover:bg-[#2A1F12]"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-edge bg-canvas px-3 py-1.5 font-mono text-xs font-medium text-accent-ink hover:bg-accent-tint"
                   >
                     <span>{isExpanded ? "Hide 14-Dimension Matrix" : "Show 14-Dimension Matrix"}</span>
                     {isExpanded ? (
@@ -226,71 +226,71 @@ export function EvidenceCoverageClient({
 
               {/* Four Separate Non-Conflated Dimensions */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     1 · Completeness Band
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold text-[#F1F5F9]">
+                  <p className="mt-1 font-display text-lg font-bold text-ink">
                     {pct}% ({snap.completeness_band})
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#8FA1B3]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-3">
                     Denominator weight: {snap.applicable_denominator_weight} pts (N/A excluded)
                   </p>
                 </div>
 
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     2 · Evidence Confidence
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold text-[#F1F5F9]">
+                  <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.evidence_confidence.total_dedup_claims} dedup claims
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#B0BEC5]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-2">
                     Official: {snap.evidence_confidence.officially_documented} · Corrob:{" "}
                     {snap.evidence_confidence.corroborated} · Rep: {snap.evidence_confidence.reported} ·
                     Disputed: {snap.evidence_confidence.claimed_disputed}
                   </p>
                 </div>
 
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     3 · Source Quality
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold text-[#F1F5F9]">
+                  <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.source_quality.primary_source_share_pct}% Tier-1 Share
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#B0BEC5]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-2">
                     T1: {snap.source_quality.tier_1_sources} · T2–3: {snap.source_quality.tier_2_3_sources}{" "}
                     · T4+: {snap.source_quality.tier_4_plus_sources} ({snap.source_quality.unique_syndication_groups} groups)
                   </p>
                 </div>
 
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     4 · Audit Freshness
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold text-[#F1F5F9]">
+                  <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.freshness.last_reviewed_at} ({snap.freshness.status})
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#8FA1B3]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-3">
                     Reviewer: {snap.freshness.reviewer} · {snap.freshness.days_since_cutoff}d vs cutoff
                   </p>
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{snap.explanation}</p>
+              <p className="text-xs leading-relaxed text-ink-2">{snap.explanation}</p>
 
               {/* Explicit Hard-Stops */}
               {snap.hard_stops.length > 0 && (
                 <div
                   role="note"
-                  className="space-y-1.5 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-3.5"
+                  className="space-y-1.5 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-3.5"
                 >
-                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#F3AE5C]">
+                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink">
                     <ShieldWarning size={15} weight="bold" aria-hidden="true" />
                     <span>Hard-Stop Audit Warnings ({snap.hard_stops.length})</span>
                   </p>
-                  <ul className="list-disc space-y-1 pl-5 text-xs text-[#F1F5F9]">
+                  <ul className="list-disc space-y-1 pl-5 text-xs text-ink">
                     {snap.hard_stops.map((hs, idx) => (
                       <li key={idx}>{hs}</li>
                     ))}
@@ -298,7 +298,7 @@ export function EvidenceCoverageClient({
                   <p className="pt-1 font-mono text-[11px]">
                     <Link
                       href={`/conflicts?subject=${snap.subject_id}`}
-                      className="text-[#F3AE5C] hover:underline"
+                      className="text-accent-ink hover:underline"
                     >
                       Inspect linked conflicts for {snap.subject_name} →
                     </Link>
@@ -312,11 +312,11 @@ export function EvidenceCoverageClient({
                   tabIndex={0}
                   role="region"
                   aria-label={`${snap.subject_name} 14-dimension coverage matrix`}
-                  className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#0B1016]"
+                  className="overflow-x-auto rounded-[4px] border border-line bg-canvas"
                 >
                   <table className="w-full min-w-[780px] border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#263244] bg-[#141D29] font-mono text-[11px] uppercase tracking-wider text-[#B0BEC5]">
+                      <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
                         <th className="px-3 py-2.5">Dimension</th>
                         <th className="px-3 py-2.5">Expected</th>
                         <th className="px-3 py-2.5">Status</th>
@@ -326,11 +326,11 @@ export function EvidenceCoverageClient({
                         <th className="px-3 py-2.5">Notes</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1E293B]">
+                    <tbody className="divide-y divide-line-soft">
                       {snap.dimension_results.map((dim) => (
-                        <tr key={dim.dimension} className="align-top hover:bg-[#121923]/60">
-                          <td className="px-3 py-2.5 font-semibold text-[#F1F5F9]">{dim.label}</td>
-                          <td className="px-3 py-2.5 font-mono text-[#8FA1B3]">
+                        <tr key={dim.dimension} className="align-top hover:bg-surface/60">
+                          <td className="px-3 py-2.5 font-semibold text-ink">{dim.label}</td>
+                          <td className="px-3 py-2.5 font-mono text-ink-3">
                             {dim.expected.replace(/_/g, " ")}
                           </td>
                           <td className="px-3 py-2.5">
@@ -340,22 +340,22 @@ export function EvidenceCoverageClient({
                               {dim.status.replace(/_/g, " ")}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#F1F5F9]">
+                          <td className="px-3 py-2.5 font-mono text-ink">
                             {dim.approved_claim_ids.length}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#F1F5F9]">
+                          <td className="px-3 py-2.5 font-mono text-ink">
                             {dim.source_ids.length}
                           </td>
                           <td className="px-3 py-2.5 font-mono">
                             {dim.conflict_ids.length === 0 ? (
-                              <span className="text-[#8FA1B3]">0</span>
+                              <span className="text-ink-3">0</span>
                             ) : (
                               <div className="flex flex-wrap gap-1">
                                 {dim.conflict_ids.map((cid) => (
                                   <Link
                                     key={cid}
                                     href={`/conflicts/${cid}`}
-                                    className="whitespace-nowrap rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-1.5 py-0.5 text-[11px] text-[#F3AE5C] hover:border-[#F3AE5C]"
+                                    className="whitespace-nowrap rounded-[4px] border border-accent-line/40 bg-accent-tint px-1.5 py-0.5 text-[11px] text-accent-ink hover:border-accent-line"
                                   >
                                     {cid}
                                   </Link>
@@ -363,7 +363,7 @@ export function EvidenceCoverageClient({
                               </div>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-[#B0BEC5]">{dim.notes}</td>
+                          <td className="px-3 py-2.5 text-ink-2">{dim.notes}</td>
                         </tr>
                       ))}
                     </tbody>
