@@ -73,6 +73,45 @@ test.describe("Slice F2: grouped navigation, source deep links and internal link
     expect(checked.size).toBeGreaterThan(50);
   });
 
+  test("every public route family passes WCAG 2.2 AA axe with no horizontal overflow", async ({ page }) => {
+    test.setTimeout(300_000);
+    const routes = [
+      "/", "/catalogue", "/systems/akash", "/systems/s400-triumf", "/systems/sea-cat", "/media", "/countries",
+      "/countries/india", "/compare", "/timeline", "/operational-history", "/technology", "/lineage", "/industry",
+      "/organisations/drdo", "/procurement", "/conflicts", "/conflicts/CNF-AKASH-01", "/evidence/coverage",
+      "/research-gaps", "/museum", "/museum/trails", "/glossary", "/glossary/gls_hypergolic", "/datasets",
+      "/sources", "/sources/src_pib_2288526", "/assistant", "/research-lab", "/contribute", "/editorial", "/methodology",
+    ];
+    const failures: string[] = [];
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "museum");
+      const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      for (const v of axe.violations) failures.push(`${route}: ${v.id} (${v.nodes.length})`);
+      const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      if (!noOverflow) failures.push(`${route}: horizontal overflow`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  test("dossier exposes breadcrumb, chapter navigator and a keyboard-operable variant tablist", async ({ page }) => {
+    await page.goto("/systems/akash");
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(crumbs.getByRole("link", { name: "Catalogue" })).toHaveAttribute("href", "/catalogue");
+    await expect(crumbs.getByText("Akash Weapon System")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Dossier chapters" }).getByRole("link", { name: "Variants" })).toHaveAttribute("href", "#variants-heading");
+
+    const tabs = page.getByRole("tablist", { name: /Variants/ }).getByRole("tab");
+    const first = tabs.first();
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", (await tabs.nth(1).getAttribute("id")) ?? "");
+    await page.keyboard.press("Home");
+    await expect(first).toHaveAttribute("aria-selected", "true");
+  });
+
   test("Museum Light home and dossier pass axe at WCAG 2.2 AA", async ({ page }) => {
     for (const route of ["/", "/systems/akash", "/systems/sea-cat"]) {
       await page.goto(route);

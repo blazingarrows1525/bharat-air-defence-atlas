@@ -38,7 +38,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
       {/* Section 12.4 Persistent Non-Operational Safety Banner */}
       <div
         role="region"
-        aria-label="Section 12.4 non-operational boundary disclaimer"
+        aria-label="Non-operational boundary disclaimer"
         className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-xs text-amber-100"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
             <div className="space-y-3 rounded-[4px] border border-line bg-surface p-5 text-xs">
               <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
                 <Cpu size={16} weight="bold" aria-hidden="true" />
-                <span>Rights &amp; Red Lines (Section 12.5)</span>
+                <span>Rights &amp; Red Lines</span>
               </h3>
               <p className="leading-relaxed text-ink-2">
                 <strong>Training Data Policy:</strong> {mlLabReport.model_card.training_data_policy}
@@ -225,14 +225,14 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
         <section aria-labelledby="layers-heading" className="space-y-6">
           <div className="rounded-[4px] border border-line bg-surface p-5">
             <h2 id="layers-heading" className="font-display text-xl font-bold text-ink">
-              Conceptual Non-Operational Air-Defence Taxonomy Diagram (Section 12.4)
+              Conceptual Non-Operational Air-Defence Taxonomy Diagram
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-2">
               Illustrative historical classification diagram explaining taxonomic tiers verified across
               the atlas catalogue. Zero radar detection envelopes, kill probabilities, trajectories, or active battery locations are modeled.
             </p>
 
-            <figure className="mt-4 rounded-[4px] border border-line bg-canvas p-4">
+            <figure data-theme="stage" className="mt-4 rounded-[4px] border border-line bg-canvas p-4 text-ink">
               <svg
                 viewBox="0 0 800 220"
                 role="img"
@@ -357,7 +357,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
             <div className="rounded-[4px] border border-line bg-surface p-5">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
                 <LinkBreak size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
-                <span>Conservative Source Link-Health Report (Section 23.12)</span>
+                <span>Conservative Source Link-Health Report</span>
               </h3>
               {linkHealth ? (
                 <div className="mt-3 space-y-3 text-xs">

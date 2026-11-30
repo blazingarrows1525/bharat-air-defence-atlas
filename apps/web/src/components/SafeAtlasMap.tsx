@@ -94,7 +94,7 @@ export function SafeAtlasMap({
             </span>
           </div>
 
-          <div className="relative overflow-hidden rounded-[4px] border border-line bg-canvas">
+          <div data-theme="stage" className="relative overflow-hidden rounded-[4px] border border-line bg-canvas text-ink">
             <svg
               viewBox="0 0 1000 500"
               role="img"

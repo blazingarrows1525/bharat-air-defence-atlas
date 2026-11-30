@@ -115,7 +115,7 @@ export function LineageExplorerClient({
             <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-semibold text-ink">
-                Strict Non-Inference Lineage Standard (Section 17.2A)
+                Strict Non-Inference Lineage Standard
               </p>
               <p className="text-xs leading-relaxed">
                 Every directed edge represents an explicitly source-cited engineering, variant,
@@ -232,6 +232,7 @@ export function LineageExplorerClient({
                 tabIndex={0}
                 role="region"
                 aria-label="Interactive directed missile lineage diagram"
+                data-theme="stage"
                 className="overflow-x-auto rounded-[4px] border border-line bg-canvas p-2 focus:outline-2 focus:outline-accent-line"
               >
                 <svg
