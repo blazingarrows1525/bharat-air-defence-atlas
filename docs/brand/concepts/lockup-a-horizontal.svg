@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 64" role="img" aria-labelledby="t d">
+  <title id="t">Bharat Air Defence Atlas horizontal lockup (Concept A, draft)</title>
+  <desc id="d">Draft lockup: Atlas Meridian mark with two-line wordmark. Independent public-history project.</desc>
+  <g>
+    <circle cx="32" cy="32" r="27" fill="none" stroke="#12283B" stroke-width="3"/>
+    <ellipse cx="32" cy="32" rx="11" ry="27" fill="none" stroke="#12283B" stroke-width="1.5" opacity="0.45"/>
+    <path d="M17 49 L32 13 L47 49" fill="none" stroke="#12283B" stroke-width="5" stroke-linecap="square"/>
+    <path d="M22.5 37 Q32 33 41.5 37" fill="none" stroke="#C8661A" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="76" y="29" font-family="Space Grotesk, ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="22" fill="#12283B" letter-spacing="-0.3">Bharat Air Defence</text>
+  <text x="76" y="52" font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="500" font-size="14" fill="#5F6F7C" letter-spacing="4">ATLAS · ARCHIVE</text>
+</svg>
