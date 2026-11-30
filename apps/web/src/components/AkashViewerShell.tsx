@@ -35,9 +35,9 @@ const LazyAkash3DViewer = dynamic(() => import("./Akash3DViewer"), {
     <div
       role="status"
       aria-busy="true"
-      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-6 font-mono text-xs text-[#8FA1B3] sm:h-[380px]"
+      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-line bg-canvas p-6 font-mono text-xs text-ink-3 sm:h-[380px]"
     >
-      <div className="h-12 w-48 rounded-[4px] border border-dashed border-[#3B4C66] bg-[#121923]/80" />
+      <div className="h-12 w-48 rounded-[4px] border border-dashed border-line-strong bg-surface/80" />
       <span>Initialising interactive 3D exterior scene...</span>
     </div>
   ),
@@ -87,14 +87,14 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
   return (
     <section
       aria-label="Akash exterior visualiser"
-      className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:p-5"
+      className="rounded-[4px] border border-line bg-surface p-4 sm:p-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2 py-0.5 font-mono text-[11px] font-medium text-[#F3AE5C]">
+          <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2 py-0.5 font-mono text-[11px] font-medium text-accent-ink">
             Illustrative Exterior Reconstruction
           </span>
-          <span className="font-mono text-[11px] text-[#8FA1B3]">CC BY 4.0 · Non-Operational</span>
+          <span className="font-mono text-[11px] text-ink-3">CC BY 4.0 · Non-Operational</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -104,8 +104,8 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
             aria-pressed={effectiveMode === "2d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "2d"
-                ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             }`}
           >
             <Blueprint size={14} weight="bold" aria-hidden="true" />
@@ -122,8 +122,8 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
             aria-pressed={effectiveMode === "3d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "3d"
-                ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             } disabled:cursor-not-allowed disabled:opacity-40`}
           >
             <Cube size={14} weight="bold" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
             <button
               type="button"
               onClick={() => setResetSignal((n) => n + 1)}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-xs text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-ink"
             >
               <ArrowsCounterClockwise size={14} weight="bold" aria-hidden="true" />
               <span>Reset Camera</span>
@@ -146,7 +146,7 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
       {webglFailed && (
         <div
           role="status"
-          className="mb-3 flex items-center gap-2 rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-3 py-2 font-mono text-xs text-[#F3AE5C]"
+          className="mb-3 flex items-center gap-2 rounded-[4px] border border-accent-line/40 bg-accent-tint px-3 py-2 font-mono text-xs text-accent-ink"
         >
           <WarningCircle size={15} weight="bold" aria-hidden="true" />
           <span>3D WebGL context interrupted; cleanly fell back to accessible 2D schematic.</span>
@@ -171,8 +171,8 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
                 onClick={() => setSelectedZone(z.id)}
                 className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
                   selectedZone === z.id
-                    ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                    : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                    ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                    : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                 }`}
               >
                 {z.label}
@@ -184,15 +184,15 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
         <Akash2DFallback selectedZone={selectedZone} onSelectZone={setSelectedZone} />
       )}
 
-      <div className="mt-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5">
+      <div className="mt-3 rounded-[4px] border border-line bg-canvas p-3.5">
         <div className="flex items-start gap-2.5">
-          <Info size={16} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+          <Info size={16} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
           <div className="space-y-1">
-            <p className="font-mono text-xs font-semibold text-[#F1F5F9]">
+            <p className="font-mono text-xs font-semibold text-ink">
               {activeZone.label}
             </p>
-            <p className="text-xs leading-relaxed text-[#B0BEC5]">{activeZone.summary}</p>
-            <p className="font-mono text-[11px] text-[#8FA1B3]">
+            <p className="text-xs leading-relaxed text-ink-2">{activeZone.summary}</p>
+            <p className="font-mono text-[11px] text-ink-3">
               Provenance: {activeZone.sourceRef} · Exact airframe cross-section and internals omitted by policy.
             </p>
           </div>

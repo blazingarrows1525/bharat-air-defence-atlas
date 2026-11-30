@@ -18,16 +18,16 @@ export default async function ConflictsPage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
             Section 23.10 · Source Conflicts &amp; Non-Averaging Reconciliations
           </p>
           <div className="flex flex-wrap gap-2">
             <a
               href="/api/v1/exports/conflicts?format=csv"
               download
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
               <span>Export Conflicts (CSV)</span>
@@ -35,7 +35,7 @@ export default async function ConflictsPage({
             <a
               href="/api/v1/exports/conflicts?format=json"
               download
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
               <span>JSON</span>
@@ -43,19 +43,19 @@ export default async function ConflictsPage({
           </div>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Source Discrepancy &amp; Conflict Explorer
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           First-class register tracking competing claims across Tier 1 government reports,
           commissioning ceremonies, unit-conversion typos, hull refit changes, and disputed combat
           or export figures. Competing values are preserved explicitly side-by-side and never
           blended into synthetic averages.{" "}
-          <Link href="/evidence/coverage" className="text-[#F3AE5C] hover:underline">
+          <Link href="/evidence/coverage" className="text-accent-ink hover:underline">
             View Evidence Coverage Dashboard
           </Link>{" "}
           or{" "}
-          <Link href="/methodology" className="text-[#F3AE5C] hover:underline">
+          <Link href="/methodology" className="text-accent-ink hover:underline">
             Six-Tier Source Protocol
           </Link>
           .

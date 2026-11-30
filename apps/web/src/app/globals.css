@@ -1,24 +1,202 @@
 @import "tailwindcss";
 
+/*
+ * Semantic colour tokens (Frontend Slice F2).
+ *
+ * Utilities (bg-surface, text-ink, border-line, ...) resolve to runtime CSS variables
+ * (`--t-*`), so a subtree can switch theme with a `data-theme` attribute:
+ *   - default (:root)        → "legacy" dark graphite theme (values identical to the
+ *                              pre-F2 hardcoded hex classes, so unmigrated routes render unchanged)
+ *   - [data-theme="museum"]  → "Museum Light" archival editorial theme (docs/brand/DESIGN_TOKENS.md)
+ *   - [data-theme="stage"]   → midnight navy stage for header, footer, photo and 3D exhibits
+ *
+ * Contrast for every text/background pair is enforced by tests/unit/design-tokens.test.ts,
+ * which parses this file. Do not add colour literals to components; add a token here.
+ */
 @theme inline {
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #0b1016;
-  --color-surface: #121923;
-  --color-surface-alt: #172130;
-  --color-border-subtle: #263244;
-  --color-border-strong: #3b4c66;
-  --color-ink-primary: #f1f5f9;
-  --color-ink-secondary: #b0bec5;
-  --color-ink-muted: #8fa1b3;
-  --color-accent-solid: #e08e36;
-  --color-accent-text: #f3ae5c;
+  --color-canvas: var(--t-canvas);
+  --color-surface: var(--t-surface);
+  --color-surface-2: var(--t-surface-2);
+  --color-surface-3: var(--t-surface-3);
+  --color-surface-4: var(--t-surface-4);
+  --color-surface-5: var(--t-surface-5);
+  --color-ink: var(--t-ink);
+  --color-ink-2: var(--t-ink-2);
+  --color-ink-3: var(--t-ink-3);
+  --color-ink-4: var(--t-ink-4);
+  --color-on-accent: var(--t-on-accent);
+  --color-accent: var(--t-accent);
+  --color-accent-hover: var(--t-accent-hover);
+  --color-accent-ink: var(--t-accent-ink);
+  --color-accent-line: var(--t-accent-line);
+  --color-accent-edge: var(--t-accent-edge);
+  --color-accent-tint: var(--t-accent-tint);
+  --color-accent-tint-2: var(--t-accent-tint-2);
+  --color-accent-tint-3: var(--t-accent-tint-3);
+  --color-line: var(--t-line);
+  --color-line-strong: var(--t-line-strong);
+  --color-line-soft: var(--t-line-soft);
+  --color-ok-ink: var(--t-ok-ink);
+  --color-ok-tint: var(--t-ok-tint);
+  --color-ok-line: var(--t-ok-line);
+  --color-danger-ink: var(--t-danger-ink);
+  --color-danger-tint: var(--t-danger-tint);
+  --color-danger-line: var(--t-danger-line);
+  --color-info-ink: var(--t-info-ink);
+  --color-info-tint: var(--t-info-tint);
+  --color-info-line: var(--t-info-line);
 }
 
+/* Legacy dark graphite theme: values preserved exactly from the pre-F2 literals. */
 :root {
   color-scheme: dark;
+  --t-canvas: #0b1016;
+  --t-surface: #121923;
+  --t-surface-2: #172130;
+  --t-surface-3: #141d29;
+  --t-surface-4: #17181e;
+  --t-surface-5: #0e141c;
+  --t-ink: #f1f5f9;
+  --t-ink-2: #b0bec5;
+  --t-ink-3: #8fa1b3;
+  --t-ink-4: #64748b;
+  --t-on-accent: #0b1016;
+  --t-accent: #e08e36;
+  --t-accent-hover: #f3ae5c;
+  --t-accent-ink: #f3ae5c;
+  --t-accent-line: #f3ae5c;
+  --t-accent-edge: #e08e36;
+  --t-accent-tint: #2a1f12;
+  --t-accent-tint-2: #17120b;
+  --t-accent-tint-3: #23190f;
+  --t-line: #263244;
+  --t-line-strong: #3b4c66;
+  --t-line-soft: #1e293b;
+  --t-ok-ink: #6ee7b7;
+  --t-ok-tint: #12261f;
+  --t-ok-line: #10b981;
+  --t-danger-ink: #fca5a5;
+  --t-danger-tint: #2b1418;
+  --t-danger-line: #ef4444;
+  --t-info-ink: #7dd3fc;
+  --t-info-tint: #0f2430;
+  --t-info-line: #38bdf8;
+  --t-grid-line: rgba(38, 50, 68, 0.28);
+  --t-focus: #f3ae5c;
+}
+
+/* Museum Light: archival paper canvas with deep navy ink (docs/brand/DESIGN_TOKENS.md). */
+[data-theme="museum"] {
+  color-scheme: light;
+  --t-canvas: #f3f0e7;
+  --t-surface: #fbfaf6;
+  --t-surface-2: #ece8dc;
+  --t-surface-3: #f6f3ec;
+  --t-surface-4: #eeeae0;
+  --t-surface-5: #f0ece2;
+  --t-ink: #12283b;
+  --t-ink-2: #33475a;
+  --t-ink-3: #5a6976;
+  --t-ink-4: #5a6976;
+  --t-on-accent: #071a2b;
+  --t-accent: #f28c28;
+  --t-accent-hover: #f5a04b;
+  --t-accent-ink: #9a4d0b;
+  --t-accent-line: #9a4d0b;
+  --t-accent-edge: #c8661a;
+  --t-accent-tint: #f7e7d4;
+  --t-accent-tint-2: #faf0e3;
+  --t-accent-tint-3: #f7e7d4;
+  --t-line: #cfd3d0;
+  --t-line-strong: #7d8a94;
+  --t-line-soft: #dcdfdb;
+  --t-ok-ink: #127050;
+  --t-ok-tint: #ddf1e8;
+  --t-ok-line: #1f8a63;
+  --t-danger-ink: #a12c2c;
+  --t-danger-tint: #f8e1e1;
+  --t-danger-line: #c24141;
+  --t-info-ink: #1d5f8a;
+  --t-info-tint: #ddebf5;
+  --t-info-line: #2f7fb3;
+  --t-grid-line: rgba(18, 40, 59, 0.08);
+  --t-focus: #9a4d0b;
+
+  /* Status palettes used by evidence badges/notes: dark inks + light tints on paper. */
+  --color-emerald-100: #127050;
+  --color-emerald-200: #127050;
+  --color-emerald-300: #127050;
+  --color-emerald-400: #127050;
+  --color-emerald-500: #1f8a63;
+  --color-emerald-900: #ddf1e8;
+  --color-emerald-950: #ddf1e8;
+  --color-sky-100: #1d5f8a;
+  --color-sky-200: #1d5f8a;
+  --color-sky-300: #1d5f8a;
+  --color-sky-400: #2f7fb3;
+  --color-sky-950: #ddebf5;
+  --color-amber-100: #8a4a05;
+  --color-amber-200: #8a4a05;
+  --color-amber-300: #8a4a05;
+  --color-amber-400: #b86b12;
+  --color-amber-500: #b86b12;
+  --color-amber-950: #f8ead5;
+  --color-rose-200: #a12c2c;
+  --color-rose-300: #a12c2c;
+  --color-rose-400: #c24141;
+  --color-rose-950: #f8e1e1;
+  --color-red-100: #a12c2c;
+  --color-red-200: #a12c2c;
+  --color-red-300: #a12c2c;
+  --color-red-400: #c24141;
+  --color-red-950: #f8e1e1;
+  --color-slate-200: #33475a;
+  --color-slate-300: #33475a;
+  --color-slate-400: #7d8a94;
+  --color-slate-500: #7d8a94;
+  --color-slate-900: #ece8dc;
+}
+
+/* Midnight navy stage: header, footer, documentary photo and 3D exhibit stages. */
+[data-theme="stage"] {
+  color-scheme: dark;
+  --t-canvas: #071a2b;
+  --t-surface: #0d3048;
+  --t-surface-2: #10283b;
+  --t-surface-3: #0b2236;
+  --t-surface-4: #0b2236;
+  --t-surface-5: #061624;
+  --t-ink: #ffffff;
+  --t-ink-2: #c9d3db;
+  --t-ink-3: #a3b1bc;
+  --t-ink-4: #a3b1bc;
+  --t-on-accent: #071a2b;
+  --t-accent: #f28c28;
+  --t-accent-hover: #f5a04b;
+  --t-accent-ink: #f5a04b;
+  --t-accent-line: #f28c28;
+  --t-accent-edge: #f28c28;
+  --t-accent-tint: #2a2416;
+  --t-accent-tint-2: #1c1a14;
+  --t-accent-tint-3: #2a2416;
+  --t-line: #1f3b52;
+  --t-line-strong: #6a88a2;
+  --t-line-soft: #163248;
+  --t-ok-ink: #6ee7b7;
+  --t-ok-tint: #0e2a2a;
+  --t-ok-line: #10b981;
+  --t-danger-ink: #fca5a5;
+  --t-danger-tint: #2b1a24;
+  --t-danger-line: #ef4444;
+  --t-info-ink: #7dd3fc;
+  --t-info-tint: #0e2a3e;
+  --t-info-line: #38bdf8;
+  --t-grid-line: rgba(163, 177, 188, 0.12);
+  --t-focus: #f5a04b;
 }
 
 html {
@@ -36,8 +214,8 @@ select,
 
 html,
 body {
-  background-color: #0b1016;
-  color: #f1f5f9;
+  background-color: var(--t-canvas);
+  color: var(--t-ink);
   font-family: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
 }
@@ -45,14 +223,14 @@ body {
 /* Precision engineering grid backdrop for hero & technical profile panels */
 .atlas-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(38, 50, 68, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(38, 50, 68, 0.28) 1px, transparent 1px);
+    linear-gradient(to right, var(--t-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--t-grid-line) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
 /* Visible accessible keyboard focus treatment across all interactive elements */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #f3ae5c;
+  outline: 2px solid var(--t-focus);
   outline-offset: 2px;
 }
 

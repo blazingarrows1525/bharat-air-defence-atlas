@@ -14,16 +14,16 @@ export default function DatasetsPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
             Section 23.8 · Public Research Datasets, Checksums &amp; Provenance Exports
           </p>
           <div className="flex flex-wrap gap-2">
             <a
               href="/api/v1/exports/systems?format=jsonl"
               download
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
               <span>Systems (JSONL)</span>
@@ -31,7 +31,7 @@ export default function DatasetsPage() {
             <a
               href="/api/v1/exports/claims?format=csv"
               download
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
               <span>Claims (CSV)</span>
@@ -39,18 +39,18 @@ export default function DatasetsPage() {
           </div>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Versioned Public Dataset Releases &amp; Manifests
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           Download reproducible open-research snapshots in JSON, CSV, or JSONL paired with live
           SHA-256 verification checksums, stable identifiers, citation templates, and explicit
           separation between compilation CC BY 4.0 licensing and underlying third-party rights.{" "}
-          <Link href="/research-gaps" className="text-[#F3AE5C] hover:underline">
+          <Link href="/research-gaps" className="text-accent-ink hover:underline">
             View Research Gap Denominators
           </Link>{" "}
           or{" "}
-          <Link href="/evidence/coverage" className="text-[#F3AE5C] hover:underline">
+          <Link href="/evidence/coverage" className="text-accent-ink hover:underline">
             Inspect Coverage Rubric
           </Link>
           .
@@ -61,26 +61,26 @@ export default function DatasetsPage() {
       {latest && (
         <section
           aria-labelledby="licensing-heading"
-          className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 lg:grid-cols-2"
+          className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-5 lg:grid-cols-2"
         >
           <div className="space-y-2">
             <h2
               id="licensing-heading"
-              className="flex items-center gap-2 font-display text-base font-semibold text-[#F1F5F9]"
+              className="flex items-center gap-2 font-display text-base font-semibold text-ink"
             >
-              <Certificate size={18} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+              <Certificate size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
               <span>Compilation Licence vs Underlying Publisher Rights</span>
             </h2>
-            <p className="text-xs leading-relaxed text-[#F1F5F9]">{latest.licence_statement}</p>
-            <p className="text-xs leading-relaxed text-[#B0BEC5]">
+            <p className="text-xs leading-relaxed text-ink">{latest.licence_statement}</p>
+            <p className="text-xs leading-relaxed text-ink-2">
               {latest.third_party_rights_caveat}
             </p>
           </div>
-          <div className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4">
-            <p className="font-mono text-xs font-semibold text-[#F3AE5C]">
+          <div className="space-y-2 rounded-[4px] border border-line bg-canvas p-4">
+            <p className="font-mono text-xs font-semibold text-accent-ink">
               Recommended Citation ({latest.version})
             </p>
-            <p className="font-mono text-[11px] leading-relaxed text-[#B0BEC5]">
+            <p className="font-mono text-[11px] leading-relaxed text-ink-2">
               {latest.citation_text}
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function DatasetsPage() {
 
       {/* Release Ledger */}
       <section aria-labelledby="releases-heading" className="space-y-5">
-        <h2 id="releases-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+        <h2 id="releases-heading" className="font-display text-2xl font-bold text-ink">
           Published Release Snapshots ({releases.length})
         </h2>
 
@@ -99,27 +99,27 @@ export default function DatasetsPage() {
               key={rel.release_id}
               className={`space-y-4 rounded-[4px] border p-5 ${
                 idx === 0
-                  ? "border-[#E08E36] bg-[#121923]"
-                  : "border-[#263244] bg-[#121923]/70"
+                  ? "border-accent-edge bg-surface"
+                  : "border-line bg-surface/70"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2.5 py-0.5 font-semibold text-[#F3AE5C]">
+                  <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-semibold text-accent-ink">
                     {rel.release_id}
                   </span>
-                  <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-0.5 text-[#F1F5F9]">
+                  <span className="rounded-[4px] border border-line bg-canvas px-2.5 py-0.5 text-ink">
                     v{rel.version} · Schema {rel.schema_version}
                   </span>
                   <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 text-emerald-300">
                     {idx === 0 ? "Latest Public Release" : "Archived Manifest"}
                   </span>
-                  <span className="text-[#8FA1B3]">Cut-off: {rel.data_cutoff}</span>
+                  <span className="text-ink-3">Cut-off: {rel.data_cutoff}</span>
                 </div>
 
                 <Link
                   href={`/datasets/${rel.release_id}`}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E08E36] bg-transparent px-3 py-1.5 font-mono text-xs font-medium text-[#F3AE5C] hover:bg-[#E08E36] hover:text-[#0B1016]"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-edge bg-transparent px-3 py-1.5 font-mono text-xs font-medium text-accent-ink hover:bg-accent hover:text-on-accent"
                 >
                   <Database size={14} weight="bold" aria-hidden="true" />
                   <span>Inspect Manifest &amp; SHA-256</span>
@@ -127,25 +127,25 @@ export default function DatasetsPage() {
                 </Link>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#B0BEC5]">{rel.summary}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{rel.summary}</p>
 
               {/* Record Counts & Explicitly Excluded Non-Public Counts */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 text-xs">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     Included Verified Record Counts
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#F1F5F9]">
+                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink">
                     {Object.entries(rel.record_counts)
                       .map(([k, v]) => `${k}: ${v}`)
                       .join(" · ")}
                   </p>
                 </div>
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 text-xs">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     Excluded From Public Snapshots (Policy Guard)
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#B0BEC5]">
+                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
                     {Object.entries(rel.excluded_record_counts)
                       .map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`)
                       .join(" · ")}
@@ -161,10 +161,10 @@ export default function DatasetsPage() {
       {diffs.length > 0 && (
         <section aria-labelledby="release-diffs-heading" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="release-diffs-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+            <h2 id="release-diffs-heading" className="font-display text-2xl font-bold text-ink">
               What Changed Between Releases? (Cumulative Ledger Diffs)
             </h2>
-            <Link href="/research-lab" className="font-mono text-xs text-[#F3AE5C] hover:underline">
+            <Link href="/research-lab" className="font-mono text-xs text-accent-ink hover:underline">
               Open ML Research Lab &amp; Timeline Audits →
             </Link>
           </div>
@@ -172,12 +172,12 @@ export default function DatasetsPage() {
             {diffs.map((d) => (
               <div
                 key={`${d.from_release_id}-${d.to_release_id}`}
-                className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 text-xs"
+                className="rounded-[4px] border border-line bg-surface p-4 text-xs"
               >
-                <p className="font-mono font-semibold text-[#F3AE5C]">
+                <p className="font-mono font-semibold text-accent-ink">
                   v{d.from_version} → v{d.to_version} ({d.to_release_id})
                 </p>
-                <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#B0BEC5]">
+                <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
                   {d.deltas.map((item) => `${item.metric}: ${item.before} → ${item.after} (+${item.delta})`).join(" · ")}
                 </p>
               </div>

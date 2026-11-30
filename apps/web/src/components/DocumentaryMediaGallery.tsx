@@ -28,31 +28,31 @@ export function DocumentaryMediaGallery({
       <section aria-labelledby="media-archive-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+            <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-ink">
               Launch, Test &amp; Documentary Media Archive
             </h2>
-            <p className="mt-1 text-sm text-[#B0BEC5]">
+            <p className="mt-1 text-sm text-ink-2">
               Official launch clips and rights-verified archival photographs are stored with explicit
               evidentiary limits. Generic stock footage or unverified illustrations are never substituted.
             </p>
           </div>
           <Link
             href="/media"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink hover:border-accent-line"
           >
             <span>Open Global Media Archive</span>
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-6">
+        <div className="rounded-[4px] border border-line bg-surface p-6">
           <div className="flex items-start gap-3">
-            <FilmSlate size={20} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+            <FilmSlate size={20} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div className="space-y-1.5">
-              <p className="font-mono text-sm font-semibold text-[#F1F5F9]">
+              <p className="font-mono text-sm font-semibold text-ink">
                 No verified public launch footage located
               </p>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">
+              <p className="text-xs leading-relaxed text-ink-2">
                 No primary official launch clip or copyright-cleared historical photograph for{" "}
                 {systemName} has passed rights and source provenance verification in this release.
                 Refer to the 2D schematic above and verified source records below.
@@ -68,10 +68,10 @@ export function DocumentaryMediaGallery({
     <section aria-labelledby="media-archive-heading" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-[#F1F5F9]">
+          <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-ink">
             Launch, Test &amp; Documentary Media Archive ({media.length})
           </h2>
-          <p className="mt-1 text-sm text-[#B0BEC5]">
+          <p className="mt-1 text-sm text-ink-2">
             Clips use privacy-enhanced click-to-load embeds with zero automatic third-party frames
             on page load. Every record discloses rights, attribution, and what it does not prove.
           </p>
@@ -79,7 +79,7 @@ export function DocumentaryMediaGallery({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/media"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink hover:border-accent-line"
           >
             <span>Global Media Archive</span>
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function DocumentaryMediaGallery({
           <a
             href="/api/v1/exports/media?format=json"
             download
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
           >
             <span>Media Metadata JSON</span>
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
