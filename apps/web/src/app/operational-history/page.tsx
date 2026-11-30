@@ -20,7 +20,7 @@ export default function OperationalHistoryPage() {
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 2.2 &amp; 10.5 · Editorial History Story
+            History · Source-linked narrative
           </p>
           <div className="flex flex-wrap gap-2">
             <Link

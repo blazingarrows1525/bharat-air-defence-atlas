@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { NOT_PUBLICLY_VERIFIED, sanitizeExternalUrl } from "@/domain/invariants";
 
@@ -50,19 +51,14 @@ export default async function SourceRecordPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
-      <nav aria-label="Breadcrumb" className="font-mono text-xs text-ink-3">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          <li>
-            <Link href="/sources" className="text-accent-ink underline-offset-4 hover:underline">
-              Source Library
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-ink-2">
-            {source.source_id}
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Evidence & Data" },
+          { label: "Source Library", href: "/sources" },
+          { label: source.source_id },
+        ]}
+      />
 
       <header className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
