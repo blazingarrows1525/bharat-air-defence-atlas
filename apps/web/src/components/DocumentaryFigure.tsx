@@ -79,6 +79,11 @@ export function DocumentaryFigure({
           <span aria-hidden="true"> · </span>
           <span>Source {item.source_id}</span>
         </p>
+        {item.evidence_role === "illustration" && (
+          <p className="text-sm font-semibold leading-relaxed text-ink">
+            Reference image: it may not show the configuration used in Indian service.
+          </p>
+        )}
         <p className="text-sm leading-relaxed text-ink-2">
           <span className="font-semibold text-ink">Does not establish: </span>
           {item.what_it_does_not_prove}

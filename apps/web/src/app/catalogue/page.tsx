@@ -34,6 +34,7 @@ export default async function CataloguePage({
   ).length;
 
   const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
+  const { indiaInventoried } = atlas.getCoverageSummary();
   const unverifiedCandidates = catalog.candidates.filter(
     (c) => !c.status.startsWith("verified_published") && !verifiedIds.has(c.candidateId) && c.candidateId !== "ctx_iadws"
   );
@@ -171,9 +172,8 @@ export default async function CataloguePage({
               No verified dossiers match your current filters
             </h3>
             <p className="mt-1 text-xs text-ink-2">
-              Release 2 contains verified dossiers for Akash, S-75 Dvina, S-125 Pechora, Sea Cat,
-              and M-1 Volna across IAF, Indian Army, and Indian Navy service. Try clearing filters
-              or inspect the queued candidate register below.
+              No published dossier matches this search or service filter. Clear the filters to see
+              every verified system, or inspect the candidate register below.
             </p>
             <Link
               href="/catalogue"
@@ -300,7 +300,7 @@ export default async function CataloguePage({
               {unverifiedCandidates.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center font-mono text-xs text-emerald-300">
-                    All 22 / 22 India candidate families in SYSTEM_CANDIDATES.md are verified &amp; published — 0 unverified SAM families remain.
+                    All {indiaInventoried} inventoried India candidate families are verified and published. No unverified family remains in the register.
                   </td>
                 </tr>
               ) : (

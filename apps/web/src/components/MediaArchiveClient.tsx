@@ -49,7 +49,7 @@ export function MediaArchiveClient({
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
       <header className="max-w-3xl space-y-3 border-b border-line pb-6">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-          Documentary Media Archive &amp; Photographic Provenance (Section 23.5 / 23.12 #8)
+          Documentary Media Archive &amp; Photographic Provenance
         </p>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Official Launch Videos, Trial Stills &amp; Rights Registry

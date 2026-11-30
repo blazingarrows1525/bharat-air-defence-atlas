@@ -1,0 +1,32 @@
+route,nav_group,theme_before_f3,observed_issues_before_f3,target_treatment,slice,status_after_f3
+/,(home),museum + stage exhibit,"Release-jargon heading ('Release 3 (v1.1.0)...'); hardcoded '3 Guided Trails'; four repeated card strips; architecture-stage cards with unlinked factual bodies; hardcoded teaser event IDs",Editorial museum landing: documentary hero; image-led exhibit selection; decade timeline strip from canonical events; documentary strip; method and tools sections,F4,see FRONTEND_SLICE_F3_F5_REPORT.md
+/catalogue,Explore,legacy dark,"'22 / 22' literal in copy; dense filter/table UI; no imagery",Museum Light index; image-led rows planned (BAA-UX-006),F3 theme,museum
+/systems/[slug],Explore (via Catalogue),museum + stage exhibit,"Badges, alias chips, six cross-link pills and rubric strip before the object; no breadcrumb; no chapter navigation; variant tabs lack full ARIA pattern; single-image dossiers show the same still twice",Exhibit template: breadcrumb; compact identity; chapter navigator; ARIA tabs; gallery de-duplication,F5,see report
+/media,Explore,legacy dark,"Spec jargon in heading; dark wall",Museum Light archive with stage media frames,F3 theme,museum
+/compare,Explore,legacy dark,"Spec jargon in heading",Calm Museum Light workspace,F3 theme,museum
+/countries,Explore,legacy dark,"Spec jargon eyebrow; dark SVG map art",Museum Light page; map inside stage panel,F3 theme,museum + stage map
+/countries/[slug],Explore,legacy dark,"Dark SVG map art",Museum Light; map in stage panel,F3 theme,museum + stage map
+/museum,Explore,legacy dark,"Spec jargon eyebrow",Museum Light exhibition entrance,F3 theme,museum
+/museum/trails,Explore,legacy dark,"Spec jargon eyebrow",Museum Light trail directory,F3 theme,museum
+/timeline,History,legacy dark,"Long dense list",Museum Light chronology,F3 theme,museum
+/operational-history,History,legacy dark,"Spec jargon eyebrow",Museum Light long-form chapters,F3 theme,museum
+/lineage,History,legacy dark,"Spec jargon; dark SVG graph art",Museum Light page; graph in stage panel,F3 theme,museum + stage graph
+/procurement,History,legacy dark,"Spec jargon",Museum Light swimlanes,F3 theme,museum
+/industry,History,legacy dark,"Spec jargon",Museum Light graph and directory,F3 theme,museum
+/organisations/[slug],History (via Industry),legacy dark,"No breadcrumb (back link only)",Museum Light profile,F3 theme,museum
+/technology,History,legacy dark,"Spec jargon; dark SVG diagram art",Museum Light page; diagram in stage panel,F3 theme,museum + stage diagram
+/sources,Evidence & Data,legacy dark,"Dense list",Museum Light bibliography,F3 theme,museum
+/sources/[sourceId],Evidence & Data,legacy dark,"(new in F2)",Museum Light record page,F3 theme,museum
+/conflicts,Evidence & Data,legacy dark,"Spec jargon",Museum Light comparative analysis,F3 theme,museum
+/conflicts/[conflictId],Evidence & Data,legacy dark,"Back link only",Museum Light,F3 theme,museum
+/evidence/coverage,Evidence & Data,legacy dark,"Spec jargon",Museum Light dashboard,F3 theme,museum
+/research-gaps,Evidence & Data,legacy dark,"Spec jargon; dense heatmap",Museum Light heatmap,F3 theme,museum
+/glossary,Evidence & Data,legacy dark,"Spec jargon",Museum Light lexicon,F3 theme,museum
+/glossary/[termId],Evidence & Data,legacy dark,"Back link only",Museum Light,F3 theme,museum
+/datasets,Evidence & Data,legacy dark,"Spec jargon",Museum Light download catalogue,F3 theme,museum
+/datasets/[releaseId],Evidence & Data,legacy dark,"",Museum Light release record,F3 theme,museum
+/assistant,Research Tools,legacy dark,"",Museum Light conversation tool,F3 theme,museum
+/research-lab,Research Tools,legacy dark,"Spec jargon; dark diagram art",Museum Light page; diagrams in stage panels,F3 theme,museum + stage diagram
+/contribute,Research Tools,legacy dark,"Spec jargon",Museum Light form,F3 theme,museum
+/editorial,Research Tools,legacy dark,"Spec jargon (THREAT_MODEL id in public heading)",Museum Light secure workspace,F3 theme,museum
+/methodology,Research Tools,legacy dark,"",Museum Light handbook,F3 theme,museum

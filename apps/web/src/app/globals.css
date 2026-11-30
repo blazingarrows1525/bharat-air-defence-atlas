@@ -200,7 +200,7 @@
 }
 
 html {
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 8rem;
 }
 
 button,
@@ -209,7 +209,7 @@ input,
 select,
 [role="tab"],
 [id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 8rem;
 }
 
 html,
@@ -226,6 +226,15 @@ body {
     linear-gradient(to right, var(--t-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--t-grid-line) 1px, transparent 1px);
   background-size: 36px 36px;
+}
+
+/*
+ * Links inside running text must not rely on colour alone (WCAG 1.4.1 / axe link-in-text-block):
+ * on the paper canvas the link ink and body ink are both dark, so inline links are underlined.
+ */
+:where(p, dd, figcaption) a {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
 }
 
 /* Visible accessible keyboard focus treatment across all interactive elements */

@@ -14,6 +14,7 @@ import type {
   SamSystemRecord,
 } from "@/domain/types";
 import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-repository";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
 import { selectHeroStill } from "@/domain/media-presentation";
@@ -55,6 +56,23 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
   const serviceOptions = getServicePillLabels(dossier.system, dossier.services);
   const heroStill = selectHeroStill(dossier.media);
 
+  // WAI-ARIA tabs pattern: arrow keys move selection and focus; Home/End jump to the ends.
+  const onVariantKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const ids = dossier.variants.map((v) => v.variant_id);
+    const current = ids.indexOf(selectedVariant?.variant_id ?? "");
+    let next = current;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % ids.length;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + ids.length) % ids.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = ids.length - 1;
+    else return;
+    e.preventDefault();
+    const nextId = ids[next];
+    if (!nextId) return;
+    setSelectedVariantId(nextId);
+    document.getElementById(`variant-tab-${nextId}`)?.focus();
+  };
+
   const specRows: Array<{ label: string; key: string }> = [
     { label: "Minimum Range", key: "range_km_min" },
     { label: "Maximum Range", key: "range_km_max" },
@@ -66,48 +84,74 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     { label: "Cruise / Max Speed", key: "speed_mach" },
   ];
 
-  return (
-    <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-10 sm:px-6">
-      {/* System Header */}
-      <header className="space-y-4 border-b border-line pb-8">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
-          <span className="rounded-[4px] border border-accent-edge bg-accent-tint px-2.5 py-0.5 text-accent-ink">
-            Verified Dossier · {dossier.system.system_id}
-          </span>
-          <span className="rounded-[4px] border border-line bg-surface px-2.5 py-0.5 text-ink-2">
-            {dossier.system.taxonomy_category.replace(/_/g, " ")}
-          </span>
-          <span className="rounded-[4px] border border-line bg-surface px-2.5 py-0.5 text-ink-2">
-            Status: {dossier.system.programme_status.replace(/_/g, " ")}
-          </span>
-          <span className="rounded-[4px] border border-line bg-surface px-2.5 py-0.5 text-ink-3">
-            Last Reviewed: {dossier.system.last_reviewed_at}
-          </span>
-        </div>
+  const chapters: Array<{ id: string; label: string }> = [
+    { id: "at-a-glance", label: "At a glance" },
+    { id: "visual-heading", label: "Exhibit" },
+    { id: "variants-heading", label: "Variants" },
+    { id: "evidence-boundary", label: "Known and unknown" },
+    { id: "media-archive-heading", label: "Documentary media" },
+    { id: "graph-heading", label: "Industry" },
+    { id: "claims-heading", label: "Claims" },
+    ...(referencedConflicts.length > 0 ? [{ id: "conflicts-heading", label: "Conflicts" }] : []),
+    { id: "correction-heading", label: "Report an error" },
+  ];
 
-        <div className="grid grid-cols-1 items-start gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
+  const relatedViews = [
+    { href: `/lineage?entity=${dossier.system.system_id}`, label: "Lineage connections", value: dossier.lineage.length },
+    { href: `/industry?system=${dossier.system.system_id}`, label: "Organisations involved", value: dossier.organisations.length },
+    { href: `/procurement?system=${dossier.system.system_id}`, label: "Procurement milestones", value: dossier.events.length },
+    { href: `/conflicts?subject=${dossier.system.system_id}`, label: "Source conflicts", value: referencedConflicts.length },
+    { href: `/compare?systems=${dossier.system.slug}`, label: "Compare with other systems", value: null },
+  ];
+
+  return (
+    <div className="mx-auto max-w-[1400px] px-4 pb-12 pt-6 sm:px-6">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Explore" },
+          { label: "Catalogue", href: "/catalogue" },
+          { label: dossier.system.name },
+        ]}
+      />
+
+      {/* Exhibit opening: identity and summary beside the object photograph */}
+      <header className="mt-6 border-b border-line pb-10">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-5 lg:col-span-7">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
+              {dossier.system.taxonomy_category.replace(/_/g, " ")}
+              <span aria-hidden="true"> · </span>
+              {dossier.system.programme_status.replace(/_/g, " ")}
+            </p>
             <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl xl:text-7xl">
               {dossier.system.name}
             </h1>
-            <p className="max-w-[62ch] text-lg leading-relaxed text-ink-2">
-              {dossier.system.summary}
-            </p>
+            <p className="max-w-[62ch] text-lg leading-relaxed text-ink-2">{dossier.system.summary}</p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="font-mono text-xs text-ink-3">Also known as:</span>
-              {dossier.system.aliases.map((a) => (
-                <span
-                  key={a}
-                  className="rounded-[4px] border border-line bg-surface px-2 py-0.5 font-mono text-xs text-ink"
-                >
-                  {a}
-                </span>
-              ))}
-            </div>
+            {dossier.system.atlas_scope === "global_comparator" && (
+              <p
+                role="note"
+                className="max-w-[62ch] border-l-2 border-amber-500 pl-4 text-sm leading-relaxed text-ink-2"
+              >
+                <strong className="font-semibold text-ink">Global Comparative Benchmark Only (NOT in Indian Service):</strong>{" "}
+                Profiled from origin-country references ({dossier.system.country_of_origin ?? "Global"}) for
+                cross-architecture comparison, and excluded from India&apos;s verified inventory count.
+              </p>
+            )}
+
+            {dossier.system.aliases.length > 0 && (
+              <p className="text-sm leading-relaxed text-ink-2">
+                <span className="font-semibold text-ink">Also known as: </span>
+                {dossier.system.aliases.join(", ")}
+              </p>
+            )}
+            <p className="font-mono text-xs text-ink-3">
+              Dossier {dossier.system.system_id} · Last reviewed {dossier.system.last_reviewed_at}
+            </p>
           </div>
 
-          <div className="lg:col-span-5">
+          <div id="dossier-hero" className="lg:col-span-5">
             {heroStill ? (
               <DocumentaryFigure item={heroStill} priority />
             ) : (
@@ -134,105 +178,87 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
             )}
           </div>
         </div>
-
-        <nav aria-label="Related research views" className="flex flex-wrap gap-2 pt-2">
-          <Link
-            href={`/lineage?entity=${dossier.system.system_id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink transition hover:border-accent-line"
-          >
-            <GitBranch size={14} weight="bold" aria-hidden="true" />
-            <span>Lineage Connections ({dossier.lineage.length})</span>
-          </Link>
-          <Link
-            href={`/industry?system=${dossier.system.system_id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink transition hover:border-accent-line"
-          >
-            <span>Industry &amp; Supply Chain ({dossier.organisations.length} orgs)</span>
-          </Link>
-          <Link
-            href={`/procurement?system=${dossier.system.system_id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink transition hover:border-accent-line"
-          >
-            <span>Procurement Swimlanes ({dossier.events.length} milestones)</span>
-          </Link>
-          <Link
-            href={`/evidence/coverage?system=${dossier.system.system_id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink transition hover:border-accent-line"
-          >
-            <span>
-              Coverage: {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
-            </span>
-          </Link>
-          <Link
-            href={`/conflicts?subject=${dossier.system.system_id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink transition hover:border-accent-line"
-          >
-            <span>Source Conflicts ({referencedConflicts.length})</span>
-          </Link>
-          <Link
-            href={`/compare?systems=${dossier.system.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-ink transition hover:border-accent-line"
-          >
-            <span>Compare Variants &amp; Envelopes</span>
-          </Link>
-        </nav>
-
-        {/* Compact Non-Conflated Evidence Coverage Summary */}
-        {dossier.system.atlas_scope === "global_comparator" && (
-          <div
-            role="note"
-            className="rounded-[4px] border border-amber-500/40 bg-accent-tint-3 px-4 py-3 text-xs text-amber-100"
-          >
-            <strong className="font-mono uppercase tracking-wider text-accent-ink">
-              Global Comparative Benchmark Only (NOT in Indian Service):
-            </strong>{" "}
-            Profiled from CSIS / official origin references strictly for cross-architecture comparison
-            under <code className="text-accent-ink">{dossier.system.country_of_origin ?? "Global"}</code>. Excluded
-            from India&apos;s verified armed forces inventory denominator.
-          </div>
-        )}
-        <div
-          role="region"
-          aria-label="Evidence coverage rubric summary"
-          className="grid grid-cols-1 gap-3 rounded-[4px] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-              Completeness ({coverage.rubric_version})
-            </p>
-            <p className="mt-1 font-display text-sm font-semibold text-ink">
-              {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-              Tier-1 Primary Share
-            </p>
-            <p className="mt-1 font-display text-sm font-semibold text-ink">
-              {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} Tier-1)
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-              Dedup Approved Claims
-            </p>
-            <p className="mt-1 font-display text-sm font-semibold text-ink">
-              {coverage.evidence_confidence.total_dedup_claims} ({coverage.evidence_confidence.officially_documented} Official)
-            </p>
-          </div>
-          <div className="flex flex-col justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-              Hard-Stops &amp; Audit
-            </p>
-            <Link
-              href={`/evidence/coverage?system=${dossier.system.system_id}`}
-              className="mt-1 font-mono text-xs text-accent-ink hover:underline"
-            >
-              {coverage.hard_stops.length} warning(s) · Inspect 14 dimensions →
-            </Link>
-          </div>
-        </div>
       </header>
+
+      {/* Chapter navigator: sticky below the site header */}
+      <nav
+        aria-label="Dossier chapters"
+        className="sticky top-16 z-30 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6"
+      >
+        <ul className="flex gap-6 overflow-x-auto py-3 text-sm">
+          {chapters.map((c) => (
+            <li key={c.id} className="shrink-0">
+              <a href={`#${c.id}`} className="font-medium text-ink-2 underline-offset-4 hover:text-accent-ink hover:underline">
+                {c.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="space-y-14 pt-10">
+      {/* At a glance: evidence completeness and related research, after the object */}
+      <section aria-labelledby="at-a-glance" className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h2 id="at-a-glance" className="font-display text-2xl font-bold text-ink">
+            At a glance
+          </h2>
+          <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                Evidence completeness ({coverage.rubric_version})
+              </dt>
+              <dd className="mt-1 font-display text-lg font-semibold text-ink">
+                {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Tier-1 primary share</dt>
+              <dd className="mt-1 font-display text-lg font-semibold text-ink">
+                {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} Tier-1 sources)
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Approved claims</dt>
+              <dd className="mt-1 font-display text-lg font-semibold text-ink">
+                {coverage.evidence_confidence.total_dedup_claims} ({coverage.evidence_confidence.officially_documented} officially documented)
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Coverage warnings</dt>
+              <dd className="mt-1">
+                <Link
+                  href={`/evidence/coverage?system=${dossier.system.system_id}`}
+                  className="font-display text-lg font-semibold text-accent-ink underline-offset-4 hover:underline"
+                >
+                  {coverage.hard_stops.length} warning{coverage.hard_stops.length === 1 ? "" : "s"} · inspect the rubric
+                </Link>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <nav aria-label="Related research views" className="lg:col-span-5">
+          <h3 className="font-display text-lg font-semibold text-ink">Related research</h3>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {relatedViews.map((v) => (
+              <li key={v.href}>
+                <Link
+                  href={v.href}
+                  className="group flex items-center justify-between gap-4 py-3 text-sm text-ink"
+                >
+                  <span className="inline-flex items-center gap-2 group-hover:text-accent-ink">
+                    {v.label === "Lineage connections" && (
+                      <GitBranch size={15} weight="bold" aria-hidden="true" className="text-accent-ink" />
+                    )}
+                    {v.label}
+                  </span>
+                  {v.value !== null && <span className="font-mono text-xs text-ink-3">{v.value}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
 
       {/* Primary Visual Showcase (Multi-System 2D Default + Interactive 3D Exterior + Provenance) */}
       <section
@@ -294,10 +320,14 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
             return (
               <button
                 key={v.variant_id}
+                id={`variant-tab-${v.variant_id}`}
                 role="tab"
                 type="button"
                 aria-selected={active}
+                aria-controls="variant-panel"
+                tabIndex={active ? 0 : -1}
                 onClick={() => setSelectedVariantId(v.variant_id)}
+                onKeyDown={onVariantKeyDown}
                 className={`rounded-[4px] border px-4 py-2 font-mono text-xs font-medium ${
                   active
                     ? "border-accent-edge bg-accent font-semibold text-on-accent"
@@ -311,7 +341,13 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
         </div>
 
         {selectedVariant && (
-          <div className="rounded-[4px] border border-line bg-surface p-5">
+          <div
+            id="variant-panel"
+            role="tabpanel"
+            aria-labelledby={`variant-tab-${selectedVariant.variant_id}`}
+            tabIndex={0}
+            className="rounded-[4px] border border-line bg-surface p-5"
+          >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-xl font-bold text-ink">
@@ -356,7 +392,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
       </section>
 
       {/* What Is Known vs Not Publicly Established */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section id="evidence-boundary" aria-label="What is known and what is not publicly established" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-[4px] border border-line bg-surface p-5">
           <div className="flex items-center gap-2">
             <Info size={18} weight="bold" className="text-emerald-400" aria-hidden="true" />
@@ -390,6 +426,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
       <DocumentaryMediaGallery
         systemName={dossier.system.name}
         media={dossier.media}
+        heroMediaId={heroStill?.media_id ?? null}
         claims={dossier.claims}
         onInspectClaim={setActiveClaim}
       />
@@ -591,9 +628,11 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
       )}
 
       {/* Public Correction Intake */}
-      <section aria-labelledby="correction-heading" className="space-y-3">
+      <section id="correction-heading" aria-label="Report an error in this dossier" className="space-y-3">
         <CorrectionForm defaultTargetType="system" defaultTargetId={dossier.system.system_id} />
       </section>
+
+      </div>
 
       <CitationDrawer claim={activeClaim} onClose={() => setActiveClaim(null)} />
     </div>

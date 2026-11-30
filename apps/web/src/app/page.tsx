@@ -1,66 +1,52 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpenText,
-  ClockCounterClockwise,
-  Database,
-  Sparkle,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, FilmSlate } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { AkashViewerShell } from "@/components/AkashViewerShell";
 import { DocumentaryFigure } from "@/components/DocumentaryFigure";
-import { selectHeroStill } from "@/domain/media-presentation";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { selectDecadeHighlights, selectEraExhibits } from "@/domain/homepage-curation";
+import { formatMediaDuration, formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
+import { formatMediaDateLine, formatRightsStatusLabel, selectHeroStill } from "@/domain/media-presentation";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Public museum landing page (Frontend Slice F4). Every figure, exhibit, event and clip shown here
+ * is derived from canonical services and deterministic domain selectors; no record IDs or corpus
+ * counts are hardcoded.
+ */
 export default function HomePage() {
   const service = getAtlasService();
-  const indiaCatalog = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
-  const comparatorCatalog = service.listSystemsCatalog({
-    page: 1,
-    pageSize: 20,
-    scope: "global_comparator",
+  const summary = service.getCoverageSummary();
+  const allSystems = service.listSystemsCatalog({ page: 1, pageSize: 200, scope: "all" }).systems;
+  const indiaSystems = allSystems.filter((s) => (s.atlas_scope ?? "india_focus") === "india_focus");
+  const systemById = new Map(allSystems.map((s) => [s.system_id, s]));
+  const media = service.listMedia({}).media;
+  const events = service.listTimeline({}).events;
+  const conflictCount = service.listConflicts({}).conflicts.length;
+  const gapCount = service.listResearchGaps({}).gaps.length;
+  const releaseCount = service.listDatasetReleases().length;
+  const glossaryCount = service.listGlossary({}).length;
+  const trailCount = service.listMuseumTrails().length;
+
+  const indiaIds = new Set(indiaSystems.map((s) => s.system_id));
+  const featuredStill = selectHeroStill(media.filter((m) => indiaIds.has(m.system_id)));
+  const featuredSystem = featuredStill ? systemById.get(featuredStill.system_id) ?? null : null;
+  const exhibits = selectEraExhibits(indiaSystems, media, events, {
+    limit: 4,
+    excludeSystemIds: featuredSystem ? [featuredSystem.system_id] : [],
   });
-  const totalMedia = service.listMedia({}).media.length;
-  const totalConflicts = service.listConflicts({}).conflicts.length;
-  const totalReleases = service.listDatasetReleases().length;
-  const totalGlossary = service.listGlossary({}).length;
-  const { gaps } = service.listResearchGaps({});
-  const allApprovedClaims = service.listAllApprovedClaims();
-  const totalSources = service.listSources({}).sources.length;
-  const allTimelineEvents = service.listTimeline({}).events;
-  const verifiedCount = indiaCatalog.systems.length;
-  const comparatorCount = comparatorCatalog.systems.length;
-  const queuedCandidates = indiaCatalog.candidates.filter(
-    (c) => !c.status.startsWith("verified_published") && c.candidateId !== "ctx_iadws"
-  ).length;
-  // Denominator derived from the canonical candidate register (India families only, comparators excluded)
-  const comparatorIds = new Set(comparatorCatalog.systems.map((s) => s.system_id));
-  const indiaInventoried = indiaCatalog.candidates.filter(
-    (c) => c.candidateId.startsWith("sys_") && !comparatorIds.has(c.candidateId)
-  ).length;
-
-  // Featured documentary still: chosen by the canonical, non-fabricating selector over India-focus media
-  const indiaSystemsById = new Map(indiaCatalog.systems.map((s) => [s.system_id, s]));
-  const featuredStill = selectHeroStill(
-    service.listMedia({}).media.filter((m) => indiaSystemsById.has(m.system_id))
-  );
-  const featuredSystem = featuredStill ? indiaSystemsById.get(featuredStill.system_id) ?? null : null;
-
-  const teaserEvents = allTimelineEvents.filter((e) =>
-    [
-      "evt_s75_1965_10_rb57f",
-      "evt_akash_2015_07_iaf",
-      "evt_pechora_2020_09_adtl",
-      "evt_vlsrsam_2025_03_near_boundary",
-    ].includes(e.event_id)
-  );
+  const decades = selectDecadeHighlights(events);
+  const clips = media
+    .filter((m) => m.media_type === "video" && m.review_status === "approved")
+    .sort((a, b) => (b.event_date ?? "").localeCompare(a.event_date ?? ""));
+  const [leadExhibit, ...restExhibits] = exhibits;
 
   return (
-    <div data-theme="museum" className="bg-canvas text-ink">
-      {/* Section 1: Editorial split hero (7/5) led by a credited canonical documentary still */}
+    <div className="bg-canvas text-ink">
+      {/* 1. Editorial hero led by a credited canonical documentary still */}
       <section className="border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-20">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">
           <div className="space-y-7 lg:col-span-7">
@@ -80,14 +66,14 @@ export default function HomePage() {
                 href="/catalogue"
                 className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover active:scale-[0.98]"
               >
-                <span>Browse Verified Catalogue ({verifiedCount})</span>
+                <span>Browse Verified Catalogue ({summary.indiaVerified})</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
               </Link>
               <Link
                 href="/media"
                 className="inline-flex items-center gap-2 rounded-[4px] border border-line-strong bg-surface px-5 py-3.5 text-sm font-semibold text-ink transition hover:border-accent-line hover:text-accent-ink"
               >
-                <span>Documentary Archive ({totalMedia})</span>
+                <span>Documentary Archive ({summary.mediaAssets})</span>
               </Link>
             </div>
 
@@ -113,30 +99,16 @@ export default function HomePage() {
             </nav>
 
             <dl className="grid max-w-xl grid-cols-3 gap-4 pt-1">
-              <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
-                  India families verified
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-ink">
-                  {verifiedCount} / {indiaInventoried}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
-                  Approved claims
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-ink">
-                  {allApprovedClaims.length}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
-                  Cited sources
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-bold text-ink">
-                  {totalSources}
-                </dd>
-              </div>
+              {[
+                { label: "India families verified", value: `${summary.indiaVerified} / ${summary.indiaInventoried}` },
+                { label: "Approved claims", value: summary.approvedClaims },
+                { label: "Cited sources", value: summary.sources },
+              ].map((s) => (
+                <div key={s.label}>
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">{s.label}</dt>
+                  <dd className="mt-1 font-display text-2xl font-bold text-ink">{s.value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
 
@@ -155,7 +127,99 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 1b: Exhibit — illustrative exterior profile (moved out of the hero, behaviour unchanged) */}
+      {/* 2. Explore the systems: one large exhibit plus a stacked column, spread across eras */}
+      {leadExhibit && (
+        <section aria-labelledby="exhibits-heading" className="border-b border-line py-16 lg:py-20">
+          <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-2xl space-y-3">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">Explore the systems</p>
+                <h2 id="exhibits-heading" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                  Systems across the decades of the record
+                </h2>
+                <p className="text-base leading-relaxed text-ink-2">
+                  A selection spread across the timeline, each opening on its own credited
+                  documentary photograph. The photograph date is shown separately from the year a
+                  system first appears in the record.
+                </p>
+              </div>
+              <Link
+                href="/catalogue"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink underline-offset-4 hover:underline"
+              >
+                <span>All {summary.indiaVerified} India dossiers and {summary.comparators} comparators</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <ExhibitEntry exhibit={leadExhibit} large className="lg:col-span-7" />
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+                {restExhibits.map((x) => (
+                  <ExhibitEntry key={x.system.system_id} exhibit={x} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Decades of development: horizontally scrollable strip derived from canonical events */}
+      <section aria-labelledby="decades-heading" className="border-b border-line bg-surface py-16 lg:py-20">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-3">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">Chronology</p>
+              <h2 id="decades-heading" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                {decades.length} decades of the documented record
+              </h2>
+              <p className="text-base leading-relaxed text-ink-2">
+                One event per decade, chosen by strength of evidence. Dates keep their published
+                precision, and each event opens in the full chronology.
+              </p>
+            </div>
+            <Link
+              href="/timeline"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink underline-offset-4 hover:underline"
+            >
+              <span>Open full chronology ({summary.timelineEvents} events)</span>
+              <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div
+            role="region"
+            aria-label="Decade highlights, scrollable"
+            tabIndex={0}
+            className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6"
+          >
+            <ol className="flex min-w-max gap-0 border-t-2 border-ink">
+              {decades.map((d) => (
+                <li key={d.decade} className="w-[17rem] shrink-0 border-r border-line pr-6 pt-5 pl-1 sm:w-[19rem]">
+                  <p className="font-display text-4xl font-bold tracking-tight text-ink">{d.decade}s</p>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                    {d.eventCount} recorded event{d.eventCount === 1 ? "" : "s"}
+                  </p>
+                  <Link
+                    href={`/timeline?highlight=${d.highlight.event_id}`}
+                    className="group mt-5 block space-y-2"
+                  >
+                    <span className="block font-mono text-xs text-accent-ink">{d.highlight.event_date}</span>
+                    <span className="block font-display text-base font-semibold leading-snug text-ink group-hover:text-accent-ink group-hover:underline underline-offset-4">
+                      {d.highlight.title}
+                    </span>
+                  </Link>
+                  <div className="mt-3">
+                    <EvidenceBadge status={d.highlight.evidence_status} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Exhibit stage: illustrative exterior profile (behaviour unchanged) */}
       {featuredStill && (
         <section
           aria-labelledby="exhibit-heading"
@@ -190,246 +254,228 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Section 2: Release 3 (v1.0.0) Coverage, Media Archive, Glossary & ML Lab Strip */}
-      <section className="border-b border-line bg-surface/60 py-10">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-              Release 3 (v1.1.0) Full 22 / 22 India Verification, Global Comparators &amp; Open Research Lab
-            </h2>
-            <p className="font-mono text-xs text-ink-3">
-              Baseline verified as of 29 November 2026 · Independent non-government resource
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              href="/catalogue"
-              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
-            >
-              <p className="font-mono text-xs text-accent-ink">Verified India Families (Batches 01–09)</p>
-              <p className="mt-2 font-display text-3xl font-bold text-ink">
-                {verifiedCount} / {indiaInventoried}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates === 0 ? "100% India baseline verified" : `${queuedCandidates} candidate held`}).
-              </p>
-            </Link>
-
-            <Link
-              href="/museum"
-              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
-            >
-              <p className="font-mono text-xs text-accent-ink">Interactive Museum Mode</p>
-              <p className="mt-2 font-display text-lg font-bold text-ink">
-                3 Guided Trails · Kiosk-Safe
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                Classroom &amp; public exhibitions over approved IDs with no-WebGL parity and zero autoplay.
-              </p>
-            </Link>
-
-            <Link
-              href="/glossary"
-              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
-            >
-              <p className="font-mono text-xs text-accent-ink">Multilingual Lexicon (EN / HI)</p>
-              <p className="mt-2 font-display text-lg font-bold text-ink">
-                {totalGlossary} Canonical Concepts
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                Devanagari &amp; transliteration search separating human-reviewed Hindi from machine drafts.
-              </p>
-            </Link>
-
-            <Link
-              href="/research-lab"
-              className="rounded-[4px] border border-line bg-canvas p-5 transition hover:border-accent-line"
-            >
-              <p className="font-mono text-xs text-accent-ink">ML Research Lab &amp; Datasets</p>
-              <p className="mt-2 font-display text-lg font-bold text-ink">
-                Model Card · {gaps.length} Gaps · {totalReleases} Releases
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                Reproducible CUDA/CPU benchmarks, timeline audits, link health &amp; SHA-256 exports ({totalConflicts} conflicts, {totalMedia} media).
-              </p>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Decade & Milestone Preview */}
-      <section className="border-b border-line py-14">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                Chronological Anchor: Six Decades of Air-Defence History
+      {/* 5. Documentary clips: text records only, so no third-party request happens before a click */}
+      {clips.length > 0 && (
+        <section aria-labelledby="clips-heading" className="border-b border-line py-16 lg:py-20">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-4">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">Documentary archive</p>
+              <h2 id="clips-heading" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                Official test and launch footage
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                Every milestone preserves exact date precision (year, month, or day) and
-                distinguishes contract approval, testing, commissioning, and formal handover.
+              <p className="text-base leading-relaxed text-ink-2">
+                Clips load only when you choose to play them inside a dossier. A test launch shows that
+                a test took place; it does not establish performance or service status.
               </p>
-            </div>
-            <Link
-              href="/timeline"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-ink hover:underline"
-            >
-              <ClockCounterClockwise size={15} weight="bold" aria-hidden="true" />
-              <span>Open Full Chronology ({allTimelineEvents.length} Events)</span>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {teaserEvents.map((ev) => (
               <Link
-                key={ev.event_id}
-                href={`/timeline?highlight=${ev.event_id}`}
-                className="group flex flex-col justify-between rounded-[4px] border border-line bg-surface p-5 transition hover:border-accent-line"
+                href="/media"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink underline-offset-4 hover:underline"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-accent-ink">
-                      {ev.event_date}
-                    </span>
-                    <span className="rounded-[4px] border border-line-strong px-1.5 py-0.5 font-mono text-[10px] uppercase text-ink-3">
-                      {ev.date_precision}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-display text-base font-semibold text-ink group-hover:text-accent-ink">
-                    {ev.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-ink-2">{ev.summary}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-line">
-                  <EvidenceBadge status={ev.evidence_status} />
-                </div>
+                <span>Open the archive ({summary.mediaAssets} records)</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
               </Link>
-            ))}
+            </div>
+            <ul className="divide-y divide-line border-y border-line lg:col-span-8">
+              {clips.map((clip) => {
+                const system = systemById.get(clip.system_id);
+                const duration = formatMediaDuration(clip.video_duration_seconds);
+                return (
+                  <li key={clip.media_id} className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12">
+                    <div className="flex items-start gap-3 sm:col-span-8">
+                      <FilmSlate size={22} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
+                      <div className="space-y-1.5">
+                        {system ? (
+                          <Link
+                            href={`/systems/${system.slug}#media-archive-heading`}
+                            className="font-display text-lg font-semibold leading-snug text-ink underline-offset-4 hover:text-accent-ink hover:underline"
+                          >
+                            {clip.title}
+                          </Link>
+                        ) : (
+                          <p className="font-display text-lg font-semibold leading-snug">{clip.title}</p>
+                        )}
+                        <p className="text-sm leading-relaxed text-ink-2">
+                          <span className="font-semibold text-ink">Does not establish: </span>
+                          {clip.what_it_does_not_prove}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="font-mono text-xs leading-relaxed text-ink-3 sm:col-span-4 sm:text-right">
+                      {formatMediaRoleLabel(clip.evidence_role)}
+                      {duration ? ` · ${duration}` : ""}
+                      <br />
+                      {formatMediaDateLine(clip)}
+                      <br />
+                      {clip.publisher}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Section 4: Conceptual Air-Defence Architecture (Non-Operational Explainer) */}
-      <section className="border-b border-line bg-surface/40 py-14">
+      {/* 6. Research credibility: typographic index of live corpus figures */}
+      <section aria-labelledby="method-heading" className="border-b border-line bg-surface py-16 lg:py-20">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-          <div className="mb-8 max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-              Conceptual · Not Operational Guidance
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              How a Surface-to-Air Weapon System Separates Components
+          <div className="max-w-2xl space-y-3">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">How the atlas earns trust</p>
+            <h2 id="method-heading" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Every statement traces back to a source
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Public histories often confuse missiles with launchers or radars. This platform models
-              each architectural layer independently at an abstract educational level.
-            </p>
           </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+          <ul className="mt-10 grid grid-cols-1 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                step: "Stage 01 · Surveillance & Tracking Sensor",
-                title: "Multi-Function Phased Array Radar",
-                body: "Detects aerial targets and provides track updates (e.g., BEL-produced Rajendra / Akash-NG MFR). Tracked as a Sensor entity.",
+                value: summary.approvedClaims,
+                label: "Approved atomic claims",
+                body: "Each one names its source, locator and evidence status.",
+                href: "/sources",
+                cta: "Source library",
               },
               {
-                step: "Stage 02 · Command & Control",
-                title: "Battery / Group Control Centre",
-                body: "Coordinates target assignment in autonomous or group mode and links via secure communications to wider air-defence networks.",
+                value: conflictCount,
+                label: "Source conflicts preserved",
+                body: "Disagreements are shown side by side, never averaged.",
+                href: "/conflicts",
+                cta: "Conflict explorer",
               },
               {
-                step: "Stage 03 · Mobility & Launch Platform",
-                title: "High-Mobility or Canisterized Launcher",
-                body: "Carries and elevates missiles for Army or IAF batteries; Akash-NG introduces canisterized launchers for reduced footprint.",
+                value: gapCount,
+                label: "Documented research gaps",
+                body: "What is not publicly known stays unknown, not zero.",
+                href: "/research-gaps",
+                cta: "Research gaps",
               },
               {
-                step: "Stage 04 · Interceptor Missile",
-                title: "Guided Surface-to-Air Missile",
-                body: "Variant-specific airframe and guidance (command guidance in Mk-1 vs indigenous active RF terminal seeker in 1S, Prime, and NG).",
+                value: releaseCount,
+                label: "Versioned dataset releases",
+                body: "Open data with checksums for reuse and audit.",
+                href: "/datasets",
+                cta: "Datasets",
               },
-            ].map((stage) => (
-              <div
-                key={stage.step}
-                className="rounded-[4px] border border-line bg-canvas p-5"
-              >
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-                  {stage.step}
-                </p>
-                <h3 className="mt-2 font-display text-base font-semibold text-ink">
-                  {stage.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink-2">{stage.body}</p>
-              </div>
+            ].map((item) => (
+              <li key={item.label} className="border-b border-line py-6 sm:border-r sm:pr-6 lg:border-b-0 [&:not(:first-child)]:lg:pl-6">
+                <p className="font-display text-5xl font-bold tracking-tight text-ink">{item.value}</p>
+                <p className="mt-2 font-display text-base font-semibold text-ink">{item.label}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-2">{item.body}</p>
+                <Link
+                  href={item.href}
+                  className="mt-3 inline-flex items-center gap-1 font-mono text-xs font-semibold text-accent-ink underline-offset-4 hover:underline"
+                >
+                  <span>{item.cta}</span>
+                  <ArrowRight size={12} weight="bold" aria-hidden="true" />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
+          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-2">
+            Read the full evidence protocol, source tiers and safety boundary in the{" "}
+            <Link href="/methodology" className="font-semibold text-accent-ink underline underline-offset-4">
+              methodology
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
-      {/* Section 5: Research Pathways (Assistant, Sources & Exports) */}
-      <section className="py-14">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-3">
-          <Link
-            href="/assistant"
-            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
-          >
-            <div>
-              <Sparkle size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
-                Ask the Fail-Closed Research Assistant
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                Answers strictly from retrieved approved sources with clickable locators, and
-                explicitly abstains when public evidence is missing.
-              </p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
-              <span>Open Assistant</span>
-              <ArrowRight size={14} weight="bold" aria-hidden="true" />
-            </span>
-          </Link>
-
-          <Link
-            href="/sources"
-            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
-          >
-            <div>
-              <BookOpenText size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
-                Inspect Primary Sources &amp; Audits
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                Browse all {totalSources} verified records across Tier 1 GoI/Parliament/CAG
-                documents, DPSU pages, naval archives, and technical monographs.
-              </p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
-              <span>Browse Source Library</span>
-              <ArrowRight size={14} weight="bold" aria-hidden="true" />
-            </span>
-          </Link>
-
-          <Link
-            href="/methodology"
-            className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-6 transition hover:border-accent-line"
-          >
-            <div>
-              <Database size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-ink">
-                Methodology, Conflicts &amp; Open Data
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                Read our 6-tier evidence protocol, conflict reconciliation log, safety boundaries,
-                and download CC BY 4.0 CSV/JSON snapshots.
-              </p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink">
-              <span>View Methodology</span>
-              <ArrowRight size={14} weight="bold" aria-hidden="true" />
-            </span>
-          </Link>
+      {/* 7. Research tools: editorial two-column list */}
+      <section aria-labelledby="tools-heading" className="py-16 lg:py-20">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-4">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">Research tools</p>
+            <h2 id="tools-heading" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Ask, learn and reuse
+            </h2>
+          </div>
+          <ul className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+            {[
+              {
+                href: "/assistant",
+                title: "Research assistant",
+                body: "Answers only from approved sources, cites them, and says so when the record is silent.",
+              },
+              {
+                href: "/museum",
+                title: `Museum trails (${trailCount})`,
+                body: "Guided, kiosk-safe exhibitions with classroom exercises and no autoplay.",
+              },
+              {
+                href: "/glossary",
+                title: `English and Hindi glossary (${glossaryCount})`,
+                body: "Reviewed terminology, with machine-drafted translations clearly separated.",
+              },
+              {
+                href: "/research-lab",
+                title: "ML research lab",
+                body: "A model card and reproducible results on public metadata, with stated limits.",
+              },
+            ].map((tool) => (
+              <li key={tool.href} className="border-t border-line pt-5">
+                <Link
+                  href={tool.href}
+                  className="group inline-flex items-center gap-2 font-display text-xl font-semibold text-ink"
+                >
+                  <span className="underline-offset-4 group-hover:text-accent-ink group-hover:underline">{tool.title}</span>
+                  <ArrowRight size={16} weight="bold" aria-hidden="true" className="text-accent-ink" />
+                </Link>
+                <p className="mt-2 text-base leading-relaxed text-ink-2">{tool.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
+  );
+}
+
+function ExhibitEntry({
+  exhibit,
+  large = false,
+  className = "",
+}: {
+  exhibit: ReturnType<typeof selectEraExhibits>[number];
+  large?: boolean;
+  className?: string;
+}) {
+  const { system, still, firstYear } = exhibit;
+  const src = still.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
+  return (
+    <article className={`flex flex-col ${className}`}>
+      <Link href={`/systems/${system.slug}`} className="group block">
+        <div
+          className={`relative w-full overflow-hidden rounded-[4px] border border-line bg-surface-2 ${
+            large ? "aspect-[4/3]" : "aspect-[16/10]"
+          }`}
+        >
+          {src && (
+            <Image
+              src={src}
+              alt={still.title}
+              fill
+              unoptimized
+              sizes={large ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 50vw, 38vw"}
+              className="object-cover transition duration-500 group-hover:scale-[1.02]"
+            />
+          )}
+        </div>
+        <p className="mt-4 font-mono text-xs uppercase tracking-wider text-accent-ink">
+          First recorded {firstYear} · {formatMediaRoleLabel(still.evidence_role)}
+        </p>
+        <h3
+          className={`mt-1 font-display font-bold leading-tight tracking-tight text-ink group-hover:text-accent-ink ${
+            large ? "text-3xl" : "text-xl"
+          }`}
+        >
+          {system.name}
+        </h3>
+      </Link>
+      {large && <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-ink-2">{system.summary}</p>}
+      <p className="mt-2 font-mono text-[11px] leading-relaxed text-ink-3">
+        Photo: {still.attribution} · {formatMediaDateLine(still)} · {formatRightsStatusLabel(still.rights_status)} · Source{" "}
+        {still.source_id}
+      </p>
+    </article>
   );
 }
