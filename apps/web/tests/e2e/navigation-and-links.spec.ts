@@ -1,0 +1,85 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { NAV_GROUPS } from "../../src/components/site-navigation";
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+test.describe("Slice F2: grouped navigation, source deep links and internal link integrity", () => {
+  test("desktop menus open, list every destination, and close with Escape returning focus", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chrome", "desktop menus only");
+    await page.goto("/");
+    const primary = page.getByRole("navigation", { name: "Primary navigation" });
+    for (const group of NAV_GROUPS) {
+      const trigger = primary.getByRole("button", { name: group.label, exact: true });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      for (const item of group.items) {
+        const escaped = item.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        await expect(primary.getByRole("link", { name: new RegExp(`^${escaped}`) })).toBeVisible();
+      }
+      await page.keyboard.press("Escape");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toBeFocused();
+    }
+    // A menu link navigates to its real route
+    await primary.getByRole("button", { name: "Evidence & Data", exact: true }).click();
+    await primary.getByRole("link", { name: /^Source Library/ }).click();
+    await expect(page).toHaveURL(/\/sources$/);
+  });
+
+  test("mobile drawer exposes every destination and closes with Escape", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chrome", "mobile drawer only");
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Open navigation menu" });
+    await toggle.click();
+    const drawer = page.getByRole("navigation", { name: "Mobile navigation" });
+    const total = NAV_GROUPS.reduce((n, g) => n + g.items.length, 0);
+    await expect(drawer.getByRole("link")).toHaveCount(total + 1); // + Home
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeFocused();
+  });
+
+  test("source deep links resolve and the source record page passes axe", async ({ page }) => {
+    await page.goto("/sources/src_pib_2288526");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Kusha/i);
+    await expect(page.getByRole("heading", { name: /Approved claims citing this source/i })).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(axe.violations).toEqual([]);
+
+    const missing = await page.goto("/sources/src_does_not_exist");
+    expect(missing?.status()).toBe(404);
+  });
+
+  test("every internal link rendered on key pages returns a non-error status", async ({ page, request }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chrome", "crawl once");
+    test.setTimeout(240_000);
+    const pages = ["/", "/catalogue", "/systems/akash", "/lineage", "/industry", "/organisations/drdo", "/sources"];
+    const checked = new Map<string, number>();
+    for (const p of pages) {
+      await page.goto(p);
+      const hrefs = await page.$$eval("a[href^='/']", (as) => as.map((a) => a.getAttribute("href") ?? ""));
+      for (const raw of hrefs) {
+        const href = raw.split("#")[0];
+        if (!href || checked.has(href)) continue;
+        const res = await request.get(href, { maxRedirects: 0 });
+        checked.set(href, res.status());
+      }
+    }
+    const broken = [...checked.entries()].filter(([, s]) => s >= 400);
+    expect(broken, `broken internal links: ${JSON.stringify(broken)}`).toEqual([]);
+    expect(checked.size).toBeGreaterThan(50);
+  });
+
+  test("Museum Light home and dossier pass axe at WCAG 2.2 AA", async ({ page }) => {
+    for (const route of ["/", "/systems/akash", "/systems/sea-cat"]) {
+      await page.goto(route);
+      const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      expect(axe.violations, `${route}: ${axe.violations.map((v) => v.id).join(", ")}`).toEqual([]);
+      const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      expect(noOverflow).toBe(true);
+    }
+  });
+});

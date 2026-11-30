@@ -37,7 +37,7 @@ export function DocumentaryFigure({
 
   return (
     <figure className={`flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[#263244] bg-[#121923]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-line bg-surface">
         {showImage && imageUrl ? (
           <Image
             src={imageUrl}
@@ -51,26 +51,26 @@ export function DocumentaryFigure({
           />
         ) : (
           <div className="atlas-grid-bg flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-            <ImageBroken size={26} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
-            <p className="font-mono text-xs font-semibold text-[#F1F5F9]">
+            <ImageBroken size={26} weight="bold" className="text-accent-ink" aria-hidden="true" />
+            <p className="font-mono text-xs font-semibold text-ink">
               Remote image unavailable right now
             </p>
-            <p className="max-w-[40ch] text-xs leading-relaxed text-[#B0BEC5]">
+            <p className="max-w-[40ch] text-xs leading-relaxed text-ink-2">
               The archival record below is preserved. No substitute image is shown.
             </p>
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[4px] border border-[#F3AE5C]/50 bg-[#0B1016]/90 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[4px] border border-accent-line/50 bg-canvas/90 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
           <Camera size={13} weight="bold" aria-hidden="true" />
           {formatMediaRoleLabel(item.evidence_role)}
         </span>
       </div>
 
-      <figcaption className="mt-4 space-y-3 border-l-2 border-[#E08E36] pl-4">
-        <p className="font-display text-base font-semibold leading-snug text-[#F1F5F9]">
+      <figcaption className="mt-4 space-y-3 border-l-2 border-accent-edge pl-4">
+        <p className="font-display text-base font-semibold leading-snug text-ink">
           {item.title}
         </p>
-        <p className="font-mono text-xs leading-relaxed text-[#B0BEC5]">
+        <p className="font-mono text-xs leading-relaxed text-ink-2">
           <span>{item.attribution}</span>
           <span aria-hidden="true"> · </span>
           <span>{formatMediaDateLine(item)}</span>
@@ -79,15 +79,15 @@ export function DocumentaryFigure({
           <span aria-hidden="true"> · </span>
           <span>Source {item.source_id}</span>
         </p>
-        <p className="text-sm leading-relaxed text-[#B0BEC5]">
-          <span className="font-semibold text-[#F1F5F9]">Does not establish: </span>
+        <p className="text-sm leading-relaxed text-ink-2">
+          <span className="font-semibold text-ink">Does not establish: </span>
           {item.what_it_does_not_prove}
         </p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
           {systemLink && (
             <Link
               href={`/systems/${systemLink.slug}`}
-              className="text-[#F3AE5C] underline-offset-4 hover:underline"
+              className="text-accent-ink underline-offset-4 hover:underline"
             >
               {systemLink.name} dossier
             </Link>
@@ -97,7 +97,7 @@ export function DocumentaryFigure({
               href={recordUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#F3AE5C] underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 text-accent-ink underline-offset-4 hover:underline"
             >
               <span>Original record ({item.publisher})</span>
               <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
