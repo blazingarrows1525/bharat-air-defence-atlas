@@ -9,6 +9,8 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { AkashViewerShell } from "@/components/AkashViewerShell";
+import { DocumentaryFigure } from "@/components/DocumentaryFigure";
+import { selectHeroStill } from "@/domain/media-presentation";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +36,18 @@ export default function HomePage() {
   const queuedCandidates = indiaCatalog.candidates.filter(
     (c) => !c.status.startsWith("verified_published") && c.candidateId !== "ctx_iadws"
   ).length;
+  // Denominator derived from the canonical candidate register (India families only, comparators excluded)
+  const comparatorIds = new Set(comparatorCatalog.systems.map((s) => s.system_id));
+  const indiaInventoried = indiaCatalog.candidates.filter(
+    (c) => c.candidateId.startsWith("sys_") && !comparatorIds.has(c.candidateId)
+  ).length;
+
+  // Featured documentary still: chosen by the canonical, non-fabricating selector over India-focus media
+  const indiaSystemsById = new Map(indiaCatalog.systems.map((s) => [s.system_id, s]));
+  const featuredStill = selectHeroStill(
+    service.listMedia({}).media.filter((m) => indiaSystemsById.has(m.system_id))
+  );
+  const featuredSystem = featuredStill ? indiaSystemsById.get(featuredStill.system_id) ?? null : null;
 
   const teaserEvents = allTimelineEvents.filter((e) =>
     [
@@ -46,73 +60,131 @@ export default function HomePage() {
 
   return (
     <div className="bg-[#0B1016] text-[#F1F5F9]">
-      {/* Section 1: Asymmetric Split Hero (60/40) */}
-      <section className="border-b border-[#263244] pt-10 pb-14 lg:min-h-[calc(100dvh-4rem)] lg:pt-14">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
+      {/* Section 1: Editorial split hero (7/5) led by a credited canonical documentary still */}
+      <section className="border-b border-[#263244] pt-10 pb-16 lg:pt-16 lg:pb-20">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">
+          <div className="space-y-7 lg:col-span-7">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
               Independent Air-Defence Research Archive
             </p>
-            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-[#F1F5F9] sm:text-5xl lg:text-[3.1rem]">
+            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-[#F1F5F9] sm:text-6xl xl:text-[5.25rem]">
               Indian SAM history, verified claim by claim.
             </h1>
-            <p className="max-w-[50ch] text-base leading-relaxed text-[#B0BEC5]">
+            <p className="max-w-[54ch] text-lg leading-relaxed text-[#B0BEC5] sm:text-xl">
               Explore primary official records, parliamentary answers, and industrial history
               without unverified claims.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/catalogue"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-[#E08E36] px-5 py-3 text-sm font-semibold text-[#0B1016] transition hover:bg-[#F3AE5C] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-[#E08E36] px-5 py-3.5 text-sm font-semibold text-[#0B1016] transition hover:bg-[#F3AE5C] active:scale-[0.98]"
               >
                 <span>Browse Verified Catalogue ({verifiedCount})</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
               </Link>
               <Link
-                href="/systems/akash"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
-              >
-                <span>Akash 3D &amp; Media</span>
-              </Link>
-              <Link
-                href="/technology"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
-              >
-                <span>SAM Technology &amp; C2</span>
-              </Link>
-              <Link
-                href="/operational-history"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
-              >
-                <span>Operational History</span>
-              </Link>
-              <Link
                 href="/media"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-5 py-3.5 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
               >
-                <span>Media Archive ({totalMedia})</span>
-              </Link>
-              <Link
-                href="/compare"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
-              >
-                <span>Compare Systems</span>
-              </Link>
-              <Link
-                href="/contribute"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#3B4C66] bg-[#121923] px-4 py-3 text-sm font-semibold text-[#F1F5F9] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
-              >
-                <span>Contribute Lead</span>
+                <span>Documentary Archive ({totalMedia})</span>
               </Link>
             </div>
+
+            <nav aria-label="More ways in" className="border-t border-[#263244] pt-5">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
+                {[
+                  { href: "/technology", label: "SAM Technology & C2" },
+                  { href: "/operational-history", label: "Operational History" },
+                  { href: "/compare", label: "Compare Systems" },
+                  { href: "/timeline", label: "Chronology" },
+                  { href: "/contribute", label: "Contribute a Lead" },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[#B0BEC5] underline-offset-4 transition hover:text-[#F3AE5C] hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <dl className="grid max-w-xl grid-cols-3 gap-4 pt-1">
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                  India families verified
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                  {verifiedCount} / {indiaInventoried}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                  Approved claims
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                  {allApprovedClaims.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]">
+                  Cited sources
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-bold text-[#F1F5F9]">
+                  {totalSources}
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="lg:col-span-6">
-            <AkashViewerShell defaultMode="2d" />
+          <div className="lg:col-span-5">
+            {featuredStill ? (
+              <DocumentaryFigure
+                item={featuredStill}
+                priority
+                systemLink={featuredSystem ? { name: featuredSystem.name, slug: featuredSystem.slug } : null}
+                sizes="(max-width: 1024px) 100vw, 40vw"
+              />
+            ) : (
+              <AkashViewerShell defaultMode="2d" />
+            )}
           </div>
         </div>
       </section>
+
+      {/* Section 1b: Exhibit — illustrative exterior profile (moved out of the hero, behaviour unchanged) */}
+      {featuredStill && (
+        <section aria-labelledby="exhibit-heading" className="border-b border-[#263244] py-14">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-4">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+                Exhibit · Illustrative, not a photograph
+              </p>
+              <h2 id="exhibit-heading" className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9]">
+                Exterior profile, labelled for what it is
+              </h2>
+              <p className="text-base leading-relaxed text-[#B0BEC5]">
+                Profiles and 3D silhouettes are illustrative reconstructions from documented public
+                references. Internal geometry is deliberately omitted, and every model carries its
+                provenance and accuracy label.
+              </p>
+              <Link
+                href="/systems/akash"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+              >
+                <span>Open the Akash dossier</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="lg:col-span-8">
+              <AkashViewerShell defaultMode="2d" />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Section 2: Release 3 (v1.0.0) Coverage, Media Archive, Glossary & ML Lab Strip */}
       <section className="border-b border-[#263244] bg-[#121923]/60 py-10">
@@ -133,7 +205,7 @@ export default function HomePage() {
             >
               <p className="font-mono text-xs text-[#F3AE5C]">Verified India Families (Batches 01–09)</p>
               <p className="mt-2 font-display text-3xl font-bold text-[#F1F5F9]">
-                {verifiedCount} / 22
+                {verifiedCount} / {indiaInventoried}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B0BEC5]">
                 {allApprovedClaims.length} claims across {totalSources} sources · +{comparatorCount} isolated global comparators ({queuedCandidates === 0 ? "100% India baseline verified" : `${queuedCandidates} candidate held`}).
