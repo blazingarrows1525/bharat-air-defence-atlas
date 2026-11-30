@@ -1,0 +1,110 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, Camera, ImageBroken } from "@phosphor-icons/react";
+import { formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
+import { formatMediaDateLine, formatRightsStatusLabel } from "@/domain/media-presentation";
+import type { MediaAssetRecord } from "@/domain/types";
+
+export interface DocumentaryFigureProps {
+  item: MediaAssetRecord;
+  /** Load eagerly with high fetch priority (use only for the single above-the-fold hero). */
+  priority?: boolean;
+  /** Optional dossier link shown in the credit line (homepage usage). */
+  systemLink?: { name: string; slug: string } | null;
+  sizes?: string;
+  className?: string;
+}
+
+/**
+ * Museum-style documentary still: large image, always-visible credit line
+ * (publisher · date · rights · source record) and the evidentiary boundary.
+ * Renders a tombstone card, never a substitute image, when the remote file fails.
+ */
+export function DocumentaryFigure({
+  item,
+  priority = false,
+  systemLink = null,
+  sizes = "(max-width: 1024px) 100vw, 42vw",
+  className = "",
+}: DocumentaryFigureProps) {
+  const [broken, setBroken] = useState(false);
+  const imageUrl = item.thumbnail_url ? sanitizeExternalUrl(item.thumbnail_url) : null;
+  const recordUrl = sanitizeExternalUrl(item.canonical_url);
+  const showImage = Boolean(imageUrl) && !broken;
+
+  return (
+    <figure className={`flex flex-col ${className}`}>
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[#263244] bg-[#121923]">
+        {showImage && imageUrl ? (
+          <Image
+            src={imageUrl}
+            alt={item.title}
+            fill
+            unoptimized
+            priority={priority}
+            sizes={sizes}
+            className="object-cover"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <div className="atlas-grid-bg flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+            <ImageBroken size={26} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+            <p className="font-mono text-xs font-semibold text-[#F1F5F9]">
+              Remote image unavailable right now
+            </p>
+            <p className="max-w-[40ch] text-xs leading-relaxed text-[#B0BEC5]">
+              The archival record below is preserved. No substitute image is shown.
+            </p>
+          </div>
+        )}
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[4px] border border-[#F3AE5C]/50 bg-[#0B1016]/90 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+          <Camera size={13} weight="bold" aria-hidden="true" />
+          {formatMediaRoleLabel(item.evidence_role)}
+        </span>
+      </div>
+
+      <figcaption className="mt-4 space-y-3 border-l-2 border-[#E08E36] pl-4">
+        <p className="font-display text-base font-semibold leading-snug text-[#F1F5F9]">
+          {item.title}
+        </p>
+        <p className="font-mono text-xs leading-relaxed text-[#B0BEC5]">
+          <span>{item.attribution}</span>
+          <span aria-hidden="true"> · </span>
+          <span>{formatMediaDateLine(item)}</span>
+          <span aria-hidden="true"> · </span>
+          <span>Rights: {formatRightsStatusLabel(item.rights_status)}</span>
+          <span aria-hidden="true"> · </span>
+          <span>Source {item.source_id}</span>
+        </p>
+        <p className="text-sm leading-relaxed text-[#B0BEC5]">
+          <span className="font-semibold text-[#F1F5F9]">Does not establish: </span>
+          {item.what_it_does_not_prove}
+        </p>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
+          {systemLink && (
+            <Link
+              href={`/systems/${systemLink.slug}`}
+              className="text-[#F3AE5C] underline-offset-4 hover:underline"
+            >
+              {systemLink.name} dossier
+            </Link>
+          )}
+          {recordUrl && (
+            <a
+              href={recordUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[#F3AE5C] underline-offset-4 hover:underline"
+            >
+              <span>Original record ({item.publisher})</span>
+              <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+            </a>
+          )}
+        </p>
+      </figcaption>
+    </figure>
+  );
+}

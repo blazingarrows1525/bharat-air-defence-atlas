@@ -16,6 +16,8 @@ import type {
 import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-repository";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
+import { selectHeroStill } from "@/domain/media-presentation";
+import { DocumentaryFigure } from "./DocumentaryFigure";
 import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { System3DViewerShell } from "./System3DViewerShell";
@@ -51,6 +53,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
   const knownBullets = dossier.system.known_highlights ?? [];
   const unknownBullets = dossier.system.evidence_gaps ?? [];
   const serviceOptions = getServicePillLabels(dossier.system, dossier.services);
+  const heroStill = selectHeroStill(dossier.media);
 
   const specRows: Array<{ label: string; key: string }> = [
     { label: "Minimum Range", key: "range_km_min" },
@@ -82,23 +85,54 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           </span>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-5xl">
-          {dossier.system.name}
-        </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-[#B0BEC5]">
-          {dossier.system.summary}
-        </p>
+        <div className="grid grid-cols-1 items-start gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:col-span-7">
+            <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-[#F1F5F9] sm:text-6xl xl:text-7xl">
+              {dossier.system.name}
+            </h1>
+            <p className="max-w-[62ch] text-lg leading-relaxed text-[#B0BEC5]">
+              {dossier.system.summary}
+            </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <span className="font-mono text-xs text-[#8FA1B3]">Also known as:</span>
-          {dossier.system.aliases.map((a) => (
-            <span
-              key={a}
-              className="rounded-[4px] border border-[#263244] bg-[#121923] px-2 py-0.5 font-mono text-xs text-[#F1F5F9]"
-            >
-              {a}
-            </span>
-          ))}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="font-mono text-xs text-[#8FA1B3]">Also known as:</span>
+              {dossier.system.aliases.map((a) => (
+                <span
+                  key={a}
+                  className="rounded-[4px] border border-[#263244] bg-[#121923] px-2 py-0.5 font-mono text-xs text-[#F1F5F9]"
+                >
+                  {a}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            {heroStill ? (
+              <DocumentaryFigure item={heroStill} priority />
+            ) : (
+              <div
+                role="note"
+                aria-label="No verified documentary photograph"
+                className="atlas-grid-bg flex aspect-[4/3] w-full flex-col justify-end gap-2 rounded-[4px] border border-dashed border-[#3B4C66] bg-[#0B1016] p-6"
+              >
+                <p className="font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+                  No verified photograph in this release
+                </p>
+                <p className="max-w-[46ch] text-sm leading-relaxed text-[#B0BEC5]">
+                  No rights-cleared documentary still of {dossier.system.name} has passed provenance
+                  review yet. The exterior profile below is an illustrative schematic, not a
+                  photograph.
+                </p>
+                <a
+                  href="#visual-heading"
+                  className="font-mono text-xs text-[#F3AE5C] underline-offset-4 hover:underline"
+                >
+                  View illustrative exterior profile
+                </a>
+              </div>
+            )}
+          </div>
         </div>
 
         <nav aria-label="Related research views" className="flex flex-wrap gap-2 pt-2">

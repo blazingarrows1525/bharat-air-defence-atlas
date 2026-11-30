@@ -151,10 +151,36 @@ const ALLOWED_MEDIA_RELATIONS = new Set([
   'does_not_establish',
 ]);
 
+// Enum guards mirror apps/web/src/domain/types.ts (MediaType, MediaEvidenceRole, MediaAvailabilityStatus)
+const ALLOWED_MEDIA_TYPES = new Set(['video', 'image', 'diagram', '3d_model', 'document']);
+const ALLOWED_MEDIA_EVIDENCE_ROLES = new Set([
+  'launch_test',
+  'flight_test',
+  'exercise',
+  'induction',
+  'static_display',
+  'historical',
+  'combat_claim',
+  'illustration',
+  'other',
+]);
+const ALLOWED_MEDIA_AVAILABILITY = new Set(['available', 'unavailable', 'link_only']);
+
 const mediaMap = new Map();
 for (const m of media) {
   if (!m.media_id || mediaMap.has(m.media_id)) {
     throw new Error(`Duplicate or missing media_id: ${m.media_id}`);
+  }
+  if (!ALLOWED_MEDIA_TYPES.has(m.media_type)) {
+    throw new Error(`Media ${m.media_id} has non-canonical media_type ${m.media_type}`);
+  }
+  if (!ALLOWED_MEDIA_EVIDENCE_ROLES.has(m.evidence_role)) {
+    throw new Error(`Media ${m.media_id} has non-canonical evidence_role ${m.evidence_role}`);
+  }
+  if (!ALLOWED_MEDIA_AVAILABILITY.has(m.availability_status)) {
+    throw new Error(
+      `Media ${m.media_id} has non-canonical availability_status ${m.availability_status} (expected available | unavailable | link_only)`
+    );
   }
   if (!systemIds.has(m.system_id)) {
     throw new Error(`Media ${m.media_id} references unknown system_id ${m.system_id}`);
