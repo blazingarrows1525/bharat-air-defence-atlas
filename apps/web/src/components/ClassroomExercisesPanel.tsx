@@ -126,19 +126,19 @@ export function ClassroomExercisesPanel() {
   return (
     <section
       aria-labelledby="classroom-exercises-heading"
-      className="space-y-5 rounded-[4px] border border-[#263244] bg-[#121923] p-5 sm:p-6"
+      className="space-y-5 rounded-[4px] border border-line bg-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263244] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="space-y-1">
-          <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+          <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink">
             <GraduationCap size={16} weight="bold" aria-hidden="true" />
             <span>Section 23.12 #4 · Teacher &amp; Student Classroom Lab (Zero WebGL Required)</span>
           </p>
-          <h2 id="classroom-exercises-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
+          <h2 id="classroom-exercises-heading" className="font-display text-xl font-bold text-ink">
             Primary Source Interpretation &amp; Conflict Verification Exercises
           </h2>
         </div>
-        <div className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F3AE5C]">
+        <div className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1.5 font-mono text-xs text-accent-ink">
           Score: {correctCount} / {EXERCISES.length} ({answeredCount} attempted)
         </div>
       </div>
@@ -151,14 +151,14 @@ export function ClassroomExercisesPanel() {
           return (
             <article
               key={ex.id}
-              className="flex flex-col justify-between space-y-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4"
+              className="flex flex-col justify-between space-y-3 rounded-[4px] border border-line bg-canvas p-4"
             >
               <div className="space-y-2.5">
-                <p className="font-mono text-[11px] font-semibold text-[#F3AE5C]">{ex.level}</p>
-                <p className="rounded-[4px] border border-[#263244] bg-[#121923] p-3 text-xs leading-relaxed text-[#B0BEC5]">
+                <p className="font-mono text-[11px] font-semibold text-accent-ink">{ex.level}</p>
+                <p className="rounded-[4px] border border-line bg-surface p-3 text-xs leading-relaxed text-ink-2">
                   {ex.sourceSnippet}
                 </p>
-                <h3 className="font-display text-sm font-semibold text-[#F1F5F9]">
+                <h3 className="font-display text-sm font-semibold text-ink">
                   {ex.question}
                 </h3>
 
@@ -178,7 +178,7 @@ export function ClassroomExercisesPanel() {
                             ? opt.correct
                               ? "border-emerald-500/60 bg-emerald-950/50 text-emerald-100"
                               : "border-red-400/60 bg-red-950/40 text-red-100"
-                            : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
+                            : "border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
                         }`}
                       >
                         {opt.text}
@@ -201,13 +201,13 @@ export function ClassroomExercisesPanel() {
                     {pickedOption.correct ? (
                       <CheckCircle size={15} weight="bold" className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
                     ) : (
-                      <ShieldWarning size={15} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+                      <ShieldWarning size={15} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
                     )}
                     <span>{pickedOption.feedback}</span>
                   </div>
                   <Link
                     href={ex.recordRef.href}
-                    className="shrink-0 font-mono text-[11px] text-[#F3AE5C] hover:underline"
+                    className="shrink-0 font-mono text-[11px] text-accent-ink hover:underline"
                   >
                     {ex.recordRef.label} →
                   </Link>
@@ -216,7 +216,7 @@ export function ClassroomExercisesPanel() {
                 <div className="flex justify-end">
                   <Link
                     href={ex.recordRef.href}
-                    className="font-mono text-[11px] text-[#8FA1B3] hover:text-[#F3AE5C]"
+                    className="font-mono text-[11px] text-ink-3 hover:text-accent-ink"
                   >
                     Reference record: {ex.recordRef.label} →
                   </Link>
