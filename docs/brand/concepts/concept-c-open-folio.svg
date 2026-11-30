@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
+  <title id="t">Bharat Air Defence Atlas, Concept C: Open Folio</title>
+  <desc id="d">Original mark. An open archival folio with an abstract ascending trajectory line leaving the spine. Not a shield or service crest.</desc>
+  <path d="M6 20 L30 24 L30 56 L6 52 Z" fill="#12283B"/>
+  <path d="M34 24 L58 20 L58 52 L34 56 Z" fill="none" stroke="#12283B" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M32 50 C36 36 44 22 58 8" fill="none" stroke="#C8661A" stroke-width="4" stroke-linecap="round"/>
+</svg>
