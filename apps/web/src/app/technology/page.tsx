@@ -18,7 +18,7 @@ export default function TechnologyPage() {
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 2.2, 3.1 &amp; 12.4 · Conceptual Air-Defence Technology Guide
+            History · Conceptual technology guide
           </p>
           <div className="flex flex-wrap gap-2">
             <Link

@@ -52,7 +52,7 @@ interface Akash2DFallbackProps {
  */
 export function Akash2DFallback({ selectedZone, onSelectZone }: Akash2DFallbackProps) {
   return (
-    <div className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-line bg-canvas p-4 sm:p-6">
+    <div data-theme="stage" className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-line bg-canvas p-4 text-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
           2D Technical Profile · Reference Length 5,870 mm (src_bdl_akash)

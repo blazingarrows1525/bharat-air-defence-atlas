@@ -21,7 +21,7 @@ export default async function ConflictsPage({
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.10 · Source Conflicts &amp; Non-Averaging Reconciliations
+            Evidence &amp; Data · Disagreements preserved, never averaged
           </p>
           <div className="flex flex-wrap gap-2">
             <a

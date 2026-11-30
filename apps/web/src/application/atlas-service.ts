@@ -100,6 +100,39 @@ export class AtlasService {
     return this.repo.listCandidates();
   }
 
+  /**
+   * Canonical coverage denominators for public UI copy. India families are counted from the
+   * candidate register (`sys_*` entries), excluding isolated global comparators and context
+   * entries such as `ctx_iadws`. Never hardcode these figures in components.
+   */
+  getCoverageSummary(): {
+    indiaVerified: number;
+    indiaInventoried: number;
+    comparators: number;
+    approvedClaims: number;
+    sources: number;
+    timelineEvents: number;
+    mediaAssets: number;
+  } {
+    const systems = this.repo.listVerifiedSystems({ scope: "all" });
+    const comparatorIds = new Set(
+      systems.filter((s) => s.atlas_scope === "global_comparator").map((s) => s.system_id)
+    );
+    const indiaVerified = systems.filter((s) => (s.atlas_scope ?? "india_focus") === "india_focus").length;
+    const indiaInventoried = this.repo
+      .listCandidates()
+      .filter((c) => c.candidateId.startsWith("sys_") && !comparatorIds.has(c.candidateId)).length;
+    return {
+      indiaVerified,
+      indiaInventoried,
+      comparators: comparatorIds.size,
+      approvedClaims: this.repo.listAllApprovedClaims().length,
+      sources: this.repo.listSources({}).length,
+      timelineEvents: this.repo.listTimeline({}).length,
+      mediaAssets: this.repo.listMedia({}).length,
+    };
+  }
+
   getDatasetVersion(): string {
     return this.repo.getDatasetVersion();
   }

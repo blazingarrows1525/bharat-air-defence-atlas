@@ -14,7 +14,7 @@ export default function ContributePage() {
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.12 #1 · Consent-Gated Archive &amp; Oral-History Programme
+            Research Tools · Consent-gated archive contributions
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
