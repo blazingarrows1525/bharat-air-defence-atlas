@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { RouteBreadcrumbs } from "@/components/Breadcrumbs";
 import { MotionPreferenceProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -49,6 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="museum"
       className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-canvas text-ink antialiased">
@@ -62,6 +64,7 @@ export default function RootLayout({
           <div className="flex min-h-[100dvh] flex-col">
             <SiteHeader />
             <main id="main-content" className="flex-1">
+              <RouteBreadcrumbs />
               {children}
             </main>
             <SiteFooter />

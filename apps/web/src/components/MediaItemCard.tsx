@@ -33,6 +33,8 @@ export interface MediaItemCardProps {
   claimMap?: Map<string, AtomicClaimRecord>;
   onInspectClaim?: (claim: AtomicClaimRecord) => void;
   showFullProvenance?: boolean;
+  /** Still already displayed elsewhere on the page (dossier hero): show a pointer instead of repeating it. */
+  suppressPreview?: boolean;
 }
 
 export function MediaItemCard({
@@ -41,6 +43,7 @@ export function MediaItemCard({
   claimMap,
   onInspectClaim,
   showFullProvenance = false,
+  suppressPreview = false,
 }: MediaItemCardProps) {
   const [isEmbedLoaded, setIsEmbedLoaded] = useState(false);
   const [imgBroken, setImgBroken] = useState(false);
@@ -158,8 +161,20 @@ export function MediaItemCard({
             )}
           </div>
         ) : (
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-line bg-canvas">
-            {showInlineImage && item.thumbnail_url ? (
+          <div
+            className={`relative w-full overflow-hidden rounded-[4px] border border-line bg-canvas ${
+              suppressPreview ? "py-6" : "aspect-[16/10]"
+            }`}
+          >
+            {suppressPreview ? (
+              <a
+                href="#dossier-hero"
+                className="flex h-full flex-col items-center justify-center gap-1 p-4 text-center font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
+              >
+                <span>Photograph shown at the top of this dossier</span>
+                <span className="text-ink-3">Full provenance and claim links below</span>
+              </a>
+            ) : showInlineImage && item.thumbnail_url ? (
               <Image
                 src={item.thumbnail_url}
                 alt={item.title}
