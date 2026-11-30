@@ -132,7 +132,7 @@ export function ClassroomExercisesPanel() {
         <div className="space-y-1">
           <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink">
             <GraduationCap size={16} weight="bold" aria-hidden="true" />
-            <span>Section 23.12 #4 · Teacher &amp; Student Classroom Lab (Zero WebGL Required)</span>
+            <span>Teacher &amp; Student Classroom Lab (no WebGL required)</span>
           </p>
           <h2 id="classroom-exercises-heading" className="font-display text-xl font-bold text-ink">
             Primary Source Interpretation &amp; Conflict Verification Exercises

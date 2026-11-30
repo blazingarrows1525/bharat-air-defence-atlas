@@ -25,7 +25,7 @@ export default async function LineagePage({
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.1 · Directed Programme &amp; Variant Relationships
+            History · Programme and variant relationships
           </p>
           <a
             href="/api/v1/exports/lineage?format=json"

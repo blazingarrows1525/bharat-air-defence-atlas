@@ -20,7 +20,7 @@ export default async function ProcurementPage({
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.3 · Approvals, Contracts, Trials &amp; Deliveries
+            History · Approvals, contracts, trials and deliveries
           </p>
           <a
             href="/api/v1/exports/timeline?format=csv"

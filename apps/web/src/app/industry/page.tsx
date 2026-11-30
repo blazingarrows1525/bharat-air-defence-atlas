@@ -20,7 +20,7 @@ export default async function IndustryPage({
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.2 · Industrial Participation &amp; Supply Chain
+            History · Industrial participation
           </p>
           <a
             href="/api/v1/exports/industry?format=json"

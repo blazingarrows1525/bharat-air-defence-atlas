@@ -87,6 +87,7 @@ export function AkashViewerShell({ defaultMode = "2d" }: { defaultMode?: "3d" | 
   return (
     <section
       aria-label="Akash exterior visualiser"
+      data-theme="stage"
       className="rounded-[4px] border border-line bg-surface p-4 sm:p-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

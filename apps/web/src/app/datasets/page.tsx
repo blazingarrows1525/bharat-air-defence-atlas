@@ -17,7 +17,7 @@ export default function DatasetsPage() {
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 23.8 · Public Research Datasets, Checksums &amp; Provenance Exports
+            Evidence &amp; Data · Versioned public datasets
           </p>
           <div className="flex flex-wrap gap-2">
             <a

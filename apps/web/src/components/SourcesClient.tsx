@@ -32,7 +32,7 @@ export function SourcesClient({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-[4px] border border-line bg-surface p-4">
-        <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 flex-[1_1_18rem] grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="src-search" className="text-xs font-medium text-ink">
               Filter by publisher, title, or source ID

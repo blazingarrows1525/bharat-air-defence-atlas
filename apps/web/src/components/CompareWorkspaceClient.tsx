@@ -43,7 +43,7 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
       <header className="max-w-4xl space-y-3 border-b border-line pb-6">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-          Side-by-Side Archival Comparison (Section 10.2 / 10.3)
+          Side-by-Side Archival Comparison
         </p>
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Qualified Specification &amp; Provenance Comparison
