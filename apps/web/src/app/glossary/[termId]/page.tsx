@@ -37,36 +37,36 @@ export default async function GlossaryTermDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/glossary"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C] hover:underline"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink hover:underline"
         >
           <ArrowLeft size={14} weight="bold" aria-hidden="true" />
           <span>Back to Multilingual Glossary</span>
         </Link>
         <a
           href={`/api/v1/glossary/${term.term_id}`}
-          className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+          className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
         >
           Term JSON
         </a>
       </div>
 
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-          <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2.5 py-0.5 font-semibold text-[#F3AE5C]">
+          <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-semibold text-accent-ink">
             {term.term_id} · Canonical {term.language_tag.toUpperCase()}
           </span>
           {term.acronym && (
-            <span className="rounded-[4px] border border-[#263244] bg-[#121923] px-2.5 py-0.5 text-[#F1F5F9]">
+            <span className="rounded-[4px] border border-line bg-surface px-2.5 py-0.5 text-ink">
               Acronym: {term.acronym}
             </span>
           )}
         </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {term.canonical_term}
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">{term.definition}</p>
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">{term.definition}</p>
         {term.source_language_term && (
-          <p className="font-mono text-xs text-[#8FA1B3]">
+          <p className="font-mono text-xs text-ink-3">
             Original Source-Language Designation: {term.source_language_term}
           </p>
         )}
@@ -74,29 +74,29 @@ export default async function GlossaryTermDetailPage({
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Aliases & Transliterations */}
-        <div className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+        <div className="space-y-4 rounded-[4px] border border-line bg-surface p-5">
+          <h2 className="font-display text-lg font-bold text-ink">
             Aliases &amp; Transliteration Index
           </h2>
           <div className="space-y-2 text-xs">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
               Searchable Transliterations
             </p>
-            <p className="text-[#B0BEC5]">{term.transliterations.join(" · ") || "None recorded"}</p>
-            <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+            <p className="text-ink-2">{term.transliterations.join(" · ") || "None recorded"}</p>
+            <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
               Recognised Aliases
             </p>
-            <p className="text-[#B0BEC5]">{term.aliases.join(" · ") || "None recorded"}</p>
+            <p className="text-ink-2">{term.aliases.join(" · ") || "None recorded"}</p>
           </div>
         </div>
 
         {/* Authoritative vs Draft Translations */}
-        <div className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+        <div className="space-y-4 rounded-[4px] border border-line bg-surface p-5">
+          <h2 className="font-display text-lg font-bold text-ink">
             Language Translations &amp; Review State
           </h2>
           {approvedTranslations.length === 0 ? (
-            <p className="text-xs text-[#F3AE5C]">
+            <p className="text-xs text-accent-ink">
               No approved secondary-language translation published yet; displays canonical English
               to avoid unreviewed translation errors.
             </p>
@@ -105,7 +105,7 @@ export default async function GlossaryTermDetailPage({
               {approvedTranslations.map((tr) => (
                 <div
                   key={tr.language_tag}
-                  className="space-y-1 rounded-[4px] border border-emerald-500/30 bg-[#0B1016] p-3.5 text-xs"
+                  className="space-y-1 rounded-[4px] border border-emerald-500/30 bg-canvas p-3.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="font-semibold text-emerald-300">
@@ -113,11 +113,11 @@ export default async function GlossaryTermDetailPage({
                       {tr.translator_or_reviewer} ({tr.reviewed_at})
                     </span>
                   </div>
-                  <p className="font-display text-sm font-semibold text-[#F1F5F9]">{tr.term}</p>
-                  <p className="font-mono text-[11px] text-[#8FA1B3]">
+                  <p className="font-display text-sm font-semibold text-ink">{tr.term}</p>
+                  <p className="font-mono text-[11px] text-ink-3">
                     Transliteration: {tr.transliteration}
                   </p>
-                  <p className="text-[#B0BEC5]">{tr.definition}</p>
+                  <p className="text-ink-2">{tr.definition}</p>
                 </div>
               ))}
             </div>
@@ -135,8 +135,8 @@ export default async function GlossaryTermDetailPage({
 
       {/* Linked Verified Dossiers & Primary Sources */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+        <div className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
+          <h2 className="font-display text-lg font-bold text-ink">
             Linked Verified SAM Dossiers ({systems.length})
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export default async function GlossaryTermDetailPage({
               <Link
                 key={sys.system_id}
                 href={`/systems/${sys.slug}`}
-                className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+                className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
               >
                 {sys.name} →
               </Link>
@@ -152,7 +152,7 @@ export default async function GlossaryTermDetailPage({
           </div>
           {relatedTerms.length > 0 && (
             <div className="pt-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                 Related Glossary Concepts
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export default async function GlossaryTermDetailPage({
                   <Link
                     key={rt.term_id}
                     href={`/glossary/${rt.term_id}`}
-                    className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-xs text-[#B0BEC5] hover:border-[#F3AE5C]"
+                    className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-accent-line"
                   >
                     {rt.canonical_term}
                   </Link>
@@ -170,24 +170,24 @@ export default async function GlossaryTermDetailPage({
           )}
         </div>
 
-        <div className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-          <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+        <div className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
+          <h2 className="font-display text-lg font-bold text-ink">
             Supporting Source Provenance ({sources.length})
           </h2>
           <ul className="space-y-2 text-xs">
             {sources.map((src) => (
               <li
                 key={src.source_id}
-                className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                className="rounded-[4px] border border-line bg-canvas p-3"
               >
-                <p className="font-mono text-[11px] text-[#F3AE5C]">
+                <p className="font-mono text-[11px] text-accent-ink">
                   {src.source_id} · Tier {src.tier} · {src.publisher}
                 </p>
                 <a
                   href={src.canonical_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 text-[#F1F5F9] hover:text-[#F3AE5C] hover:underline"
+                  className="mt-1 inline-flex items-center gap-1 text-ink hover:text-accent-ink hover:underline"
                 >
                   <span>{src.title}</span>
                   <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
