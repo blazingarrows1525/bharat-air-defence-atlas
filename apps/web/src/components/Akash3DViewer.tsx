@@ -174,7 +174,7 @@ function CameraController({
 
 export default function Akash3DViewer(props: AkashSceneProps) {
   return (
-    <div className="h-[340px] w-full rounded-[4px] border border-[#263244] bg-[#0B1016] sm:h-[380px]">
+    <div className="h-[340px] w-full rounded-[4px] border border-line bg-canvas sm:h-[380px]">
       <Canvas
         dpr={[1, 1.75]}
         camera={{ position: [0, 1.5, 6.2], fov: 38 }}

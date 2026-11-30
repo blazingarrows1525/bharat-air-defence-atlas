@@ -43,9 +43,9 @@ const LazySystem3DScene = dynamic(() => import("./System3DScene"), {
     <div
       role="status"
       aria-busy="true"
-      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-6 font-mono text-xs text-[#8FA1B3] sm:h-[380px]"
+      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-line bg-canvas p-6 font-mono text-xs text-ink-3 sm:h-[380px]"
     >
-      <div className="h-12 w-48 rounded-[4px] border border-dashed border-[#3B4C66] bg-[#121923]/80" />
+      <div className="h-12 w-48 rounded-[4px] border border-dashed border-line-strong bg-surface/80" />
       <span>Initialising interactive 3D exterior silhouette...</span>
     </div>
   ),
@@ -107,14 +107,14 @@ export function System3DViewerShell({
   return (
     <section
       aria-label={`${system.name} exterior visualiser`}
-      className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:p-5"
+      className="rounded-[4px] border border-line bg-surface p-4 sm:p-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2 py-0.5 font-mono text-[11px] font-medium text-[#F3AE5C]">
+          <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2 py-0.5 font-mono text-[11px] font-medium text-accent-ink">
             {primary3dAsset?.accuracy_label ?? "Illustrative Exterior Reconstruction"}
           </span>
-          <span className="font-mono text-[11px] text-[#8FA1B3]">
+          <span className="font-mono text-[11px] text-ink-3">
             {primary3dAsset?.licence ?? "CC-BY-4.0"} · Non-Operational
           </span>
         </div>
@@ -126,8 +126,8 @@ export function System3DViewerShell({
             aria-pressed={effectiveMode === "2d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "2d"
-                ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             }`}
           >
             <Blueprint size={14} weight="bold" aria-hidden="true" />
@@ -144,8 +144,8 @@ export function System3DViewerShell({
             aria-pressed={effectiveMode === "3d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "3d"
-                ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             } disabled:cursor-not-allowed disabled:opacity-40`}
           >
             <Cube size={14} weight="bold" aria-hidden="true" />
@@ -160,8 +160,8 @@ export function System3DViewerShell({
                 onClick={() => setExplodedExterior((prev) => !prev)}
                 className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
                   explodedExterior
-                    ? "border-[#E08E36] bg-[#2A1F12] text-[#F3AE5C]"
-                    : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                    ? "border-accent-edge bg-accent-tint text-accent-ink"
+                    : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                 }`}
               >
                 <ArrowsOutLineHorizontal size={14} weight="bold" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function System3DViewerShell({
               <button
                 type="button"
                 onClick={() => setResetSignal((n) => n + 1)}
-                className="inline-flex items-center gap-1 rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-xs text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
+                className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
                 <ArrowsCounterClockwise size={14} weight="bold" aria-hidden="true" />
                 <span>Reset Camera</span>
@@ -183,7 +183,7 @@ export function System3DViewerShell({
               type="button"
               aria-expanded={provenanceOpen}
               onClick={() => setProvenanceOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-xs text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F3AE5C]"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-accent-ink"
             >
               <Info size={14} weight="bold" aria-hidden="true" />
               <span>Model Provenance</span>
@@ -196,21 +196,21 @@ export function System3DViewerShell({
         <div
           role="region"
           aria-label="3D Asset Provenance and Scope Limits"
-          className="mb-3 space-y-1.5 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 text-xs text-[#B0BEC5]"
+          className="mb-3 space-y-1.5 rounded-[4px] border border-line bg-canvas p-3.5 text-xs text-ink-2"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#F3AE5C]">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-accent-ink">
             <span>{primary3dAsset.asset_id} · {primary3dAsset.format} ({primary3dAsset.poly_budget})</span>
             <span>Reviewed: {primary3dAsset.last_reviewed_at}</span>
           </div>
           <p>
-            <strong className="text-[#F1F5F9]">Documented exterior features: </strong>
+            <strong className="text-ink">Documented exterior features: </strong>
             {primary3dAsset.documented_features}
           </p>
           <p>
-            <strong className="text-[#F1F5F9]">Excluded / approximated by policy: </strong>
+            <strong className="text-ink">Excluded / approximated by policy: </strong>
             {primary3dAsset.approximated_features}
           </p>
-          <p className="font-mono text-[11px] text-[#8FA1B3]">
+          <p className="font-mono text-[11px] text-ink-3">
             References: {primary3dAsset.modelling_references}
           </p>
         </div>
@@ -219,7 +219,7 @@ export function System3DViewerShell({
       {webglFailed && (
         <div
           role="status"
-          className="mb-3 flex items-center gap-2 rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-3 py-2 font-mono text-xs text-[#F3AE5C]"
+          className="mb-3 flex items-center gap-2 rounded-[4px] border border-accent-line/40 bg-accent-tint px-3 py-2 font-mono text-xs text-accent-ink"
         >
           <WarningCircle size={15} weight="bold" aria-hidden="true" />
           <span>3D WebGL context interrupted; cleanly fell back to accessible 2D schematic.</span>
@@ -249,8 +249,8 @@ export function System3DViewerShell({
                     onClick={() => setSelectedZone(z.id)}
                     className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
                       selectedZone === z.id
-                        ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                        : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                        ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                        : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                     }`}
                   >
                     {z.label}
@@ -258,10 +258,10 @@ export function System3DViewerShell({
                 ))}
               </div>
               {activeZone && (
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 text-xs">
-                  <p className="font-mono font-semibold text-[#F1F5F9]">{activeZone.label}</p>
-                  <p className="mt-1 leading-relaxed text-[#B0BEC5]">{activeZone.summary}</p>
-                  <p className="mt-1 font-mono text-[11px] text-[#8FA1B3]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
+                  <p className="font-mono font-semibold text-ink">{activeZone.label}</p>
+                  <p className="mt-1 leading-relaxed text-ink-2">{activeZone.summary}</p>
+                  <p className="mt-1 font-mono text-[11px] text-ink-3">
                     Ref: {activeZone.source_ref} · Internal seekers, warheads &amp; wiring omitted.
                   </p>
                 </div>

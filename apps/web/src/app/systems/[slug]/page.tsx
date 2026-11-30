@@ -17,5 +17,9 @@ export default async function SystemDetailPage({
     notFound();
   }
 
-  return <SystemDossierClient dossier={dossier} />;
+  return (
+    <div data-theme="museum" className="bg-canvas text-ink">
+      <SystemDossierClient dossier={dossier} />
+    </div>
+  );
 }

@@ -50,24 +50,24 @@ export default async function MuseumPage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
             Section 23.7 · Kiosk-Safe Guided Digital Exhibition Mode
           </p>
           <Link
             href="/museum/trails"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
           >
             <ListBullets size={14} weight="bold" aria-hidden="true" />
             <span>View Trails Directory</span>
           </Link>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Interactive Museum &amp; Classroom Mode
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           Explore curated narratives constructed exclusively from approved system dossiers, verified
           events, documentary clips, and reviewed EN/HI glossary terms—with keyboard navigation,
           zero autoplay, and offline/no-WebGL parity.

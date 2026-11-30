@@ -22,10 +22,10 @@ function getCellStyle(state: HeatmapCellState): string {
     case "candidate_only":
       return "border-sky-400/40 bg-sky-950/60 text-sky-200 hover:border-sky-300";
     case "gap_documented":
-      return "border-[#F3AE5C]/50 bg-[#2A1F12] text-[#F3AE5C] hover:border-[#F3AE5C]";
+      return "border-accent-line/50 bg-accent-tint text-accent-ink hover:border-accent-line";
     case "no_known_candidate":
     default:
-      return "border-[#263244] bg-[#0B1016] text-[#8FA1B3] hover:border-[#3B4C66]";
+      return "border-line bg-canvas text-ink-3 hover:border-line-strong";
   }
 }
 
@@ -77,23 +77,23 @@ export function ResearchGapsClient({
       {/* CoverageUniverse Denominator & Anti-Absence Disclaimer */}
       <section
         aria-labelledby="universe-heading"
-        className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
+        className="space-y-3 rounded-[4px] border border-line bg-surface p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="universe-heading" className="font-display text-lg font-semibold text-[#F1F5F9]">
+          <h2 id="universe-heading" className="font-display text-lg font-semibold text-ink">
             CoverageUniverse Definition ·{" "}
-            <span className="text-[#F3AE5C]">{coverageUniverse.version}</span>
+            <span className="text-accent-ink">{coverageUniverse.version}</span>
           </h2>
-          <span className="font-mono text-xs text-[#8FA1B3]">
+          <span className="font-mono text-xs text-ink-3">
             ID: {coverageUniverse.coverage_universe_id} · Candidate Register v
             {coverageUniverse.candidate_register_version} · Cut-off {coverageUniverse.data_cutoff}
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-[#B0BEC5]">{coverageUniverse.scope_note}</p>
-        <p className="flex items-start gap-2 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-3 text-xs leading-relaxed text-[#F1F5F9]">
-          <ShieldWarning size={16} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+        <p className="text-xs leading-relaxed text-ink-2">{coverageUniverse.scope_note}</p>
+        <p className="flex items-start gap-2 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-3 text-xs leading-relaxed text-ink">
+          <ShieldWarning size={16} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
           <span>
-            <strong className="text-[#F3AE5C]">Semantic Rule (Unknown !== Zero): </strong>
+            <strong className="text-accent-ink">Semantic Rule (Unknown !== Zero): </strong>
             This heatmap measures atlas research coverage across planned batches only. Blank or
             unresearched slots explicitly signify incomplete documentation—never proof of absence or
             air-defence capability.
@@ -115,8 +115,8 @@ export function ResearchGapsClient({
               }}
               className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${
                 matrixMode === "country"
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-surface text-ink-2 hover:border-line-strong"
               }`}
             >
               Country × Decade Heatmap ({countries.length} × {coverageUniverse.decades.length})
@@ -131,8 +131,8 @@ export function ResearchGapsClient({
               }}
               className={`rounded-[4px] border px-3 py-1.5 font-mono text-xs ${
                 matrixMode === "category"
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-surface text-ink-2 hover:border-line-strong"
               }`}
             >
               Category × Decade Heatmap ({coverageUniverse.categories.length} ×{" "}
@@ -147,10 +147,10 @@ export function ResearchGapsClient({
             <span className="rounded-[4px] border border-sky-400/40 bg-sky-950/60 px-2 py-0.5 text-sky-200">
               C = Candidate Queued
             </span>
-            <span className="rounded-[4px] border border-[#F3AE5C]/50 bg-[#2A1F12] px-2 py-0.5 text-[#F3AE5C]">
+            <span className="rounded-[4px] border border-accent-line/50 bg-accent-tint px-2 py-0.5 text-accent-ink">
               G = Gap Logged
             </span>
-            <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#8FA1B3]">
+            <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
               — = No Known Record
             </span>
           </div>
@@ -165,11 +165,11 @@ export function ResearchGapsClient({
               ? "Country by decade research coverage matrix"
               : "Category by decade research coverage matrix"
           }
-          className="relative overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923]"
+          className="relative overflow-x-auto rounded-[4px] border border-line bg-surface"
         >
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#263244] bg-[#141D29] font-mono text-[11px] uppercase tracking-wider text-[#B0BEC5]">
+              <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
                 <th className="px-3 py-2.5">
                   {matrixMode === "country" ? "Country" : "SAM Taxonomy Category"}
                 </th>
@@ -180,10 +180,10 @@ export function ResearchGapsClient({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E293B]">
+            <tbody className="divide-y divide-line-soft">
               {rows.map((row) => (
                 <tr key={row.key}>
-                  <td className="px-3 py-2.5 font-semibold text-[#F1F5F9]">{row.label}</td>
+                  <td className="px-3 py-2.5 font-semibold text-ink">{row.label}</td>
                   {coverageUniverse.decades.map((dec) => {
                     const cell = row.cells.find((c) => c.decade === dec);
                     if (!cell) return <td key={dec} className="px-2 py-2" />;
@@ -205,7 +205,7 @@ export function ResearchGapsClient({
                           onClick={() => setSelectedCell(cell)}
                           aria-label={badgeToken ? `${badgeToken} (${srSummary})` : srSummary}
                           className={`relative w-full rounded-[4px] border px-2 py-1.5 font-mono text-[11px] ${getCellStyle(cell.cell_state)} ${
-                            isActive ? "ring-2 ring-[#F3AE5C]" : ""
+                            isActive ? "ring-2 ring-accent-line" : ""
                           }`}
                         >
                           {badgeToken ? badgeToken : <span aria-hidden="true">—</span>}
@@ -224,20 +224,20 @@ export function ResearchGapsClient({
           <div
             role="region"
             aria-label="Selected heatmap cell provenance"
-            className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 text-xs"
+            className="space-y-2 rounded-[4px] border border-line bg-canvas p-4 text-xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-              <span className="font-semibold text-[#F3AE5C]">
+              <span className="font-semibold text-accent-ink">
                 {selectedCell.row_label} · {selectedCell.decade}s ·{" "}
                 {formatHeatmapCellStateLabel(selectedCell.cell_state)}
               </span>
-              <span className="text-[#8FA1B3]">{selectedCell.denominator_note}</span>
+              <span className="text-ink-3">{selectedCell.denominator_note}</span>
             </div>
-            <p className="text-[#B0BEC5]">
-              Verified systems: <strong className="text-[#F1F5F9]">{selectedCell.verified_count}</strong>{" "}
+            <p className="text-ink-2">
+              Verified systems: <strong className="text-ink">{selectedCell.verified_count}</strong>{" "}
               · Unverified candidates queued:{" "}
-              <strong className="text-[#F1F5F9]">{selectedCell.candidate_count}</strong> · Logged gaps:{" "}
-              <strong className="text-[#F1F5F9]">{selectedCell.gap_count}</strong>
+              <strong className="text-ink">{selectedCell.candidate_count}</strong> · Logged gaps:{" "}
+              <strong className="text-ink">{selectedCell.gap_count}</strong>
             </p>
             {selectedCell.verified_system_slugs.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
@@ -259,7 +259,7 @@ export function ResearchGapsClient({
       {/* Filterable ResearchGap Reason Code Register */}
       <section aria-labelledby="gap-register-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="gap-register-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
+          <h2 id="gap-register-heading" className="font-display text-xl font-bold text-ink">
             Documented ResearchGap Register ({filteredGaps.length} of {gaps.length})
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -267,7 +267,7 @@ export function ResearchGapsClient({
               aria-label="Filter gaps by country"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9]"
+              className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink"
             >
               <option value="">All Countries</option>
               {countries.map((c) => (
@@ -281,7 +281,7 @@ export function ResearchGapsClient({
               aria-label="Filter gaps by reason code"
               value={gapTypeFilter}
               onChange={(e) => setGapTypeFilter(e.target.value)}
-              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9]"
+              className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink"
             >
               <option value="">All Reason Codes</option>
               {gapTypes.map((gt) => (
@@ -295,7 +295,7 @@ export function ResearchGapsClient({
               aria-label="Filter gaps by priority"
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9]"
+              className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink"
             >
               <option value="">All Priorities</option>
               <option value="high">High Priority</option>
@@ -309,22 +309,22 @@ export function ResearchGapsClient({
           {filteredGaps.map((gap) => (
             <article
               key={gap.gap_id}
-              className="space-y-2 rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+              className="space-y-2 rounded-[4px] border border-line bg-surface p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                <span className="font-semibold text-[#F3AE5C]">{gap.gap_id}</span>
+                <span className="font-semibold text-accent-ink">{gap.gap_id}</span>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2 py-0.5 text-[#F3AE5C]">
+                  <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2 py-0.5 text-accent-ink">
                     {formatResearchGapTypeLabel(gap.gap_type)}
                   </span>
-                  <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5]">
+                  <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2">
                     {gap.priority_tier} priority
                   </span>
                 </div>
               </div>
-              <h3 className="font-display text-sm font-semibold text-[#F1F5F9]">{gap.domain}</h3>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{gap.description}</p>
-              <p className="font-mono text-[11px] text-[#8FA1B3]">
+              <h3 className="font-display text-sm font-semibold text-ink">{gap.domain}</h3>
+              <p className="text-xs leading-relaxed text-ink-2">{gap.description}</p>
+              <p className="font-mono text-[11px] text-ink-3">
                 Batch: {gap.batch_status} · Reviewed: {gap.last_reviewed_at}
               </p>
             </article>

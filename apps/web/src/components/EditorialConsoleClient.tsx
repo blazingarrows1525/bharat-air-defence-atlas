@@ -148,26 +148,26 @@ export function EditorialConsoleClient({
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-5 md:grid-cols-3">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
             RBAC Boundary Status
           </p>
-          <p className="mt-1 font-mono text-xs text-[#F1F5F9]">
+          <p className="mt-1 font-mono text-xs text-ink">
             {initialConfigured ? "Credentials Provisioned" : "Fail-Closed Disabled (No Env Creds)"}
           </p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
             Storage Backend Mode
           </p>
-          <p className="mt-1 font-mono text-xs text-[#F1F5F9]">{storageMode}</p>
+          <p className="mt-1 font-mono text-xs text-ink">{storageMode}</p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
             Quarantine Worker Policy
           </p>
-          <p className="mt-1 font-mono text-xs text-[#B0BEC5]">
+          <p className="mt-1 font-mono text-xs text-ink-2">
             Isolated Python pypdf · 5 MB / 40 pages max · Magic-byte screening
           </p>
         </div>
@@ -176,25 +176,25 @@ export function EditorialConsoleClient({
       {!user ? (
         <section
           aria-labelledby="editorial-login-heading"
-          className="max-w-lg space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-6"
+          className="max-w-lg space-y-4 rounded-[4px] border border-line bg-surface p-6"
         >
-          <div className="flex items-center gap-2 text-[#F3AE5C]">
+          <div className="flex items-center gap-2 text-accent-ink">
             <LockKey size={20} weight="bold" aria-hidden="true" />
-            <h2 id="editorial-login-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
+            <h2 id="editorial-login-heading" className="font-display text-xl font-bold text-ink">
               Authenticated Editorial Sign-In
             </h2>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#B0BEC5]">
+          <p className="text-xs leading-relaxed text-ink-2">
             Public readers cannot view quarantined uploads, approve glossary translations, or publish
-            corrections (`THR-04`). Provision <code className="text-[#F3AE5C]">ATLAS_SESSION_SECRET</code>{" "}
-            and <code className="text-[#F3AE5C]">ATLAS_ADMIN_CREDENTIALS</code> in server environment
+            corrections (`THR-04`). Provision <code className="text-accent-ink">ATLAS_SESSION_SECRET</code>{" "}
+            and <code className="text-accent-ink">ATLAS_ADMIN_CREDENTIALS</code> in server environment
             variables to enable reviewer/editor sign-in.
           </p>
 
           <form onSubmit={handleLogin} className="space-y-3">
             <div>
-              <label htmlFor="ed-username" className="block font-mono text-xs text-[#B0BEC5]">
+              <label htmlFor="ed-username" className="block font-mono text-xs text-ink-2">
                 Username
               </label>
               <input
@@ -203,11 +203,11 @@ export function EditorialConsoleClient({
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1 w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+                className="mt-1 w-full rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
               />
             </div>
             <div>
-              <label htmlFor="ed-password" className="block font-mono text-xs text-[#B0BEC5]">
+              <label htmlFor="ed-password" className="block font-mono text-xs text-ink-2">
                 Password
               </label>
               <input
@@ -216,7 +216,7 @@ export function EditorialConsoleClient({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+                className="mt-1 w-full rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
               />
             </div>
             {errorMsg && (
@@ -231,7 +231,7 @@ export function EditorialConsoleClient({
             )}
             <button
               type="submit"
-              className="rounded-[4px] bg-[#E08E36] px-4 py-2 font-mono text-xs font-semibold text-[#0B1016] hover:bg-[#F3AE5C]"
+              className="rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent hover:bg-accent-hover"
             >
               Sign In to Editorial Console
             </button>
@@ -250,14 +250,14 @@ export function EditorialConsoleClient({
               <button
                 type="button"
                 onClick={loadWorkspaceData}
-                className="rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9]"
+                className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink"
               >
                 Refresh Queues
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-[4px] border border-red-400/50 bg-[#121923] px-3 py-1.5 font-mono text-xs text-red-200"
+                className="rounded-[4px] border border-red-400/50 bg-surface px-3 py-1.5 font-mono text-xs text-red-200"
               >
                 Sign Out
               </button>
@@ -276,9 +276,9 @@ export function EditorialConsoleClient({
           )}
 
           {/* Quarantined Upload Form */}
-          <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#F1F5F9]">
-              <UploadSimple size={18} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+          <section className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+              <UploadSimple size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
               <span>Isolated Source Upload Quarantine (Python pypdf)</span>
             </h2>
             <form onSubmit={handleUpload} className="flex flex-wrap items-center gap-3">
@@ -288,11 +288,11 @@ export function EditorialConsoleClient({
                 accept=".pdf,.txt,.md"
                 required
                 aria-label="Select PDF or UTF-8 text file for quarantine inspection"
-                className="text-xs text-[#B0BEC5]"
+                className="text-xs text-ink-2"
               />
               <button
                 type="submit"
-                className="rounded-[4px] bg-[#E08E36] px-4 py-2 font-mono text-xs font-semibold text-[#0B1016]"
+                className="rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent"
               >
                 Scan &amp; Hold in Quarantine
               </button>
@@ -302,14 +302,14 @@ export function EditorialConsoleClient({
                 {uploads.map((u) => (
                   <li
                     key={u.upload_id}
-                    className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                    className="rounded-[4px] border border-line bg-canvas p-3"
                   >
-                    <p className="font-mono text-[#F3AE5C]">
+                    <p className="font-mono text-accent-ink">
                       {u.upload_id} · {u.original_filename} · {u.scan_status}
                     </p>
-                    <p className="mt-1 text-[#B0BEC5]">{u.safety_notes}</p>
+                    <p className="mt-1 text-ink-2">{u.safety_notes}</p>
                     {u.extracted_text_preview && (
-                      <p className="mt-1 font-mono text-[11px] text-[#8FA1B3]">
+                      <p className="mt-1 font-mono text-[11px] text-ink-3">
                         Preview: {u.extracted_text_preview.slice(0, 180)}
                       </p>
                     )}
@@ -320,12 +320,12 @@ export function EditorialConsoleClient({
           </section>
 
           {/* Quarantined Oral-History & Archive Contributions */}
-          <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-            <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+          <section className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
+            <h2 className="font-display text-lg font-bold text-ink">
               Consent-Gated Archive Contributions Queue ({contributions.length})
             </h2>
             {contributions.length === 0 ? (
-              <p className="text-xs text-[#8FA1B3]">
+              <p className="text-xs text-ink-3">
                 No oral-history or community archive contributions queued in this workspace.
               </p>
             ) : (
@@ -333,16 +333,16 @@ export function EditorialConsoleClient({
                 {contributions.map((c) => (
                   <li
                     key={c.contribution_id}
-                    className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                    className="space-y-2 rounded-[4px] border border-line bg-canvas p-3"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[#F3AE5C]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-accent-ink">
                       <span>
                         {c.contribution_id} · {c.contribution_type} · [{c.status}]
                       </span>
-                      <span className="text-[#8FA1B3]">Donor: {c.contributor_name}</span>
+                      <span className="text-ink-3">Donor: {c.contributor_name}</span>
                     </div>
-                    <p className="text-[#B0BEC5]">{c.narrative_summary}</p>
-                    <p className="font-mono text-[11px] text-[#8FA1B3]">
+                    <p className="text-ink-2">{c.narrative_summary}</p>
+                    <p className="font-mono text-[11px] text-ink-3">
                       Rights: {c.rights_declaration}
                     </p>
                     {c.status === "quarantined_pending" && (
@@ -375,20 +375,20 @@ export function EditorialConsoleClient({
 
           {/* Corrections Queue Summary */}
           {corrections.length > 0 && (
-            <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-              <h2 className="font-display text-lg font-bold text-[#F1F5F9]">
+            <section className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
+              <h2 className="font-display text-lg font-bold text-ink">
                 Queued Public Corrections ({corrections.length})
               </h2>
               <ul className="space-y-2 text-xs">
                 {corrections.map((c) => (
                   <li
                     key={c.correction_id}
-                    className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                    className="rounded-[4px] border border-line bg-canvas p-3"
                   >
-                    <span className="font-mono text-[#F3AE5C]">
+                    <span className="font-mono text-accent-ink">
                       {c.correction_id} · {c.target_id} · [{c.status}]
                     </span>
-                    <p className="mt-1 text-[#B0BEC5]">{c.description}</p>
+                    <p className="mt-1 text-ink-2">{c.description}</p>
                   </li>
                 ))}
               </ul>

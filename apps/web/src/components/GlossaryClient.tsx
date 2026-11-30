@@ -37,18 +37,18 @@ export function GlossaryClient({
       {/* Scope & Machine-Draft Separation Banner (Section 23.9) */}
       <div
         role="note"
-        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-[#F3AE5C]/40 bg-[#17120B] p-4 text-xs text-[#F1F5F9]"
+        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs text-ink"
       >
-        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-mono font-semibold text-[#F3AE5C]">
+          <p className="font-mono font-semibold text-accent-ink">
             Authoritative Source Terminology vs Human-Reviewed Hindi Pilot (Section 23.9)
           </p>
-          <p className="leading-relaxed text-[#B0BEC5]">
+          <p className="leading-relaxed text-ink-2">
             Glossary concepts preserve canonical technical designations without overwriting original
-            acronyms. Only <strong className="text-[#F1F5F9]">approved</strong> or{" "}
-            <strong className="text-[#F1F5F9]">human_reviewed</strong> Hindi definitions render as
-            authoritative; any unreviewed <code className="text-[#F3AE5C]">machine_draft</code>{" "}
+            acronyms. Only <strong className="text-ink">approved</strong> or{" "}
+            <strong className="text-ink">human_reviewed</strong> Hindi definitions render as
+            authoritative; any unreviewed <code className="text-accent-ink">machine_draft</code>{" "}
             falls back cleanly to canonical English. Glossary translation does not imply full UI
             localization across external historical sources.
           </p>
@@ -56,11 +56,11 @@ export function GlossaryClient({
       </div>
 
       {/* Language Switcher + Multi-Script Transliteration Search */}
-      <section className="flex flex-col gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 md:flex-row md:items-end md:justify-between">
+      <section className="flex flex-col gap-4 rounded-[4px] border border-line bg-surface p-5 md:flex-row md:items-end md:justify-between">
         <div className="flex-1 space-y-1.5">
           <label
             htmlFor="glossary-search"
-            className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#F3AE5C]"
+            className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink"
           >
             <MagnifyingGlass size={14} weight="bold" aria-hidden="true" />
             <span>Search Canonical Term, Acronym, Devanagari, or Transliteration</span>
@@ -71,7 +71,7 @@ export function GlossaryClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="e.g., IGMDP, VLS, सक्रिय, satah se hawa, AoN..."
-            className="w-full rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3.5 py-2 text-sm text-[#F1F5F9] placeholder-[#64748B]"
+            className="w-full rounded-[4px] border border-line-strong bg-canvas px-3.5 py-2 text-sm text-ink placeholder-ink-4"
           />
         </div>
 
@@ -84,8 +84,8 @@ export function GlossaryClient({
               onClick={() => setLanguage("en")}
               className={`rounded-[4px] border px-3 py-2 font-mono text-xs ${
                 language === "en"
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-canvas text-ink-2 hover:border-line-strong"
               }`}
             >
               English (Canonical)
@@ -97,8 +97,8 @@ export function GlossaryClient({
               onClick={() => setLanguage("hi")}
               className={`rounded-[4px] border px-3 py-2 font-mono text-xs ${
                 language === "hi"
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-canvas text-ink-2 hover:border-line-strong"
               }`}
             >
               Hindi · हिन्दी Pilot
@@ -112,7 +112,7 @@ export function GlossaryClient({
             className={`rounded-[4px] border px-3 py-2 font-mono text-xs ${
               showMachineDraftNotice
                 ? "border-amber-400 bg-amber-950/70 text-amber-200"
-                : "border-[#3B4C66] bg-[#0B1016] text-[#8FA1B3] hover:text-[#F1F5F9]"
+                : "border-line-strong bg-canvas text-ink-3 hover:text-ink"
             }`}
           >
             {showMachineDraftNotice ? "Hide Draft Candidates" : "Inspect Draft Status"}
@@ -123,14 +123,14 @@ export function GlossaryClient({
       {/* Concept Cards */}
       <section aria-labelledby="glossary-grid-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="glossary-grid-heading" className="font-display text-xl font-bold text-[#F1F5F9]">
+          <h2 id="glossary-grid-heading" className="font-display text-xl font-bold text-ink">
             Canonical Lexicon Entries ({filtered.length} of {terms.length})
           </h2>
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="font-mono text-xs text-[#F3AE5C] hover:underline"
+              className="font-mono text-xs text-accent-ink hover:underline"
             >
               Clear Filter
             </button>
@@ -138,7 +138,7 @@ export function GlossaryClient({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-6 text-sm text-[#B0BEC5]">
+          <div className="rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
             No approved glossary concepts match &ldquo;{query}&rdquo;. Unreviewed machine translations
             are excluded from authoritative definitions by policy.
           </div>
@@ -159,11 +159,11 @@ export function GlossaryClient({
               return (
                 <article
                   key={term.term_id}
-                  className="flex flex-col justify-between space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
+                  className="flex flex-col justify-between space-y-4 rounded-[4px] border border-line bg-surface p-5"
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                      <span className="text-[#F3AE5C]">{term.term_id}</span>
+                      <span className="text-accent-ink">{term.term_id}</span>
                       {language === "hi" ? (
                         resolved.translation ? (
                           <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/60 px-2 py-0.5 text-emerald-200">
@@ -171,35 +171,35 @@ export function GlossaryClient({
                             {resolved.translation.translator_or_reviewer}
                           </span>
                         ) : (
-                          <span className="rounded-[4px] border border-[#F3AE5C]/50 bg-[#2A1F12] px-2 py-0.5 text-[#F3AE5C]">
+                          <span className="rounded-[4px] border border-accent-line/50 bg-accent-tint px-2 py-0.5 text-accent-ink">
                             Canonical EN Fallback (HI Review Pending)
                           </span>
                         )
                       ) : (
-                        <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5]">
+                        <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2">
                           EN Canonical{term.acronym ? ` · ${term.acronym}` : ""}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="font-display text-lg font-bold text-[#F1F5F9]">
-                      <Link href={`/glossary/${term.term_id}`} className="hover:text-[#F3AE5C]">
+                    <h3 className="font-display text-lg font-bold text-ink">
+                      <Link href={`/glossary/${term.term_id}`} className="hover:text-accent-ink">
                         {primaryHeading}
                       </Link>
                     </h3>
 
                     {language === "hi" && resolved.translation && (
-                      <p className="font-mono text-xs text-[#8FA1B3]">
+                      <p className="font-mono text-xs text-ink-3">
                         Canonical: {term.canonical_term} · Transliteration:{" "}
                         {resolved.translation.transliteration}
                       </p>
                     )}
 
-                    <p className="text-xs leading-relaxed text-[#B0BEC5]">{primaryBody}</p>
+                    <p className="text-xs leading-relaxed text-ink-2">{primaryBody}</p>
 
                     {term.context_note && (
-                      <p className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-2.5 text-[11px] leading-relaxed text-[#8FA1B3]">
-                        <strong className="text-[#F1F5F9]">Source Caveat: </strong>
+                      <p className="rounded-[4px] border border-line bg-canvas p-2.5 text-[11px] leading-relaxed text-ink-3">
+                        <strong className="text-ink">Source Caveat: </strong>
                         {term.context_note}
                       </p>
                     )}
@@ -218,7 +218,7 @@ export function GlossaryClient({
                     )}
                   </div>
 
-                  <div className="space-y-2 border-t border-[#1E293B] pt-3">
+                  <div className="space-y-2 border-t border-line-soft pt-3">
                     {term.related_system_ids.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {term.related_system_ids.map((sid) => {
@@ -228,7 +228,7 @@ export function GlossaryClient({
                             <Link
                               key={sid}
                               href={`/systems/${sys.slug}`}
-                              className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 font-mono text-[11px] text-[#B0BEC5] hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+                              className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:border-accent-line hover:text-accent-ink"
                             >
                               {sys.name}
                             </Link>
@@ -239,7 +239,7 @@ export function GlossaryClient({
 
                     <Link
                       href={`/glossary/${term.term_id}`}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F3AE5C] hover:underline"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs text-accent-ink hover:underline"
                     >
                       <BookOpenText size={13} weight="bold" aria-hidden="true" />
                       <span>Inspect Sources &amp; Transliterations</span>

@@ -19,18 +19,18 @@ export default async function EditorialPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-[#263244] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F3AE5C]">
+      <header className="space-y-3 border-b border-line pb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
           Section 13.3 &amp; THREAT_MODEL THR-04 · Authenticated RBAC &amp; Upload Quarantine
         </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Editorial Governance &amp; Quarantine Workspace
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#B0BEC5]">
-          Protected workspace for <code className="text-[#F3AE5C]">researcher</code>,{" "}
-          <code className="text-[#F3AE5C]">reviewer</code>,{" "}
-          <code className="text-[#F3AE5C]">editor</code>, and{" "}
-          <code className="text-[#F3AE5C]">admin</code> workflows. Zero unreviewed uploads or pending
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+          Protected workspace for <code className="text-accent-ink">researcher</code>,{" "}
+          <code className="text-accent-ink">reviewer</code>,{" "}
+          <code className="text-accent-ink">editor</code>, and{" "}
+          <code className="text-accent-ink">admin</code> workflows. Zero unreviewed uploads or pending
           drafts are rendered publicly prior to authentication.
         </p>
       </header>

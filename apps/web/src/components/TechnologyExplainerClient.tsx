@@ -157,11 +157,11 @@ export function TechnologyExplainerClient({
       <div
         role="region"
         aria-label="Section 12.4 conceptual technology disclaimer"
-        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-[#23190F] p-4 text-xs text-amber-100"
+        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-xs text-amber-100"
       >
-        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+        <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong className="font-mono uppercase tracking-wider text-[#F3AE5C]">
+          <strong className="font-mono uppercase tracking-wider text-accent-ink">
             Educational schematic only. Not a physical, aerodynamic, guidance, targeting or operational simulation.
           </strong>{" "}
           This visual explainer abstracts sensor, command, launcher, and guidance taxonomy purely for
@@ -171,17 +171,17 @@ export function TechnologyExplainerClient({
       </div>
 
       {/* Interactive Conceptual Loop Schematic */}
-      <section aria-labelledby="tech-schematic-heading" className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 sm:p-6">
+      <section aria-labelledby="tech-schematic-heading" className="space-y-4 rounded-[4px] border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+            <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
               Non-Operational Architectural Flow
             </p>
-            <h2 id="tech-schematic-heading" className="mt-1 font-display text-xl font-bold text-[#F1F5F9]">
+            <h2 id="tech-schematic-heading" className="mt-1 font-display text-xl font-bold text-ink">
               Interactive Four-Layer SAM Chain (Sensor → C2 → Launcher → Interceptor)
             </h2>
           </div>
-          <span className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2.5 py-1 font-mono text-[11px] text-[#B0BEC5]">
+          <span className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-2">
             No Live Coordinates · Abstract Educational Diagram
           </span>
         </div>
@@ -198,11 +198,11 @@ export function TechnologyExplainerClient({
                 onClick={() => setActivePhase(stage.id)}
                 className={`min-h-[44px] rounded-[4px] border px-3 py-2.5 text-left ${
                   active
-                    ? "border-[#E08E36] bg-[#E08E36] text-[#0B1016]"
-                    : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66] hover:text-[#F1F5F9]"
+                    ? "border-accent-edge bg-accent text-on-accent"
+                    : "border-line bg-canvas text-ink-2 hover:border-line-strong hover:text-ink"
                 }`}
               >
-                <p className={`font-mono text-[10px] font-semibold uppercase ${active ? "text-[#0B1016]" : "text-[#F3AE5C]"}`}>
+                <p className={`font-mono text-[10px] font-semibold uppercase ${active ? "text-on-accent" : "text-accent-ink"}`}>
                   {stage.step}
                 </p>
                 <p className="mt-0.5 font-display text-xs font-semibold sm:text-sm">
@@ -214,7 +214,7 @@ export function TechnologyExplainerClient({
         </div>
 
         {/* Clean Accessible Inline Vector Schematic */}
-        <div className="grid grid-cols-1 items-center gap-6 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-6 rounded-[4px] border border-line bg-canvas p-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <svg
               viewBox="0 0 680 210"
@@ -313,12 +313,12 @@ export function TechnologyExplainerClient({
           </div>
 
           <div className="space-y-3 lg:col-span-5">
-            <span className="inline-block rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12] px-2.5 py-0.5 font-mono text-[11px] text-[#F3AE5C]">
+            <span className="inline-block rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-mono text-[11px] text-accent-ink">
               {currentPhase.step}
             </span>
-            <h3 className="font-display text-lg font-bold text-[#F1F5F9]">{currentPhase.title}</h3>
-            <p className="text-xs leading-relaxed text-[#B0BEC5]">{currentPhase.summary}</p>
-            <p className="rounded-[4px] border border-[#263244] bg-[#121923] p-2.5 font-mono text-[11px] text-[#8FA1B3]">
+            <h3 className="font-display text-lg font-bold text-ink">{currentPhase.title}</h3>
+            <p className="text-xs leading-relaxed text-ink-2">{currentPhase.summary}</p>
+            <p className="rounded-[4px] border border-line bg-surface p-2.5 font-mono text-[11px] text-ink-3">
               Boundary: {currentPhase.archNote}
             </p>
           </div>
@@ -327,17 +327,17 @@ export function TechnologyExplainerClient({
 
       {/* Guidance Families Grid */}
       <section aria-labelledby="guidance-heading" className="space-y-4">
-        <h2 id="guidance-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-[#F1F5F9]">
-          <Cpu size={20} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+        <h2 id="guidance-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
+          <Cpu size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
           <span>Interceptor Guidance Taxonomy</span>
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {GUIDANCE_TAXONOMY.map((g) => (
-            <article key={g.family} className="space-y-2.5 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
-              <h3 className="font-display text-lg font-semibold text-[#F1F5F9]">{g.family}</h3>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{g.howItWorks}</p>
-              <p className="font-mono text-[11px] text-[#F3AE5C]">Exemplars: {g.exampleLabels}</p>
-              <p className="text-[11px] text-[#8FA1B3]">Sensor Coupling: {g.c2Role}</p>
+            <article key={g.family} className="space-y-2.5 rounded-[4px] border border-line bg-surface p-5">
+              <h3 className="font-display text-lg font-semibold text-ink">{g.family}</h3>
+              <p className="text-xs leading-relaxed text-ink-2">{g.howItWorks}</p>
+              <p className="font-mono text-[11px] text-accent-ink">Exemplars: {g.exampleLabels}</p>
+              <p className="text-[11px] text-ink-3">Sensor Coupling: {g.c2Role}</p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {g.examples
                   .filter((slug) => slugSet.has(slug))
@@ -347,7 +347,7 @@ export function TechnologyExplainerClient({
                       <Link
                         key={slug}
                         href={`/systems/${slug}`}
-                        className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-1 font-mono text-[11px] text-[#F3AE5C] hover:border-[#F3AE5C]"
+                        className="rounded-[4px] border border-line-strong bg-canvas px-2 py-1 font-mono text-[11px] text-accent-ink hover:border-accent-line"
                       >
                         {sys?.name.split(" (")[0] ?? slug}
                       </Link>
@@ -360,34 +360,34 @@ export function TechnologyExplainerClient({
       </section>
 
       {/* Explicit C2 vs Single Missile Clarification (Akashteer & IADWS & IACCS) */}
-      <section aria-labelledby="c2-distinction-heading" className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-5 sm:p-6">
+      <section aria-labelledby="c2-distinction-heading" className="space-y-4 rounded-[4px] border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="c2-distinction-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-[#F1F5F9]">
-            <Network size={20} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+          <h2 id="c2-distinction-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
+            <Network size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
             <span>C2 Networks &amp; Multi-Layer Architectures vs Individual Missiles</span>
           </h2>
-          <span className="font-mono text-xs text-[#8FA1B3]">Entity Disambiguation Rule</span>
+          <span className="font-mono text-xs text-ink-3">Entity Disambiguation Rule</span>
         </div>
-        <p className="max-w-3xl text-xs leading-relaxed text-[#B0BEC5]">
+        <p className="max-w-3xl text-xs leading-relaxed text-ink-2">
           Modern Indian air-defence releases cite control fabrics like{" "}
-          <strong className="text-[#F1F5F9]">IACCS</strong>,{" "}
-          <strong className="text-[#F1F5F9]">Akashteer</strong>, and the August 2025{" "}
-          <strong className="text-[#F1F5F9]">IADWS</strong> multi-layer trial alongside interceptors.
+          <strong className="text-ink">IACCS</strong>,{" "}
+          <strong className="text-ink">Akashteer</strong>, and the August 2025{" "}
+          <strong className="text-ink">IADWS</strong> multi-layer trial alongside interceptors.
           Bharat Air Defence Atlas models C2 networks and integration architectures separately so they
           are never falsely counted as standalone surface-to-air missiles.
         </p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {c2Terms.map((term) => (
-            <article key={term.term_id} className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4">
-              <p className="font-mono text-[11px] text-[#F3AE5C]">
+            <article key={term.term_id} className="space-y-2 rounded-[4px] border border-line bg-canvas p-4">
+              <p className="font-mono text-[11px] text-accent-ink">
                 {term.acronym ?? term.term_id} · Non-Missile Architecture
               </p>
-              <h3 className="font-display text-base font-semibold text-[#F1F5F9]">
+              <h3 className="font-display text-base font-semibold text-ink">
                 {term.canonical_term}
               </h3>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{term.definition}</p>
+              <p className="text-xs leading-relaxed text-ink-2">{term.definition}</p>
               {term.context_note && (
-                <p className="text-[11px] text-[#8FA1B3]">{term.context_note}</p>
+                <p className="text-[11px] text-ink-3">{term.context_note}</p>
               )}
             </article>
           ))}
@@ -396,16 +396,16 @@ export function TechnologyExplainerClient({
 
       {/* Launch Mechanisms */}
       <section aria-labelledby="launch-heading" className="space-y-4">
-        <h2 id="launch-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-[#F1F5F9]">
-          <RocketLaunch size={20} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+        <h2 id="launch-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
+          <RocketLaunch size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
           <span>Launcher &amp; Storage Configurations</span>
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {LAUNCH_MODES.map((m) => (
-            <article key={m.mode} className="space-y-2 rounded-[4px] border border-[#263244] bg-[#121923] p-4">
-              <h3 className="font-display text-base font-semibold text-[#F1F5F9]">{m.mode}</h3>
-              <p className="text-xs leading-relaxed text-[#B0BEC5]">{m.mechanism}</p>
-              <p className="font-mono text-[11px] text-[#F3AE5C]">{m.systems}</p>
+            <article key={m.mode} className="space-y-2 rounded-[4px] border border-line bg-surface p-4">
+              <h3 className="font-display text-base font-semibold text-ink">{m.mode}</h3>
+              <p className="text-xs leading-relaxed text-ink-2">{m.mechanism}</p>
+              <p className="font-mono text-[11px] text-accent-ink">{m.systems}</p>
             </article>
           ))}
         </div>
@@ -414,11 +414,11 @@ export function TechnologyExplainerClient({
       {/* Section 3.1 Out-of-Scope & Adjacent Categories Table */}
       <section aria-labelledby="scope-heading" className="space-y-4">
         <div>
-          <h2 id="scope-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-[#F1F5F9]">
-            <Broadcast size={20} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+          <h2 id="scope-heading" className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
+            <Broadcast size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
             <span>Section 3.1 Adjacent &amp; Excluded Air-Defence Categories</span>
           </h2>
-          <p className="mt-1 text-xs text-[#B0BEC5]">
+          <p className="mt-1 text-xs text-ink-2">
             Clear taxonomic scope prevents conflating SAM interceptors with ballistic BMD shields,
             RF drone jammers, artillery guns, or C2 software fabrics.
           </p>
@@ -428,22 +428,22 @@ export function TechnologyExplainerClient({
           tabIndex={0}
           role="region"
           aria-label="Adjacent and excluded air defence categories table"
-          className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923] focus:outline-none focus:ring-2 focus:ring-[#E08E36]"
+          className="overflow-x-auto rounded-[4px] border border-line bg-surface focus:outline-none focus:ring-2 focus:ring-accent-edge"
         >
           <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-[#263244] bg-[#0B1016] font-mono uppercase tracking-wider text-[#8FA1B3]">
+            <thead className="border-b border-line bg-canvas font-mono uppercase tracking-wider text-ink-3">
               <tr>
                 <th className="px-4 py-3">Adjacent Category</th>
                 <th className="px-4 py-3">Representative Examples</th>
                 <th className="px-4 py-3">Atlas Boundary Policy</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#263244]">
+            <tbody className="divide-y divide-line">
               {ADJACENT_OUT_OF_SCOPE.map((row) => (
                 <tr key={row.category}>
-                  <td className="px-4 py-3 font-semibold text-[#F1F5F9]">{row.category}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#F3AE5C]">{row.examples}</td>
-                  <td className="px-4 py-3 leading-relaxed text-[#B0BEC5]">{row.reason}</td>
+                  <td className="px-4 py-3 font-semibold text-ink">{row.category}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-accent-ink">{row.examples}</td>
+                  <td className="px-4 py-3 leading-relaxed text-ink-2">{row.reason}</td>
                 </tr>
               ))}
             </tbody>

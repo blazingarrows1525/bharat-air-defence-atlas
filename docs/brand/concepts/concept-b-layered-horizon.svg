@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
+  <title id="t">Bharat Air Defence Atlas, Concept B: Layered Horizon</title>
+  <desc id="d">Original mark. Three stacked horizon arcs (history, engineering, evidence) on a stable central axis and baseline.</desc>
+  <path d="M8 50 H56" stroke="#12283B" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M32 10 V50" stroke="#12283B" stroke-width="3.5"/>
+  <path d="M12 42 Q32 26 52 42" fill="none" stroke="#127050" stroke-width="4" stroke-linecap="round"/>
+  <path d="M16 33 Q32 19 48 33" fill="none" stroke="#12283B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 24 Q32 12 44 24" fill="none" stroke="#C8661A" stroke-width="4" stroke-linecap="round"/>
+</svg>
