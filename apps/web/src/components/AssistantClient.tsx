@@ -95,7 +95,7 @@ export function AssistantClient() {
               setQuestion(sp.question);
               void askQuestion(sp.question);
             }}
-            className="rounded-[4px] border border-[#263244] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#B0BEC5] transition hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+            className="rounded-[4px] border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
           >
             {sp.label}
           </button>
@@ -107,9 +107,9 @@ export function AssistantClient() {
           e.preventDefault();
           void askQuestion(question);
         }}
-        className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5"
+        className="space-y-3 rounded-[4px] border border-line bg-surface p-5"
       >
-        <label htmlFor="assistant-input" className="block text-xs font-medium text-[#F1F5F9]">
+        <label htmlFor="assistant-input" className="block text-xs font-medium text-ink">
           Ask a factual question grounded in approved corpus records
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -120,12 +120,12 @@ export function AssistantClient() {
             onChange={(e) => setQuestion(e.target.value)}
             maxLength={500}
             placeholder="e.g., When was Akash inducted into the Indian Army and IAF?"
-            className="flex-1 rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
+            className="flex-1 rounded-[4px] border border-line-strong bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3"
           />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-[#E08E36] px-5 py-2.5 text-sm font-semibold text-[#0B1016] transition hover:bg-[#F3AE5C] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
           >
             <PaperPlaneRight size={16} weight="bold" aria-hidden="true" />
             <span>{loading ? "Retrieving..." : "Ask Librarian"}</span>
@@ -146,9 +146,9 @@ export function AssistantClient() {
       {result && (
         <section
           aria-live="polite"
-          className="space-y-5 rounded-[4px] border border-[#263244] bg-[#121923] p-6"
+          className="space-y-5 rounded-[4px] border border-line bg-surface p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263244] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div className="flex items-center gap-2">
               {result.status === "answered" ? (
                 <Sparkle size={18} weight="bold" className="text-emerald-300" aria-hidden="true" />
@@ -156,11 +156,11 @@ export function AssistantClient() {
                 <ShieldWarning
                   size={18}
                   weight="bold"
-                  className="text-[#F3AE5C]"
+                  className="text-accent-ink"
                   aria-hidden="true"
                 />
               )}
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F1F5F9]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
                 Response State: {result.status.replace("_", " ")}
               </span>
             </div>
@@ -168,32 +168,32 @@ export function AssistantClient() {
             <button
               type="button"
               onClick={() => setShowWhy((prev) => !prev)}
-              className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-1 font-mono text-xs text-[#B0BEC5] hover:border-[#F3AE5C]"
+              className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1 font-mono text-xs text-ink-2 hover:border-accent-line"
             >
               {showWhy ? "Hide Reasoning & Adapter" : "Why this answer?"}
             </button>
           </div>
 
           {showWhy && (
-            <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 font-mono text-xs text-[#8FA1B3]">
+            <div className="rounded-[4px] border border-line bg-canvas p-3.5 font-mono text-xs text-ink-3">
               <p>Adapter: {result.providerAdapter}</p>
               <p className="mt-1">Pipeline Trace: {result.reasoningNote}</p>
             </div>
           )}
 
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[#F1F5F9]">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-ink">
             {result.answer}
           </p>
 
           {result.missingEvidenceNote && (
-            <div className="rounded-[4px] border border-[#F3AE5C]/40 bg-[#2A1F12]/60 p-4 text-xs leading-relaxed text-[#F3AE5C]">
+            <div className="rounded-[4px] border border-accent-line/40 bg-accent-tint/60 p-4 text-xs leading-relaxed text-accent-ink">
               <strong>Abstention / Missing Evidence Note:</strong> {result.missingEvidenceNote}
             </div>
           )}
 
           {result.citations.length > 0 && (
-            <div className="space-y-3 border-t border-[#263244] pt-4">
-              <h2 className="font-mono text-xs uppercase tracking-widest text-[#8FA1B3]">
+            <div className="space-y-3 border-t border-line pt-4">
+              <h2 className="font-mono text-xs uppercase tracking-widest text-ink-3">
                 Retrieved Evidence Citations ({result.citations.length})
               </h2>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -202,17 +202,17 @@ export function AssistantClient() {
                   return (
                     <article
                       key={`${cit.claimId}-${cit.sourceId}`}
-                      className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 space-y-2"
+                      className="rounded-[4px] border border-line bg-canvas p-4 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-xs text-[#F3AE5C]">
+                        <span className="font-mono text-xs text-accent-ink">
                           {cit.claimId} · {cit.sourceId}
                         </span>
                         <EvidenceBadge status={cit.evidenceStatus} />
                       </div>
-                      <h3 className="text-sm font-semibold text-[#F1F5F9]">{cit.sourceTitle}</h3>
-                      <p className="font-mono text-[11px] text-[#8FA1B3]">Locator: {cit.locator}</p>
-                      <blockquote className="border-l-2 border-[#E08E36] pl-3 text-xs italic text-[#B0BEC5]">
+                      <h3 className="text-sm font-semibold text-ink">{cit.sourceTitle}</h3>
+                      <p className="font-mono text-[11px] text-ink-3">Locator: {cit.locator}</p>
+                      <blockquote className="border-l-2 border-accent-edge pl-3 text-xs italic text-ink-2">
                         &ldquo;{cit.excerpt}&rdquo;
                       </blockquote>
                       {safeHref && (
@@ -220,7 +220,7 @@ export function AssistantClient() {
                           href={safeHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#F3AE5C] hover:underline"
+                          className="inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:underline"
                         >
                           <span>Open Primary URL</span>
                           <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
@@ -233,11 +233,11 @@ export function AssistantClient() {
             </div>
           )}
 
-          <div className="border-t border-[#263244] pt-3 text-xs text-[#8FA1B3]">
+          <div className="border-t border-line pt-3 text-xs text-ink-3">
             Spot a missing passage or citation issue?{" "}
             <Link
               href="/systems/akash#correction-heading"
-              className="text-[#F3AE5C] underline underline-offset-4 hover:text-[#F1F5F9]"
+              className="text-accent-ink underline underline-offset-4 hover:text-ink"
             >
               Submit a correction for editorial review
             </Link>

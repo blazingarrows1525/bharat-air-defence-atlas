@@ -34,15 +34,15 @@ type ProcurementViewMode = "swimlanes" | "table";
 
 function statusToneClasses(status: ProcurementMilestoneStatus): string {
   if (status === "cancelled" || status === "disputed") {
-    return "border-[#EF4444]/60 bg-[#2B1418] text-[#FCA5A5]";
+    return "border-danger-line/60 bg-danger-tint text-danger-ink";
   }
   if (status === "delayed" || status === "planned" || status === "approved") {
-    return "border-[#E08E36]/60 bg-[#2A1F12] text-[#F3AE5C]";
+    return "border-accent-edge/60 bg-accent-tint text-accent-ink";
   }
   if (status === "contracted") {
-    return "border-[#38BDF8]/50 bg-[#0F2430] text-[#7DD3FC]";
+    return "border-info-line/50 bg-info-tint text-info-ink";
   }
-  return "border-[#10B981]/50 bg-[#12261F] text-[#6EE7B7]";
+  return "border-ok-line/50 bg-ok-tint text-ok-ink";
 }
 
 export function ProcurementTrackerClient({
@@ -91,12 +91,12 @@ export function ProcurementTrackerClient({
   return (
     <div className="space-y-8">
       {/* Integrity Notice & Definitions Toggle */}
-      <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4">
+      <div className="rounded-[4px] border border-line bg-surface p-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#B0BEC5]">
-            <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-2">
+            <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#F1F5F9]">
+              <p className="font-semibold text-ink">
                 Single-Source Projection Over Canonical Chronology · No Stage Summation (Section 17.2A)
               </p>
               <p className="mt-1">
@@ -111,7 +111,7 @@ export function ProcurementTrackerClient({
             type="button"
             aria-expanded={definitionsOpen}
             onClick={() => setDefinitionsOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E08E36] bg-[#2A1F12] px-3 py-2 font-mono text-xs text-[#F3AE5C] transition hover:bg-[#E08E36] hover:text-[#0B1016]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-edge bg-accent-tint px-3 py-2 font-mono text-xs text-accent-ink transition hover:bg-accent hover:text-on-accent"
           >
             <Question size={15} weight="bold" aria-hidden="true" />
             <span>{definitionsOpen ? "Hide Event Definitions" : "Event Definitions"}</span>
@@ -122,15 +122,15 @@ export function ProcurementTrackerClient({
           <div
             role="region"
             aria-label="Procurement Stage Definitions"
-            className="mt-4 grid grid-cols-1 gap-3 border-t border-[#263244] pt-4 md:grid-cols-2 lg:grid-cols-3"
+            className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {PROCUREMENT_STAGE_DEFINITIONS.map((def) => (
               <div
                 key={def.term}
-                className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3 text-xs"
+                className="rounded-[4px] border border-line bg-canvas p-3 text-xs"
               >
-                <p className="font-mono font-semibold text-[#F3AE5C]">{def.term}</p>
-                <p className="mt-1 leading-relaxed text-[#B0BEC5]">{def.meaning}</p>
+                <p className="font-mono font-semibold text-accent-ink">{def.term}</p>
+                <p className="mt-1 leading-relaxed text-ink-2">{def.meaning}</p>
               </div>
             ))}
           </div>
@@ -138,11 +138,11 @@ export function ProcurementTrackerClient({
       </div>
 
       {/* Filters & View Switcher */}
-      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4 lg:grid-cols-12 lg:items-end">
+      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-4 lg:grid-cols-12 lg:items-end">
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="proc-search"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Search Milestones or Agencies
           </label>
@@ -152,14 +152,14 @@ export function ProcurementTrackerClient({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="BEL, ADTL, Trishul, squadron..."
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-3"
           />
         </div>
 
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="proc-system-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             SAM System
           </label>
@@ -167,7 +167,7 @@ export function ProcurementTrackerClient({
             id="proc-system-select"
             value={systemFilter}
             onChange={(e) => setSystemFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="">All Systems</option>
             {systems.map((s) => (
@@ -181,7 +181,7 @@ export function ProcurementTrackerClient({
         <div className="space-y-1.5 lg:col-span-2">
           <label
             htmlFor="proc-swimlane-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Swimlane
           </label>
@@ -189,7 +189,7 @@ export function ProcurementTrackerClient({
             id="proc-swimlane-select"
             value={swimlaneFilter}
             onChange={(e) => setSwimlaneFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Swimlanes</option>
             {SWIMLANES.map((sw) => (
@@ -203,7 +203,7 @@ export function ProcurementTrackerClient({
         <div className="space-y-1.5 lg:col-span-2">
           <label
             htmlFor="proc-status-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Milestone Status
           </label>
@@ -211,7 +211,7 @@ export function ProcurementTrackerClient({
             id="proc-status-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Statuses</option>
             {statusOptions.map((st) => (
@@ -237,8 +237,8 @@ export function ProcurementTrackerClient({
               onClick={() => setViewMode(mode.id)}
               className={`rounded-[4px] border px-3 py-2 font-mono text-xs ${
                 viewMode === mode.id
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-canvas text-ink-2 hover:border-line-strong"
               }`}
             >
               {mode.label}
@@ -249,7 +249,7 @@ export function ProcurementTrackerClient({
 
       {/* Main Swimlanes vs Accessible Ledger Table */}
       {filteredMilestones.length === 0 ? (
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-6 text-sm text-[#B0BEC5]">
+        <div className="rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
           No milestones match the active procurement filters.
         </div>
       ) : viewMode === "swimlanes" ? (
@@ -259,11 +259,11 @@ export function ProcurementTrackerClient({
             if (items.length === 0) return null;
             return (
               <section key={lane} aria-labelledby={`lane-${lane}`} className="space-y-3">
-                <div className="flex items-baseline justify-between border-b border-[#263244] pb-2">
-                  <h2 id={`lane-${lane}`} className="font-display text-lg font-bold text-[#F1F5F9]">
+                <div className="flex items-baseline justify-between border-b border-line pb-2">
+                  <h2 id={`lane-${lane}`} className="font-display text-lg font-bold text-ink">
                     {formatSwimlaneLabel(lane)}
                   </h2>
-                  <span className="font-mono text-xs text-[#F3AE5C]">
+                  <span className="font-mono text-xs text-accent-ink">
                     {items.length} milestone(s)
                   </span>
                 </div>
@@ -272,13 +272,13 @@ export function ProcurementTrackerClient({
                   {items.map((m) => (
                     <article
                       key={m.event_id}
-                      className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-4"
+                      className="space-y-3 rounded-[4px] border border-line bg-surface p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                         <span className={`rounded-[4px] border px-2 py-0.5 ${statusToneClasses(m.milestone_status)}`}>
                           {formatProcurementStatusLabel(m.milestone_status)}
                         </span>
-                        <span className="text-[#8FA1B3]">
+                        <span className="text-ink-3">
                           Event: {m.event_date} ({m.date_precision})
                           {m.publication_date ? ` · Disclosed: ${m.publication_date}` : ""}
                         </span>
@@ -287,30 +287,30 @@ export function ProcurementTrackerClient({
                       <div>
                         <Link
                           href={`/systems/${m.system_slug}`}
-                          className="font-mono text-xs text-[#F3AE5C] hover:underline"
+                          className="font-mono text-xs text-accent-ink hover:underline"
                         >
                           {m.system_name}
                         </Link>
-                        <h3 className="mt-0.5 font-display text-base font-semibold text-[#F1F5F9]">
+                        <h3 className="mt-0.5 font-display text-base font-semibold text-ink">
                           {m.title}
                         </h3>
                       </div>
 
-                      <p className="text-xs leading-relaxed text-[#B0BEC5]">{m.summary}</p>
+                      <p className="text-xs leading-relaxed text-ink-2">{m.summary}</p>
 
                       {(m.quantity || m.cost) && (
-                        <div className="space-y-1 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3 text-xs">
+                        <div className="space-y-1 rounded-[4px] border border-line bg-canvas p-3 text-xs">
                           {m.quantity && (
-                            <p className="text-[#F1F5F9]">
-                              <span className="font-mono text-[#8FA1B3]">Quantity: </span>
+                            <p className="text-ink">
+                              <span className="font-mono text-ink-3">Quantity: </span>
                               {formatProcurementQuantityLabel(m.quantity)}
                             </p>
                           )}
                           {m.cost && (
-                            <p className="text-[#F1F5F9]">
-                              <span className="font-mono text-[#8FA1B3]">Nominal Cost: </span>
+                            <p className="text-ink">
+                              <span className="font-mono text-ink-3">Nominal Cost: </span>
                               {formatProcurementCostLabel(m.cost)}
-                              <span className="mt-0.5 block text-[11px] text-[#8FA1B3]">
+                              <span className="mt-0.5 block text-[11px] text-ink-3">
                                 Scope: {m.cost.scope_note}
                               </span>
                             </p>
@@ -323,7 +323,7 @@ export function ProcurementTrackerClient({
                           {m.conflict_ids.map((cid) => (
                             <div
                               key={cid}
-                              className="flex items-start gap-1.5 rounded-[4px] border border-[#E08E36]/40 bg-[#2A1F12]/40 px-2.5 py-1.5 text-[11px] text-[#F3AE5C]"
+                              className="flex items-start gap-1.5 rounded-[4px] border border-accent-edge/40 bg-accent-tint/40 px-2.5 py-1.5 text-[11px] text-accent-ink"
                             >
                               <WarningCircle size={14} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
                               <span>
@@ -334,13 +334,13 @@ export function ProcurementTrackerClient({
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#263244] pt-2.5 font-mono text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 font-mono text-[11px]">
                         <div className="flex flex-wrap gap-2">
                           {m.supplier_orgs.map((org) => (
                             <Link
                               key={org.org_id}
                               href={`/organisations/${org.slug}`}
-                              className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2 py-0.5 text-[#B0BEC5] hover:border-[#F3AE5C] hover:text-[#F3AE5C]"
+                              className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2 hover:border-accent-line hover:text-accent-ink"
                             >
                               {org.name}
                             </Link>
@@ -348,7 +348,7 @@ export function ProcurementTrackerClient({
                         </div>
                         <Link
                           href={`/timeline?highlight=${m.event_id}`}
-                          className="text-[#F3AE5C] hover:underline"
+                          className="text-accent-ink hover:underline"
                         >
                           Timeline Record -&gt;
                         </Link>
@@ -365,11 +365,11 @@ export function ProcurementTrackerClient({
           tabIndex={0}
           role="region"
           aria-label="Procurement milestones chronological table"
-          className="overflow-x-auto rounded-[4px] border border-[#263244] bg-[#121923] focus:outline-2 focus:outline-[#F3AE5C]"
+          className="overflow-x-auto rounded-[4px] border border-line bg-surface focus:outline-2 focus:outline-accent-line"
         >
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#263244] font-mono text-[11px] uppercase text-[#8FA1B3]">
+              <tr className="border-b border-line font-mono text-[11px] uppercase text-ink-3">
                 <th className="p-3">Date</th>
                 <th className="p-3">System</th>
                 <th className="p-3">Swimlane</th>
@@ -378,19 +378,19 @@ export function ProcurementTrackerClient({
                 <th className="p-3">Qualified Quantity / Nominal Cost</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#263244]">
+            <tbody className="divide-y divide-line">
               {filteredMilestones.map((m) => (
-                <tr key={m.event_id} className="hover:bg-[#172130]/70">
-                  <td className="p-3 font-mono text-[#F3AE5C]">{m.event_date}</td>
+                <tr key={m.event_id} className="hover:bg-surface-2/70">
+                  <td className="p-3 font-mono text-accent-ink">{m.event_date}</td>
                   <td className="p-3">
-                    <Link href={`/systems/${m.system_slug}`} className="text-[#F1F5F9] hover:text-[#F3AE5C]">
+                    <Link href={`/systems/${m.system_slug}`} className="text-ink hover:text-accent-ink">
                       {m.system_name}
                     </Link>
                   </td>
-                  <td className="p-3 text-[#B0BEC5]">{formatSwimlaneLabel(m.swimlane)}</td>
+                  <td className="p-3 text-ink-2">{formatSwimlaneLabel(m.swimlane)}</td>
                   <td className="p-3 font-mono">{formatProcurementStatusLabel(m.milestone_status)}</td>
-                  <td className="p-3 text-[#F1F5F9]">{m.title}</td>
-                  <td className="p-3 text-[#B0BEC5]">
+                  <td className="p-3 text-ink">{m.title}</td>
+                  <td className="p-3 text-ink-2">
                     {m.quantity ? formatProcurementQuantityLabel(m.quantity) : ""}
                     {m.quantity && m.cost ? " | " : ""}
                     {m.cost ? formatProcurementCostLabel(m.cost) : ""}
