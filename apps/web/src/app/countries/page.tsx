@@ -15,7 +15,7 @@ export default function CountriesPage() {
       <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            Section 8 &amp; Section 3.2 · Global Country Index &amp; Safe Public Geography
+            Explore · Countries and coarse public geography
           </p>
           <div className="flex flex-wrap gap-2">
             <a
