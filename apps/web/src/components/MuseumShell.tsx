@@ -121,7 +121,7 @@ export function MuseumShell({
 
   if (!activeTrail || !currentStep) {
     return (
-      <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-6 text-sm text-[#B0BEC5]">
+      <div className="rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
         No curated museum trails are currently published.
       </div>
     );
@@ -143,7 +143,7 @@ export function MuseumShell({
     .filter((t): t is GlossaryTermRecord => Boolean(t));
 
   const shellContainerClass = kioskMode
-    ? "fixed inset-0 z-50 overflow-y-auto bg-[#0B1016] px-4 py-6 sm:px-8"
+    ? "fixed inset-0 z-50 overflow-y-auto bg-canvas px-4 py-6 sm:px-8"
     : "space-y-6";
 
   return (
@@ -157,7 +157,7 @@ export function MuseumShell({
         {/* Kiosk & Accessibility Control Strip */}
         <section
           aria-label="Museum trail selector and accessibility controls"
-          className="space-y-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4 sm:p-5"
+          className="space-y-4 rounded-[4px] border border-line bg-surface p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div role="tablist" aria-label="Curated exhibition trails" className="flex flex-wrap gap-2">
@@ -172,8 +172,8 @@ export function MuseumShell({
                     onClick={() => handleTrailSelect(trail.trail_id)}
                     className={`min-h-[44px] rounded-[4px] border px-3.5 py-2 text-left font-mono text-xs ${
                       selected
-                        ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                        : "border-[#263244] bg-[#0B1016] text-[#B0BEC5] hover:border-[#3B4C66]"
+                        ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                        : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                     }`}
                   >
                     {trail.title} (~{trail.estimated_minutes} min)
@@ -190,7 +190,7 @@ export function MuseumShell({
                 className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border px-3 py-2 font-mono text-xs ${
                   lowBandwidthNoWebgl
                     ? "border-sky-400 bg-sky-950/70 text-sky-200"
-                    : "border-[#3B4C66] bg-[#0B1016] text-[#F1F5F9] hover:border-[#F3AE5C]"
+                    : "border-line-strong bg-canvas text-ink hover:border-accent-line"
                 }`}
               >
                 <WifiSlash size={15} weight="bold" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function MuseumShell({
                 type="button"
                 aria-pressed={glossaryLang === "hi"}
                 onClick={() => setGlossaryLang((l) => (l === "en" ? "hi" : "en"))}
-                className="min-h-[44px] rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 font-mono text-xs text-[#F3AE5C] hover:border-[#F3AE5C]"
+                className="min-h-[44px] rounded-[4px] border border-line-strong bg-canvas px-3 py-2 font-mono text-xs text-accent-ink hover:border-accent-line"
               >
                 Glossary Lang: {glossaryLang === "en" ? "EN (Switch HI)" : "HI हिन्दी (Switch EN)"}
               </button>
@@ -210,7 +210,7 @@ export function MuseumShell({
                 type="button"
                 aria-pressed={paused}
                 onClick={() => setPaused((p) => !p)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-line-strong bg-canvas px-3 py-2 font-mono text-xs text-ink hover:border-accent-line"
               >
                 {paused ? (
                   <>
@@ -228,7 +228,7 @@ export function MuseumShell({
               <button
                 type="button"
                 onClick={handleResetExhibitSession}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-3 py-2 font-mono text-xs text-[#F1F5F9] hover:border-[#F3AE5C]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-line-strong bg-canvas px-3 py-2 font-mono text-xs text-ink hover:border-accent-line"
               >
                 <ArrowCounterClockwise size={14} weight="bold" aria-hidden="true" />
                 <span>Reset Session</span>
@@ -240,8 +240,8 @@ export function MuseumShell({
                 onClick={() => setKioskMode((k) => !k)}
                 className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border px-3 py-2 font-mono text-xs font-semibold ${
                   kioskMode
-                    ? "border-[#E08E36] bg-[#E08E36] text-[#0B1016]"
-                    : "border-[#E08E36] bg-transparent text-[#F3AE5C] hover:bg-[#E08E36] hover:text-[#0B1016]"
+                    ? "border-accent-edge bg-accent text-on-accent"
+                    : "border-accent-edge bg-transparent text-accent-ink hover:bg-accent hover:text-on-accent"
                 }`}
               >
                 {kioskMode ? (
@@ -260,9 +260,9 @@ export function MuseumShell({
           </div>
 
           {/* Trail Integrity & Flagged Correction Notice */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1E293B] pt-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-xs">
             <div className="flex flex-wrap items-center gap-2 font-mono">
-              <span className="text-[#F3AE5C]">
+              <span className="text-accent-ink">
                 Step {stepIndex + 1} of {steps.length}
               </span>
               <span
@@ -283,7 +283,7 @@ export function MuseumShell({
                     })()}
               </span>
               {paused && (
-                <span className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2 py-0.5 text-[11px] text-[#B0BEC5]">
+                <span className="rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 text-[11px] text-ink-2">
                   Exhibit Paused (Zero Autoplay)
                 </span>
               )}
@@ -311,8 +311,8 @@ export function MuseumShell({
                   }}
                   className={`min-h-[44px] rounded-[4px] border px-3 py-1.5 font-mono text-xs ${
                     active
-                      ? "border-[#E08E36] bg-[#2A1F12] font-semibold text-[#F3AE5C]"
-                      : "border-[#263244] bg-[#0B1016] text-[#8FA1B3] hover:text-[#F1F5F9]"
+                      ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
+                      : "border-line bg-canvas text-ink-3 hover:text-ink"
                   }`}
                 >
                   {idx + 1}. {s.title}
@@ -325,29 +325,29 @@ export function MuseumShell({
         {/* Active ExhibitStep Layout */}
         <article className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Narrative + Visual / 2D / Optional 3D */}
-          <div className="space-y-5 rounded-[4px] border border-[#263244] bg-[#121923] p-6 lg:col-span-7">
+          <div className="space-y-5 rounded-[4px] border border-line bg-surface p-6 lg:col-span-7">
             <div className="space-y-2">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+              <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                 {activeTrail.title} · Exhibit Step {stepIndex + 1}
               </p>
-              <h2 className="font-display text-2xl font-bold text-[#F1F5F9] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
                 {currentStep.title}
               </h2>
-              <p className="rounded-[4px] border border-[#E08E36]/40 bg-[#17120B] p-3 text-xs font-medium text-[#F3AE5C]">
+              <p className="rounded-[4px] border border-accent-edge/40 bg-accent-tint-2 p-3 text-xs font-medium text-accent-ink">
                 Key Takeaway: {currentStep.learning_takeaway}
               </p>
             </div>
 
-            <p className="text-sm leading-relaxed text-[#F1F5F9]">{currentStep.narrative}</p>
+            <p className="text-sm leading-relaxed text-ink">{currentStep.narrative}</p>
 
             {/* Caption + Evidence Caveat (Always visible regardless of bandwidth/reduced motion) */}
-            <div className="space-y-2 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 text-xs">
-              <p className="text-[#F1F5F9]">
-                <strong className="font-mono text-[#F3AE5C]">Exhibit Caption: </strong>
+            <div className="space-y-2 rounded-[4px] border border-line bg-canvas p-4 text-xs">
+              <p className="text-ink">
+                <strong className="font-mono text-accent-ink">Exhibit Caption: </strong>
                 {currentStep.caption_text}
               </p>
-              <p className="text-[#B0BEC5]">
-                <strong className="font-mono text-[#F3AE5C]">Evidence Caveat: </strong>
+              <p className="text-ink-2">
+                <strong className="font-mono text-accent-ink">Evidence Caveat: </strong>
                 {currentStep.evidence_caveat}
               </p>
             </div>
@@ -370,21 +370,21 @@ export function MuseumShell({
 
             {/* Documentary Media Step with Zero Autoplay */}
             {stepMedia && (
-              <div className="space-y-3 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4 text-xs">
+              <div className="space-y-3 rounded-[4px] border border-line bg-canvas p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-[#F3AE5C]">
+                  <span className="font-mono font-semibold text-accent-ink">
                     Documentary Footage: {stepMedia.title}
                   </span>
-                  <span className="font-mono text-[#8FA1B3]">
+                  <span className="font-mono text-ink-3">
                     {stepMedia.publisher} ({stepMedia.publication_date ?? "undated"})
                   </span>
                 </div>
-                <p className="text-[#B0BEC5]">
-                  <strong className="text-[#F1F5F9]">What it shows: </strong>
+                <p className="text-ink-2">
+                  <strong className="text-ink">What it shows: </strong>
                   {stepMedia.what_it_shows}
                 </p>
-                <p className="text-[#B0BEC5]">
-                  <strong className="text-[#F1F5F9]">What it does not prove: </strong>
+                <p className="text-ink-2">
+                  <strong className="text-ink">What it does not prove: </strong>
                   {stepMedia.what_it_does_not_prove}
                 </p>
 
@@ -395,14 +395,14 @@ export function MuseumShell({
                       <iframe
                         src={stepMedia.embed_url}
                         title={stepMedia.title}
-                        className="aspect-video w-full rounded-[4px] border border-[#263244]"
+                        className="aspect-video w-full rounded-[4px] border border-line"
                         allow="encrypted-media; picture-in-picture"
                         allowFullScreen
                       />
                       <button
                         type="button"
                         onClick={() => setMountedMediaStepId(null)}
-                        className="min-h-[44px] rounded-[4px] border border-[#3B4C66] bg-[#121923] px-3 py-1.5 font-mono text-xs text-[#F1F5F9]"
+                        className="min-h-[44px] rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink"
                       >
                         Unload Clip
                       </button>
@@ -411,7 +411,7 @@ export function MuseumShell({
                     <button
                       type="button"
                       onClick={() => setMountedMediaStepId(currentStep.step_id)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[#E08E36] px-4 py-2 font-mono text-xs font-semibold text-[#0B1016]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent"
                     >
                       <YoutubeLogo size={16} weight="bold" aria-hidden="true" />
                       <span>Load Official Clip (No Autoplay)</span>
@@ -421,12 +421,12 @@ export function MuseumShell({
             )}
 
             {/* Step Prev / Next Navigation */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E293B] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-4">
               <button
                 type="button"
                 disabled={stepIndex === 0}
                 onClick={goPrev}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-4 py-2 font-mono text-xs text-[#F1F5F9] disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-line-strong bg-canvas px-4 py-2 font-mono text-xs text-ink disabled:opacity-40"
               >
                 <ArrowLeft size={14} weight="bold" aria-hidden="true" />
                 <span>Previous Step</span>
@@ -435,7 +435,7 @@ export function MuseumShell({
                 type="button"
                 disabled={stepIndex >= steps.length - 1}
                 onClick={goNext}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[#E08E36] px-4 py-2 font-mono text-xs font-semibold text-[#0B1016] disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent disabled:opacity-40"
               >
                 <span>Next Step</span>
                 <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -449,15 +449,15 @@ export function MuseumShell({
             className="space-y-5 lg:col-span-5"
           >
             {/* Source Provenance Claims */}
-            <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
+            <section className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold text-[#F1F5F9]">
+                <h3 className="font-display text-base font-bold text-ink">
                   Verified Source Panel ({stepClaims.length} Claim{stepClaims.length === 1 ? "" : "s"})
                 </h3>
                 {system && !kioskMode && (
                   <Link
                     href={`/systems/${system.slug}`}
-                    className="font-mono text-xs text-[#F3AE5C] hover:underline"
+                    className="font-mono text-xs text-accent-ink hover:underline"
                   >
                     Open Full Dossier →
                   </Link>
@@ -465,12 +465,12 @@ export function MuseumShell({
               </div>
 
               {stepEvent && (
-                <div className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3 text-xs">
-                  <p className="font-mono text-[11px] text-[#F3AE5C]">
+                <div className="rounded-[4px] border border-line bg-canvas p-3 text-xs">
+                  <p className="font-mono text-[11px] text-accent-ink">
                     Anchor Event: {stepEvent.event_date} ({stepEvent.date_precision})
                   </p>
-                  <p className="mt-1 font-semibold text-[#F1F5F9]">{stepEvent.title}</p>
-                  <p className="mt-0.5 text-[#B0BEC5]">{stepEvent.summary}</p>
+                  <p className="mt-1 font-semibold text-ink">{stepEvent.title}</p>
+                  <p className="mt-0.5 text-ink-2">{stepEvent.summary}</p>
                 </div>
               )}
 
@@ -478,14 +478,14 @@ export function MuseumShell({
                 {stepClaims.map((clm) => (
                   <li
                     key={clm.claim_id}
-                    className="space-y-1.5 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                    className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3"
                   >
-                    <p className="font-mono text-[11px] text-[#F3AE5C]">
+                    <p className="font-mono text-[11px] text-accent-ink">
                       {clm.claim_id} · {clm.evidence_status.replace(/_/g, " ")}
                     </p>
-                    <p className="text-[#F1F5F9]">{clm.object_value}</p>
+                    <p className="text-ink">{clm.object_value}</p>
                     {clm.evidence[0] && (
-                      <p className="text-[11px] text-[#8FA1B3]">
+                      <p className="text-[11px] text-ink-3">
                         Source: {clm.evidence[0].source_title ?? clm.evidence[0].source_id} (
                         {clm.evidence[0].locator})
                       </p>
@@ -500,21 +500,21 @@ export function MuseumShell({
                     <ShieldWarning size={14} weight="bold" aria-hidden="true" />
                     <span>Preserved Discrepancy · {stepConflict.conflict_id}</span>
                   </div>
-                  <p className="mt-1 font-semibold text-[#F1F5F9]">{stepConflict.topic}</p>
-                  <p className="mt-1 text-[#B0BEC5]">{stepConflict.editorial_disposition}</p>
+                  <p className="mt-1 font-semibold text-ink">{stepConflict.topic}</p>
+                  <p className="mt-1 text-ink-2">{stepConflict.editorial_disposition}</p>
                 </div>
               )}
             </section>
 
             {/* Glossary Context Terms */}
-            <section className="space-y-3 rounded-[4px] border border-[#263244] bg-[#121923] p-5">
+            <section className="space-y-3 rounded-[4px] border border-line bg-surface p-5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-1.5 font-display text-base font-bold text-[#F1F5F9]">
-                  <BookOpen size={16} weight="bold" className="text-[#F3AE5C]" aria-hidden="true" />
+                <h3 className="flex items-center gap-1.5 font-display text-base font-bold text-ink">
+                  <BookOpen size={16} weight="bold" className="text-accent-ink" aria-hidden="true" />
                   <span>Exhibition Glossary Terms</span>
                 </h3>
                 {!kioskMode && (
-                  <Link href="/glossary" className="font-mono text-xs text-[#F3AE5C] hover:underline">
+                  <Link href="/glossary" className="font-mono text-xs text-accent-ink hover:underline">
                     Full Lexicon →
                   </Link>
                 )}
@@ -534,15 +534,15 @@ export function MuseumShell({
                   return (
                     <div
                       key={term.term_id}
-                      className="space-y-1 rounded-[4px] border border-[#263244] bg-[#0B1016] p-3"
+                      className="space-y-1 rounded-[4px] border border-line bg-canvas p-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[11px]">
-                        <span className="font-semibold text-[#F3AE5C]">{displayTitle}</span>
+                        <span className="font-semibold text-accent-ink">{displayTitle}</span>
                         {glossaryLang === "hi" && !tr.translation && (
                           <span className="text-amber-300">Canonical EN Fallback</span>
                         )}
                       </div>
-                      <p className="text-[#B0BEC5]">{displayDef}</p>
+                      <p className="text-ink-2">{displayDef}</p>
                     </div>
                   );
                 })}

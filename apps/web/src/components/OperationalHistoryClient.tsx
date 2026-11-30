@@ -107,7 +107,7 @@ export function OperationalHistoryClient({
       <div
         role="tablist"
         aria-label="Operational history narrative chapters"
-        className="flex flex-wrap gap-2 border-b border-[#263244] pb-3"
+        className="flex flex-wrap gap-2 border-b border-line pb-3"
       >
         <button
           type="button"
@@ -116,8 +116,8 @@ export function OperationalHistoryClient({
           onClick={() => setSelectedChapterId("all")}
           className={`min-h-[44px] rounded-[4px] border px-3.5 py-2 font-mono text-xs ${
             selectedChapterId === "all"
-              ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-              : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+              ? "border-accent-edge bg-accent font-semibold text-on-accent"
+              : "border-line bg-surface text-ink-2 hover:border-line-strong"
           }`}
         >
           All Chapters ({STORY_CHAPTERS.length})
@@ -133,8 +133,8 @@ export function OperationalHistoryClient({
               onClick={() => setSelectedChapterId(ch.id)}
               className={`min-h-[44px] rounded-[4px] border px-3.5 py-2 font-mono text-xs ${
                 active
-                  ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-                  : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                  : "border-line bg-surface text-ink-2 hover:border-line-strong"
               }`}
             >
               {ch.era}
@@ -158,31 +158,31 @@ export function OperationalHistoryClient({
           return (
             <article
               key={ch.id}
-              className="grid grid-cols-1 gap-6 rounded-[4px] border border-[#263244] bg-[#121923] p-6 lg:grid-cols-12"
+              className="grid grid-cols-1 gap-6 rounded-[4px] border border-line bg-surface p-6 lg:grid-cols-12"
             >
               {/* Main Narrative Column */}
               <div className="space-y-5 lg:col-span-8">
-                <header className="space-y-1.5 border-b border-[#263244] pb-4">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+                <header className="space-y-1.5 border-b border-line pb-4">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     {ch.era}
                   </p>
-                  <h2 className="font-display text-2xl font-bold text-[#F1F5F9]">
+                  <h2 className="font-display text-2xl font-bold text-ink">
                     {ch.title}
                   </h2>
-                  <p className="text-xs text-[#8FA1B3]">{ch.subtitle}</p>
+                  <p className="text-xs text-ink-3">{ch.subtitle}</p>
                 </header>
 
-                <p className="text-sm leading-relaxed text-[#F1F5F9]">{ch.narrativeLead}</p>
+                <p className="text-sm leading-relaxed text-ink">{ch.narrativeLead}</p>
 
                 {/* Editorial Pull-Quote */}
-                <blockquote className="rounded-[4px] border-l-4 border-[#E08E36] bg-[#0B1016] p-4">
+                <blockquote className="rounded-[4px] border-l-4 border-accent-edge bg-canvas p-4">
                   <div className="flex items-start gap-2.5">
-                    <Quotes size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+                    <Quotes size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
                     <div className="space-y-1.5">
-                      <p className="text-xs italic leading-relaxed text-[#F1F5F9]">
+                      <p className="text-xs italic leading-relaxed text-ink">
                         “{ch.pullQuote.text}”
                       </p>
-                      <footer className="font-mono text-[11px] text-[#8FA1B3]">
+                      <footer className="font-mono text-[11px] text-ink-3">
                         — {ch.pullQuote.attribution}
                       </footer>
                     </div>
@@ -192,7 +192,7 @@ export function OperationalHistoryClient({
                 {/* Grounded Milestones */}
                 {chapterEvents.length > 0 && (
                   <div className="space-y-2.5">
-                    <h3 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#F3AE5C]">
+                    <h3 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink">
                       <ClockCounterClockwise size={14} weight="bold" aria-hidden="true" />
                       <span>Anchored Timeline Milestones</span>
                     </h3>
@@ -200,14 +200,14 @@ export function OperationalHistoryClient({
                       {chapterEvents.map((ev) => (
                         <div
                           key={ev.event_id}
-                          className="rounded-[4px] border border-[#263244] bg-[#0B1016] p-3.5 text-xs"
+                          className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                            <span className="text-[#F3AE5C]">{ev.event_date}</span>
+                            <span className="text-accent-ink">{ev.event_date}</span>
                             <EvidenceBadge status={ev.evidence_status} />
                           </div>
-                          <p className="mt-1.5 font-semibold text-[#F1F5F9]">{ev.title}</p>
-                          <p className="mt-1 leading-relaxed text-[#B0BEC5]">{ev.summary}</p>
+                          <p className="mt-1.5 font-semibold text-ink">{ev.title}</p>
+                          <p className="mt-1 leading-relaxed text-ink-2">{ev.summary}</p>
                         </div>
                       ))}
                     </div>
@@ -226,15 +226,15 @@ export function OperationalHistoryClient({
                   {linkedConflict && (
                     <Link
                       href={`/conflicts/${linkedConflict.conflict_id}`}
-                      className="inline-block font-mono text-[11px] text-[#F3AE5C] hover:underline"
+                      className="inline-block font-mono text-[11px] text-accent-ink hover:underline"
                     >
                       Inspect {linkedConflict.conflict_id} Reconciliation →
                     </Link>
                   )}
                 </div>
 
-                <div className="space-y-2.5 rounded-[4px] border border-[#263244] bg-[#0B1016] p-4">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#F3AE5C]">
+                <div className="space-y-2.5 rounded-[4px] border border-line bg-canvas p-4">
+                  <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
                     <BookOpen size={14} weight="bold" aria-hidden="true" />
                     <span>Inline Evidence Citations ({chapterClaims.length})</span>
                   </p>
@@ -242,19 +242,19 @@ export function OperationalHistoryClient({
                     {chapterClaims.map((clm) => (
                       <li
                         key={clm.claim_id}
-                        className="space-y-1 rounded-[4px] border border-[#263244] bg-[#121923] p-2.5"
+                        className="space-y-1 rounded-[4px] border border-line bg-surface p-2.5"
                       >
                         <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                          <span className="text-[#F3AE5C]">{clm.claim_id}</span>
+                          <span className="text-accent-ink">{clm.claim_id}</span>
                           <EvidenceBadge status={clm.evidence_status} />
                         </div>
-                        <p className="leading-relaxed text-[#B0BEC5]">{clm.object_value}</p>
+                        <p className="leading-relaxed text-ink-2">{clm.object_value}</p>
                         {clm.evidence[0] && (
                           <a
                             href={clm.evidence[0].canonical_url || "#"}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-block font-mono text-[10px] text-[#8FA1B3] hover:text-[#F3AE5C]"
+                            className="inline-block font-mono text-[10px] text-ink-3 hover:text-accent-ink"
                           >
                             {clm.evidence[0].source_publisher ?? clm.evidence[0].source_id} →
                           </a>

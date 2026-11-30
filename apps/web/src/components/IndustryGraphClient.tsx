@@ -98,16 +98,16 @@ export function IndustryGraphClient({
     <div className="space-y-8">
       {/* Section 17.2A Separation Notices */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 text-xs leading-relaxed text-[#B0BEC5]">
+        <div className="rounded-[4px] border border-line bg-surface p-4 text-xs leading-relaxed text-ink-2">
           <div className="flex items-start gap-2.5">
-            <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+            <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#F1F5F9]">
+              <p className="font-semibold text-ink">
                 Exploratory Talks &amp; MoUs Never Equal Completed ToT (Section 17.2A)
               </p>
               <p className="mt-1">
                 Pre-contract discussions (e.g., Oct 2009 BDL-Tetraedr OSA-AK talks) remain pinned
-                under <span className="font-mono text-[#F3AE5C]">Exploratory Talks / MoU Only</span>{" "}
+                under <span className="font-mono text-accent-ink">Exploratory Talks / MoU Only</span>{" "}
                 until a signed agreement and executed refurbishment or production delivery appear
                 in separate verified claims.
               </p>
@@ -115,16 +115,16 @@ export function IndustryGraphClient({
           </div>
         </div>
 
-        <div className="rounded-[4px] border border-[#263244] bg-[#121923] p-4 text-xs leading-relaxed text-[#B0BEC5]">
+        <div className="rounded-[4px] border border-line bg-surface p-4 text-xs leading-relaxed text-ink-2">
           <div className="flex items-start gap-2.5">
-            <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F3AE5C]" aria-hidden="true" />
+            <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#F1F5F9]">
+              <p className="font-semibold text-ink">
                 Prime Integrators vs Subsystem Supply-Chain Separation
               </p>
               <p className="mt-1">
-                Every relationship labels exact <span className="font-mono text-[#F1F5F9]">from_role</span>{" "}
-                and <span className="font-mono text-[#F1F5F9]">to_role</span> so Tier-2/3 subsystem
+                Every relationship labels exact <span className="font-mono text-ink">from_role</span>{" "}
+                and <span className="font-mono text-ink">to_role</span> so Tier-2/3 subsystem
                 ecosystems (265+ private firms, 5 OFs) are never equated with nodal prime integrators
                 (BDL, BEL, MDL, ADTL).
               </p>
@@ -134,11 +134,11 @@ export function IndustryGraphClient({
       </div>
 
       {/* Filters & Tabs */}
-      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#263244] bg-[#121923] p-4 lg:grid-cols-12 lg:items-end">
+      <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-4 lg:grid-cols-12 lg:items-end">
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-search"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Search Organisations or Agreements
           </label>
@@ -148,14 +148,14 @@ export function IndustryGraphClient({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search DRDO, BDL, ADTL, Belarus..."
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#8FA1B3]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-3"
           />
         </div>
 
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-system-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             SAM System
           </label>
@@ -163,7 +163,7 @@ export function IndustryGraphClient({
             id="industry-system-select"
             value={systemFilter}
             onChange={(e) => setSystemFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="">All Systems</option>
             {systems.map((s) => (
@@ -177,7 +177,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-orgtype-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Organisation Type
           </label>
@@ -185,7 +185,7 @@ export function IndustryGraphClient({
             id="industry-orgtype-select"
             value={orgTypeFilter}
             onChange={(e) => setOrgTypeFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Entity Types</option>
             {orgTypes.map((ot) => (
@@ -199,7 +199,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-status-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-[#8FA1B3]"
+            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
           >
             Agreement Status
           </label>
@@ -207,7 +207,7 @@ export function IndustryGraphClient({
             id="industry-status-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full rounded-[4px] border border-[#263244] bg-[#0B1016] px-3 py-2 text-sm text-[#F1F5F9]"
+            className="w-full rounded-[4px] border border-line bg-canvas px-3 py-2 text-sm text-ink"
           >
             <option value="all">All Statuses</option>
             {statusOptions.map((st) => (
@@ -227,8 +227,8 @@ export function IndustryGraphClient({
           onClick={() => setActiveTab("relationships")}
           className={`rounded-[4px] border px-4 py-2 font-mono text-xs ${
             activeTab === "relationships"
-              ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-              : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+              ? "border-accent-edge bg-accent font-semibold text-on-accent"
+              : "border-line bg-surface text-ink-2 hover:border-line-strong"
           }`}
         >
           Typed Relationships ({filteredRelationships.length})
@@ -240,8 +240,8 @@ export function IndustryGraphClient({
           onClick={() => setActiveTab("organisations")}
           className={`rounded-[4px] border px-4 py-2 font-mono text-xs ${
             activeTab === "organisations"
-              ? "border-[#E08E36] bg-[#E08E36] font-semibold text-[#0B1016]"
-              : "border-[#263244] bg-[#121923] text-[#B0BEC5] hover:border-[#3B4C66]"
+              ? "border-accent-edge bg-accent font-semibold text-on-accent"
+              : "border-line bg-surface text-ink-2 hover:border-line-strong"
           }`}
         >
           Organisation Directory ({filteredOrganisations.length})
@@ -251,7 +251,7 @@ export function IndustryGraphClient({
       {activeTab === "relationships" ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {filteredRelationships.length === 0 ? (
-            <div className="col-span-full rounded-[4px] border border-[#263244] bg-[#121923] p-6 text-sm text-[#B0BEC5]">
+            <div className="col-span-full rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
               No organisational relationships match the active filters.
             </div>
           ) : (
@@ -262,8 +262,8 @@ export function IndustryGraphClient({
                   key={rel.relationship_id}
                   className={`flex flex-col justify-between space-y-4 rounded-[4px] border p-5 ${
                     earlyStage
-                      ? "border-dashed border-[#E08E36]/70 bg-[#17181E]"
-                      : "border-[#263244] bg-[#121923]"
+                      ? "border-dashed border-accent-edge/70 bg-surface-4"
+                      : "border-line bg-surface"
                   }`}
                 >
                   <div className="space-y-3">
@@ -271,50 +271,50 @@ export function IndustryGraphClient({
                       <span
                         className={`rounded-[4px] px-2 py-0.5 ${
                           earlyStage
-                            ? "border border-[#E08E36]/60 bg-[#2A1F12] text-[#F3AE5C]"
-                            : "bg-[#12261F] text-[#6EE7B7]"
+                            ? "border border-accent-edge/60 bg-accent-tint text-accent-ink"
+                            : "bg-ok-tint text-ok-ink"
                         }`}
                       >
                         {formatAgreementStatusLabel(rel.status)}
                       </span>
-                      <span className="text-[#8FA1B3]">
+                      <span className="text-ink-3">
                         {rel.agreement_type.replace(/_/g, " ")} · {rel.start_date ?? "Date N/A"}
                         {rel.end_date ? ` to ${rel.end_date}` : ""}
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                       <Link
                         href={`/organisations/${rel.from_organisation_slug}`}
-                        className="text-[#F3AE5C] hover:underline"
+                        className="text-accent-ink hover:underline"
                       >
                         {rel.from_organisation_name}
                       </Link>
-                      <span className="font-mono text-xs text-[#8FA1B3]">
+                      <span className="font-mono text-xs text-ink-3">
                         [{formatOrgRoleLabel(rel.from_role)} -&gt; {formatOrgRoleLabel(rel.to_role)}]
                       </span>
                       <Link
                         href={`/organisations/${rel.to_organisation_slug}`}
-                        className="text-[#F3AE5C] hover:underline"
+                        className="text-accent-ink hover:underline"
                       >
                         {rel.to_organisation_name}
                       </Link>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-[#B0BEC5]">{rel.summary}</p>
+                    <p className="text-xs leading-relaxed text-ink-2">{rel.summary}</p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#263244] pt-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
                     <div className="flex flex-wrap gap-2">
                       {rel.system_slug ? (
                         <Link
                           href={`/systems/${rel.system_slug}`}
-                          className="rounded-[4px] border border-[#3B4C66] bg-[#0B1016] px-2.5 py-1 font-mono text-[11px] text-[#F1F5F9] hover:border-[#F3AE5C]"
+                          className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink hover:border-accent-line"
                         >
                           System: {rel.system_name}
                         </Link>
                       ) : (
-                        <span className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-[11px] text-[#8FA1B3]">
+                        <span className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-3">
                           Programme / Candidate Context
                         </span>
                       )}
@@ -322,7 +322,7 @@ export function IndustryGraphClient({
                         <Link
                           key={sid}
                           href={`/sources/${sid}`}
-                          className="rounded-[4px] border border-[#263244] bg-[#0B1016] px-2.5 py-1 font-mono text-[11px] text-[#F3AE5C] hover:underline"
+                          className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink hover:underline"
                         >
                           {sid}
                         </Link>
@@ -330,7 +330,7 @@ export function IndustryGraphClient({
                     </div>
 
                     {rel.conflict_ids.length > 0 && (
-                      <span className="font-mono text-[11px] text-[#F3AE5C]">
+                      <span className="font-mono text-[11px] text-accent-ink">
                         {rel.conflict_ids
                           .map((cid) => KNOWN_CONFLICTS[cid]?.conflictId ?? cid)
                           .join(", ")}
@@ -348,22 +348,22 @@ export function IndustryGraphClient({
             <Link
               key={org.org_id}
               href={`/organisations/${org.slug}`}
-              className="flex flex-col justify-between rounded-[4px] border border-[#263244] bg-[#121923] p-5 transition hover:border-[#F3AE5C]"
+              className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-5 transition hover:border-accent-line"
             >
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase text-[#8FA1B3]">
-                  <span className="inline-flex items-center gap-1 text-[#F3AE5C]">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase text-ink-3">
+                  <span className="inline-flex items-center gap-1 text-accent-ink">
                     <Buildings size={14} weight="bold" aria-hidden="true" />
                     <span>{org.org_type.replace(/_/g, " ")}</span>
                   </span>
                   <span>{org.country}</span>
                 </div>
-                <h2 className="font-display text-lg font-bold text-[#F1F5F9]">{org.name}</h2>
+                <h2 className="font-display text-lg font-bold text-ink">{org.name}</h2>
                 {org.summary && (
-                  <p className="text-xs leading-relaxed text-[#B0BEC5]">{org.summary}</p>
+                  <p className="text-xs leading-relaxed text-ink-2">{org.summary}</p>
                 )}
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#263244] pt-3 font-mono text-xs text-[#F3AE5C]">
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-3 font-mono text-xs text-accent-ink">
                 <span>{org.roles.length} direct role link(s)</span>
                 <span className="inline-flex items-center gap-1">
                   <span>Open Profile</span>
