@@ -1,0 +1,1287 @@
+"use client";
+/*
+ * react-hooks/immutability is disabled for this file only: React Three Fiber renders by mutating
+ * three.js objects (uniforms, transforms, camera) and a shared simulation ref inside useFrame,
+ * the documented R3F pattern for per-frame work without React re-renders
+ * (https://r3f.docs.pmnd.rs/advanced/pitfalls). No React state or props are mutated outside it.
+ */
+/* eslint-disable react-hooks/immutability */
+
+import React, { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { ContactShadows, Line, OrbitControls, PerformanceMonitor, Sky, Stars } from "@react-three/drei";
+import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
+import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
+import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
+import type { ListenerState } from "@/domain/launch-acoustics";
+
+/**
+ * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
+ * view hold a 2 m missile and a 400 km trajectory. Everything that moves is a pure function of
+ * simulation time, so pausing, scrubbing and replaying are exact. Colours are scene materials for
+ * stage artwork, a documented exception in tests/unit/colour-literal-guard.test.ts.
+ */
+
+export type CameraMode = "director" | "launcher" | "tracking" | "chase" | "onboard" | "side" | "free";
+export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
+export type WindSetting = "calm" | "light" | "strong";
+/** Cinematic adds bloom on the exhaust and a higher render resolution; Standard is lighter. */
+export type GraphicsQuality = "cinematic" | "standard";
+
+export interface SimState {
+  /** Simulation time in seconds since the launch command. */
+  time: number;
+  playing: boolean;
+  speed: number;
+}
+
+export interface HudRefs {
+  time: React.RefObject<HTMLSpanElement | null>;
+  phase: React.RefObject<HTMLSpanElement | null>;
+  altitude: React.RefObject<HTMLSpanElement | null>;
+  downrange: React.RefObject<HTMLSpanElement | null>;
+  speed: React.RefObject<HTMLSpanElement | null>;
+  q: React.RefObject<HTMLSpanElement | null>;
+}
+
+export interface SceneProps {
+  flight: FlightSolution;
+  platform: LaunchPlatform;
+  sim: React.MutableRefObject<SimState>;
+  hud: HudRefs;
+  cameraMode: CameraMode;
+  showTrace: boolean;
+  showSmoke: boolean;
+  showLabels: boolean;
+  timeOfDay: TimeOfDay;
+  wind: WindSetting;
+  reducedMotion: boolean;
+  resetSignal: number;
+  documentedLabels: { altitude: string | null; range: string | null };
+  onTick: (time: number, finished: boolean) => void;
+  onFail: () => void;
+  /** Receives the camera position each frame: the sound model's listener. */
+  listener?: React.MutableRefObject<ListenerState | null>;
+  quality: GraphicsQuality;
+  /** Called when the frame rate stays low, so the shell can step down to Standard graphics. */
+  onPerformanceDrop?: () => void;
+}
+
+const PHASE_LABEL: Record<string, string> = {
+  pad: "On launcher",
+  eject: "Ejection",
+  boost: "Boost",
+  sustain: "Sustain",
+  coast: "Coast",
+  glide: "Programmed glide",
+};
+
+const LAUNCH_HEIGHT = PLATFORM_LAUNCH_HEIGHT_M;
+const WIND_MS: Record<WindSetting, number> = WIND_SPEED_MS;
+
+const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: number; rayleigh: number; sun: string; sunI: number; hemiSky: string; hemiI: number; fog: string; smoke: string; exposure: number }> = {
+  dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.55, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
+  day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 2.4, hemiSky: "#dfeaf3", hemiI: 0.95, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
+  dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.45, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
+  night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 0.12, hemiSky: "#3a4a66", hemiI: 0.12, fog: "#0d1524", smoke: "#6f7887", exposure: 0.7 },
+};
+
+function sunDirection(t: TimeOfDay) {
+  const s = SKY[t];
+  const el = (s.elevation * Math.PI) / 180;
+  const az = (s.azimuth * Math.PI) / 180;
+  return new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+}
+
+/** Deterministic pseudo-random in [0, 1). */
+function hash(n: number) {
+  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Launch platforms in metres (procedural, illustrative)                                         */
+/* -------------------------------------------------------------------------------------------- */
+
+const OLIVE = "#5a6145";
+const DARK = "#23261f";
+
+function Truck({ length = 10 }: { length?: number }) {
+  const wheels = [-length * 0.36, -length * 0.16, length * 0.06, length * 0.32];
+  return (
+    <group>
+      <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
+        <boxGeometry args={[length, 0.7, 2.5]} />
+        <meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.2} />
+      </mesh>
+      <mesh position={[length * 0.42, 2.3, 0]} castShadow>
+        <boxGeometry args={[length * 0.17, 1.9, 2.45]} />
+        <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.2} />
+      </mesh>
+      <mesh position={[length * 0.505, 2.6, 0]}>
+        <boxGeometry args={[0.05, 0.8, 2.0]} />
+        <meshStandardMaterial color="#9fb3c2" roughness={0.1} metalness={0.7} />
+      </mesh>
+      {wheels.map((x) =>
+        [-1.2, 1.2].map((z) => (
+          <mesh key={`${x}${z}`} position={[x, 0.55, z]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.55, 0.55, 0.42, 20]} />
+            <meshStandardMaterial color={DARK} roughness={0.95} />
+          </mesh>
+        ))
+      )}
+    </group>
+  );
+}
+
+function Ship() {
+  return (
+    <group>
+      {/* Hull: about 125 m, launcher on the foredeck at the origin. */}
+      <mesh position={[-48, 3.6, 0]} castShadow receiveShadow>
+        <boxGeometry args={[110, 8.4, 14.5]} />
+        <meshStandardMaterial color="#6d7880" roughness={0.6} metalness={0.35} />
+      </mesh>
+      <mesh position={[11, 3.2, 0]} rotation={[0, 0, -0.12]} castShadow>
+        <boxGeometry args={[16, 7, 10]} />
+        <meshStandardMaterial color="#6d7880" roughness={0.6} metalness={0.35} />
+      </mesh>
+      <mesh position={[-34, 13, 0]} castShadow>
+        <boxGeometry args={[34, 10, 12]} />
+        <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.3} />
+      </mesh>
+      <mesh position={[-30, 26, 0]} castShadow>
+        <cylinderGeometry args={[0.5, 1.1, 16, 10]} />
+        <meshStandardMaterial color="#5b656b" roughness={0.6} />
+      </mesh>
+      <mesh position={[-60, 11, 0]} castShadow>
+        <boxGeometry args={[14, 6, 10]} />
+        <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevationRad: number }) {
+  switch (platform) {
+    case "inclined_land":
+      return (
+        <group position={[2.5, 0, 0]}>
+          <Truck />
+          <mesh position={[-2.5, 1.9, 0]} castShadow>
+            <cylinderGeometry args={[1.1, 1.25, 0.5, 24]} />
+            <meshStandardMaterial color={OLIVE} roughness={0.7} metalness={0.3} />
+          </mesh>
+          <group position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
+            {[-0.55, 0.55].map((z) => (
+              <mesh key={z} position={[3, 0.2, z]} castShadow>
+                <boxGeometry args={[6.5, 0.2, 0.28]} />
+                <meshStandardMaterial color="#3e4433" roughness={0.6} metalness={0.45} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      );
+    case "vertical_land":
+      return (
+        <group position={[4, 0, 0]}>
+          <Truck length={12} />
+          <mesh position={[-4, 4.2, 0]} castShadow>
+            <boxGeometry args={[1.9, 6.2, 2.3]} />
+            <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
+          </mesh>
+          {[-0.55, 0.55].map((z) => (
+            <mesh key={z} position={[-4, 7.34, z]}>
+              <cylinderGeometry args={[0.42, 0.42, 0.08, 24]} />
+              <meshStandardMaterial color="#2c3024" roughness={0.85} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case "inclined_naval":
+      return (
+        <group>
+          <Ship />
+          <mesh position={[0, 8.6, 0]} castShadow>
+            <cylinderGeometry args={[1.4, 1.7, 1.2, 24]} />
+            <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.4} />
+          </mesh>
+          <group position={[0, 9.3, 0]} rotation={[0, 0, elevationRad]}>
+            {[-0.6, 0.6].map((z) => (
+              <mesh key={z} position={[1.8, 0.15, z]} castShadow>
+                <boxGeometry args={[4, 0.24, 0.26]} />
+                <meshStandardMaterial color="#59636a" roughness={0.55} metalness={0.45} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      );
+    case "vertical_naval":
+      return (
+        <group>
+          <Ship />
+          {Array.from({ length: 16 }).map((_, i) => (
+            <mesh key={i} position={[-2.2 + (i % 4) * 1.35, 8.41, -2 + Math.floor(i / 4) * 1.35]}>
+              <boxGeometry args={[1.15, 0.05, 1.15]} />
+              <meshStandardMaterial color={i === 5 ? "#24292d" : "#8b959c"} roughness={0.5} metalness={0.4} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case "shoulder":
+      return (
+        <group position={[-0.6, 0, 0]}>
+          <mesh position={[0, 0.9, 0.35]} castShadow>
+            <capsuleGeometry args={[0.24, 0.9, 6, 12]} />
+            <meshStandardMaterial color="#556047" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 1.72, 0.35]} castShadow>
+            <sphereGeometry args={[0.16, 16, 12]} />
+            <meshStandardMaterial color="#4b5340" roughness={0.9} />
+          </mesh>
+          <mesh position={[0.6, 1.5, 0]} rotation={[0, 0, elevationRad - Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.055, 0.055, 1.7, 16]} />
+            <meshStandardMaterial color="#4d5340" roughness={0.6} />
+          </mesh>
+        </group>
+      );
+    case "test_rig":
+      return (
+        <group>
+          <mesh position={[0, 0.25, 0]} receiveShadow>
+            <boxGeometry args={[14, 0.5, 10]} />
+            <meshStandardMaterial color="#a7a197" roughness={1} />
+          </mesh>
+          <group position={[0, 1.4, 0]} rotation={[0, 0, elevationRad]}>
+            <mesh position={[2.6, 0, 0]} castShadow>
+              <boxGeometry args={[6, 0.3, 0.45]} />
+              <meshStandardMaterial color="#5c5f63" roughness={0.6} metalness={0.45} />
+            </mesh>
+          </group>
+          {[-4, 4].map((x) => (
+            <mesh key={x} position={[x, 5, -4]} castShadow>
+              <boxGeometry args={[0.4, 10, 0.4]} />
+              <meshStandardMaterial color="#8a8d91" roughness={0.6} metalness={0.5} />
+            </mesh>
+          ))}
+        </group>
+      );
+  }
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Missile built from documented length and diameter                                            */
+/* -------------------------------------------------------------------------------------------- */
+
+interface MissileDims {
+  L: number;
+  d: number;
+  stages: 1 | 2;
+}
+
+function useNoseGeometry(r: number, len: number) {
+  return useMemo(() => {
+    // Tangent ogive: radius r at its base (h = 0), a point at the tip (h = len).
+    const rho = (r * r + len * len) / (2 * r);
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 16; i++) {
+      const h = (len * i) / 16;
+      const radius = Math.sqrt(Math.max(0, rho * rho - h * h)) + r - rho;
+      pts.push(new THREE.Vector2(Math.max(0.0005, radius), h));
+    }
+    return new THREE.LatheGeometry(pts, 24);
+  }, [r, len]);
+}
+
+function Fins({ count, span, chord, y, r, color }: { count: number; span: number; chord: number; y: number; r: number; color: string }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <group key={i} position={[0, y, 0]} rotation={[0, (i * Math.PI * 2) / count + Math.PI / 4, 0]}>
+          <mesh position={[r + span / 2, 0, 0]} castShadow>
+            <boxGeometry args={[span, chord, Math.max(0.006, r * 0.08)]} />
+            <meshStandardMaterial color={color} roughness={0.5} metalness={0.25} />
+          </mesh>
+        </group>
+      ))}
+    </>
+  );
+}
+
+/** The flying missile: its local +Y is the missile axis; the tail sits at y = 0. */
+function MissileModel({ dims, boosterRef }: { dims: MissileDims; boosterRef: React.RefObject<THREE.Group | null> }) {
+  const r = dims.d / 2;
+  const two = dims.stages === 2;
+  const boostLen = two ? dims.L * 0.36 : 0;
+  const susLen = dims.L - boostLen;
+  const noseLen = Math.min(susLen * 0.28, dims.d * 3.2);
+  const nose = useNoseGeometry(r, noseLen);
+  useEffect(() => () => nose.dispose(), [nose]);
+  const rb = r * 1.45;
+  return (
+    <group>
+      <group position={[0, boostLen, 0]}>
+        <mesh position={[0, (susLen - noseLen) / 2, 0]} castShadow>
+          <cylinderGeometry args={[r, r, susLen - noseLen, 20]} />
+          <meshStandardMaterial color="#ebe9e2" roughness={0.42} metalness={0.2} />
+        </mesh>
+        <mesh position={[0, susLen - noseLen, 0]} geometry={nose} castShadow>
+          <meshStandardMaterial color="#3b3f42" roughness={0.35} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, (susLen - noseLen) * 0.72, 0]}>
+          <cylinderGeometry args={[r * 1.002, r * 1.002, dims.d * 0.25, 20]} />
+          <meshStandardMaterial color="#c9a24a" roughness={0.5} metalness={0.3} />
+        </mesh>
+        <Fins count={4} span={dims.d * 0.9} chord={susLen * 0.1} y={susLen * 0.07} r={r} color="#d9d6cc" />
+        <Fins count={4} span={dims.d * 0.45} chord={susLen * 0.08} y={susLen * 0.58} r={r} color="#d9d6cc" />
+      </group>
+      {two && (
+        <group ref={boosterRef}>
+          <mesh position={[0, boostLen / 2, 0]} castShadow>
+            <cylinderGeometry args={[r, rb, boostLen, 20]} />
+            <meshStandardMaterial color="#6b705c" roughness={0.6} metalness={0.25} />
+          </mesh>
+          <Fins count={4} span={dims.d * 1.5} chord={boostLen * 0.32} y={boostLen * 0.18} r={rb} color="#5b604e" />
+        </group>
+      )}
+    </group>
+  );
+}
+
+function SpentBooster({ dims, groupRef }: { dims: MissileDims; groupRef: React.RefObject<THREE.Group | null> }) {
+  const r = dims.d / 2;
+  const boostLen = dims.L * 0.36;
+  return (
+    <group ref={groupRef} visible={false}>
+      <mesh position={[0, boostLen / 2, 0]} castShadow>
+        <cylinderGeometry args={[r, r * 1.45, boostLen, 20]} />
+        <meshStandardMaterial color="#6b705c" roughness={0.6} metalness={0.25} />
+      </mesh>
+      <Fins count={4} span={dims.d * 1.5} chord={boostLen * 0.32} y={boostLen * 0.18} r={r * 1.45} color="#5b604e" />
+    </group>
+  );
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Exhaust: plume cones, shock diamonds, nozzle light                                            */
+/* -------------------------------------------------------------------------------------------- */
+
+// A glowing exhaust: brightest where the plume faces the camera, fading towards the tail, with
+// turbulent flicker and periodic shock diamonds near the nozzle while ambient pressure is high.
+// Output is HDR (above 1.0) so the bloom pass picks it up.
+const plumeVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewDir;
+  void main() {
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vNormalView = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const plumeFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform float uTime;
+  uniform float uIntensity;
+  uniform float uDiamonds;
+  uniform float uCore;
+  uniform vec3 uHot;
+  uniform vec3 uMid;
+  uniform vec3 uCool;
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewDir;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  void main() {
+    #include <logdepthbuf_fragment>
+    float along = 1.0 - vUv.y;
+    float facing = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    float body = pow(facing, 1.5);
+    float turb = 0.7 + 0.6 * vnoise(vec2(along * 16.0 - uTime * 24.0, 3.0 * sin(vUv.x * 6.2831853)));
+    float fade = pow(max(1.0 - along, 0.0), 1.4);
+    float bands = pow(0.5 + 0.5 * cos(along * 6.2831853 * 5.0), 8.0);
+    float diamonds = uDiamonds * bands * (1.0 - smoothstep(0.08, 0.55, along));
+    float heat = clamp(uCore * body * (1.0 - along * 1.3) + diamonds, 0.0, 1.0);
+    vec3 col = mix(uCool, uMid, fade);
+    col = mix(col, uHot, heat);
+    float a = body * fade * turb;
+    gl_FragColor = vec4(col * a * uIntensity * (1.0 + 2.5 * diamonds), 1.0);
+  }
+`;
+
+function makePlumeMaterial(hot: string, mid: string, cool: string) {
+  return new THREE.ShaderMaterial({
+    vertexShader: plumeVertex,
+    fragmentShader: plumeFragment,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uIntensity: { value: 0 },
+      uDiamonds: { value: 0 },
+      uCore: { value: 1 },
+      uHot: { value: new THREE.Color(hot) },
+      uMid: { value: new THREE.Color(mid) },
+      uCool: { value: new THREE.Color(cool) },
+    },
+  });
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Smoke ribbon (billboarded strip along the powered path) and launch cloud (point sprites)       */
+/* -------------------------------------------------------------------------------------------- */
+
+const ribbonVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute vec3 aTangent;
+  attribute float aSide;
+  attribute float aBirth;
+  attribute float aIntensity;
+  uniform float uTime;
+  uniform vec3 uWind;
+  uniform float uW0;
+  uniform vec3 uHead;
+  uniform vec3 uSunDir;
+  varying float vAlpha;
+  varying float vHeat;
+  varying float vSide;
+  varying float vLit;
+  varying float vPuff;
+  void main() {
+    float rawAge = uTime - aBirth;
+    // Not-yet-emitted points collapse onto the missile's tail, so the trail stays attached to it.
+    bool unborn = rawAge < 0.0;
+    float age = max(rawAge, 0.0);
+    float alive = uTime > -1e5 ? 1.0 : 0.0;
+    vec3 base = unborn ? uHead : position;
+    vec3 p = base + uWind * age;
+    vec3 toCam = normalize(cameraPosition - p);
+    vec3 side = normalize(cross(normalize(aTangent), toCam));
+    float width = uW0 + 3.2 * sqrt(max(age, 0.0)) + 0.06 * max(age, 0.0);
+    p += side * aSide * width * 0.5;
+    float altFade = clamp(1.0 - (position.y - 12000.0) / 22000.0, 0.12, 1.0);
+    vAlpha = alive * aIntensity * exp(-age / 85.0) * altFade;
+    vHeat = alive * (1.0 - smoothstep(0.0, 0.6, age)) * aIntensity;
+    vSide = aSide;
+    // Smoke looks brighter when the camera looks through it towards the sun (forward scattering).
+    vLit = pow(max(dot(normalize(p - cameraPosition), uSunDir), 0.0), 5.0);
+    // Irregular density along the trail: smoothed value noise over emission time, not a sine.
+    float cell = floor(aBirth * 7.0);
+    float n0 = fract(sin(cell * 12.9898) * 43758.5453);
+    float n1 = fract(sin((cell + 1.0) * 12.9898) * 43758.5453);
+    vPuff = 0.82 + 0.18 * mix(n0, n1, smoothstep(0.0, 1.0, fract(aBirth * 7.0)));
+    gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const ribbonFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform vec3 uSmoke;
+  varying float vAlpha;
+  varying float vHeat;
+  varying float vSide;
+  varying float vLit;
+  varying float vPuff;
+  void main() {
+    #include <logdepthbuf_fragment>
+    float edge = 1.0 - smoothstep(0.45, 1.0, abs(vSide));
+    vec3 col = mix(uSmoke * (0.86 + 0.55 * vLit), vec3(1.0, 0.66, 0.32), vHeat);
+    gl_FragColor = vec4(col, vAlpha * 0.66 * edge * vPuff);
+  }
+`;
+
+const cloudVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute float aBirth;
+  attribute float aSeed;
+  attribute vec3 aVel;
+  uniform float uTime;
+  uniform vec3 uWind;
+  uniform float uScale;
+  varying float vAlpha;
+  varying float vHeat;
+  void main() {
+    float age = uTime - aBirth;
+    float life = 22.0 * (0.6 + 0.8 * aSeed);
+    float alive = step(0.0, age) * step(age, life);
+    float a = max(age, 0.0);
+    // Velocity decays (drag on the gas), buoyancy lifts, wind carries.
+    vec3 p = position + aVel * (1.0 - exp(-a * 0.9)) / 0.9 + vec3(0.0, 0.35 * a, 0.0) + uWind * a;
+    vec4 mv = viewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float size = (1.5 + 9.0 * sqrt(a / life)) * (0.7 + 0.6 * aSeed);
+    gl_PointSize = alive * size * uScale / max(0.5, -mv.z);
+    vAlpha = alive * pow(1.0 - clamp(a / life, 0.0, 1.0), 1.4) * 0.5;
+    vHeat = 1.0 - smoothstep(0.0, 0.5, a);
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const cloudFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform vec3 uSmoke;
+  varying float vAlpha;
+  varying float vHeat;
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec2 c = gl_PointCoord - 0.5;
+    float d = length(c) + 0.05 * sin(atan(c.y, c.x) * 5.0 + vHeat * 3.0);
+    float soft = smoothstep(0.5, 0.05, d);
+    vec3 col = mix(uSmoke, vec3(1.0, 0.68, 0.35), vHeat * 0.8);
+    gl_FragColor = vec4(col, soft * vAlpha);
+  }
+`;
+
+/* -------------------------------------------------------------------------------------------- */
+/* Ground, sea, hills, sky lighting and bloom                                                    */
+/* -------------------------------------------------------------------------------------------- */
+
+/** A seamless scrub-and-soil texture drawn once on a canvas (generic scenery, not a real site). */
+function makeGroundTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#857f63";
+  g.fillRect(0, 0, size, size);
+  const tones = ["#77714f", "#918a6c", "#6f6a4c", "#9a9478", "#7d7a5a"];
+  for (let i = 0; i < 1400; i++) {
+    const x = hash(i) * size;
+    const y = hash(i + 7) * size;
+    const r = 2 + hash(i + 13) ** 3 * 38;
+    g.globalAlpha = 0.06 + 0.12 * hash(i + 19);
+    g.fillStyle = tones[i % tones.length]!;
+    for (const dx of [-size, 0, size]) {
+      for (const dy of [-size, 0, size]) {
+        g.beginPath();
+        g.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  tex.repeat.set(4000, 4000);
+  return tex;
+}
+
+/** A tileable wave normal map built from periodic sine waves. */
+function makeWaterNormals(): THREE.CanvasTexture {
+  const size = 256;
+  // Integer wave numbers keep the tile seamless; many directions and falling amplitudes avoid stripes.
+  const waves = Array.from({ length: 18 }, (_, k) => ({
+    kx: Math.round((hash(k + 50) - 0.5) * (8 + k * 2.2)) || 1,
+    ky: Math.round((hash(k + 60) - 0.5) * (8 + k * 2.2)) || 2,
+    a: 0.55 / (1 + k * 0.45),
+    ph: hash(k + 70) * Math.PI * 2,
+  }));
+  const h = (x: number, y: number) => waves.reduce((acc, w) => acc + w.a * Math.sin(((w.kx * x + w.ky * y) / size) * Math.PI * 2 + w.ph), 0);
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const nx = -(h(x + 1, y) - h(x - 1, y)) * 1.4;
+      const ny = -(h(x, y + 1) - h(x, y - 1)) * 1.4;
+      const len = Math.hypot(nx, ny, 1);
+      const i = (y * size + x) * 4;
+      img.data[i] = Math.round(((nx / len) * 0.5 + 0.5) * 255);
+      img.data[i + 1] = Math.round(((ny / len) * 0.5 + 0.5) * 255);
+      img.data[i + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
+      img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  tex.repeat.set(6000, 6000);
+  return tex;
+}
+
+/** A ring of low hills on the horizon for depth and scale (generic, not a real skyline). */
+function Hills({ radius }: { radius: number }) {
+  const geo = useMemo(() => {
+    const seg = 240;
+    const pos: number[] = [];
+    const idx: number[] = [];
+    for (let i = 0; i <= seg; i++) {
+      const th = (i / seg) * Math.PI * 2;
+      const hgt = 220 + 1100 * (0.5 + 0.5 * Math.sin(3 * th + 1.3)) * (0.6 + 0.4 * Math.sin(7 * th + 0.4)) * (0.72 + 0.28 * Math.sin(17 * th + 2.1));
+      const r0 = radius;
+      const r1 = radius + 2600 + hgt * 1.5;
+      pos.push(Math.cos(th) * r0, 0, Math.sin(th) * r0, Math.cos(th) * r1, hgt, Math.sin(th) * r1);
+      if (i < seg) {
+        const a = i * 2;
+        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }, [radius]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <mesh geometry={geo}>
+      <meshStandardMaterial color="#6d6b57" roughness={1} flatShading side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
+// The sky renders bright in HDR, so its reflections are scaled well down.
+const ENV_INTENSITY: Record<TimeOfDay, number> = { dawn: 0.3, day: 0.35, dusk: 0.28, night: 0.05 };
+
+/** Lights metal and water with the current sky: renders the sky once into a filtered environment map. */
+function SkyEnvironment({ sun, turbidity, rayleigh, intensity }: { sun: THREE.Vector3; turbidity: number; rayleigh: number; intensity: number }) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const sky = new SkyObject();
+    sky.scale.setScalar(1000);
+    const u = sky.material.uniforms;
+    u.turbidity!.value = turbidity;
+    u.rayleigh!.value = rayleigh;
+    u.mieCoefficient!.value = 0.005;
+    u.mieDirectionalG!.value = 0.86;
+    (u.sunPosition!.value as THREE.Vector3).copy(sun);
+    const envScene = new THREE.Scene();
+    envScene.add(sky);
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const target = pmrem.fromScene(envScene, 0, 0.1, 5000);
+    const previous = scene.environment;
+    scene.environment = target.texture;
+    scene.environmentIntensity = intensity;
+    return () => {
+      scene.environment = previous;
+      target.dispose();
+      pmrem.dispose();
+      sky.geometry.dispose();
+      sky.material.dispose();
+    };
+  }, [gl, scene, sun, turbidity, rayleigh, intensity]);
+  return null;
+}
+
+// The daytime sky renders at roughly 1.5 to 2.5 in linear HDR, so bloom thresholds sit above it
+// and only the exhaust core and the sun glow.
+const BLOOM: Record<TimeOfDay, { threshold: number; strength: number; radius: number }> = {
+  dawn: { threshold: 2.4, strength: 0.7, radius: 0.5 },
+  day: { threshold: 3.6, strength: 0.55, radius: 0.5 },
+  dusk: { threshold: 2.4, strength: 0.75, radius: 0.5 },
+  night: { threshold: 0.85, strength: 0.85, radius: 0.42 },
+};
+
+/** Bloom on the hot exhaust (HDR render, then tone mapping in the output pass). */
+function CinematicEffects({ timeOfDay }: { timeOfDay: TimeOfDay }) {
+  const { gl, scene, camera, size } = useThree();
+  const fx = useMemo(() => {
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const composer = new EffectComposer(gl, target);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.55, 1.1);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    return { composer, bloom };
+  }, [gl, scene, camera]);
+  useEffect(() => {
+    fx.composer.setPixelRatio(gl.getPixelRatio());
+    fx.composer.setSize(size.width, size.height);
+  }, [fx, gl, size.width, size.height]);
+  useEffect(() => {
+    const b = BLOOM[timeOfDay];
+    fx.bloom.strength = b.strength;
+    fx.bloom.radius = b.radius;
+    fx.bloom.threshold = b.threshold;
+  }, [fx, timeOfDay]);
+  useEffect(
+    () => () => {
+      fx.bloom.dispose();
+      fx.composer.dispose();
+    },
+    [fx]
+  );
+  useFrame((_, delta) => {
+    fx.composer.render(delta);
+  }, 1);
+  return null;
+}
+
+interface Prepared {
+  launchH: number;
+  ribbon: THREE.BufferGeometry;
+  cloud: THREE.BufferGeometry;
+  path: THREE.Vector3[];
+  apogee: THREE.Vector3;
+  end: THREE.Vector3;
+  ignitionT: number;
+  separationT: number | null;
+  maxThrust: number;
+  extent: number;
+  apogeeM: number;
+}
+
+function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims): Prepared {
+  const launchH = LAUNCH_HEIGHT[platform];
+  const samples = flight.samples;
+  const ignitionT = flight.events.find((e) => e.key === "ignition")?.t ?? 0;
+  const separationT = flight.events.find((e) => e.key === "separation")?.t ?? null;
+  const maxThrust = Math.max(1, ...samples.map((s) => s.thrust));
+  const pos = (s: { s: number; h: number }) => new THREE.Vector3(s.s, s.h + launchH, 0);
+
+  // Ribbon points every 0.02 s in powered flight.
+  const pts: Array<{ p: THREE.Vector3; t: number; k: number }> = [];
+  const burnEnd = samples.reduce((m, s) => (s.thrust > 0 ? s.t : m), 0);
+  for (let t = ignitionT; t <= burnEnd + 0.4; t += 0.02) {
+    const s = sampleFlight(flight, t);
+    const k = s.thrust > 0 ? 0.55 + 0.45 * Math.min(1, s.thrust / maxThrust) : 0;
+    pts.push({ p: pos(s), t, k });
+  }
+  const n = Math.max(2, pts.length);
+  const position = new Float32Array(n * 2 * 3);
+  const tangent = new Float32Array(n * 2 * 3);
+  const side = new Float32Array(n * 2);
+  const birth = new Float32Array(n * 2);
+  const intensity = new Float32Array(n * 2);
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)]!.p;
+    const b = pts[Math.min(pts.length - 1, i + 1)]!.p;
+    const tg = new THREE.Vector3().subVectors(b, a);
+    if (tg.lengthSq() < 1e-8) tg.set(0, 1, 0);
+    tg.normalize();
+    for (let j = 0; j < 2; j++) {
+      const v = i * 2 + j;
+      position.set([pts[i]!.p.x, pts[i]!.p.y, pts[i]!.p.z], v * 3);
+      tangent.set([tg.x, tg.y, tg.z], v * 3);
+      side[v] = j === 0 ? -1 : 1;
+      birth[v] = pts[i]!.t;
+      intensity[v] = pts[i]!.k;
+    }
+  }
+  const index: number[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = i * 2;
+    index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const ribbon = new THREE.BufferGeometry();
+  ribbon.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  ribbon.setAttribute("aTangent", new THREE.BufferAttribute(tangent, 3));
+  ribbon.setAttribute("aSide", new THREE.BufferAttribute(side, 1));
+  ribbon.setAttribute("aBirth", new THREE.BufferAttribute(birth, 1));
+  ribbon.setAttribute("aIntensity", new THREE.BufferAttribute(intensity, 1));
+  ribbon.setIndex(index);
+  ribbon.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
+
+  // Launch cloud: ejection puff (cold/soft) and ignition blast, deterministic.
+  const N = 1100;
+  const cp = new Float32Array(N * 3);
+  const cb = new Float32Array(N);
+  const cs = new Float32Array(N);
+  const cv = new Float32Array(N * 3);
+  const scale = Math.max(1, dims.L / 4);
+  for (let i = 0; i < N; i++) {
+    const r1 = hash(i);
+    const r2 = hash(i + 101);
+    const r3 = hash(i + 202);
+    cs[i] = hash(i + 303);
+    let t: number;
+    let base: THREE.Vector3;
+    let vx: number;
+    let vy: number;
+    let vz: number;
+    if (i < 260 && flight.vehicle.launchMode !== "hot") {
+      t = r1 * 0.35;
+      base = new THREE.Vector3(0, launchH + 0.5, 0);
+      const ang = r2 * Math.PI * 2;
+      vx = Math.cos(ang) * (2 + 5 * r3) * scale;
+      vy = (4 + 8 * r1) * scale;
+      vz = Math.sin(ang) * (2 + 5 * r3) * scale;
+    } else if (i < 700) {
+      t = ignitionT + r1 * 0.9;
+      const s = sampleFlight(flight, t);
+      base = pos(s);
+      const ang = r2 * Math.PI * 2;
+      const ground = platform === "vertical_naval" || platform === "inclined_naval" ? 0.4 : 1;
+      vx = Math.cos(ang) * (6 + 16 * r3) * scale * ground;
+      vy = (0.5 + 3 * r1) * scale;
+      vz = Math.sin(ang) * (6 + 16 * r3) * scale * ground;
+    } else {
+      t = ignitionT + 0.3 + r1 * 4.2;
+      const s = sampleFlight(flight, t);
+      base = pos(s);
+      vx = (r2 - 0.5) * 3;
+      vy = (r3 - 0.3) * 2;
+      vz = (hash(i + 404) - 0.5) * 3;
+    }
+    cp.set([base.x, base.y, base.z], i * 3);
+    cv.set([vx, vy, vz], i * 3);
+    cb[i] = t;
+  }
+  const cloud = new THREE.BufferGeometry();
+  cloud.setAttribute("position", new THREE.BufferAttribute(cp, 3));
+  cloud.setAttribute("aBirth", new THREE.BufferAttribute(cb, 1));
+  cloud.setAttribute("aSeed", new THREE.BufferAttribute(cs, 1));
+  cloud.setAttribute("aVel", new THREE.BufferAttribute(cv, 3));
+  cloud.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
+
+  const step = Math.max(1, Math.floor(samples.length / 600));
+  const path = samples.filter((_, i) => i % step === 0).map(pos);
+  const apogeeSample = samples.reduce((m, s) => (s.h > m.h ? s : m), samples[0]!);
+  return {
+    launchH,
+    ribbon,
+    cloud,
+    path,
+    apogee: pos(apogeeSample),
+    end: pos(samples[samples.length - 1]!),
+    ignitionT,
+    separationT,
+    maxThrust,
+    extent: Math.max(1, flight.endRangeM),
+    apogeeM: Math.max(1, flight.apogeeM),
+  };
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Labels and ground grid                                                                        */
+/* -------------------------------------------------------------------------------------------- */
+
+function LabelSprite({ text, position }: { text: string; position: THREE.Vector3 }) {
+  const { texture, aspect } = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d")!;
+    const fontPx = 40;
+    ctx.font = `600 ${fontPx}px ui-sans-serif, system-ui, sans-serif`;
+    const w = Math.ceil(ctx.measureText(text).width) + 44;
+    const h = fontPx + 30;
+    canvas.width = w;
+    canvas.height = h;
+    ctx.fillStyle = "rgba(7,26,43,0.84)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#f5a04b";
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `600 ${fontPx}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 24, h / 2 + 1);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { texture: tex, aspect: w / h };
+  }, [text]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const hgt = 0.045;
+  return (
+    <sprite position={position} scale={[hgt * aspect, hgt, 1]} center={new THREE.Vector2(0, -0.6)}>
+      <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} />
+    </sprite>
+  );
+}
+
+function GroundGrid({ extent, color }: { extent: number; color: string }) {
+  const geo = useMemo(() => {
+    const span = Math.min(600_000, Math.max(30_000, extent * 1.6));
+    const verts: number[] = [];
+    const add = (step: number, reach: number) => {
+      for (let v = -reach; v <= reach + span; v += step) verts.push(v, 0.05, -reach, v, 0.05, reach);
+      for (let v = -reach; v <= reach; v += step) verts.push(-reach, 0.05, v, span + reach, 0.05, v);
+    };
+    add(10_000, Math.min(200_000, span * 0.6));
+    add(1_000, 8_000);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    return g;
+  }, [extent]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <lineSegments geometry={geo}>
+      <lineBasicMaterial color={color} transparent opacity={0.35} />
+    </lineSegments>
+  );
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Scene                                                                                         */
+/* -------------------------------------------------------------------------------------------- */
+
+function SceneContent(props: SceneProps) {
+  const { flight, platform, sim, hud, cameraMode, showTrace, showSmoke, showLabels, timeOfDay, wind, reducedMotion, documentedLabels, onTick, listener, quality } = props;
+  const { camera, gl, size, controls } = useThree();
+  const dims: MissileDims = useMemo(
+    () => ({ L: flight.vehicle.lengthM, d: flight.vehicle.diameterM, stages: flight.vehicle.boosterSeparates ? 2 : 1 }),
+    [flight]
+  );
+  const prepared = useMemo(() => prepare(flight, platform, dims), [flight, platform, dims]);
+  useEffect(
+    () => () => {
+      prepared.ribbon.dispose();
+      prepared.cloud.dispose();
+    },
+    [prepared]
+  );
+  const elevationRad = (flight.controls.vertical ? 90 : flight.controls.elevationDeg) * (Math.PI / 180);
+  const naval = platform === "inclined_naval" || platform === "vertical_naval";
+  const sky = SKY[timeOfDay];
+  const sunDir = useMemo(() => sunDirection(timeOfDay), [timeOfDay]);
+  const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
+  const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
+  const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
+  const groundTex = useMemo(() => (naval ? null : makeGroundTexture()), [naval]);
+  const waterNormals = useMemo(() => (naval ? makeWaterNormals() : null), [naval]);
+  useEffect(
+    () => () => {
+      plumeOuter.dispose();
+      plumeCore.dispose();
+    },
+    [plumeOuter, plumeCore]
+  );
+  useEffect(() => () => groundTex?.dispose(), [groundTex]);
+  useEffect(() => () => waterNormals?.dispose(), [waterNormals]);
+
+  const ribbonMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: ribbonVertex,
+        fragmentShader: ribbonFragment,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uW0: { value: 1 }, uSmoke: { value: new THREE.Color() }, uHead: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) } },
+      }),
+    []
+  );
+  const cloudMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: cloudVertex,
+        fragmentShader: cloudFragment,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() } },
+      }),
+    []
+  );
+  useEffect(() => () => {
+    ribbonMat.dispose();
+    cloudMat.dispose();
+  }, [ribbonMat, cloudMat]);
+
+  const missileRef = useRef<THREE.Group>(null);
+  const boosterRef = useRef<THREE.Group>(null);
+  const spentRef = useRef<THREE.Group>(null);
+  const plumeRef = useRef<THREE.Group>(null);
+  const flameRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Group>(null);
+  const lightRef = useRef<THREE.PointLight>(null);
+  const lastHud = useRef(-1);
+  const look = useRef(new THREE.Vector3(0, 5, 0));
+  const tmp = useMemo(() => ({ dir: new THREE.Vector3(), pos: new THREE.Vector3(), cam: new THREE.Vector3(), target: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion() }), []);
+
+  // Free orbit: centre the controls on the missile when the mode is chosen.
+  useEffect(() => {
+    if (cameraMode !== "free" || !controls) return;
+    const c = controls as unknown as { target: THREE.Vector3; update: () => void };
+    const s = sampleFlight(flight, sim.current.time);
+    c.target.set(s.s, s.h + prepared.launchH, 0);
+    camera.position.set(s.s - Math.max(30, dims.L * 10), s.h + prepared.launchH + Math.max(10, dims.L * 3), Math.max(40, dims.L * 12));
+    c.update();
+  }, [cameraMode, controls, flight, camera, dims.L, prepared.launchH, sim]);
+
+  useEffect(() => {
+    gl.toneMappingExposure = sky.exposure;
+  }, [gl, sky.exposure]);
+
+  useFrame((state, delta) => {
+    const st = sim.current;
+    const dur = flight.durationS;
+    if (st.playing) st.time = Math.min(dur, st.time + Math.min(delta, 0.1) * st.speed);
+    const t = st.time;
+    const launched = t > 0;
+    const s = sampleFlight(flight, t);
+    const powered = launched && s.thrust > 0 && t < dur;
+    const thrustK = powered ? Math.min(1, s.thrust / prepared.maxThrust) : 0;
+
+    // Missile pose along the velocity (flight-path angle); on the launcher before launch.
+    const gamma = launched ? (s.gammaDeg * Math.PI) / 180 : elevationRad;
+    tmp.dir.set(Math.cos(gamma), Math.sin(gamma), 0).normalize();
+    tmp.pos.set(s.s, s.h + prepared.launchH, 0);
+    const m = missileRef.current;
+    if (m) {
+      // Place the tail at the flight point, nose forward.
+      m.position.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.15);
+      tmp.q.setFromUnitVectors(tmp.up, tmp.dir);
+      m.quaternion.copy(tmp.q);
+      const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land");
+      m.visible = !hiddenInCell && t < dur;
+    }
+
+    // Booster separation: the attached booster hides; the spent stage follows a drag-damped arc.
+    if (prepared.separationT !== null && boosterRef.current && spentRef.current) {
+      const sep = t >= prepared.separationT;
+      boosterRef.current.visible = !sep;
+      spentRef.current.visible = sep && t - prepared.separationT < 40;
+      if (sep) {
+        const s0 = sampleFlight(flight, prepared.separationT);
+        const tau = t - prepared.separationT;
+        const kd = 0.12;
+        const g0 = (s0.gammaDeg * Math.PI) / 180;
+        const vx0 = s0.v * Math.cos(g0);
+        const vy0 = s0.v * Math.sin(g0);
+        const e = (1 - Math.exp(-kd * tau)) / kd;
+        const x = s0.s + vx0 * e;
+        const y = Math.max(0, s0.h + prepared.launchH + (vy0 + 9.81 / kd) * e - (9.81 / kd) * tau);
+        spentRef.current.position.set(x - dims.L * 0.15 * Math.cos(g0), y, 3 * Math.sin(tau * 0.7) * Math.min(1, tau));
+        spentRef.current.rotation.set(0.6 * tau, 0, g0 - Math.PI / 2 - 1.1 * tau);
+      }
+    }
+
+    // Plume: length and width grow with thrust; it expands as ambient pressure falls.
+    if (plumeRef.current && flameRef.current && coreRef.current && lightRef.current) {
+      plumeRef.current.visible = powered;
+      const p = standardAtmosphere(s.h).pressurePa;
+      const expand = 1 + 2.6 * Math.pow(1 - Math.min(1, p / 101325), 1.5);
+      const clock = state.clock.elapsedTime;
+      const flicker = 0.9 + 0.12 * Math.sin(clock * 53) * Math.sin(clock * 17.3);
+      const lenK = (0.7 + 1.5 * thrustK) * flicker;
+      flameRef.current.scale.set(expand, lenK * (1 + 0.6 * (expand - 1)), expand);
+      coreRef.current.scale.set(1, lenK, 1);
+      // Shock diamonds show while ambient pressure is high (low altitude).
+      const diamonds = THREE.MathUtils.smoothstep(p, 20_000, 60_000);
+      plumeOuter.uniforms.uTime!.value = clock;
+      plumeOuter.uniforms.uIntensity!.value = (1.2 + 1.8 * thrustK) * flicker;
+      plumeOuter.uniforms.uCore!.value = 0.35;
+      plumeCore.uniforms.uTime!.value = clock;
+      plumeCore.uniforms.uIntensity!.value = (3.0 + 4.2 * thrustK) * flicker;
+      plumeCore.uniforms.uDiamonds!.value = diamonds;
+      lightRef.current.intensity = powered ? (timeOfDay === "night" ? 9000 : 2600) * thrustK * flicker * Math.max(1, dims.d * 3) : 0;
+    }
+
+    // Smoke and launch cloud uniforms (pure functions of simulation time).
+    const vis = showSmoke ? 1 : 0;
+    ribbonMat.uniforms.uTime!.value = vis ? t : -1e6;
+    ribbonMat.uniforms.uWind!.value.copy(windVec);
+    ribbonMat.uniforms.uW0!.value = Math.max(0.6, dims.d * 2.2);
+    if (m) (ribbonMat.uniforms.uHead!.value as THREE.Vector3).copy(m.position);
+    (ribbonMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+    (ribbonMat.uniforms.uSunDir!.value as THREE.Vector3).copy(sunDir);
+    if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
+    cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
+    cloudMat.uniforms.uWind!.value.copy(windVec);
+    cloudMat.uniforms.uScale!.value = size.height / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
+    (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+
+    // Cameras.
+    const cam = camera as THREE.PerspectiveCamera;
+    let mode = cameraMode;
+    if (mode === "director") {
+      const sepEnd = prepared.ignitionT + 3.5;
+      mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < dur * 0.86 ? "tracking" : "side";
+    }
+    const L = dims.L;
+    let fov = 42;
+    if (mode !== "free") {
+      if (mode === "launcher") {
+        tmp.cam.set(-Math.max(28, L * 6), prepared.launchH + 6, Math.max(26, L * 5));
+        tmp.target.copy(launched ? tmp.pos : new THREE.Vector3(0, prepared.launchH, 0));
+        const dist = tmp.cam.distanceTo(tmp.target);
+        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 9 + 20) / (2 * dist)) * 180) / Math.PI, 4, 55);
+      } else if (mode === "tracking") {
+        tmp.cam.set(-1500, 4, 2600);
+        tmp.target.copy(tmp.pos);
+        const dist = tmp.cam.distanceTo(tmp.target);
+        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 14) / (2 * dist)) * 180) / Math.PI, 0.25, 40);
+      } else if (mode === "chase") {
+        // Three-quarter view from behind, beside and above so the body and fins read.
+        tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, -L * 2.4).add(new THREE.Vector3(0, L * 0.9, L * 2.2));
+        tmp.target.copy(tmp.pos).addScaledVector(tmp.dir, L * 0.6);
+        fov = 46;
+      } else if (mode === "onboard") {
+        tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, L * 0.7).add(new THREE.Vector3(0, dims.d * 1.2, dims.d * 1.6));
+        tmp.target.copy(tmp.pos).addScaledVector(tmp.dir, -L * 30);
+        fov = 62;
+      } else if (mode === "side") {
+        const span = Math.max(prepared.extent, prepared.apogeeM * 1.6);
+        tmp.cam.set(prepared.extent / 2, prepared.apogeeM * 0.45 + prepared.launchH, span * 1.05);
+        tmp.target.set(prepared.extent / 2, prepared.apogeeM * 0.42, 0);
+        fov = 38;
+      }
+      const follow = mode === "tracking" || mode === "chase" || mode === "onboard";
+      const k = follow ? 1 - Math.pow(0.000001, delta) : 1 - Math.pow(0.002, delta);
+      cam.position.lerp(tmp.cam, k);
+      look.current.lerp(tmp.target, follow ? 1 : k);
+      // Launch shake for the near cameras (off with reduced motion).
+      if (!reducedMotion && (mode === "launcher" || mode === "chase") && t > prepared.ignitionT && t < prepared.ignitionT + 1.6) {
+        const a = (1 - (t - prepared.ignitionT) / 1.6) * Math.max(0.05, L * 0.03);
+        cam.position.x += (hash(Math.floor(t * 60)) - 0.5) * a;
+        cam.position.y += (hash(Math.floor(t * 60) + 9) - 0.5) * a;
+      }
+      cam.lookAt(look.current);
+      const newFov = THREE.MathUtils.lerp(cam.fov, fov, mode === "tracking" ? 1 : Math.min(1, delta * 4));
+      if (Math.abs(newFov - cam.fov) > 1e-3) {
+        cam.fov = newFov;
+        cam.updateProjectionMatrix();
+      }
+    } else if (Math.abs(cam.fov - 45) > 0.01) {
+      cam.fov = 45;
+      cam.updateProjectionMatrix();
+    }
+
+    // Publish the camera as the sound model's listener (position and right-hand vector).
+    if (listener) {
+      const l = listener.current ?? (listener.current = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, attached: false, onboard: false });
+      const e = cam.matrixWorld.elements;
+      l.x = cam.position.x;
+      l.y = cam.position.y;
+      l.z = cam.position.z;
+      l.rx = e[0]!;
+      l.ry = e[1]!;
+      l.rz = e[2]!;
+      l.attached = mode === "chase" || mode === "onboard";
+      l.onboard = mode === "onboard";
+    }
+
+    // HUD and shell sync at ~10 Hz (no React state inside the frame loop).
+    const now = state.clock.elapsedTime;
+    if (now - lastHud.current > 0.1) {
+      lastHud.current = now;
+      const km = flight.units === "km";
+      const rel = (v: number, ref: number) => `${Math.round((v / ref) * 100)}%`;
+      if (hud.time.current) hud.time.current.textContent = `T+${t.toFixed(1)} s`;
+      if (hud.phase.current) hud.phase.current.textContent = !launched ? "On launcher" : t >= dur ? "Segment complete" : PHASE_LABEL[s.phase] ?? s.phase;
+      if (hud.altitude.current) hud.altitude.current.textContent = km ? `${(s.h / 1000).toFixed(s.h < 10_000 ? 2 : 1)} km` : rel(s.h, prepared.apogeeM);
+      if (hud.downrange.current) hud.downrange.current.textContent = km ? `${(s.s / 1000).toFixed(s.s < 10_000 ? 2 : 1)} km` : rel(s.s, prepared.extent);
+      if (hud.speed.current) hud.speed.current.textContent = km ? `M ${s.mach.toFixed(2)} · ${Math.round(s.v)} m/s` : "Not calibrated";
+      if (hud.q.current) hud.q.current.textContent = km ? `${(s.q / 1000).toFixed(0)} kPa` : "Not calibrated";
+      onTick(t, t >= dur);
+      if (t >= dur) st.playing = false;
+    }
+  });
+
+  const nozzleR = dims.d / 2;
+  const plumeLen = Math.max(dims.L * 0.9, dims.d * 8);
+  const sun = useMemo(() => sunDir.clone().multiplyScalar(400_000), [sunDir]);
+
+  return (
+    <>
+      <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />
+      {timeOfDay === "night" && <Stars radius={300_000} depth={50_000} count={4000} factor={6000} saturation={0} fade />}
+      <fog attach="fog" args={[sky.fog, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
+      <hemisphereLight args={[sky.hemiSky, naval ? "#1d3a50" : "#6b6150", sky.hemiI]} />
+      <directionalLight
+        position={[sunDir.x * 200, Math.max(20, sunDir.y * 200), sunDir.z * 200]}
+        intensity={sky.sunI}
+        color={sky.sun}
+        castShadow
+        shadow-mapSize={quality === "cinematic" ? [2048, 2048] : [1024, 1024]}
+        shadow-camera-left={-80}
+        shadow-camera-right={80}
+        shadow-camera-top={80}
+        shadow-camera-bottom={-80}
+        shadow-camera-near={1}
+        shadow-camera-far={600}
+      />
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[1_600_000, 1_600_000]} />
+        {naval ? (
+          <meshStandardMaterial color="#143042" roughness={0.3} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
+        ) : (
+          <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
+        )}
+      </mesh>
+      {!naval && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} />}
+      <GroundGrid extent={prepared.extent} color={naval ? "#4f7a96" : "#5d5847"} />
+      {!naval && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
+
+      <Platform platform={platform} elevationRad={elevationRad} />
+
+      <group ref={missileRef}>
+        <MissileModel dims={dims} boosterRef={boosterRef} />
+        <group ref={plumeRef} visible={false}>
+          {/* Cones hang from the nozzle (y = 0) so scaling stretches them away from it. */}
+          <group ref={flameRef}>
+            {/* Flares from the nozzle (top, y = 0) towards the tail. */}
+            <mesh position={[0, -plumeLen / 2, 0]} material={plumeOuter}>
+              <cylinderGeometry args={[nozzleR * 1.0, nozzleR * 2.5, plumeLen, 28, 1, true]} />
+            </mesh>
+          </group>
+          <group ref={coreRef}>
+            <mesh position={[0, -plumeLen * 0.25, 0]} material={plumeCore}>
+              <cylinderGeometry args={[nozzleR * 0.82, nozzleR * 0.3, plumeLen * 0.5, 20, 1, true]} />
+            </mesh>
+          </group>
+          <pointLight ref={lightRef} position={[0, -nozzleR * 4, 0]} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
+        </group>
+      </group>
+      {dims.stages === 2 && <SpentBooster dims={dims} groupRef={spentRef} />}
+
+      <mesh geometry={prepared.ribbon} material={ribbonMat} frustumCulled={false} renderOrder={2} />
+      <points geometry={prepared.cloud} material={cloudMat} frustumCulled={false} renderOrder={3} />
+
+      {showTrace && prepared.path.length > 1 && (
+        <Line points={prepared.path} color={timeOfDay === "night" ? "#9fc1e6" : "#12283b"} lineWidth={1.4} dashed dashSize={Math.max(50, prepared.extent / 120)} gapSize={Math.max(30, prepared.extent / 200)} transparent opacity={0.65} />
+      )}
+      {showLabels && (
+        <>
+          <LabelSprite text={documentedLabels.altitude ?? `Apogee ${flight.units === "km" ? `${(flight.apogeeM / 1000).toFixed(1)} km (model)` : "(relative)"}`} position={prepared.apogee} />
+          <LabelSprite text={documentedLabels.range ?? "End of modelled segment"} position={prepared.end} />
+          <LabelSprite text="Launch point" position={new THREE.Vector3(0, prepared.launchH + 4, 0)} />
+        </>
+      )}
+      {cameraMode === "free" && <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={900_000} maxPolarAngle={Math.PI / 2.02} />}
+      <SkyEnvironment sun={sun} turbidity={sky.turbidity} rayleigh={sky.rayleigh} intensity={ENV_INTENSITY[timeOfDay]} />
+      {quality === "cinematic" && <CinematicEffects timeOfDay={timeOfDay} />}
+    </>
+  );
+}
+
+export default function LaunchSimulatorScene(props: SceneProps) {
+  return (
+    <Canvas
+      shadows="percentage"
+      dpr={props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
+      camera={{ position: [-40, 12, 36], fov: 42, near: 0.3, far: 3_000_000 }}
+      gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          props.onFail();
+        });
+      }}
+    >
+      <PerformanceMonitor onDecline={() => props.onPerformanceDrop?.()} />
+      <SceneContent {...props} />
+    </Canvas>
+  );
+}

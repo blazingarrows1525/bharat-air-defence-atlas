@@ -8,6 +8,7 @@ import type {
   LineageRelationshipRecord,
   MediaClaimRelationType,
   MediaEvidenceRole,
+  MediaSubject,
   OrganisationRoleType,
   ProcurementCost,
   ProcurementMilestoneStatus,
@@ -259,6 +260,24 @@ export function formatMediaRoleLabel(role: MediaEvidenceRole): string {
     case "other":
     default:
       return "Documentary Asset";
+  }
+}
+
+/** Plain label for what a media item depicts; null when the subject is not tagged. */
+export function formatMediaSubjectLabel(subject: MediaSubject | null | undefined): string | null {
+  switch (subject) {
+    case "launcher":
+      return "Launcher";
+    case "command_post":
+      return "Command post";
+    case "fire_control_radar":
+      return "Fire-control radar";
+    case "launch_event":
+      return "Launch";
+    case "missile":
+      return "Missile";
+    default:
+      return null;
   }
 }
 

@@ -16,10 +16,11 @@ import {
   formatMediaDuration,
   formatMediaRelationLabel,
   formatMediaRoleLabel,
+  formatMediaSubjectLabel,
   isAllowlistedEmbedUrl,
   sanitizeExternalUrl,
 } from "@/domain/invariants";
-import type { AtomicClaimRecord, MediaAssetWithLinks } from "@/domain/types";
+import type { AtomicClaimRecord, LaunchAudioKind, MediaAssetWithLinks } from "@/domain/types";
 
 function formatTimeRange(start: number | null, end: number | null): string | null {
   if (start === null && end === null) return null;
@@ -29,12 +30,21 @@ function formatTimeRange(start: number | null, end: number | null): string | nul
 
 export interface MediaItemCardProps {
   item: MediaAssetWithLinks;
+  /** Measured soundtrack verdict for a launch clip (data/seed/launch_audio.json). */
+  audio?: { audio: LaunchAudioKind; launch_at_s: number | null } | null;
   systemLink?: { name: string; slug: string } | null;
   claimMap?: Map<string, AtomicClaimRecord>;
   onInspectClaim?: (claim: AtomicClaimRecord) => void;
   showFullProvenance?: boolean;
   /** Still already displayed elsewhere on the page (dossier hero): show a pointer instead of repeating it. */
   suppressPreview?: boolean;
+}
+
+/** m:ss.s for a time inside a clip. */
+function formatClock(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds - m * 60;
+  return `${m}:${s.toFixed(1).padStart(4, "0")}`;
 }
 
 export function MediaItemCard({
@@ -44,6 +54,7 @@ export function MediaItemCard({
   onInspectClaim,
   showFullProvenance = false,
   suppressPreview = false,
+  audio = null,
 }: MediaItemCardProps) {
   const [isEmbedLoaded, setIsEmbedLoaded] = useState(false);
   const [imgBroken, setImgBroken] = useState(false);
@@ -56,8 +67,18 @@ export function MediaItemCard({
     item.availability_status === "available" &&
     isAllowlistedEmbedUrl(item.embed_url) &&
     !embedBlocked;
-  const isLoaded = isEmbedLoaded && canEmbed;
+  // Rights-cleared Commons footage plays natively (media-src allows upload.wikimedia.org only).
+  const nativeFile =
+    isVideo &&
+    item.availability_status === "available" &&
+    typeof item.video_file_url === "string" &&
+    item.video_file_url.startsWith("https://upload.wikimedia.org/")
+      ? item.video_file_url
+      : null;
+  const canPlay = canEmbed || Boolean(nativeFile);
+  const isLoaded = isEmbedLoaded && canPlay;
   const durationLabel = formatMediaDuration(item.video_duration_seconds);
+  const subjectLabel = formatMediaSubjectLabel(item.depicts);
   const showInlineImage =
     !isVideo &&
     item.availability_status === "available" &&
@@ -65,7 +86,7 @@ export function MediaItemCard({
     !imgBroken;
 
   return (
-    <article className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
+    <article id={`media-${item.media_id}`} className="flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
       <div className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -77,6 +98,12 @@ export function MediaItemCard({
               )}
               <span>{formatMediaRoleLabel(item.evidence_role)}</span>
             </span>
+            {subjectLabel && (
+              <span className="rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 uppercase tracking-[0.08em] text-ink">
+                <span className="sr-only">Depicts: </span>
+                {subjectLabel}
+              </span>
+            )}
             {systemLink && (
               <Link
                 href={`/systems/${systemLink.slug}`}
@@ -96,8 +123,20 @@ export function MediaItemCard({
 
         {/* Video Click-to-Load Player OR Archival Still Viewer */}
         {isVideo ? (
+          <>
           <div className="relative aspect-video w-full overflow-hidden rounded-[4px] border border-line bg-canvas">
-            {isLoaded && item.embed_url ? (
+            {isLoaded && nativeFile ? (
+              <video
+                src={nativeFile}
+                poster={item.thumbnail_url ?? undefined}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="h-full w-full bg-canvas object-contain"
+                aria-label={item.title}
+              />
+            ) : isLoaded && item.embed_url ? (
               <iframe
                 src={`${item.embed_url}?rel=0&modestbranding=1`}
                 title={item.title}
@@ -124,18 +163,20 @@ export function MediaItemCard({
                   data-theme="stage"
                   className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-4 text-center"
                 >
-                  {canEmbed && (
+                  {canPlay && (
                     <button
                       type="button"
                       onClick={() => setIsEmbedLoaded(true)}
                       className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent shadow-lg transition hover:bg-accent-hover"
                     >
                       <PlayCircle size={18} weight="bold" aria-hidden="true" />
-                      <span>Load Official Clip (Click to Play)</span>
+                      <span>{nativeFile ? "Play launch footage" : "Load Official Clip (Click to Play)"}</span>
                     </button>
                   )}
                   <p className="mt-2 font-mono text-[11px] text-ink">
-                    Privacy-enhanced YouTube embed loads only after click
+                    {nativeFile
+                      ? "Plays from Wikimedia Commons only after you click"
+                      : "Privacy-enhanced YouTube embed loads only after click"}
                   </p>
                 </div>
               </div>
@@ -143,11 +184,11 @@ export function MediaItemCard({
               <div className="flex h-full flex-col items-center justify-center p-5 text-center">
                 <LinkBreak size={24} weight="bold" className="text-accent-ink" aria-hidden="true" />
                 <p className="mt-2 font-mono text-xs font-semibold text-ink">
-                  {canEmbed
-                    ? "Click to load privacy-enhanced video clip"
+                  {canPlay
+                    ? "Click to load the video clip"
                     : "Direct video playback unavailable; external record preserved"}
                 </p>
-                {canEmbed && (
+                {canPlay && (
                   <button
                     type="button"
                     onClick={() => setIsEmbedLoaded(true)}
@@ -160,6 +201,17 @@ export function MediaItemCard({
               </div>
             )}
           </div>
+          {audio && (
+            <p className="font-mono text-[11px] leading-relaxed text-ink-2">
+              <span className="text-ink-3">Sound: </span>
+              {audio.audio === "natural"
+                ? `natural sound of the launch${audio.launch_at_s !== null ? `, heard at ${formatClock(audio.launch_at_s)}` : ""}`
+                : audio.audio === "music"
+                  ? "music soundtrack, not the launch sound"
+                  : "not verified as launch sound"}
+            </p>
+          )}
+          </>
         ) : (
           <div
             className={`relative w-full overflow-hidden rounded-[4px] border border-line bg-canvas ${

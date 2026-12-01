@@ -71,6 +71,18 @@ describe("selectHeroStill (non-fabricating hero image selection)", () => {
     expect(selectHeroStill([illustration])?.media_id).toBe("med_a");
   });
 
+  it("leads with the system itself: command posts and radars rank below launchers and untagged stills", () => {
+    const commandPost = still({ media_id: "med_cp", evidence_role: "historical", depicts: "command_post" });
+    const radar = still({ media_id: "med_rd", evidence_role: "launch_test", depicts: "fire_control_radar" });
+    const launcher = still({ media_id: "med_ln", evidence_role: "illustration", depicts: "launcher" });
+    const untagged = still({ media_id: "med_un", evidence_role: "static_display" });
+
+    expect(selectHeroStill([commandPost, radar, launcher])?.media_id).toBe("med_ln");
+    expect(selectHeroStill([commandPost, untagged])?.media_id).toBe("med_un");
+    // Still falls back to a command post or radar when nothing else qualifies.
+    expect(selectHeroStill([commandPost, radar])?.media_id).toBe("med_rd");
+  });
+
   it("keeps depicted-event date and publication date distinct", () => {
     expect(formatMediaDateLine({ event_date: "2025-07-16", publication_date: "2025-07-17" })).toBe(
       "Event 2025-07-16 · Published 2025-07-17"
@@ -96,8 +108,31 @@ describe("Canonical media seed enum guard (regression for 'active' availability 
     expect(offenders).toEqual([]);
   });
 
-  it("gives at least 18 of 25 verified systems a hero-eligible still (others render an honest empty state)", () => {
+  it("gives at least 20 of 25 verified systems a hero-eligible still (others render an honest empty state)", () => {
     const systemsWithHero = new Set(rows.filter(isHeroEligibleStill).map((r) => r.system_id));
-    expect(systemsWithHero.size).toBeGreaterThanOrEqual(18);
+    expect(systemsWithHero.size).toBeGreaterThanOrEqual(20);
+  });
+
+  it("uses only canonical depicts values, and only on stills with full provenance", () => {
+    const allowed = new Set(["launcher", "command_post", "fire_control_radar", "launch_event", "missile"]);
+    const tagged = rows.filter((r) => r.depicts !== undefined && r.depicts !== null);
+    expect(tagged.filter((r) => !allowed.has(String(r.depicts))).map((r) => r.media_id)).toEqual([]);
+    // Tagged stills must carry full provenance; tagged videos must be playable from an allowlisted source.
+    expect(tagged.filter((r) => r.media_type !== "video" && !isHeroEligibleStill(r)).map((r) => r.media_id)).toEqual([]);
+    expect(
+      tagged
+        .filter((r) => r.media_type === "video")
+        .filter((r) => !(r.embed_url?.startsWith("https://www.youtube-nocookie.com/embed/") || r.video_file_url?.startsWith("https://upload.wikimedia.org/")))
+        .map((r) => r.media_id)
+    ).toEqual([]);
+  });
+
+  it("documents a publicly displayed command post or fire-control vehicle for several systems", () => {
+    const systems = new Set(
+      rows
+        .filter((r) => r.depicts === "command_post" || r.depicts === "fire_control_radar")
+        .map((r) => r.system_id)
+    );
+    expect(systems.size).toBeGreaterThanOrEqual(6);
   });
 });

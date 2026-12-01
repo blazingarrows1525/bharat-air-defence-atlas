@@ -1,0 +1,1724 @@
+{
+  "schema_version": "1.0",
+  "last_reviewed_at": "2026-12-01",
+  "missiles": [
+    {
+      "missile_id": "msl_akash_mk1",
+      "system_id": "sys_akash",
+      "variant_ids": [
+        "var_akash_mk1",
+        "var_akash_1s"
+      ],
+      "name": "Akash Mk-1",
+      "designation": "Akash",
+      "status": "in_indian_service",
+      "class_hint": "medium",
+      "stages": null,
+      "summary": "The original Akash interceptor of the Indian Air Force and Army, fired from inclined launchers on tracked and wheeled vehicles.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 25,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_009",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 20,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_010",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 5870,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_011",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "mass_kg",
+          "value": 710,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_012",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_akash_missile_bengaluru",
+        "med_akash_seeker_2017_photo",
+        "med_akash_rday2017_launcher"
+      ]
+    },
+    {
+      "missile_id": "msl_akash_prime",
+      "system_id": "sys_akash",
+      "variant_ids": [
+        "var_akash_prime"
+      ],
+      "name": "Akash Prime",
+      "designation": "Akash Prime",
+      "status": "indian_trials",
+      "class_hint": "medium",
+      "stages": null,
+      "summary": "An Akash development with an indigenous active radio-frequency seeker, customised for high-altitude operation.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Trialled for operation above 4,500 m altitude (Ladakh trials, July 2025).",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_018",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_akash_prime_ladakh_video",
+        "med_akash_prime_pib_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_akash_ng",
+      "system_id": "sys_akash",
+      "variant_ids": [
+        "var_akash_ng"
+      ],
+      "name": "Akash-NG",
+      "designation": "Akash-NG",
+      "status": "indian_trials",
+      "class_hint": "medium",
+      "stages": null,
+      "summary": "The new-generation Akash, launched from a canisterised vehicle, in maiden and user-evaluation trials since 2021.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Maiden launch and user-evaluation trials documented by the Ministry of Defence.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_akash_017",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_akash_ng_et_2024",
+        "med_akash_ng_uet_video",
+        "med_akash_ng_pib_2024_photo",
+        "med_akash_ng_jan2021"
+      ]
+    },
+    {
+      "missile_id": "msl_v750",
+      "system_id": "sys_s75_dvina",
+      "variant_ids": [
+        "var_s75_v750"
+      ],
+      "name": "V-750 (SA-2 Guideline)",
+      "designation": "V-750",
+      "status": "retired_from_indian_service",
+      "class_hint": "medium",
+      "stages": 2,
+      "summary": "The two-stage, command-guided missile of the S-75 Dvina, which the Indian Air Force had fielded by 1965.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 40,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_s75_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 30,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_s75_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 10600,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_s75_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "warhead_kg",
+          "value": 195,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_s75_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage",
+          "unit": null,
+          "evidence_status": "corroborated",
+          "claim_id": "clm_s75_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "V-750 (1D); later V-750VN (13D)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s75",
+          "locator": "Development and operational history sections"
+        }
+      ],
+      "media_ids": [
+        "med_v750_warsaw",
+        "med_s75_launcher_vinnytsia"
+      ]
+    },
+    {
+      "missile_id": "msl_5v27",
+      "system_id": "sys_s125_pechora",
+      "variant_ids": [
+        "var_s125_neva_m",
+        "var_s125_digitised"
+      ],
+      "name": "V-601P / 5V27 (Pechora)",
+      "designation": "5V27",
+      "status": "in_indian_service",
+      "class_hint": "medium",
+      "stages": 2,
+      "summary": "The two-stage missile of the S-125M Pechora, with a solid-rocket booster, still in IAF service in digitised form.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 25,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_pechora_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 18,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_pechora_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 6090,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_pechora_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "warhead_kg",
+          "value": 70,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_pechora_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "V-601P / 5V27; later 5V27D",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_ausair_s125_neva",
+          "locator": "Section '5V24 and 5V27 Surface to Air Missiles'"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Solid-rocket first-stage booster",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_ausair_s125_neva",
+          "locator": "Section '5V24 and 5V27 Surface to Air Missiles'"
+        }
+      ],
+      "media_ids": [
+        "med_s125_launcher_vinnytsia",
+        "med_pechora_sindoor_2025"
+      ]
+    },
+    {
+      "missile_id": "msl_seacat",
+      "system_id": "sys_sea_cat",
+      "variant_ids": [
+        "var_seacat_gws22"
+      ],
+      "name": "Sea Cat (GWS-22 fit)",
+      "designation": "Sea Cat",
+      "status": "retired_from_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "A small subsonic, command-guided naval missile fitted to the Indian Navy's Nilgiri-class (Leander) frigates.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 5,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_seacat_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 1490,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_seacat_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "mass_kg",
+          "value": 68,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_seacat_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "speed_mach",
+          "value": 0.9,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_seacat_003",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_seacat_evertsen_1972",
+        "med_tigercat_rday2022",
+        "med_seacat_launcher_explosion"
+      ]
+    },
+    {
+      "missile_id": "msl_v600",
+      "system_id": "sys_m1_volna",
+      "variant_ids": [
+        "var_volna_v600"
+      ],
+      "name": "V-600 (4K90)",
+      "designation": "V-600",
+      "status": "retired_from_indian_service",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "The original naval round of the M-1 Volna, fitted to the Indian Navy's Rajput-class destroyers.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 15,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_volna_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 10,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_volna_003",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_v601",
+      "system_id": "sys_m1_volna",
+      "variant_ids": [
+        "var_volna_v601"
+      ],
+      "name": "V-601 (4K91, Volna-M)",
+      "designation": "V-601",
+      "status": "retired_from_indian_service",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "The longer-range Volna-M round that replaced the V-600.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 20,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_volna_003",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "V-601 (4K91)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s125",
+          "locator": "Naval variants section (Volna-M)"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_vlsrsam",
+      "system_id": "sys_vlsrsam",
+      "variant_ids": [
+        "var_vlsrsam_mk1"
+      ],
+      "name": "VL-SRSAM",
+      "designation": "VL-SRSAM",
+      "status": "indian_trials",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "DRDO's vertically launched short-range missile for Indian Navy ships, tested from ship and land launchers since 2021.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Designed and developed by DRDO laboratories for the Indian Navy.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_vlsrsam_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "First shipborne flight test on 24 June 2022.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_vlsrsam_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_vlsrsam_mod_2025_video",
+        "med_vlsrsam_vls_2025",
+        "med_vlsrsam_shipborne_2022",
+        "med_vlsrsam_pib_2024_photo",
+        "med_vlsrsam_pib_2021_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_trishul",
+      "system_id": "sys_trishul",
+      "variant_ids": [
+        "var_trishul_td"
+      ],
+      "name": "Trishul",
+      "designation": "Trishul",
+      "status": "cancelled",
+      "class_hint": "short",
+      "stages": 2,
+      "summary": "The IGMDP short-range missile, flight-tested from land and naval rigs and closed in 2008.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 9,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_trishul_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 3000,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_trishul_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "warhead_kg",
+          "value": 15,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_trishul_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage solid propellant",
+          "unit": null,
+          "evidence_status": "corroborated",
+          "claim_id": "clm_trishul_004",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_9m33m2",
+      "system_id": "sys_9k33_osa",
+      "variant_ids": [
+        "var_osa_ak"
+      ],
+      "name": "9M33M2 (Osa-AK)",
+      "designation": "9M33M2",
+      "status": "in_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "The sealed-round missile of the Osa-AK, carried six to a vehicle.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 10,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 5,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "mass_kg",
+          "value": 128,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "warhead_kg",
+          "value": 15,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_004",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M33M2, a sealed round",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_osa",
+          "locator": "Variants section (9K33M2 Osa-AK)"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Single stage, dual-mode solid motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osam",
+          "locator": "Missile description"
+        }
+      ],
+      "media_ids": [
+        "med_osa_9a33_kapustin_yar"
+      ]
+    },
+    {
+      "missile_id": "msl_9m33m3",
+      "system_id": "sys_9k33_osa",
+      "variant_ids": [
+        "var_osa_akm"
+      ],
+      "name": "9M33M3 (Osa-AKM)",
+      "designation": "9M33M3",
+      "status": "in_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "The improved Osa-AKM round, still fired by the Indian Air Force.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 10,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_005",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 5,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_005",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 3158,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osa_005",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_osa_akm_india_firing",
+        "med_osa_vdnkh_2026"
+      ]
+    },
+    {
+      "missile_id": "msl_qrsam",
+      "system_id": "sys_qrsam",
+      "variant_ids": [
+        "var_qrsam"
+      ],
+      "name": "QRSAM",
+      "designation": "QRSAM",
+      "status": "indian_trials",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "DRDO's quick-reaction missile, fired from a canisterised launcher that can search and track on the move.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Indigenous DRDO system with search-on-move and track-on-move capability.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_qrsam_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Full-configuration developmental trials completed on 23 December 2019.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_qrsam_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_qrsam_test_clip",
+        "med_qrsam_theprint_2022",
+        "med_iadws_maiden_2025",
+        "med_qrsam_itr_nov2020",
+        "med_qrsam_pib_2019_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_vshorads",
+      "system_id": "sys_vshorads",
+      "variant_ids": [
+        "var_vshorads"
+      ],
+      "name": "VSHORADS",
+      "designation": "VSHORADS",
+      "status": "indian_trials",
+      "class_hint": "manpads",
+      "stages": null,
+      "summary": "DRDO's man-portable very-short-range missile, validated in user trials in 2026.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Indigenously designed by DRDO as a compact portable air-defence layer.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_vshorads_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Three user-validation flight trials on 27 February 2026.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_vshorads_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_vshorads_2022_clip",
+        "med_vshorads_mod_2026_video",
+        "med_vshorads_feb2025",
+        "med_vshorads_pib_2026_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_python5",
+      "system_id": "sys_spyder",
+      "variant_ids": [
+        "var_spyder_iaf"
+      ],
+      "name": "Python-5 (surface-launched)",
+      "designation": "Python-5",
+      "status": "reported_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Rafael's infrared-homing missile, which SPYDER launches from the ground with full commonality with the air-to-air round.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "Python-5, surface-launched",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Introduction and Design sections"
+        }
+      ],
+      "media_ids": [
+        "med_python5_rafael",
+        "med_spyder_idet2025"
+      ]
+    },
+    {
+      "missile_id": "msl_derby",
+      "system_id": "sys_spyder",
+      "variant_ids": [
+        "var_spyder_iaf"
+      ],
+      "name": "Derby (surface-launched)",
+      "designation": "Derby",
+      "status": "reported_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Rafael's active-radar missile, SPYDER's second round alongside Python-5.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "Derby, surface-launched",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Introduction and Design sections"
+        }
+      ],
+      "media_ids": [
+        "med_iderby_mockups"
+      ]
+    },
+    {
+      "missile_id": "msl_r73_samar",
+      "system_id": "sys_samar",
+      "variant_ids": [
+        "var_samar_1"
+      ],
+      "name": "R-73E (SAMAR-1)",
+      "designation": "R-73",
+      "status": "in_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Shelf-life-expired R-73 air-to-air missiles, re-roled by IAF base repair depots for ground launch from a twin-rail launcher.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "Vympel R-73 (SAMAR-1)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_samar",
+          "locator": "Introduction and Design sections"
+        },
+        {
+          "key": "range_km_max",
+          "value": 12,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_samar",
+          "locator": "Design section"
+        }
+      ],
+      "media_ids": [
+        "med_r73_park_patriot",
+        "med_samar_pib_2023_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_r27_samar",
+      "system_id": "sys_samar",
+      "variant_ids": [
+        "var_samar_1"
+      ],
+      "name": "R-27 (SAMAR-2)",
+      "designation": "R-27",
+      "status": "planned",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The R-27 air-to-air missile proposed for the longer-range SAMAR-2; its service status is not publicly confirmed.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "Vympel R-27 (SAMAR-2)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_samar",
+          "locator": "Introduction and Design sections"
+        }
+      ],
+      "media_ids": [
+        "med_r27_kyiv"
+      ]
+    },
+    {
+      "missile_id": "msl_barak8",
+      "system_id": "sys_barak_8",
+      "variant_ids": [
+        "var_barak8_lrsam",
+        "var_barak8_mrsam"
+      ],
+      "name": "Barak-8 (MRSAM / LR-SAM)",
+      "designation": "Barak-8",
+      "status": "in_indian_service",
+      "class_hint": "medium",
+      "stages": null,
+      "summary": "The DRDO and IAI interceptor fired vertically from Indian Navy ships (LR-SAM) and from Army and Air Force land launchers (MRSAM).",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 70,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_barak8_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Jointly developed by DRDO and Israel Aerospace Industries in ship-launched and land variants.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_barak8_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_mrsam_iai_2021",
+        "med_mrsam_army_ht_2022",
+        "med_mrsam_ins_kochi_2019",
+        "med_mrsam_army_mar2022",
+        "med_barak8_wm_kolkata_photo",
+        "med_barak8_paris_2009"
+      ]
+    },
+    {
+      "missile_id": "msl_48n6",
+      "system_id": "sys_s400",
+      "variant_ids": [
+        "var_s400_iaf"
+      ],
+      "name": "48N6 series",
+      "designation": "48N6",
+      "status": "family_round_unconfirmed",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "The S-400's principal long-range missile family, cold-launched from vertical canisters.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 250,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_s400",
+          "locator": "Specifications section"
+        },
+        {
+          "key": "warhead_kg",
+          "value": 143,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_s400",
+          "locator": "Specifications section (high-explosive fragmentation)"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_40n6",
+      "system_id": "sys_s400",
+      "variant_ids": [
+        "var_s400_iaf"
+      ],
+      "name": "40N6",
+      "designation": "40N6",
+      "status": "family_round_unconfirmed",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "The S-400's longest-range missile; CSIS notes its deployment status is unclear.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 400,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_s400",
+          "locator": "Specifications section"
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Deployment status unclear; radar limits on its full range are questioned",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_s400",
+          "locator": "Specifications section"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_kusha",
+      "system_id": "sys_kusha",
+      "variant_ids": [
+        "var_kusha_lrsam"
+      ],
+      "name": "Kusha interceptor (first flight-tested round)",
+      "designation": "Kusha",
+      "status": "indian_trials",
+      "class_hint": "long",
+      "stages": null,
+      "summary": "DRDO's indigenous long-range interceptor, flight-tested for the first time from APJ Abdul Kalam Island on 23 July 2026.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Maiden flight test on 23 July 2026.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_kusha_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Missiles, radars and command-and-control developed by DRDO laboratories.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_kusha_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Reported family of three interceptors of about 150, 250 and 350-400 km; per-round figures are not officially confirmed",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_bt_kusha_2026",
+          "locator": "Article body"
+        }
+      ],
+      "media_ids": [
+        "med_kusha_mod_2026_video",
+        "med_kusha_pib_2026_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_shtil1",
+      "system_id": "sys_shtil",
+      "variant_ids": [
+        "var_shtil_1"
+      ],
+      "name": "Shtil-1 round (9M317 family)",
+      "designation": "9M317",
+      "status": "in_indian_service",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The rail-launched naval round of the Shtil-1, fired from single-rail launchers on Indian Navy frigates and destroyers.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M317 family (earlier 3S90 fits used the 9M38)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Naval variants section"
+        }
+      ],
+      "media_ids": [
+        "med_shtil_ins_satpura",
+        "med_shtil_3s90m_tabar"
+      ]
+    },
+    {
+      "missile_id": "msl_vl_shtil",
+      "system_id": "sys_shtil",
+      "variant_ids": [
+        "var_vl_shtil"
+      ],
+      "name": "VL-Shtil round",
+      "designation": null,
+      "status": "contracted",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The vertical-launch Shtil missiles and holding frames contracted for the Indian Navy in March 2026.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Rs 2,182 crore contract signed on 3 March 2026 with JSC Rosoboronexport.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_shtil_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Rapid-reaction, all-weather layer of warship air defence.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_shtil_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_shtil_9m317m_admiral_essen",
+        "med_shtil_pib_2026_contract_photo"
+      ]
+    },
+    {
+      "missile_id": "msl_barak1",
+      "system_id": "sys_barak_1",
+      "variant_ids": [
+        "var_barak_1"
+      ],
+      "name": "Barak-1",
+      "designation": "Barak-1",
+      "status": "in_indian_service",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "The vertically launched point-defence missile of Indian Navy ships, under a 2026 upgrade contract.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Shipborne vertical-launch point defence, including a retrofit on Rajput-class destroyers.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_barak1_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Rs 1,976.40 crore upgrade and obsolescence contract with IAI signed on 18 November 2026.",
+          "unit": null,
+          "evidence_status": "officially_documented",
+          "claim_id": "clm_barak1_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_barak1_rss_vengeance",
+        "med_barak1_missile",
+        "med_godavari_usn_2008"
+      ]
+    },
+    {
+      "missile_id": "msl_9m311",
+      "system_id": "sys_2k22_tunguska",
+      "variant_ids": [
+        "var_2k22_tunguska"
+      ],
+      "name": "9M311",
+      "designation": "9M311",
+      "status": "contracted",
+      "class_hint": "short",
+      "stages": null,
+      "summary": "The missile of the Tunguska gun-missile vehicle, carried alongside its twin 30 mm cannons.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M311 (later 9M311M)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tunguska",
+          "locator": "Description and Variants sections"
+        },
+        {
+          "key": "range_km_max",
+          "value": 8,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tunguska",
+          "locator": "Variants section (original system)"
+        }
+      ],
+      "media_ids": [
+        "med_tunguska_2s6m_biathlon"
+      ]
+    },
+    {
+      "missile_id": "msl_9m39",
+      "system_id": "sys_igla_family",
+      "variant_ids": [
+        "var_igla_legacy"
+      ],
+      "name": "9M39 (Igla)",
+      "designation": "9M39",
+      "status": "in_indian_service",
+      "class_hint": "manpads",
+      "stages": 1,
+      "summary": "The infrared-homing round of the 9K38 Igla, used by all three Indian services from shoulder launchers and naval deck mounts.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M39 (accepted into Soviet service in 1983)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_igla",
+          "locator": "Development section"
+        },
+        {
+          "key": "range_km_max",
+          "value": 5,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_igla",
+          "locator": "Specification table"
+        }
+      ],
+      "media_ids": [
+        "med_igla_9m39_gibka",
+        "med_igla_pd_diagram"
+      ]
+    },
+    {
+      "missile_id": "msl_9m313",
+      "system_id": "sys_igla_family",
+      "variant_ids": [
+        "var_igla_legacy"
+      ],
+      "name": "9M313 (Igla-1)",
+      "designation": "9M313",
+      "status": "in_indian_service",
+      "class_hint": "manpads",
+      "stages": 1,
+      "summary": "The earlier Igla-1 round, which preceded the full 9M39.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M313 (Igla-1, 1981)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_igla",
+          "locator": "Development section"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_igla_s",
+      "system_id": "sys_igla_family",
+      "variant_ids": [
+        "var_igla_s_india"
+      ],
+      "name": "Igla-S",
+      "designation": "Igla-S",
+      "status": "reported_indian_service",
+      "class_hint": "manpads",
+      "stages": 1,
+      "summary": "The Igla-S round, reported in a 2024 tranche with partial assembly in India.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "May 2024 reporting of an Igla-S tranche with partial domestic assembly.",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_igla_004",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_igla_s_9m342",
+        "med_igla_s_idelf2008"
+      ]
+    },
+    {
+      "missile_id": "msl_3m9",
+      "system_id": "sys_2k12_kub",
+      "variant_ids": [
+        "var_2k12_kvadrat"
+      ],
+      "name": "3M9 (Kvadrat)",
+      "designation": "3M9",
+      "status": "retired_from_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "The integral rocket-ramjet missile of the Kub, exported to India as Kvadrat.",
+      "facts": [
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "3M9; upgraded 3M9M3",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_kub",
+          "locator": "Description section"
+        },
+        {
+          "key": "mass_kg",
+          "value": 605,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_kub",
+          "locator": "Specification table (launch weight)"
+        },
+        {
+          "key": "range_km_max",
+          "value": 22,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_kub",
+          "locator": "Specification table"
+        }
+      ],
+      "media_ids": [
+        "med_kub_2p25_3m9_museum",
+        "med_kub_3m9_cutaway",
+        "med_kub_transporter_cc0"
+      ]
+    },
+    {
+      "missile_id": "msl_9m37",
+      "system_id": "sys_9k35_strela10",
+      "variant_ids": [
+        "var_strela10m_india"
+      ],
+      "name": "9M37 family",
+      "designation": "9M37",
+      "status": "in_indian_service",
+      "class_hint": "manpads",
+      "stages": 1,
+      "summary": "The infrared-homing round of the Strela-10, carried four to a tracked vehicle.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 10,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_strela10_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M37 (launcher also accepts the 9M31M)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_strela10",
+          "locator": "Description section"
+        },
+        {
+          "key": "length_mm",
+          "value": 2200,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_strela10",
+          "locator": "Description section"
+        }
+      ],
+      "media_ids": [
+        "med_strela10_9m37",
+        "med_strela10_vehicle"
+      ]
+    },
+    {
+      "missile_id": "msl_pac2_gemt",
+      "system_id": "sys_patriot_cmp",
+      "variant_ids": [
+        "var_patriot_pac2_cmp"
+      ],
+      "name": "PAC-2 GEM-T",
+      "designation": "GEM-T",
+      "status": "global_comparator",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "The latest PAC-2 blast-fragmentation round, using track-via-missile terminal guidance; in US Army service since 2002.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Entered US Army service in 2002 (GEM-T and GEM-C)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_patriot",
+          "locator": "Patriot Guided Missile section"
+        }
+      ],
+      "media_ids": [
+        "med_patriot_launch_pd"
+      ]
+    },
+    {
+      "missile_id": "msl_pac3_cri",
+      "system_id": "sys_patriot_cmp",
+      "variant_ids": [
+        "var_patriot_pac3_cmp"
+      ],
+      "name": "PAC-3 CRI",
+      "designation": "PAC-3 CRI",
+      "status": "global_comparator",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The original hit-to-kill PAC-3, with a Ka-band seeker and attitude-control motors; four fit in each canister.",
+      "facts": [
+        {
+          "key": "mass_kg",
+          "value": 312,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_patriot",
+          "locator": "Patriot Guided Missile section"
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Hit-to-kill; four per launch canister",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_patriot",
+          "locator": "Patriot Guided Missile section"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_pac3_mse",
+      "system_id": "sys_patriot_cmp",
+      "variant_ids": [
+        "var_patriot_pac3_cmp"
+      ],
+      "name": "PAC-3 MSE",
+      "designation": "PAC-3 MSE",
+      "status": "global_comparator",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The PAC-3 with an enlarged dual-pulse motor that nearly doubles its range; single-packed in canisters.",
+      "facts": [
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Enlarged dual-pulse solid motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_patriot",
+          "locator": "Development and Patriot Guided Missile sections"
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Nearly doubles the PAC-3's range",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_patriot",
+          "locator": "Development section"
+        }
+      ],
+      "media_ids": [
+        "med_pac3_mse_army"
+      ]
+    },
+    {
+      "missile_id": "msl_aster30",
+      "system_id": "sys_sampt_aster_cmp",
+      "variant_ids": [
+        "var_aster_30_sampt_cmp"
+      ],
+      "name": "Aster 30",
+      "designation": "Aster 30",
+      "status": "global_comparator",
+      "class_hint": "long",
+      "stages": 2,
+      "summary": "The two-stage solid-fuelled round of SAMP/T, launched vertically.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 120,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 20,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 4900,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "mass_kg",
+          "value": 450,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "speed_mach",
+          "value": 4.5,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "diameter_mm",
+          "value": 180,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_sampt",
+          "locator": "Specifications paragraph"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage, solid-fuelled",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_sampt",
+          "locator": "Specifications paragraph"
+        }
+      ],
+      "media_ids": [
+        "med_aster30_mbda_double",
+        "med_aster30_marine_nationale_2021",
+        "med_aster30_marine_nationale_2017",
+        "med_aster30_forbin_2021",
+        "med_aster30_display",
+        "med_sampt_bastille2021"
+      ]
+    },
+    {
+      "missile_id": "msl_aster15",
+      "system_id": "sys_sampt_aster_cmp",
+      "variant_ids": [
+        "var_aster_15_cmp"
+      ],
+      "name": "Aster 15",
+      "designation": "Aster 15",
+      "status": "global_comparator",
+      "class_hint": "short",
+      "stages": 2,
+      "summary": "The shorter-range Aster, sharing the two-stage solid-fuelled layout.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 30,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_sampt_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage, solid-fuelled",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_csis_sampt",
+          "locator": "Specifications paragraph"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_hq9",
+      "system_id": "sys_hq9_cmp",
+      "variant_ids": [
+        "var_hq9_base_cmp"
+      ],
+      "name": "HQ-9",
+      "designation": "HQ-9",
+      "status": "global_comparator",
+      "class_hint": "long",
+      "stages": null,
+      "summary": "China's long-range missile, cold-launched from road-mobile vertical canisters.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 200,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_hq9_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_hq9_missiles_2017",
+        "med_hq9_parade_pd",
+        "med_hq9_beijing2015"
+      ]
+    },
+    {
+      "missile_id": "msl_hq9b",
+      "system_id": "sys_hq9_cmp",
+      "variant_ids": [
+        "var_hq9b_cmp"
+      ],
+      "name": "HQ-9B",
+      "designation": "HQ-9B",
+      "status": "global_comparator",
+      "class_hint": "long",
+      "stages": null,
+      "summary": "The extended HQ-9 development reported deployed in 2018.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "CSIS recorded reporting of HQ-9B deployments in May 2018.",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_hq9_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": [
+        "med_hq9b_2025"
+      ]
+    },
+    {
+      "missile_id": "msl_9m33_naval",
+      "system_id": "sys_osa_m",
+      "variant_ids": [
+        "var_osam_durg",
+        "var_osam_godavari"
+      ],
+      "name": "9M33 / 9M33M (Osa-M)",
+      "designation": "9M33M",
+      "status": "retired_from_indian_service",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "The naval Osa round, stowed below deck and raised on a retractable twin-rail launcher.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 15,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osam_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 3.048,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osam_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "warhead_kg",
+          "value": 50,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osam_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "speed_mach",
+          "value": 2.5,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "corroborated",
+          "claim_id": "clm_osam_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "designation",
+          "value": null,
+          "value_text": "9M33M on a ZIF-122 launcher",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_osa",
+          "locator": "Variants section (4K33 Osa-M)"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Single stage, dual-mode solid motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osam",
+          "locator": "Missile description"
+        }
+      ],
+      "media_ids": [
+        "med_osam_9m33_park_patriot",
+        "med_osam_popup_usn1985",
+        "med_osam_cutaway_neukrotimy"
+      ]
+    }
+  ]
+}

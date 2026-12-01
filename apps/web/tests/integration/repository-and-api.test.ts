@@ -124,8 +124,10 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(vlsrsam).not.toBeNull();
     expect(vlsrsam!.claims).toHaveLength(5);
     expect(vlsrsam!.variants[0]?.specs.range_km_max?.value).toBeNull();
-    expect(vlsrsam!.media).toHaveLength(3);
+    expect(vlsrsam!.media).toHaveLength(5);
     expect(vlsrsam!.media.some((m) => m.media_id === "med_vlsrsam_mod_2025_video")).toBe(true);
+    // Slice F6: Commons GODL-India still of the first shipborne test, tagged by subject.
+    expect(vlsrsam!.media.find((m) => m.media_id === "med_vlsrsam_shipborne_2022")?.depicts).toBe("launch_event");
     expect(
       vlsrsam!.media.find((m) => m.media_id === "med_vlsrsam_pib_2021_photo")?.availability_status
     ).toBe("link_only");
