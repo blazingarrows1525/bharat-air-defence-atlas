@@ -1,15 +1,15 @@
 import React from "react";
-import Image from "next/image";
+import { ArchiveImage } from "@/components/ArchiveImage";
 import Link from "next/link";
 import { ArrowRight, FilmSlate } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
-import { AkashViewerShell } from "@/components/AkashViewerShell";
+import { System3DViewerShell } from "@/components/System3DViewerShell";
 import { DocumentaryFigure } from "@/components/DocumentaryFigure";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { LaunchSimulator } from "@/components/LaunchSimulator";
 import { selectDecadeHighlights, selectEraExhibits } from "@/domain/homepage-curation";
 import { formatMediaDuration, formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
-import { formatMediaDateLine, formatRightsStatusLabel, selectHeroStill } from "@/domain/media-presentation";
+import { formatMediaDateLine, selectHeroStill } from "@/domain/media-presentation";
 
 export const dynamic = "force-dynamic";
 
@@ -122,9 +122,14 @@ export default function HomePage() {
                 systemLink={featuredSystem ? { name: featuredSystem.name, slug: featuredSystem.slug } : null}
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
-            ) : (
-              <AkashViewerShell defaultMode="2d" />
-            )}
+            ) : showcase ? (
+              <System3DViewerShell
+                system={showcase.system}
+                variants={showcase.variants}
+                threeDAssets={showcase.threeDAssets}
+                defaultMode="2d"
+              />
+            ) : null}
           </div>
         </div>
       </section>
@@ -250,7 +255,14 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="lg:col-span-8">
-              <AkashViewerShell defaultMode="2d" />
+              {showcase && (
+                <System3DViewerShell
+                  system={showcase.system}
+                  variants={showcase.variants}
+                  threeDAssets={showcase.threeDAssets}
+                  defaultMode="2d"
+                />
+              )}
             </div>
           </div>
           {showcase && (
@@ -463,13 +475,13 @@ function ExhibitEntry({
           }`}
         >
           {src && (
-            <Image
+            <ArchiveImage
               src={src}
               alt={still.title}
-              fill
-              unoptimized
+              width={still.image_width}
+              height={still.image_height}
               sizes={large ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 50vw, 38vw"}
-              className="object-cover transition duration-500 group-hover:scale-[1.02]"
+              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
             />
           )}
         </div>
@@ -486,7 +498,7 @@ function ExhibitEntry({
       </Link>
       {large && <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-ink-2">{system.summary}</p>}
       <p className="mt-2 font-mono text-[11px] leading-relaxed text-ink-3">
-        Photo: {still.attribution} · {formatMediaDateLine(still)} · {formatRightsStatusLabel(still.rights_status)} · Source{" "}
+        Photo: {still.attribution} · {formatMediaDateLine(still)} · {still.licence_label} · Source{" "}
         {still.source_id}
       </p>
     </article>

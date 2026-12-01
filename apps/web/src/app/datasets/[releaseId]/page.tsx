@@ -3,8 +3,39 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import type { DatasetReleaseRecord } from "@/domain/types";
 
 export const dynamic = "force-dynamic";
+
+/** Says where the digests below come from (Slice F9, B-08). */
+function FreezeNotice({ release }: { release: DatasetReleaseRecord }) {
+  if (release.freeze_status === "frozen") {
+    const changed = (release.files ?? []).filter((f) => !f.matches_release).length;
+    return (
+      <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+        These SHA-256 digests were frozen on {release.frozen_at}, when the release was published, and never
+        change. Downloads always serve the current data, so each file is checked against its published digest.{" "}
+        {changed === 0
+          ? "Every current download is still identical to the release."
+          : `${changed} of ${release.files?.length ?? 0} current downloads have changed since the release.`}
+      </p>
+    );
+  }
+  if (release.freeze_status === "provisional") {
+    return (
+      <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+        These digests are computed from the current data because this release has not been frozen yet. They
+        change whenever the data changes.
+      </p>
+    );
+  }
+  return (
+    <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+      Checksums were not stored when this release was published (before Slice F9), so they cannot be
+      reproduced now. The release record is kept for its scope, counts and citation.
+    </p>
+  );
+}
 
 export default async function DatasetReleaseDetailPage({
   params,
@@ -85,17 +116,8 @@ export default async function DatasetReleaseDetailPage({
         <h2 id="files-heading" className="font-display text-2xl font-bold text-ink">
           Deterministic Export Artifacts &amp; SHA-256 Checksums
         </h2>
-        {!release.files || release.files.length === 0 ? (
-          <div className="rounded-[4px] border border-line bg-surface p-5 text-xs text-ink-2">
-            This historical release manifest is preserved for schema auditability. Current deterministic{" "}
-            <strong className="text-ink">JSON / CSV / JSONL</strong> SHA-256 checksum artifacts
-            are generated live on{" "}
-            <Link href="/datasets/rel_2026_11_v4_slice4" className="text-accent-ink hover:underline">
-              rel_2026_11_v4_slice4
-            </Link>
-            .
-          </div>
-        ) : (
+        <FreezeNotice release={release} />
+        {!release.files || release.files.length === 0 ? null : (
           <div
             tabIndex={0}
             role="region"
@@ -108,7 +130,10 @@ export default async function DatasetReleaseDetailPage({
                   <th className="px-4 py-3">Dataset</th>
                   <th className="px-4 py-3">Format</th>
                   <th className="px-4 py-3">Records</th>
-                  <th className="px-4 py-3">SHA-256 Digest</th>
+                  <th className="px-4 py-3">
+                    {release.freeze_status === "frozen" ? "Published SHA-256" : "SHA-256 Digest"}
+                  </th>
+                  {release.freeze_status === "frozen" && <th className="px-4 py-3">Current download</th>}
                   <th className="px-4 py-3">Download</th>
                 </tr>
               </thead>
@@ -123,6 +148,17 @@ export default async function DatasetReleaseDetailPage({
                     <td className="px-4 py-2.5 font-mono text-[11px] text-ink-3">
                       {f.sha256}
                     </td>
+                    {release.freeze_status === "frozen" && (
+                      <td className="px-4 py-2.5 font-mono text-[11px]">
+                        {f.matches_release ? (
+                          <span className="text-ink-2">Identical to the release</span>
+                        ) : (
+                          <span className="text-accent-ink" title={f.live_sha256 ?? undefined}>
+                            Changed since the release
+                          </span>
+                        )}
+                      </td>
+                    )}
                     <td className="px-4 py-2.5">
                       <a
                         href={f.download_path}
