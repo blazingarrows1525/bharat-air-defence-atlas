@@ -61,6 +61,56 @@
       "launch_at_s": null,
       "evidence": "Split-screen composite of several cameras. The level stays steady, with no onset matching the launches seen in the panels between 15 s and 23 s; beat strength 0.11. Whether the soundtrack is launch sound could not be established.",
       "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_patriot_crete_2017",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 11.24,
+      "evidence": "Three-shot edit; the middle shot is silent. In the third shot the exhaust flame first appears at 11.28 s and the level rises 14 dB at 11.22-11.24 s, within one frame, then decays as the missile climbs. No sustained tonal partials; beat strength 0.22. The source does not name the missile round.",
+      "media_id": "med_patriot_crete_2017",
+      "system_id": "sys_patriot_cmp",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_patriot_gopro_2017",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 4.6,
+      "evidence": "Silent title card to 3.9 s. The camera beside the launcher records a +14 dB step at 4.6 s as the ignition flash appears at 4.8 s, followed by debris and wind on the microphone. Beat strength 0.07 and no sustained tonal partials. The source does not name the missile round.",
+      "media_id": "med_patriot_gopro_2017",
+      "system_id": "sys_patriot_cmp",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_s400_ashuluk_2020",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 37.7,
+      "evidence": "Multi-shot edit. In the canister close-up a +17 dB onset at 37.7 s matches the cold-launch ejection seen at 37.8 s, and a second +17 dB step at 38.7 s matches the motor ignition seen at 38.6 s. Beat strength 0.05 and no sustained tonal partials. The source does not name the missile round.",
+      "media_id": "med_s400_ashuluk_2020",
+      "system_id": "sys_s400",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_kub_balt_2017",
+      "missile_ids": [],
+      "audio": "unverified",
+      "launch_at_s": null,
+      "evidence": "News report with interviews and voice-over. No sound onset lines up with a launch in the picture: the level step at 134.8 s comes after the missile has left the frame. Beat strength 0.05 and no sustained tonal partials.",
+      "media_id": "med_kub_balt_2017",
+      "system_id": "sys_2k12_kub",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_igla_northern_fleet_2017",
+      "missile_ids": ["msl_9m39"],
+      "audio": "natural",
+      "launch_at_s": 29.3,
+      "evidence": "Audio is on one channel only. The ejection flash at 29.2 s is matched by a +17 dB report at 29.3 s; after a near-silent coast the flight motor ignites at 29.7 s in both picture and sound. Commons files the clip under 9K38 Igla. Beat strength 0.14 and no sustained tonal partials.",
+      "media_id": "med_igla_northern_fleet_2017",
+      "system_id": "sys_igla_family",
+      "measured_at": "2026-12-01"
     }
   ]
 }

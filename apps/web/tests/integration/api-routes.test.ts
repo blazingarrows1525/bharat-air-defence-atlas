@@ -325,15 +325,16 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(9);
+    expect(dsListJson.releases).toHaveLength(10);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_11_v9_slice9"),
-      { params: Promise.resolve({ releaseId: "rel_2026_11_v9_slice9" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_12_v10_f9"),
+      { params: Promise.resolve({ releaseId: "rel_2026_12_v10_f9" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
     expect(dsDetailJson.release.files).toHaveLength(36);
+    expect(dsDetailJson.release.freeze_status).toBe("frozen");
 
     const dsMissing = await getDatasetById(
       new NextRequest("http://localhost:3000/api/v1/datasets/rel_nonexistent"),
@@ -515,7 +516,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(8);
+    expect(labJson.releaseDiffs).toHaveLength(9);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
     const indiaScopeRes = await getSystems(

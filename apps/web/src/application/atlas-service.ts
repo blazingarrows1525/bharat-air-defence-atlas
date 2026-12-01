@@ -28,7 +28,10 @@ import type {
   SourceRecord,
   TimelineEventRecord,
   VariantRecord,
+  MediaAssetWithLinks,
 } from "../domain/types";
+import { selectHeroStill } from "../domain/media-presentation";
+import { humanisePredicate, searchDocs, type SearchDoc, type SearchKind, type SearchResult } from "../domain/atlas-search";
 import {
   SqliteAtlasRepository,
   resolveRepoRoot,
@@ -37,6 +40,8 @@ import {
 } from "../infrastructure/sqlite/atlas-repository";
 import { loadMissileCatalogue } from "../infrastructure/seed/missile-catalogue";
 import { loadLaunchRecordings } from "../infrastructure/seed/launch-audio-catalogue";
+import { loadReleaseManifests } from "../infrastructure/seed/release-manifests";
+import { resolveFrozenFiles, type ReleaseManifest } from "../domain/release-manifest";
 
 /** A dossier plus the system's documented missile types and launch recordings (data/seed). */
 export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[] };
@@ -62,6 +67,22 @@ function toJsonl(rows: unknown[]): string {
 function sha256Hex(content: string): string {
   return createHash("sha256").update(content, "utf8").digest("hex");
 }
+
+/** Datasets exported with SHA-256 digests in every release manifest (json, csv and jsonl each). */
+const EXPORT_DATASETS = [
+  "systems",
+  "claims",
+  "sources",
+  "timeline",
+  "media",
+  "lineage",
+  "industry",
+  "conflicts",
+  "coverage",
+  "countries",
+  "research_gaps",
+  "glossary",
+] as const;
 
 export class AtlasService {
   constructor(private readonly repo: AtlasRepository) { }
@@ -271,6 +292,149 @@ export class AtlasService {
     return this.repo.listAllApprovedClaims();
   }
 
+  /**
+   * Slice F9: every searchable record as a search document. Approved records only; the same
+   * visibility rules as the pages they link to.
+   */
+  listSearchDocuments(): SearchDoc[] {
+    const verified = this.repo.listVerifiedSystems({});
+    const allVariants = this.repo.listAllVariants();
+    const systems = new Map(verified.map((sys) => [sys.system_id, sys]));
+    const docs: SearchDoc[] = [];
+    const systemName = (id: string) => systems.get(id)?.name ?? "";
+    const systemHref = (id: string, anchor: string) => {
+      const sys = systems.get(id);
+      return sys ? `/systems/${sys.slug}${anchor}` : "/catalogue";
+    };
+
+    for (const sys of verified) {
+      const variants = allVariants.filter((v) => v.system_id === sys.system_id);
+      docs.push({
+        kind: "system",
+        id: sys.system_id,
+        title: sys.name,
+        context: [sys.atlas_scope === "global_comparator" ? "Global comparator" : "India", sys.country_of_origin]
+          .filter(Boolean)
+          .join(" · "),
+        body: [sys.summary, sys.aliases.join(" "), variants.map((v) => v.name).join(" ")].join(" "),
+        href: `/systems/${sys.slug}`,
+      });
+    }
+
+    let root: string | null = null;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      root = null;
+    }
+    if (root) {
+      for (const missiles of loadMissileCatalogue(root).values()) {
+        for (const m of missiles) {
+          if (!systems.has(m.system_id)) continue;
+          docs.push({
+            kind: "missile",
+            id: m.missile_id,
+            title: m.name,
+            context: [systemName(m.system_id), m.designation].filter(Boolean).join(" · "),
+            body: [m.summary, m.facts.map((f) => `${f.key.replace(/_/g, " ")} ${f.value_text ?? f.value ?? ""} ${f.unit ?? ""}`).join(" ")].join(" "),
+            href: systemHref(m.system_id, "#missile-types-heading"),
+          });
+        }
+      }
+    }
+
+    for (const c of this.repo.listAllApprovedClaims()) {
+      if (!systems.has(c.subject_id)) continue;
+      docs.push({
+        kind: "claim",
+        id: c.claim_id,
+        title: `${humanisePredicate(c.predicate)}: ${c.object_value}`,
+        context: [systemName(c.subject_id), c.category].filter(Boolean).join(" · "),
+        body: c.confidence_rationale,
+        href: systemHref(c.subject_id, "#claims-heading"),
+        date: c.event_date,
+      });
+    }
+
+    for (const src of this.repo.listSources({})) {
+      docs.push({
+        kind: "source",
+        id: src.source_id,
+        title: src.title,
+        context: [src.publisher, `Tier ${src.tier}`].join(" · "),
+        body: [src.notes, src.source_type].join(" "),
+        href: `/sources/${src.source_id}`,
+        date: src.publication_date,
+      });
+    }
+
+    for (const m of this.repo.listMedia()) {
+      if (m.review_status !== "approved" || !systems.has(m.system_id)) continue;
+      docs.push({
+        kind: "media",
+        id: m.media_id,
+        title: m.title,
+        context: [systemName(m.system_id), m.media_type === "video" ? "Video" : "Photo", m.publisher].join(" · "),
+        body: [m.caption, m.what_it_shows].join(" "),
+        href: systemHref(m.system_id, `#media-${m.media_id}`),
+        date: m.event_date ?? m.publication_date,
+      });
+    }
+
+    for (const ev of this.repo.listTimeline({})) {
+      if (!systems.has(ev.system_id)) continue;
+      docs.push({
+        kind: "timeline",
+        id: ev.event_id,
+        title: ev.title,
+        context: systemName(ev.system_id),
+        body: ev.summary,
+        href: `/timeline#${ev.event_id}`,
+        date: ev.event_date,
+      });
+    }
+
+    for (const g of this.repo.listGlossary()) {
+      docs.push({
+        kind: "glossary",
+        id: g.term_id,
+        title: g.canonical_term,
+        context: [g.acronym, g.aliases.join(", ")].filter(Boolean).join(" · "),
+        body: [g.definition, g.term, g.transliterations.join(" "), g.source_language_term ?? ""].join(" "),
+        href: `/glossary/${g.term_id}`,
+      });
+    }
+    return docs;
+  }
+
+  /** Slice F9: site-wide search. */
+  searchAtlas(query: string, kind: SearchKind | null = null, perKind = 8): SearchResult {
+    return searchDocs(this.listSearchDocuments(), query, { kind, perKind });
+  }
+
+  /**
+   * Slice F9 (BAA-UX-006): each system's lead photograph (the dossier hero rule) and how many
+   * approved photos and clips it has, for image-led catalogue rows.
+   */
+  listSystemStills(): Map<string, { still: MediaAssetWithLinks | null; photos: number; videos: number }> {
+    const bySystem = new Map<string, MediaAssetWithLinks[]>();
+    for (const m of this.repo.listMedia()) {
+      const list = bySystem.get(m.system_id) ?? [];
+      list.push(m);
+      bySystem.set(m.system_id, list);
+    }
+    const out = new Map<string, { still: MediaAssetWithLinks | null; photos: number; videos: number }>();
+    for (const [systemId, media] of bySystem) {
+      const approved = media.filter((m) => m.review_status === "approved");
+      out.set(systemId, {
+        still: selectHeroStill(approved),
+        photos: approved.filter((m) => m.media_type !== "video").length,
+        videos: approved.filter((m) => m.media_type === "video").length,
+      });
+    }
+    return out;
+  }
+
   listMedia(filters?: { systemId?: string; mediaType?: string; evidenceRole?: string }) {
     return {
       media: this.repo.listMedia(filters),
@@ -359,50 +523,77 @@ export class AtlasService {
     return this.repo.listResearchGaps(filters);
   }
 
+  /**
+   * Live SHA-256 digests of every export file, built from the current seed. Used to freeze a release
+   * at publication and, afterwards, only to report drift from the frozen digests.
+   */
+  listLiveExportFiles(): DatasetFileEntry[] {
+    const version = this.repo.getDatasetVersion();
+    const files: DatasetFileEntry[] = [];
+    for (const ds of EXPORT_DATASETS) {
+      const cfg = this.buildExportConfig(ds);
+      for (const fmt of ["json", "csv", "jsonl"] as const) {
+        const exp = this.formatExportFromConfig(ds, cfg, fmt, version);
+        files.push({
+          dataset: ds,
+          format: fmt,
+          record_count: exp.recordCount,
+          sha256: sha256Hex(exp.body),
+          download_path: `/api/v1/exports/${ds}?format=${fmt}`,
+        });
+      }
+    }
+    return files;
+  }
+
+  /** SHA-256 of the dataset version string the exports are built from. */
+  datasetVersionDigest(): string {
+    return sha256Hex(this.repo.getDatasetVersion());
+  }
+
+  /**
+   * Releases with their export checksums. Slice F9 (B-08): a release published with a frozen
+   * manifest always shows the digests stored at publication; the current exports are compared
+   * against them, never substituted. Releases published before F9 have no stored digests.
+   */
   listDatasetReleases(): DatasetReleaseRecord[] {
     const raw = this.repo.listDatasetReleases();
-    const version = this.repo.getDatasetVersion();
     const currentId = raw[0]?.release_id;
-    const exportDatasets = [
-      "systems",
-      "claims",
-      "sources",
-      "timeline",
-      "media",
-      "lineage",
-      "industry",
-      "conflicts",
-      "coverage",
-      "countries",
-      "research_gaps",
-      "glossary",
-    ] as const;
+    let manifests = new Map<string, ReleaseManifest>();
+    try {
+      manifests = loadReleaseManifests(resolveRepoRoot());
+    } catch {
+      // No checkout on disk: fall back to provisional live digests for the current release.
+    }
+    let live: DatasetFileEntry[] | null = null;
+    const liveFiles = () => (live ??= this.listLiveExportFiles());
 
     return raw.map((rel) => {
+      const manifest = manifests.get(rel.release_id);
+      if (manifest) {
+        const files = resolveFrozenFiles(manifest, liveFiles());
+        return {
+          ...rel,
+          freeze_status: "frozen" as const,
+          frozen_at: manifest.frozen_at,
+          checksums: {
+            ...Object.fromEntries(files.map((f) => [`${f.dataset}.${f.format}`, f.sha256])),
+            manifest_dataset_version: manifest.dataset_version_sha256,
+          },
+          files,
+        };
+      }
       if (rel.release_id !== currentId) {
-        return rel;
+        return { ...rel, freeze_status: "not_recorded" as const };
       }
-      const files: DatasetFileEntry[] = [];
-      const checksums: Record<string, string> = {};
-      for (const ds of exportDatasets) {
-        const cfg = this.buildExportConfig(ds);
-        for (const fmt of ["json", "csv", "jsonl"] as const) {
-          const exp = this.formatExportFromConfig(ds, cfg, fmt, version);
-          const digest = sha256Hex(exp.body);
-          const key = `${ds}.${fmt}`;
-          checksums[key] = digest;
-          files.push({
-            dataset: ds,
-            format: fmt,
-            record_count: exp.recordCount,
-            sha256: digest,
-            download_path: `/api/v1/exports/${ds}?format=${fmt}`,
-          });
-        }
-      }
+      const files = liveFiles();
       return {
         ...rel,
-        checksums: { ...checksums, manifest_dataset_version: sha256Hex(version) },
+        freeze_status: "provisional" as const,
+        checksums: {
+          ...Object.fromEntries(files.map((f) => [`${f.dataset}.${f.format}`, f.sha256])),
+          manifest_dataset_version: this.datasetVersionDigest(),
+        },
         files,
       };
     });

@@ -57,7 +57,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // Zero third-party iframes loaded pre-click; clicking Load Official Clip mounts youtube-nocookie iframe
     await expect(page.locator("iframe")).toHaveCount(0);
     await expect(page.getByText(/What it does not prove:/i).first()).toBeVisible();
-    await page.getByRole("button", { name: /Load Official Clip/i }).first().click();
+    await page.getByRole("button", { name: /Play on YouTube|Load Official Clip/i }).first().click();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
 
     if (testInfo.project.name === "desktop-chrome") {
@@ -523,7 +523,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     ).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
     await expect(page.getByText(/Last Checked:/i).first()).toBeVisible();
-    await page.getByRole("button", { name: /Load Official Clip/i }).first().click();
+    await page.getByRole("button", { name: /Play on YouTube|Load Official Clip/i }).first().click();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
     await page.getByRole("button", { name: /Unload Embed/i }).click();
     await expect(page.locator("iframe")).toHaveCount(0);
