@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight, FilmSlate } from "@phosphor-icons/react";
-import type { AtomicClaimRecord, MediaAssetWithLinks } from "@/domain/types";
+import type { AtomicClaimRecord, LaunchAudioKind, MediaAssetWithLinks } from "@/domain/types";
 import { MediaItemCard } from "./MediaItemCard";
 
 interface DocumentaryMediaGalleryProps {
@@ -13,6 +13,8 @@ interface DocumentaryMediaGalleryProps {
   onInspectClaim: (claim: AtomicClaimRecord) => void;
   /** Media shown as the dossier hero; its card keeps provenance but does not repeat the image. */
   heroMediaId?: string | null;
+  /** Measured soundtrack verdicts for launch clips, by media id. */
+  audioByMedia?: Map<string, { audio: LaunchAudioKind; launch_at_s: number | null }>;
 }
 
 export function DocumentaryMediaGallery({
@@ -21,6 +23,7 @@ export function DocumentaryMediaGallery({
   claims,
   onInspectClaim,
   heroMediaId = null,
+  audioByMedia,
 }: DocumentaryMediaGalleryProps) {
   const claimMap = new Map(claims.map((c) => [c.claim_id, c]));
   const videos = media.filter((m) => m.media_type === "video");
@@ -98,6 +101,17 @@ export function DocumentaryMediaGallery({
         </div>
       </div>
 
+      {videos.length === 0 && (
+        <p className="flex items-start gap-2 border-l-2 border-line-strong pl-3 text-sm text-ink-2">
+          <FilmSlate size={18} weight="bold" className="mt-0.5 shrink-0 text-ink-3" aria-hidden="true" />
+          <span>
+            <span className="font-semibold text-ink">No verified public launch footage located.</span>{" "}
+            The {stills.length === 1 ? "record" : `${stills.length} records`} below{" "}
+            {stills.length === 1 ? "is a still photograph" : "are still photographs"} of {systemName}.
+          </span>
+        </p>
+      )}
+
       {videos.length > 0 && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {videos.map((item) => (
@@ -108,6 +122,7 @@ export function DocumentaryMediaGallery({
               onInspectClaim={onInspectClaim}
               showFullProvenance
               suppressPreview={item.media_id === heroMediaId}
+              audio={audioByMedia?.get(item.media_id) ?? null}
             />
           ))}
         </div>
@@ -123,6 +138,7 @@ export function DocumentaryMediaGallery({
               onInspectClaim={onInspectClaim}
               showFullProvenance
               suppressPreview={item.media_id === heroMediaId}
+              audio={audioByMedia?.get(item.media_id) ?? null}
             />
           ))}
         </div>

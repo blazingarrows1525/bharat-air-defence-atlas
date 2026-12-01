@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "method": "Each clip's audio track was decoded with the Web Audio API in Chrome and checked for (1) a sound onset that lines up with the launch seen in the picture, (2) rhythmic beat structure typical of a music track (autocorrelation of the onset envelope, 60-200 BPM), and (3) sustained tonal partials (more than 20 dB above the local spectral median, 80 Hz-4 kHz). 'natural' means the clip's own sound, with a launch onset aligned to the picture; 'music' means a rhythmic soundtrack; 'unverified' means neither could be established. Only 'natural' clips are offered as original launch sound.",
+  "recordings": [
+    {
+      "recording_id": "rec_vshorads_2022_maiden",
+      "media_id": "med_vshorads_2022_clip",
+      "system_id": "sys_vshorads",
+      "missile_ids": ["msl_vshorads"],
+      "audio": "natural",
+      "launch_at_s": 0.98,
+      "evidence": "Background at -37 dBFS, then a +24 dB onset at 0.98 s as the launch appears; broadband roar decays from 1.1 s to 3.5 s as the missile climbs away. Beat strength 0.18 (no rhythmic track) and no sustained tonal partials.",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_qrsam_2020_flight_test",
+      "media_id": "med_qrsam_test_clip",
+      "system_id": "sys_qrsam",
+      "missile_ids": ["msl_qrsam"],
+      "audio": "natural",
+      "launch_at_s": 3.48,
+      "evidence": "Ignition flash visible at about 3.2 s; a +12 dB sound onset follows at 3.48 s, about 0.28 s later, consistent with sound travelling roughly 95 m to the camera. Wind noise throughout. Beat strength 0.03 and no sustained tonal partials.",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_s400_ashuluk_2013",
+      "media_id": "med_s400_ashuluk_2013",
+      "system_id": "sys_s400",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 16.3,
+      "evidence": "Multi-shot edit whose level steps at each picture cut. A sound onset at 16.3 s matches the cold-launch ejection seen at 16-17 s; a second onset at 21.3 s opens the motor-firing shot. Beat strength 0.08 and no sustained tonal partials. The source does not name the missile round.",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_shtil_9m317m_2022",
+      "media_id": "med_shtil_9m317m_admiral_essen",
+      "system_id": "sys_shtil",
+      "missile_ids": ["msl_vl_shtil"],
+      "audio": "natural",
+      "launch_at_s": 26.2,
+      "evidence": "Interior shots from 0 to 24 s at about -23 dBFS. Sound onsets at 26.2 s and 27.4 s match the two vertical launches seen on the foredeck at 26.3 s and 27.5 s. Beat strength 0.09 and no sustained tonal partials.",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_akash_goi_clip",
+      "media_id": "med_akash_sam_clip",
+      "system_id": "sys_akash",
+      "missile_ids": [],
+      "audio": "music",
+      "launch_at_s": null,
+      "evidence": "Beat strength 0.62 at about 191 BPM throughout, the signature of a rhythmic music track; the launch is already under way in the first frame, so no launch onset can be heard.",
+      "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_iadws_2025_composite",
+      "media_id": "med_iadws_maiden_2025",
+      "system_id": "sys_qrsam",
+      "missile_ids": [],
+      "audio": "unverified",
+      "launch_at_s": null,
+      "evidence": "Split-screen composite of several cameras. The level stays steady, with no onset matching the launches seen in the panels between 15 s and 23 s; beat strength 0.11. Whether the soundtrack is launch sound could not be established.",
+      "measured_at": "2026-12-01"
+    }
+  ]
+}
