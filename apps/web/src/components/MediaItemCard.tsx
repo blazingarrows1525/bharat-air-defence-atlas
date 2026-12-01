@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { ArchiveImage } from "@/components/ArchiveImage";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -18,6 +18,7 @@ import {
   formatMediaRoleLabel,
   formatMediaSubjectLabel,
   isAllowlistedEmbedUrl,
+  isPreClickImageUrl,
   sanitizeExternalUrl,
 } from "@/domain/invariants";
 import type { AtomicClaimRecord, LaunchAudioKind, MediaAssetWithLinks } from "@/domain/types";
@@ -79,10 +80,12 @@ export function MediaItemCard({
   const isLoaded = isEmbedLoaded && canPlay;
   const durationLabel = formatMediaDuration(item.video_duration_seconds);
   const subjectLabel = formatMediaSubjectLabel(item.depicts);
+  // Only archive photo hosts load with the page; a YouTube thumbnail (i.ytimg.com) never does.
+  const previewUrl = isPreClickImageUrl(item.thumbnail_url) ? item.thumbnail_url : null;
   const showInlineImage =
     !isVideo &&
     item.availability_status === "available" &&
-    Boolean(item.thumbnail_url) &&
+    Boolean(previewUrl) &&
     !imgBroken;
 
   return (
@@ -128,7 +131,7 @@ export function MediaItemCard({
             {isLoaded && nativeFile ? (
               <video
                 src={nativeFile}
-                poster={item.thumbnail_url ?? undefined}
+                poster={previewUrl ?? undefined}
                 controls
                 autoPlay
                 playsInline
@@ -146,17 +149,17 @@ export function MediaItemCard({
                 allowFullScreen
               />
             ) : item.availability_status === "available" &&
-              item.thumbnail_url &&
+              previewUrl &&
               !imgBroken &&
               !embedBlocked ? (
               <div className="relative h-full w-full">
-                <Image
-                  src={item.thumbnail_url}
+                <ArchiveImage
+                  src={previewUrl}
                   alt={`Thumbnail frame for ${item.title}`}
-                  fill
-                  unoptimized
+                  width={item.image_width}
+                  height={item.image_height}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover opacity-85"
+                  className="absolute inset-0 h-full w-full object-cover opacity-85"
                   onError={() => setImgBroken(true)}
                 />
                 <div
@@ -179,6 +182,29 @@ export function MediaItemCard({
                       : "Privacy-enhanced YouTube embed loads only after click"}
                   </p>
                 </div>
+              </div>
+            ) : canEmbed ? (
+              <div
+                data-theme="stage"
+                className="flex h-full flex-col items-center justify-center gap-2 bg-canvas p-5 text-center"
+              >
+                <FilmSlate size={26} weight="bold" className="text-accent-ink" aria-hidden="true" />
+                <p className="max-w-[36ch] font-display text-sm font-semibold text-ink">{item.title}</p>
+                <p className="font-mono text-[11px] text-ink-2">
+                  {item.publisher}
+                  {durationLabel ? ` · ${durationLabel}` : ""}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsEmbedLoaded(true)}
+                  className="mt-1 inline-flex items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent shadow-lg transition hover:bg-accent-hover"
+                >
+                  <PlayCircle size={18} weight="bold" aria-hidden="true" />
+                  <span>Play on YouTube</span>
+                </button>
+                <p className="font-mono text-[11px] text-ink-3">
+                  Nothing loads from YouTube or Google until you click
+                </p>
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-5 text-center">
@@ -226,14 +252,14 @@ export function MediaItemCard({
                 <span>Photograph shown at the top of this dossier</span>
                 <span className="text-ink-3">Full provenance and claim links below</span>
               </a>
-            ) : showInlineImage && item.thumbnail_url ? (
-              <Image
-                src={item.thumbnail_url}
+            ) : showInlineImage && previewUrl ? (
+              <ArchiveImage
+                src={previewUrl}
                 alt={item.title}
-                fill
-                unoptimized
+                width={item.image_width}
+                height={item.image_height}
                 sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
                 onError={() => setImgBroken(true)}
               />
             ) : (
@@ -358,7 +384,7 @@ export function MediaItemCard({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[11px] text-ink-3">
         <span className="inline-flex items-center gap-1 text-emerald-300">
           <ShieldCheck size={13} weight="bold" aria-hidden="true" />
-          <span>{item.rights_status}</span>
+          <span>{item.licence_label}</span>
         </span>
         {safeWatchUrl && (
           <a

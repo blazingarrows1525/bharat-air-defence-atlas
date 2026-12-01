@@ -34,7 +34,11 @@ describe("Slice 7 Golden Fixtures — Media Archive, MANPADS Schematic & Compare
     for (const row of rows) {
       expect(row.what_it_shows.length).toBeGreaterThan(10);
       expect(row.what_it_does_not_prove.length).toBeGreaterThan(10);
-      expect(row.rights_status.length).toBeGreaterThan(3);
+      // Slice F9: a canonical rights class plus the exact licence text.
+      expect(["godl_india", "goi_press_release", "public_domain", "cc0", "cc_by", "cc_by_sa", "youtube_embed"]).toContain(
+        row.rights_status,
+      );
+      expect(row.licence_label.length).toBeGreaterThan(3);
       expect(row.attribution.length).toBeGreaterThan(5);
       if (row.embed_url) {
         expect(row.embed_url.startsWith("https://www.youtube-nocookie.com/embed/")).toBe(true);
