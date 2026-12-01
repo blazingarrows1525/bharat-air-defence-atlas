@@ -3,6 +3,8 @@
 import React from "react";
 import { ArrowSquareOut, FilmSlate, Camera, RocketLaunch, Waveform } from "@phosphor-icons/react";
 import { recordingsForMissile } from "@/domain/launch-acoustics";
+import { isPreClickImageUrl } from "@/domain/invariants";
+import { ArchiveImage } from "@/components/ArchiveImage";
 import type { LaunchRecordingView, MediaAssetWithLinks, MissileFactKey, MissileServiceStatus, MissileTypeView } from "@/domain/types";
 
 /**
@@ -239,10 +241,21 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                 <li key={p.media_id}>
                   <a href={`#media-${p.media_id}`} className="group block">
                     <span className="relative block aspect-[4/3] overflow-hidden border border-line bg-surface">
-                      {p.thumbnail_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.thumbnail_url} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-[1.03]" />
-                      ) : null}
+                      {p.thumbnail_url && isPreClickImageUrl(p.thumbnail_url) ? (
+                        <ArchiveImage
+                          src={p.thumbnail_url}
+                          alt=""
+                          width={p.image_width}
+                          height={p.image_height}
+                          sizes="(max-width: 768px) 45vw, 200px"
+                          className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        // YouTube clips: no thumbnail until the visitor plays the clip (no pre-click request to Google).
+                        <span className="flex h-full w-full items-center justify-center text-ink-3">
+                          <FilmSlate size={28} weight="bold" aria-hidden="true" />
+                        </span>
+                      )}
                       <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-canvas/90 px-1.5 py-0.5 text-[10px] text-ink">
                         {p.media_type === "video" ? <FilmSlate size={11} weight="bold" aria-hidden="true" /> : <Camera size={11} weight="bold" aria-hidden="true" />}
                         {p.media_type === "video" ? "Video" : "Photo"}
@@ -272,7 +285,7 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                     {r.title}
                   </a>
                   <span className="block text-xs text-ink-3">
-                    Natural sound, launch heard at {r.launch_at_s?.toFixed(2)} s · {r.publisher}, {r.rights_status}
+                    Natural sound, launch heard at {r.launch_at_s?.toFixed(2)} s · {r.publisher}, {r.licence_label}
                     {r.missile_ids.length === 0 ? " · the source does not name the round" : ""}
                   </span>
                 </li>

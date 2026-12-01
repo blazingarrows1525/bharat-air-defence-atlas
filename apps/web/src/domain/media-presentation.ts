@@ -31,7 +31,9 @@ export function isHeroEligibleStill(item: MediaAssetRecord): boolean {
     item.review_status === "approved" &&
     HERO_ROLE_PRIORITY.includes(item.evidence_role) &&
     Boolean(item.thumbnail_url && sanitizeExternalUrl(item.thumbnail_url)) &&
-    Boolean(item.rights_status?.trim()) &&
+    Boolean(item.rights_status) &&
+    item.rights_status !== "youtube_embed" &&
+    Boolean(item.licence_label?.trim()) &&
     Boolean(item.attribution?.trim()) &&
     Boolean(item.what_it_shows?.trim()) &&
     Boolean(item.what_it_does_not_prove?.trim())
@@ -71,18 +73,6 @@ export function selectHeroStill<T extends MediaAssetRecord>(media: readonly T[])
   });
 
   return sorted[0] ?? null;
-}
-
-const RIGHTS_TOKEN_LABELS: Record<string, string> = {
-  godl_india_or_goi_open: "GODL-India / GoI open data",
-  official_gov_youtube_embed: "Official GoI channel embed",
-  youtube_standard_embed_allowed: "Publisher-permitted embed",
-  public_domain: "Public domain",
-};
-
-/** Formats canonical snake_case rights tokens; free-text licence labels are shown verbatim. */
-export function formatRightsStatusLabel(rights: string): string {
-  return RIGHTS_TOKEN_LABELS[rights] ?? rights;
 }
 
 /** Human-readable date line that keeps depicted-event date and publication date distinct. */

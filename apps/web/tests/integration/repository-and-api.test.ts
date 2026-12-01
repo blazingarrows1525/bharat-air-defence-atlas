@@ -222,11 +222,20 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(9);
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_11_v9_slice9");
+    expect(releases).toHaveLength(10);
+    // Slice F9 (B-08): the newest release shows the digests frozen at publication.
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v10_f9");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.1.0");
+    expect(latestRelease!.version).toBe("1.2.0");
+    expect(latestRelease!.freeze_status).toBe("frozen");
+    expect(latestRelease!.frozen_at).toBe("2026-12-01");
     expect(latestRelease!.files).toHaveLength(36);
+    // Nothing has changed since publication: every current download still matches its frozen digest.
+    expect(latestRelease!.files!.filter((f) => !f.matches_release).map((f) => `${f.dataset}.${f.format}`)).toEqual([]);
+    // Releases published before F9 have no stored digests and say so.
+    const previous = service.getDatasetReleaseDetail("rel_2026_11_v9_slice9");
+    expect(previous!.freeze_status).toBe("not_recorded");
+    expect(previous!.files).toBeUndefined();
 
     const gapsJsonl = service.exportDataset("research_gaps", "jsonl");
     expect(gapsJsonl.contentType).toContain("application/x-ndjson");
@@ -285,7 +294,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(8);
+    expect(labPayload.releaseDiffs).toHaveLength(9);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 

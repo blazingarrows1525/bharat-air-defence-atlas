@@ -64,7 +64,7 @@ export function LaunchRecordingPlayer({ recording, time, playing, speed, volume,
       <figcaption className="space-y-0.5 px-2 py-1.5 text-[11px] leading-snug">
         <span className="block font-semibold">Original recording, natural sound</span>
         <span className="block text-ink-2">
-          {recording.publisher} · {recording.rights_status}
+          {recording.publisher} · {recording.licence_label}
         </span>
         {failed ? (
           <span className="block text-accent-ink">The clip could not be loaded from Wikimedia Commons.</span>

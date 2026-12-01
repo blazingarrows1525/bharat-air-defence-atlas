@@ -269,6 +269,9 @@ CREATE TABLE IF NOT EXISTS media_assets (
 
 ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS depicts TEXT;
 ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS video_file_url TEXT;
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS licence_label TEXT NOT NULL DEFAULT '';
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS image_width INTEGER;
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS image_height INTEGER;
 
 CREATE TABLE IF NOT EXISTS media_claim_links (
   link_id TEXT PRIMARY KEY,

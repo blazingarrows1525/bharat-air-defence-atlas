@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -166,6 +167,8 @@ const ALLOWED_MEDIA_EVIDENCE_ROLES = new Set([
 ]);
 const ALLOWED_MEDIA_AVAILABILITY = new Set(['available', 'unavailable', 'link_only']);
 const ALLOWED_MEDIA_SUBJECTS = new Set(['launcher', 'command_post', 'fire_control_radar', 'launch_event', 'missile']);
+// Slice F9 (B-07): one canonical rights value per media record; the exact licence text lives in licence_label.
+const ALLOWED_MEDIA_RIGHTS = new Set(['godl_india', 'goi_press_release', 'public_domain', 'cc0', 'cc_by', 'cc_by_sa', 'youtube_embed']);
 
 const mediaMap = new Map();
 for (const m of media) {
@@ -209,6 +212,28 @@ for (const m of media) {
   }
   if (!m.rights_status || !m.attribution || !m.what_it_shows || !m.what_it_does_not_prove) {
     throw new Error(`Media ${m.media_id} missing rights, attribution, or provenance boundaries`);
+  }
+  if (!ALLOWED_MEDIA_RIGHTS.has(m.rights_status)) {
+    throw new Error(
+      `Media ${m.media_id} has non-canonical rights_status ${m.rights_status} (expected ${[...ALLOWED_MEDIA_RIGHTS].join(' | ')})`
+    );
+  }
+  for (const dim of ['image_width', 'image_height']) {
+    if (m[dim] !== undefined && m[dim] !== null && !(Number.isInteger(m[dim]) && m[dim] > 0)) {
+      throw new Error(`Media ${m.media_id} has a non-positive ${dim}`);
+    }
+  }
+  if ((m.thumbnail_url || '').startsWith('https://upload.wikimedia.org/') && !(m.image_width && m.image_height)) {
+    throw new Error(`Media ${m.media_id} is a Commons file without image_width/image_height (needed for its srcset)`);
+  }
+  if (typeof m.licence_label !== 'string' || m.licence_label.trim().length < 4) {
+    throw new Error(`Media ${m.media_id} needs a licence_label with the exact licence text`);
+  }
+  if (m.rights_status === 'youtube_embed' && (!m.embed_url || m.video_file_url)) {
+    throw new Error(`Media ${m.media_id} is youtube_embed but is not an allowlisted embed-only clip`);
+  }
+  if (m.rights_status.startsWith('cc_') && !/^CC BY(-SA)? \d/.test(m.licence_label)) {
+    throw new Error(`Media ${m.media_id} licence_label must name the CC licence and version`);
   }
   if (
     m.start_seconds !== null &&
@@ -517,19 +542,20 @@ for (const rec of launchAudio.recordings) {
 }
 writeCsv(
   path.join(docsDir, 'LAUNCH_AUDIO_REGISTER.csv'),
-  ['recording_id', 'media_id', 'system_id', 'missile_ids', 'audio', 'launch_at_s', 'measured_at', 'rights_status', 'video_file_url', 'evidence'],
+  ['recording_id', 'media_id', 'system_id', 'missile_ids', 'audio', 'launch_at_s', 'measured_at', 'rights_status', 'licence_label', 'video_file_url', 'evidence'],
   launchAudio.recordings.map((r) => ({
     ...r,
     missile_ids: r.missile_ids.join('; '),
     launch_at_s: r.launch_at_s ?? '',
     rights_status: mediaMap.get(r.media_id).rights_status,
+    licence_label: mediaMap.get(r.media_id).licence_label,
     video_file_url: mediaMap.get(r.media_id).video_file_url,
   }))
 );
 
 writeCsv(
   path.join(docsDir, 'MEDIA_REGISTER.csv'),
-  ['media_id', 'system_id', 'variant_id', 'media_type', 'evidence_role', 'depicts', 'video_file_url', 'title', 'publisher', 'publication_date', 'event_date', 'canonical_url', 'embed_url', 'rights_status', 'source_id', 'availability_status', 'review_status', 'last_checked_at'],
+  ['media_id', 'system_id', 'variant_id', 'media_type', 'evidence_role', 'depicts', 'video_file_url', 'title', 'publisher', 'publication_date', 'event_date', 'canonical_url', 'embed_url', 'rights_status', 'licence_label', 'source_id', 'availability_status', 'review_status', 'last_checked_at'],
   media
 );
 
@@ -611,6 +637,36 @@ for (const rel of releases) {
     throw new Error(`DatasetRelease ${rel.release_id} missing licence/rights separation disclosures`);
   }
   releaseIds.add(rel.release_id);
+}
+
+// Slice F9 (B-08): export digests are frozen at publication in data/seed/release_manifests/.
+// Releases published from this slice on must ship one; a manifest is checked against its own digest.
+const FROZEN_FROM = '2026-12-01';
+const manifestDir = path.join(seedDir, 'release_manifests');
+const manifestFiles = fs.existsSync(manifestDir) ? fs.readdirSync(manifestDir).filter((f) => f.endsWith('.json')) : [];
+const frozenReleaseIds = new Set();
+for (const f of manifestFiles) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(manifestDir, f), 'utf8'));
+  if (`${manifest.release_id}.json` !== f) throw new Error(`Release manifest ${f} must be named after its release_id`);
+  if (!releaseIds.has(manifest.release_id)) throw new Error(`Release manifest ${f} has no release record`);
+  if (!Array.isArray(manifest.files) || manifest.files.length === 0) throw new Error(`Release manifest ${f} lists no files`);
+  for (const file of manifest.files) {
+    if (!/^[a-f0-9]{64}$/.test(file.sha256 || '')) throw new Error(`Release manifest ${f} has a malformed digest for ${file.dataset}.${file.format}`);
+  }
+  const canonical = JSON.stringify(
+    manifest.files
+      .map((x) => ({ dataset: x.dataset, format: x.format, record_count: x.record_count, sha256: x.sha256 }))
+      .sort((a, b) => `${a.dataset}.${a.format}`.localeCompare(`${b.dataset}.${b.format}`))
+  );
+  if (createHash('sha256').update(canonical, 'utf8').digest('hex') !== manifest.manifest_sha256) {
+    throw new Error(`Release manifest ${f} was edited after it was frozen (manifest_sha256 mismatch)`);
+  }
+  frozenReleaseIds.add(manifest.release_id);
+}
+for (const rel of releases) {
+  if (String(rel.created_at).slice(0, 10) >= FROZEN_FROM && !frozenReleaseIds.has(rel.release_id)) {
+    throw new Error(`DatasetRelease ${rel.release_id} was published without frozen checksums: run pnpm release:freeze`);
+  }
 }
 
 const ALLOWED_TRANSLATION_STATES = new Set(['machine_draft', 'human_reviewed', 'approved', 'rejected']);
@@ -801,4 +857,4 @@ for (const sys of catalog.systems) {
   }
 }
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s), ${generatedDossiers} synced dossier markdown(s), ${missileCatalog.missiles.length} missile type(s), ${launchAudio.recordings.length} launch recording(s).`);
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s) (${frozenReleaseIds.size} frozen), ${generatedDossiers} synced dossier markdown(s), ${missileCatalog.missiles.length} missile type(s), ${launchAudio.recordings.length} launch recording(s).`);

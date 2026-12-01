@@ -19,6 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "explore",
     label: "Explore",
     items: [
+      { href: "/search", label: "Search", description: "Every system, claim, source, photo and term" },
       { href: "/catalogue", label: "Catalogue", description: "Verified India systems and global comparators" },
       { href: "/media", label: "Documentary Archive", description: "Rights-annotated photographs and official clips" },
       { href: "/compare", label: "Compare Systems", description: "Side-by-side variant envelopes" },

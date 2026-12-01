@@ -156,10 +156,10 @@ try {
 
     for (const m of media) {
       await client.query(
-        `INSERT INTO media_assets (media_id, system_id, variant_id, media_type, evidence_role, title, publisher, canonical_url, embed_url, thumbnail_url, publication_date, event_date, video_duration_seconds, start_seconds, end_seconds, caption, what_it_shows, what_it_does_not_prove, rights_status, attribution, source_id, availability_status, review_status, last_checked_at, depicts, video_file_url)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
-         ON CONFLICT (media_id) DO UPDATE SET availability_status = EXCLUDED.availability_status, review_status = EXCLUDED.review_status, depicts = EXCLUDED.depicts, video_file_url = EXCLUDED.video_file_url`,
-        [m.media_id, m.system_id, m.variant_id ?? null, m.media_type, m.evidence_role, m.title, m.publisher, m.canonical_url, m.embed_url ?? null, m.thumbnail_url ?? null, m.publication_date ?? null, m.event_date ?? null, m.video_duration_seconds ?? null, m.start_seconds ?? null, m.end_seconds ?? null, m.caption, m.what_it_shows, m.what_it_does_not_prove, m.rights_status, m.attribution, m.source_id, m.availability_status, m.review_status, m.last_checked_at, m.depicts ?? null, m.video_file_url ?? null]
+        `INSERT INTO media_assets (media_id, system_id, variant_id, media_type, evidence_role, title, publisher, canonical_url, embed_url, thumbnail_url, publication_date, event_date, video_duration_seconds, start_seconds, end_seconds, caption, what_it_shows, what_it_does_not_prove, rights_status, attribution, source_id, availability_status, review_status, last_checked_at, depicts, video_file_url, licence_label, image_width, image_height)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29)
+         ON CONFLICT (media_id) DO UPDATE SET availability_status = EXCLUDED.availability_status, review_status = EXCLUDED.review_status, depicts = EXCLUDED.depicts, video_file_url = EXCLUDED.video_file_url, rights_status = EXCLUDED.rights_status, licence_label = EXCLUDED.licence_label, image_width = EXCLUDED.image_width, image_height = EXCLUDED.image_height`,
+        [m.media_id, m.system_id, m.variant_id ?? null, m.media_type, m.evidence_role, m.title, m.publisher, m.canonical_url, m.embed_url ?? null, m.thumbnail_url ?? null, m.publication_date ?? null, m.event_date ?? null, m.video_duration_seconds ?? null, m.start_seconds ?? null, m.end_seconds ?? null, m.caption, m.what_it_shows, m.what_it_does_not_prove, m.rights_status, m.attribution, m.source_id, m.availability_status, m.review_status, m.last_checked_at, m.depicts ?? null, m.video_file_url ?? null, m.licence_label, m.image_width ?? null, m.image_height ?? null]
       );
     }
 

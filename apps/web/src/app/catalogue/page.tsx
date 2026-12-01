@@ -1,8 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, MagnifyingGlass, Question, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Camera, FilmSlate, MagnifyingGlass, Question, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
-import { formatSpecValue } from "@/domain/invariants";
+import { formatSpecValue, sanitizeExternalUrl } from "@/domain/invariants";
+import { formatMediaDateLine } from "@/domain/media-presentation";
+import { ArchiveImage } from "@/components/ArchiveImage";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,7 @@ export default async function CataloguePage({
     (s) => s.atlas_scope === "global_comparator"
   ).length;
 
+  const stills = atlas.listSystemStills();
   const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
   const { indiaInventoried } = atlas.getCoverageSummary();
   const unverifiedCandidates = catalog.candidates.filter(
@@ -56,6 +59,13 @@ export default async function CataloguePage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/search"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink hover:border-accent-line"
+          >
+            <MagnifyingGlass size={13} weight="bold" aria-hidden="true" />
+            <span>Search the whole atlas</span>
+          </Link>
           <Link
             href="/compare"
             className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-accent-ink hover:border-accent-line"
@@ -184,81 +194,121 @@ export default async function CataloguePage({
           </div>
         ) : (
           <div className="space-y-4">
-            {catalog.systems.map((sys) => {
+            {catalog.systems.map((sys, index) => {
               const variants = catalog.variants.filter((v) => v.system_id === sys.system_id);
+              const media = stills.get(sys.system_id) ?? { still: null, photos: 0, videos: 0 };
+              const still = media.still;
+              const stillUrl = still?.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
               return (
                 <article
                   key={sys.system_id}
-                  className="rounded-[4px] border border-line bg-surface p-6"
+                  className="grid grid-cols-1 overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {sys.atlas_scope === "global_comparator" ? (
-                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 px-2 py-0.5 font-mono text-xs text-accent-ink">
-                            <span>Global Comparator · Not in Indian Service ({sys.country_of_origin ?? "Global"})</span>
-                          </span>
-                        ) : (
-                          <>
-                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-xs text-emerald-300">
-                              <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                              <span>Verified Published Dossier</span>
-                            </span>
-                            {sys.lead_services.length > 0 && (
-                              <span className="rounded-[4px] border border-line-strong px-2 py-0.5 font-mono text-xs text-ink-2">
-                                {sys.lead_services.map((s) => s.replace("svc_", "").toUpperCase()).join(" · ")}
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </div>
-                      <h3 className="font-display text-2xl font-bold text-ink">
-                        <Link href={`/systems/${sys.slug}`} className="hover:text-accent-ink">
-                          {sys.name}
-                        </Link>
-                      </h3>
-                      <p className="font-mono text-xs text-ink-3">
-                        Aliases: {sys.aliases.join(" · ")}
-                      </p>
-                    </div>
-
+                  <figure className="flex flex-col border-b border-line bg-canvas md:border-b-0 md:border-r">
                     <Link
                       href={`/systems/${sys.slug}`}
-                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
+                      className="group relative block aspect-[4/3] w-full overflow-hidden bg-surface-2"
+                      tabIndex={-1}
+                      aria-hidden="true"
                     >
-                      <span>Open Full Dossier</span>
-                      <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                      {still && stillUrl ? (
+                        <ArchiveImage
+                          src={stillUrl}
+                          alt=""
+                          width={still.image_width}
+                          height={still.image_height}
+                          loading={index < 2 ? "eager" : "lazy"}
+                          sizes="(max-width: 768px) 100vw, 42vw"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <span className="atlas-grid-bg flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+                          <Camera size={24} weight="bold" className="text-ink-3" />
+                          <span className="max-w-[32ch] text-xs leading-relaxed text-ink-2">
+                            No rights-cleared photograph of this system is in the archive yet. The dossier has its
+                            schematic and sources.
+                          </span>
+                        </span>
+                      )}
                     </Link>
-                  </div>
+                    {still ? (
+                      <figcaption className="space-y-0.5 px-4 py-3 text-[11px] leading-relaxed text-ink-3">
+                        <span className="block text-ink-2">{still.title}</span>
+                        <span className="block">
+                          {still.publisher} · {formatMediaDateLine(still)} · {still.licence_label}
+                        </span>
+                      </figcaption>
+                    ) : null}
+                  </figure>
 
-                  <p className="mt-4 max-w-[75ch] text-sm leading-relaxed text-ink-2">
-                    {sys.summary}
-                  </p>
+                  <div className="flex flex-col p-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {sys.atlas_scope === "global_comparator" ? (
+                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 px-2 py-0.5 font-mono text-xs text-accent-ink">
+                          <span>Global Comparator · Not in Indian Service ({sys.country_of_origin ?? "Global"})</span>
+                        </span>
+                      ) : (
+                        <>
+                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-xs text-emerald-300">
+                            <ShieldCheck size={14} weight="bold" aria-hidden="true" />
+                            <span>Verified Published Dossier</span>
+                          </span>
+                          {sys.lead_services.length > 0 && (
+                            <span className="rounded-[4px] border border-line-strong px-2 py-0.5 font-mono text-xs text-ink-2">
+                              {sys.lead_services.map((s) => s.replace("svc_", "").toUpperCase()).join(" · ")}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    <h3 className="mt-3 font-display text-2xl font-bold text-ink">
+                      <Link href={`/systems/${sys.slug}`} className="hover:text-accent-ink">
+                        {sys.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-ink-3">Aliases: {sys.aliases.join(" · ")}</p>
 
-                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {variants.map((v) => {
-                      const rangeMin = formatSpecValue(v.specs.range_km_min);
-                      const rangeMax = formatSpecValue(v.specs.range_km_max);
-                      return (
-                        <div
-                          key={v.variant_id}
-                          className="rounded-[4px] border border-line bg-canvas p-3.5"
-                        >
-                          <p className="font-display text-sm font-semibold text-ink">
-                            {v.name}
-                          </p>
-                          <p className="mt-1 font-mono text-[11px] text-ink-3">
-                            {v.guidance_type}
-                          </p>
-                          <p className="mt-2 font-mono text-xs text-accent-ink">
-                            Range:{" "}
-                            {rangeMin.verified && rangeMax.verified
-                              ? `${v.specs.range_km_min?.value} to ${v.specs.range_km_max?.value} km`
-                              : rangeMax.display}
-                          </p>
-                        </div>
-                      );
-                    })}
+                    <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-ink-2">{sys.summary}</p>
+
+                    {variants.length > 0 && (
+                      <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2 border-t border-line pt-4 sm:grid-cols-2">
+                        {variants.map((v) => {
+                          const rangeMin = formatSpecValue(v.specs.range_km_min);
+                          const rangeMax = formatSpecValue(v.specs.range_km_max);
+                          return (
+                            <li key={v.variant_id} className="text-xs leading-relaxed">
+                              <span className="font-semibold text-ink">{v.name}</span>
+                              <span className="block font-mono text-[11px] text-ink-3">
+                                {v.guidance_type} · Range{" "}
+                                {rangeMin.verified && rangeMax.verified
+                                  ? `${v.specs.range_km_min?.value} to ${v.specs.range_km_max?.value} km`
+                                  : rangeMax.display}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+                      <span className="inline-flex items-center gap-3 font-mono text-[11px] text-ink-3">
+                        <span className="inline-flex items-center gap-1">
+                          <Camera size={13} weight="bold" aria-hidden="true" />
+                          {media.photos} {media.photos === 1 ? "photo" : "photos"}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <FilmSlate size={13} weight="bold" aria-hidden="true" />
+                          {media.videos} {media.videos === 1 ? "clip" : "clips"}
+                        </span>
+                      </span>
+                      <Link
+                        href={`/systems/${sys.slug}`}
+                        className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
+                      >
+                        <span>Open Full Dossier</span>
+                        <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );
