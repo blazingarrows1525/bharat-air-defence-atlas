@@ -29,6 +29,7 @@ function still(overrides: Partial<MediaAssetRecord>): MediaAssetRecord {
     what_it_shows: "Shows a launch",
     what_it_does_not_prove: "Does not prove performance",
     rights_status: "public_domain",
+    licence_label: "Public domain",
     attribution: "Test attribution",
     source_id: "src_test",
     availability_status: "available",
@@ -55,7 +56,8 @@ describe("selectHeroStill (non-fabricating hero image selection)", () => {
   });
 
   it("requires rights, attribution and evidentiary boundaries", () => {
-    expect(isHeroEligibleStill(still({ rights_status: "" }))).toBe(false);
+    expect(isHeroEligibleStill(still({ licence_label: " " }))).toBe(false);
+    expect(isHeroEligibleStill(still({ rights_status: "youtube_embed" }))).toBe(false);
     expect(isHeroEligibleStill(still({ attribution: " " }))).toBe(false);
     expect(isHeroEligibleStill(still({ what_it_does_not_prove: "" }))).toBe(false);
   });
@@ -134,5 +136,33 @@ describe("Canonical media seed enum guard (regression for 'active' availability 
         .map((r) => r.system_id)
     );
     expect(systems.size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("Slice F9: canonical media rights (B-07)", () => {
+  const seed = fs
+    .readFileSync(path.join(__dirname, "..", "..", "..", "..", "data", "seed", "media.jsonl"), "utf8")
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as MediaAssetRecord);
+  const allowed = new Set(["godl_india", "goi_press_release", "public_domain", "cc0", "cc_by", "cc_by_sa", "youtube_embed"]);
+
+  it("uses one canonical rights value per record, with the exact licence in licence_label", () => {
+    for (const m of seed) {
+      expect(allowed.has(m.rights_status), `${m.media_id}: ${m.rights_status}`).toBe(true);
+      expect(m.licence_label.trim().length, m.media_id).toBeGreaterThan(3);
+    }
+  });
+
+  it("never offers a YouTube-only clip as a rehostable file, and names CC versions exactly", () => {
+    for (const m of seed) {
+      if (m.rights_status === "youtube_embed") {
+        expect(m.video_file_url ?? null, m.media_id).toBeNull();
+        expect(m.embed_url, m.media_id).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+      }
+      if (m.rights_status === "cc_by" || m.rights_status === "cc_by_sa") {
+        expect(m.licence_label, m.media_id).toMatch(/^CC BY(-SA)? \d/);
+      }
+    }
   });
 });

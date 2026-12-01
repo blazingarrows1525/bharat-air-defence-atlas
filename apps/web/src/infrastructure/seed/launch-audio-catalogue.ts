@@ -36,6 +36,7 @@ export function loadLaunchRecordings(repoRoot: string): Map<string, LaunchRecord
       title: m.title,
       publisher: m.publisher,
       rights_status: m.rights_status,
+      licence_label: m.licence_label,
       attribution: m.attribution,
       canonical_url: m.canonical_url,
       video_file_url: videoUrl,

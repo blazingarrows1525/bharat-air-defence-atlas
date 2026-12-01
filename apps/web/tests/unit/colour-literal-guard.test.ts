@@ -8,8 +8,6 @@ import { describe, expect, it } from "vitest";
  * files draw SVG/canvas exhibits that always render inside a `data-theme="stage"` panel.
  */
 const ILLUSTRATION_EXCEPTIONS = new Set([
-  "components/Akash2DFallback.tsx",
-  "components/Akash3DViewer.tsx",
   "components/LineageExplorerClient.tsx",
   "components/ResearchLabClient.tsx",
   "components/SafeAtlasMap.tsx",

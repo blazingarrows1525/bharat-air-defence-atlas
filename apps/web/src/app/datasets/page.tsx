@@ -115,6 +115,13 @@ export default function DatasetsPage() {
                     {idx === 0 ? "Latest Public Release" : "Archived Manifest"}
                   </span>
                   <span className="text-ink-3">Cut-off: {rel.data_cutoff}</span>
+                  <span className="text-ink-3">
+                    {rel.freeze_status === "frozen"
+                      ? `Checksums frozen ${rel.frozen_at}`
+                      : rel.freeze_status === "provisional"
+                        ? "Checksums provisional (not frozen)"
+                        : "Checksums not stored at publication"}
+                  </span>
                 </div>
 
                 <Link

@@ -25,7 +25,7 @@ msl_shtil1,sys_shtil,Shtil-1 round (9M317 family),9M317,in_indian_service,medium
 msl_vl_shtil,sys_shtil,VL-Shtil round,,contracted,medium,1,var_vl_shtil,2,,,2
 msl_barak1,sys_barak_1,Barak-1,Barak-1,in_indian_service,short,,var_barak_1,2,,,3
 msl_9m311,sys_2k22_tunguska,9M311,9M311,contracted,short,,var_2k22_tunguska,2,8,,1
-msl_9m39,sys_igla_family,9M39 (Igla),9M39,in_indian_service,manpads,1,var_igla_legacy,2,5,,2
+msl_9m39,sys_igla_family,9M39 (Igla),9M39,in_indian_service,manpads,1,var_igla_legacy,2,5,,3
 msl_9m313,sys_igla_family,9M313 (Igla-1),9M313,in_indian_service,manpads,1,var_igla_legacy,1,,,0
 msl_igla_s,sys_igla_family,Igla-S,Igla-S,reported_indian_service,manpads,1,var_igla_s_india,1,,,2
 msl_3m9,sys_2k12_kub,3M9 (Kvadrat),3M9,retired_from_indian_service,short,1,var_2k12_kvadrat,3,22,,3
