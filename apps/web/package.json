@@ -47,7 +47,8 @@
     "overrides": {
       "source-map-js": ">=1.2.2 <2.0.0",
       "fflate": ">=0.6.11 <0.7.0",
-      "baseline-browser-mapping": ">=2.11.0 <3.0.0"
+      "baseline-browser-mapping": ">=2.11.0 <3.0.0",
+      "cross-spawn": ">=7.1.0 <8.0.0"
     }
   }
 }
