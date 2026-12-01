@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F10: research pages, missing photos, QA hardening, procedural 3D exhibits (2026-12-01)
+
+- **Changed (research pages, BAA-UX-007):** one plain header (`ResearchPageHeader`) on the eight research pages, with no uppercase eyebrow and with plain titles: Chronology, Sources, Lineage, Procurement and service life, Where sources disagree, Research gaps, Countries, Compare systems. The chronology is grouped by decade and the sources by evidence tier, instead of a boxed card per item. Text of 10–12 px was raised to 12–13 px, so small text fell from 55–95% to 0–2% on six pages. The legacy dark `:root` token block was removed; Museum Light is the root default.
+- **Fixed:** the sources tier filter now includes Tier 5; `/media` no longer jumps from `h1` to `h3`.
+- **Added (photographs):** two M-1 Volna photographs (U.S. Navy public domain; CC BY-SA 3.0 museum exhibit), so 24 of 25 dossiers have one. No openly licensed photograph of the Trishul missile, and no further launch video for the remaining systems, exists on Commons. Release `rel_2026_12_v11_f10` (v1.3.0) is frozen; v1.2.0 now reports the 9 downloads that changed since it.
+- **Added (QA):** an end-to-end suite for 16 routes covering sideways scrolling at 390–1920 px and at 200% and 400% zoom, one `h1` with no skipped heading levels, landmarks, the skip link, focus visibility, keyboard filters, and WebGL context loss in both 3D views.
+- **Changed (simulator):** after a WebGL context loss the simulator says so, keeps flying on its charts and offers "Try 3D again" (it previously said 3D was unavailable in the browser).
+- **Changed (3D exhibits):** the dossier exterior is built from the documented length, stages and diameter where cited (the simulator's rule), with a tangent-ogive nose, booster, swept fin planforms and nozzle bell, and a caption stating which figures are cited. The simulator's missiles use the same fin planforms.
+
 ## [Unreleased] - Frontend Slice F9: image-led catalogue, site search, rights and privacy hygiene, responsive images, more launch recordings (2026-12-01)
 
 - **Added (catalogue, BAA-UX-006):** every catalogue row leads with the system's credited photograph, chosen by the same rule as the dossier hero, with title, publisher, date and licence under it, and photo and clip counts. Systems without a rights-cleared photograph say so instead of showing a substitute.

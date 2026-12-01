@@ -127,6 +127,7 @@ export default function HomePage() {
                 system={showcase.system}
                 variants={showcase.variants}
                 threeDAssets={showcase.threeDAssets}
+                missiles={showcase.missiles}
                 defaultMode="2d"
               />
             ) : null}
@@ -260,6 +261,7 @@ export default function HomePage() {
                   system={showcase.system}
                   variants={showcase.variants}
                   threeDAssets={showcase.threeDAssets}
+                missiles={showcase.missiles}
                   defaultMode="2d"
                 />
               )}

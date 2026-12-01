@@ -310,6 +310,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           system={dossier.system}
           variants={dossier.variants}
           threeDAssets={dossier.threeDAssets}
+          missiles={dossier.missiles}
           defaultMode="2d"
         />
       </section>

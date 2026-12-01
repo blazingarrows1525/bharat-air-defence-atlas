@@ -106,13 +106,13 @@ export function ConflictsExplorerClient({
       {/* Status Summary Row */}
       <section aria-label="Conflict register breakdown" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-[4px] border border-line bg-surface p-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-ink-3">
+          <p className="font-mono text-[13px] text-ink-3">
             Registered Conflicts
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{counts.total}</p>
         </div>
         <div className="rounded-[4px] border border-emerald-500/30 bg-surface p-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-emerald-300">
+          <p className="font-mono text-[13px] text-emerald-300">
             Editorially Resolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
@@ -120,7 +120,7 @@ export function ConflictsExplorerClient({
           </p>
         </div>
         <div className="rounded-[4px] border border-sky-400/30 bg-surface p-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-sky-300">
+          <p className="font-mono text-[13px] text-sky-300">
             Partially Resolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
@@ -128,7 +128,7 @@ export function ConflictsExplorerClient({
           </p>
         </div>
         <div className="rounded-[4px] border border-rose-400/30 bg-surface p-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-rose-300">
+          <p className="font-mono text-[13px] text-rose-300">
             Open / Unresolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
@@ -143,7 +143,7 @@ export function ConflictsExplorerClient({
         className="grid grid-cols-1 gap-3 rounded-[4px] border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <div className="space-y-1">
-          <label htmlFor="conflict-search" className="block font-mono text-xs text-ink-2">
+          <label htmlFor="conflict-search" className="block font-mono text-[13px] text-ink-2">
             Search Conflict Text
           </label>
           <input
@@ -157,7 +157,7 @@ export function ConflictsExplorerClient({
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="conflict-subject" className="block font-mono text-xs text-ink-2">
+          <label htmlFor="conflict-subject" className="block font-mono text-[13px] text-ink-2">
             System
           </label>
           <select
@@ -176,7 +176,7 @@ export function ConflictsExplorerClient({
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="conflict-type" className="block font-mono text-xs text-ink-2">
+          <label htmlFor="conflict-type" className="block font-mono text-[13px] text-ink-2">
             Discrepancy Type
           </label>
           <select
@@ -195,7 +195,7 @@ export function ConflictsExplorerClient({
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="conflict-status" className="block font-mono text-xs text-ink-2">
+          <label htmlFor="conflict-status" className="block font-mono text-[13px] text-ink-2">
             Disposition Status
           </label>
           <select
@@ -214,7 +214,7 @@ export function ConflictsExplorerClient({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2 lg:col-span-4">
-          <p className="font-mono text-xs text-ink-3">
+          <p className="font-mono text-[13px] text-ink-3">
             Showing <span className="font-semibold text-ink">{filtered.length}</span> of{" "}
             {conflicts.length} documented source conflicts. Competing claims are never silently averaged.
           </p>
@@ -227,7 +227,7 @@ export function ConflictsExplorerClient({
                 setConflictType("");
                 setStatusFilter("");
               }}
-              className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1 font-mono text-xs text-accent-ink hover:border-accent-line"
+              className="rounded-[4px] border border-line-strong bg-canvas px-3 py-1 font-mono text-[13px] text-accent-ink hover:border-accent-line"
             >
               Reset Filters
             </button>
@@ -241,7 +241,7 @@ export function ConflictsExplorerClient({
           <p className="font-display text-base font-semibold text-ink">
             No documented conflicts match the current filters.
           </p>
-          <p className="mt-1 text-xs text-ink-3">
+          <p className="mt-1 text-[13px] text-ink-3">
             Try clearing the search query or selecting All Systems and All Statuses.
           </p>
         </div>
@@ -253,7 +253,7 @@ export function ConflictsExplorerClient({
               className="space-y-4 rounded-[4px] border border-line bg-surface p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
                   <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-semibold text-accent-ink">
                     {cnf.conflict_id}
                   </span>
@@ -277,7 +277,7 @@ export function ConflictsExplorerClient({
 
                 <Link
                   href={`/conflicts/${cnf.conflict_id}`}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-edge bg-transparent px-3 py-1.5 font-mono text-xs font-medium text-accent-ink hover:bg-accent hover:text-on-accent"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-edge bg-transparent px-3 py-1.5 font-mono text-[13px] font-medium text-accent-ink hover:bg-accent hover:text-on-accent"
                 >
                   <span>Full Audit &amp; History</span>
                   <ArrowRight size={13} weight="bold" aria-hidden="true" />
@@ -296,40 +296,40 @@ export function ConflictsExplorerClient({
               {/* Explicit Side-by-Side Competing Claims */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="flex items-center gap-1.5 font-mono text-[13px] uppercase text-accent-ink">
                     <Scales size={13} weight="bold" aria-hidden="true" />
                     <span>Side A · {cnf.competing_claims_side_a.label}</span>
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink">
                     {cnf.competing_claims_side_a.statement}
                   </p>
-                  <p className="mt-2 font-mono text-[11px] text-ink-3">
+                  <p className="mt-2 font-mono text-[13px] text-ink-3">
                     Sources: {cnf.competing_claims_side_a.source_ids.join(", ")}
                   </p>
                 </div>
 
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="flex items-center gap-1.5 font-mono text-[13px] uppercase text-accent-ink">
                     <WarningCircle size={13} weight="bold" aria-hidden="true" />
                     <span>Side B · {cnf.competing_claims_side_b.label}</span>
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink">
                     {cnf.competing_claims_side_b.statement}
                   </p>
-                  <p className="mt-2 font-mono text-[11px] text-ink-3">
+                  <p className="mt-2 font-mono text-[13px] text-ink-3">
                     Sources: {cnf.competing_claims_side_b.source_ids.join(", ")}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-[4px] border border-line bg-surface-5 p-3.5 text-xs">
+              <div className="rounded-[4px] border border-line bg-surface-5 p-3.5 text-[13px]">
                 <p className="leading-relaxed text-ink">
                   <span className="font-mono font-semibold text-accent-ink">
                     Editorial Disposition:
                   </span>{" "}
                   {cnf.editorial_disposition}
                 </p>
-                <p className="mt-1.5 font-mono text-[11px] text-ink-3">
+                <p className="mt-1.5 font-mono text-[13px] text-ink-3">
                   Reviewed {cnf.reviewed_at} by {cnf.reviewer_id} · Audit transitions:{" "}
                   {cnf.disposition_history.length} · Linked claims:{" "}
                   {cnf.competing_claim_ids.join(", ") || "None"}

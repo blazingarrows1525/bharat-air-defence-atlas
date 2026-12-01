@@ -19,6 +19,7 @@ import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
+import { FinRing, useFinGeometry } from "./procedural-parts";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -298,18 +299,13 @@ function useNoseGeometry(r: number, len: number) {
   }, [r, len]);
 }
 
+/** Slice F10: swept trapezoidal fin planforms (procedural-parts) instead of flat boxes. */
 function Fins({ count, span, chord, y, r, color }: { count: number; span: number; chord: number; y: number; r: number; color: string }) {
+  const geometry = useFinGeometry(span, chord, chord * 0.45, chord * 0.35, Math.max(0.006, r * 0.08));
   return (
-    <>
-      {Array.from({ length: count }).map((_, i) => (
-        <group key={i} position={[0, y, 0]} rotation={[0, (i * Math.PI * 2) / count + Math.PI / 4, 0]}>
-          <mesh position={[r + span / 2, 0, 0]} castShadow>
-            <boxGeometry args={[span, chord, Math.max(0.006, r * 0.08)]} />
-            <meshStandardMaterial color={color} roughness={0.5} metalness={0.25} />
-          </mesh>
-        </group>
-      ))}
-    </>
+    <FinRing geometry={geometry} count={count} r={r} y={y - chord / 2}>
+      <meshStandardMaterial color={color} roughness={0.5} metalness={0.25} />
+    </FinRing>
   );
 }
 

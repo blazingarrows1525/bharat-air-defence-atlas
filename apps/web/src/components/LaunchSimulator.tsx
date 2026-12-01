@@ -449,11 +449,19 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-            <p className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
-              {!hasWebgl || failed
+            <p role={failed ? "status" : undefined} className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
+              {!hasWebgl
                 ? "3D is unavailable in this browser, so the flight runs on the charts below."
-                : "The 3D launch stage loads only when you open it, so the page stays light until you ask for it."}
+                : failed
+                  ? "The browser took back the 3D graphics context, so the flight continues on the charts below."
+                  : "The 3D launch stage loads only when you open it, so the page stays light until you ask for it."}
             </p>
+            {hasWebgl && failed && (
+              <button type="button" onClick={() => setFailed(false)} className={`${ctlPrimary} px-5 py-3`}>
+                <RocketLaunch size={16} weight="bold" aria-hidden="true" />
+                Try 3D again
+              </button>
+            )}
             {hasWebgl && !failed && (
               <button type="button" onClick={() => setStarted(true)} className={`${ctlPrimary} px-5 py-3`}>
                 <RocketLaunch size={16} weight="bold" aria-hidden="true" />
