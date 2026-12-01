@@ -160,7 +160,7 @@ describe("Next.js Route Handler API Contracts", () => {
     );
     expect(okRes.status).toBe(200);
     const json = await okRes.json();
-    expect(json.media).toHaveLength(3);
+    expect(json.media).toHaveLength(5);
 
     const badRes = await getMedia(
       new NextRequest("http://localhost:3000/api/v1/media?mediaType=invalid_kind")
