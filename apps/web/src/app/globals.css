@@ -5,9 +5,8 @@
  *
  * Utilities (bg-surface, text-ink, border-line, ...) resolve to runtime CSS variables
  * (`--t-*`), so a subtree can switch theme with a `data-theme` attribute:
- *   - default (:root)        → "legacy" dark graphite theme (values identical to the
- *                              pre-F2 hardcoded hex classes, so unmigrated routes render unchanged)
- *   - [data-theme="museum"]  → "Museum Light" archival editorial theme (docs/brand/DESIGN_TOKENS.md)
+ *   - :root and [data-theme="museum"] → "Museum Light" archival editorial theme
+ *                              (docs/brand/DESIGN_TOKENS.md); the legacy dark fallback was removed in F10
  *   - [data-theme="stage"]   → midnight navy stage for header, footer, photo and 3D exhibits
  *
  * Contrast for every text/background pair is enforced by tests/unit/design-tokens.test.ts,
@@ -51,45 +50,9 @@
   --color-info-line: var(--t-info-line);
 }
 
-/* Legacy dark graphite theme: values preserved exactly from the pre-F2 literals. */
-:root {
-  color-scheme: dark;
-  --t-canvas: #0b1016;
-  --t-surface: #121923;
-  --t-surface-2: #172130;
-  --t-surface-3: #141d29;
-  --t-surface-4: #17181e;
-  --t-surface-5: #0e141c;
-  --t-ink: #f1f5f9;
-  --t-ink-2: #b0bec5;
-  --t-ink-3: #8fa1b3;
-  --t-ink-4: #64748b;
-  --t-on-accent: #0b1016;
-  --t-accent: #e08e36;
-  --t-accent-hover: #f3ae5c;
-  --t-accent-ink: #f3ae5c;
-  --t-accent-line: #f3ae5c;
-  --t-accent-edge: #e08e36;
-  --t-accent-tint: #2a1f12;
-  --t-accent-tint-2: #17120b;
-  --t-accent-tint-3: #23190f;
-  --t-line: #263244;
-  --t-line-strong: #3b4c66;
-  --t-line-soft: #1e293b;
-  --t-ok-ink: #6ee7b7;
-  --t-ok-tint: #12261f;
-  --t-ok-line: #10b981;
-  --t-danger-ink: #fca5a5;
-  --t-danger-tint: #2b1418;
-  --t-danger-line: #ef4444;
-  --t-info-ink: #7dd3fc;
-  --t-info-tint: #0f2430;
-  --t-info-line: #38bdf8;
-  --t-grid-line: rgba(38, 50, 68, 0.28);
-  --t-focus: #f3ae5c;
-}
-
-/* Museum Light: archival paper canvas with deep navy ink (docs/brand/DESIGN_TOKENS.md). */
+/* Museum Light: archival paper canvas with deep navy ink (docs/brand/DESIGN_TOKENS.md).
+ * Also the root default since Slice F10 removed the legacy dark graphite fallback. */
+:root,
 [data-theme="museum"] {
   color-scheme: light;
   --t-canvas: #f3f0e7;

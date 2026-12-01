@@ -47,3 +47,8 @@ Measured and not added:
 Excluded on sight: *Airborne Troops air defence combat crews destroy an AFU drone.webm* and *15th artillery reconnaissance brigade destroyed s-400.webm* (combat footage).
 
 Still not found on Commons: openly licensed launch video with sound for S-125/Pechora, Osa, Tunguska, S-75, Barak-8, SPYDER, Aster 30 and HQ-9.
+
+## Slice F10 search (1 December 2026)
+
+Commons title searches (`intitle:<name> filetype:video`) and video categories returned no openly licensed launch video for S-125, Osa, Tunguska, Pantsir, S-75, Barak-8 or MRSAM, Sea Cat, Kub or Strela-10, beyond the clips measured in F9. The API returned zero hits rather than failing, for example for `intitle:Tunguska filetype:video` and `intitle:S-125 filetype:video`.
+

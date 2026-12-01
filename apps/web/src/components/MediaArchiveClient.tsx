@@ -157,7 +157,10 @@ export function MediaArchiveClient({
         </div>
       </section>
 
-      {/* Media Cards Grid */}
+      {/* Media Cards Grid (Slice F10: an h2 so the outline does not jump from h1 to the cards' h3) */}
+      <h2 className="font-display text-2xl font-bold text-ink">
+        Records <span className="font-sans text-sm font-normal text-ink-3">({filtered.length})</span>
+      </h2>
       {filtered.length === 0 ? (
         <div className="rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
           No curated media records match the active filter combination.{" "}

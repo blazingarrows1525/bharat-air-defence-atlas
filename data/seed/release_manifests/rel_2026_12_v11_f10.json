@@ -1,0 +1,225 @@
+{
+  "release_id": "rel_2026_12_v11_f10",
+  "version": "1.3.0",
+  "frozen_at": "2026-12-01",
+  "dataset_version_sha256": "522a005d0cc6b25692a36c10f3e953dea1478988d006382a8aca331af7e1acf1",
+  "files": [
+    {
+      "dataset": "systems",
+      "format": "json",
+      "record_count": 25,
+      "sha256": "bcc730a254fe0fd1b60f8d0f43048837b04ba8a75120412dfa224c612998aaae"
+    },
+    {
+      "dataset": "systems",
+      "format": "csv",
+      "record_count": 25,
+      "sha256": "2f1796bf6a77eb148ab442417f3c8404e1d2f05a4b655bed01413a7293c8dc64"
+    },
+    {
+      "dataset": "systems",
+      "format": "jsonl",
+      "record_count": 25,
+      "sha256": "400e1e18b21f5e2e78a7370c5429121c2eae848d7ba4a2c490fb83cf32ce695d"
+    },
+    {
+      "dataset": "claims",
+      "format": "json",
+      "record_count": 107,
+      "sha256": "e7505e0d8c98d51a7ffaa65984ae2b8b08c49a5a9e1ecb8cf189d839c6ecb92b"
+    },
+    {
+      "dataset": "claims",
+      "format": "csv",
+      "record_count": 107,
+      "sha256": "ae0f166f682f26e69f391809900cad08ee34a70de06adeec03e60d27f92f7446"
+    },
+    {
+      "dataset": "claims",
+      "format": "jsonl",
+      "record_count": 107,
+      "sha256": "48864b4d9a7115ba43237dcf46eb3a973ceaccb32251ef3a6847d1c6d1b4615a"
+    },
+    {
+      "dataset": "sources",
+      "format": "json",
+      "record_count": 196,
+      "sha256": "9eb21f949ca059c145ac491ff1ea8961bc997a874fb6269cda072d484503b107"
+    },
+    {
+      "dataset": "sources",
+      "format": "csv",
+      "record_count": 196,
+      "sha256": "b4d757b31c1def3d2f2101393610376799589f56a4708877a994f4bb527659ce"
+    },
+    {
+      "dataset": "sources",
+      "format": "jsonl",
+      "record_count": 196,
+      "sha256": "635676e833d039801a2b1344d25af5b5f9d4d3206a2870d089735162459d5ab7"
+    },
+    {
+      "dataset": "timeline",
+      "format": "json",
+      "record_count": 82,
+      "sha256": "67294fcf4d9500ed028f58100378480a1f2339f34dbf64535b4eadd14bce052f"
+    },
+    {
+      "dataset": "timeline",
+      "format": "csv",
+      "record_count": 82,
+      "sha256": "5ba6b3de22e65bf378ebfba34ab6491a36d5c1c616f89c6b27eec51408e684e3"
+    },
+    {
+      "dataset": "timeline",
+      "format": "jsonl",
+      "record_count": 82,
+      "sha256": "b20f84927fb1089bf9548ae841c2e4afc14419a5429ccd8729c7dd4d45a94845"
+    },
+    {
+      "dataset": "media",
+      "format": "json",
+      "record_count": 103,
+      "sha256": "8e817c542ef114aa1cce4dc11442e365f4b8afd8deb49e1e8317bafb087c1516"
+    },
+    {
+      "dataset": "media",
+      "format": "csv",
+      "record_count": 103,
+      "sha256": "23a7d10f1a78c81dfc26385e37d7488c25a1a1fa081d7c0746cb0558918ebcf6"
+    },
+    {
+      "dataset": "media",
+      "format": "jsonl",
+      "record_count": 103,
+      "sha256": "8b6dd0b870bf195d13711a5e6d963d98763d466c33b2d6e5bd65527472ae52e2"
+    },
+    {
+      "dataset": "lineage",
+      "format": "json",
+      "record_count": 22,
+      "sha256": "29aa274fdcb969a82cedd3d3e106621a4b657263be28da81864caf1a8a99402d"
+    },
+    {
+      "dataset": "lineage",
+      "format": "csv",
+      "record_count": 22,
+      "sha256": "1bb1ca259507eedf8be037b1b7e0266a03c61f39613bb7cbab039ecd0577a092"
+    },
+    {
+      "dataset": "lineage",
+      "format": "jsonl",
+      "record_count": 22,
+      "sha256": "da5ec93928bc46be4f2e352bbfdb16a4b5a7f54a38fce6c75e8f03cbd705726b"
+    },
+    {
+      "dataset": "industry",
+      "format": "json",
+      "record_count": 25,
+      "sha256": "e65bff5032896f9e25d6f3acdb823c27572ae898e01e4ac500b998eec03d30fc"
+    },
+    {
+      "dataset": "industry",
+      "format": "csv",
+      "record_count": 25,
+      "sha256": "bbc0de67a1993c12a6d0c43d31b17a9ea7c2101524863c6e72c67458b920ee4b"
+    },
+    {
+      "dataset": "industry",
+      "format": "jsonl",
+      "record_count": 25,
+      "sha256": "4dcf1d3c0254e05977033aeeee40f9d595080f78e09f3853bea72df5f73530cb"
+    },
+    {
+      "dataset": "conflicts",
+      "format": "json",
+      "record_count": 15,
+      "sha256": "118333d767c97f92e9dfd293414f90e21d0a6f66b78848aa86c96550f930cac3"
+    },
+    {
+      "dataset": "conflicts",
+      "format": "csv",
+      "record_count": 15,
+      "sha256": "2405284ad15dd4eca745e5bb596a341f405ad596e90eea1c8222618342cd2e84"
+    },
+    {
+      "dataset": "conflicts",
+      "format": "jsonl",
+      "record_count": 15,
+      "sha256": "a18c0317884bdf530ce19e51edf2ca356f7c51707062d35b1bc9d945f678c549"
+    },
+    {
+      "dataset": "coverage",
+      "format": "json",
+      "record_count": 25,
+      "sha256": "a314caa319df19fe5cc5c3acea3ff78ac29cf1c67f614dbcc119e5f87cf6a6fe"
+    },
+    {
+      "dataset": "coverage",
+      "format": "csv",
+      "record_count": 25,
+      "sha256": "fbeda3fb849c6ef41da20c0f560d065c62b1a1e3181a5a2749c21457a0d81c40"
+    },
+    {
+      "dataset": "coverage",
+      "format": "jsonl",
+      "record_count": 25,
+      "sha256": "9a2d3469388af1c2ff84b5372c41d7984b931c396101e536e1ebbc2a1fd6f805"
+    },
+    {
+      "dataset": "countries",
+      "format": "json",
+      "record_count": 8,
+      "sha256": "97dbbc331c7f82ae23da22b6502a15c2085919fee71558bac3ed18c8aeb793d3"
+    },
+    {
+      "dataset": "countries",
+      "format": "csv",
+      "record_count": 8,
+      "sha256": "6b782e8bde9de1972ac729cb86c2b5a7035c9aac169176062254da67bb64e8ce"
+    },
+    {
+      "dataset": "countries",
+      "format": "jsonl",
+      "record_count": 8,
+      "sha256": "6872a74e80b9262ff09638e3fe0f6258587755ae2824eb48db3493b29dda5106"
+    },
+    {
+      "dataset": "research_gaps",
+      "format": "json",
+      "record_count": 16,
+      "sha256": "951463482c19c9d97b21117ebd933caaf9cdcd3da137ac67333b967bcafb1b5a"
+    },
+    {
+      "dataset": "research_gaps",
+      "format": "csv",
+      "record_count": 16,
+      "sha256": "8e6827787c16d6a57ec58b6ce1ad1bdca4a49c039d92a2be060dbf542f612bc5"
+    },
+    {
+      "dataset": "research_gaps",
+      "format": "jsonl",
+      "record_count": 16,
+      "sha256": "6d2932c5a8b69fe2b08a80d45b806205921318da7a1167c8e0f759ad276453f3"
+    },
+    {
+      "dataset": "glossary",
+      "format": "json",
+      "record_count": 16,
+      "sha256": "df2dd8c8cf9f9189b4b3386aa06af47018ca3b2d08fe0f91f1b10c81716b8683"
+    },
+    {
+      "dataset": "glossary",
+      "format": "csv",
+      "record_count": 16,
+      "sha256": "4823386a2aae1c0f49093ddbd369a08bbf11e730b05f318c050a19f4adc80727"
+    },
+    {
+      "dataset": "glossary",
+      "format": "jsonl",
+      "record_count": 16,
+      "sha256": "9048ca70e85027a9f8493738e4aff0fc5b7be8bff7db2bb44e5f544227ce5b19"
+    }
+  ],
+  "manifest_sha256": "a92c79423afaaaa08e1ebc107e075ff097798809c24c4b671e78e9827ad3713b"
+}

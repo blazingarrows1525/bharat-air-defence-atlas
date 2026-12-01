@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowsCounterClockwise,
@@ -10,7 +10,8 @@ import {
   Info,
   WarningCircle,
 } from "@phosphor-icons/react";
-import type { SamSystemRecord, ThreeDAssetMetadata, VariantRecord } from "@/domain/types";
+import type { MissileTypeView, SamSystemRecord, ThreeDAssetMetadata, VariantRecord } from "@/domain/types";
+import { airframeDims } from "@/domain/exhibit-airframe";
 import { useMotionPreference } from "./MotionProvider";
 import { System2DSchematic } from "./System2DSchematic";
 
@@ -72,12 +73,17 @@ export function System3DViewerShell({
   variants,
   threeDAssets = [],
   defaultMode = "2d",
+  missiles = [],
 }: {
   system: SamSystemRecord;
   variants: VariantRecord[];
   threeDAssets?: ThreeDAssetMetadata[];
   defaultMode?: "2d" | "3d";
+  /** Catalogued rounds: the 3D exterior takes its length and diameter from them (Slice F10). */
+  missiles?: MissileTypeView[];
 }) {
+  const silhouette = system.schematic_profile?.silhouette_type ?? "two_stage_command";
+  const dims = useMemo(() => airframeDims(missiles, silhouette, variants), [missiles, silhouette, variants]);
   const { reducedMotion } = useMotionPreference();
   const [mode, setMode] = useState<"3d" | "2d">(defaultMode);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -232,7 +238,8 @@ export function System3DViewerShell({
           <ViewerErrorBoundary onFail={() => setWebglFailed(true)}>
             <LazySystem3DScene
               systemId={system.system_id}
-              silhouetteType={system.schematic_profile?.silhouette_type ?? "two_stage_command"}
+              silhouetteType={silhouette}
+              dims={dims}
               selectedZone={selectedZone}
               onSelectZone={setSelectedZone}
               reducedMotion={reducedMotion}
@@ -240,6 +247,15 @@ export function System3DViewerShell({
               resetSignal={resetSignal}
             />
           </ViewerErrorBoundary>
+          <p className="text-[13px] leading-relaxed text-ink-3">
+            {!dims.lengthDocumented
+              ? "Procedural exterior with class-typical proportions: no round of this system has a documented length. Nose, fin and nozzle shapes are generic."
+              : `Procedural exterior of the ${dims.missileName}: ${dims.lengthM.toFixed(2)} m long (cited)${
+                  dims.diameterDocumented
+                    ? `, ${Math.round(dims.diameterM * 1000)} mm in diameter (cited)`
+                    : ", with a class-typical diameter because none is documented"
+                }${dims.stages === 2 ? ", two stages" : ""}. Nose, fin and nozzle shapes are generic.`}
+          </p>
           {zones.length > 0 && (
             <>
               <div className="flex flex-wrap gap-2">
