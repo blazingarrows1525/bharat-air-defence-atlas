@@ -28,6 +28,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://i.ytimg.com https://static.pib.gov.in https://upload.wikimedia.org",
       "font-src 'self' data:",
+      // Rights-cleared launch footage (Wikimedia Commons) plays natively, only after a click.
+      "media-src 'self' https://upload.wikimedia.org",
       "connect-src 'self'",
       "frame-src https://www.youtube-nocookie.com",
       "frame-ancestors 'none'",

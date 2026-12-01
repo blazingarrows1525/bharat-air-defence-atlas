@@ -124,13 +124,14 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await page.goto("/systems/s125-pechora");
     await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
     await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Launch, Test & Documentary Media Archive \(1\)/i)).toBeVisible();
+    // Slice F6 added the S-125 launcher (Vinnytsia) and SNR-125 fire-control radar stills.
+    await expect(page.getByText(/Launch, Test & Documentary Media Archive \(3\)/i)).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/systems/sea-cat");
     await expect(page.getByRole("heading", { level: 1, name: /Sea Cat/i })).toBeVisible();
     await expect(page.getByText("1,490 mm", { exact: true })).toBeVisible();
-    await expect(page.getByText("68 kg", { exact: true })).toBeVisible();
+    await expect(page.getByText("68 kg", { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/No verified public launch footage located/i)).toBeVisible();
     await assertRouteClean();
 
@@ -222,7 +223,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(
       page.getByRole("heading", { level: 1, name: /9K33 Osa/i })
     ).toBeVisible();
-    await expect(page.getByText("128 kg", { exact: true })).toBeVisible();
+    await expect(page.getByText("128 kg", { exact: true }).first()).toBeVisible();
     await assertRouteClean();
 
     // 8B. Slice 3 Views: Source Conflicts Explorer, Conflict Detail Audit Trail, & Evidence Coverage Dashboard

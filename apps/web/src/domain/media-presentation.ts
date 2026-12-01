@@ -43,14 +43,25 @@ function mediaSortDate(item: MediaAssetRecord): string {
 }
 
 /**
- * Deterministic ordering: evidence-role priority, then most recent event/publication date,
- * then media_id as a stable tiebreaker.
+ * A hero should show the missile system itself. Stills tagged as a command post or
+ * fire-control radar rank below launchers, launches and untagged stills, so they lead a
+ * page only when nothing else qualifies.
+ */
+function heroSubjectRank(item: MediaAssetRecord): number {
+  return item.depicts === "command_post" || item.depicts === "fire_control_radar" ? 1 : 0;
+}
+
+/**
+ * Deterministic ordering: subject rank, then evidence-role priority, then most recent
+ * event/publication date, then media_id as a stable tiebreaker.
  */
 export function selectHeroStill<T extends MediaAssetRecord>(media: readonly T[]): T | null {
   const eligible = media.filter(isHeroEligibleStill);
   if (eligible.length === 0) return null;
 
   const sorted = [...eligible].sort((a, b) => {
+    const subjectDelta = heroSubjectRank(a) - heroSubjectRank(b);
+    if (subjectDelta !== 0) return subjectDelta;
     const roleDelta =
       HERO_ROLE_PRIORITY.indexOf(a.evidence_role) - HERO_ROLE_PRIORITY.indexOf(b.evidence_role);
     if (roleDelta !== 0) return roleDelta;

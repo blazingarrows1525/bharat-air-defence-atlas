@@ -264,7 +264,7 @@ function findSeedRootFrom(startDir: string): string | null {
   return null;
 }
 
-function resolveRepoRoot(): string {
+export function resolveRepoRoot(): string {
   const candidates = [process.cwd(), __dirname];
   for (const startDir of candidates) {
     const found = findSeedRootFrom(startDir);
@@ -542,6 +542,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         variant_id TEXT REFERENCES variants(variant_id),
         media_type TEXT NOT NULL,
         evidence_role TEXT NOT NULL,
+        depicts TEXT,
+        video_file_url TEXT,
         title TEXT NOT NULL,
         publisher TEXT NOT NULL,
         canonical_url TEXT NOT NULL,
@@ -809,6 +811,16 @@ export class SqliteAtlasRepository implements AtlasRepository {
     }
     if (!orgCols.includes("summary")) {
       this.db.exec("ALTER TABLE organisations ADD COLUMN summary TEXT NOT NULL DEFAULT '';");
+    }
+
+    const mediaCols = (
+      this.db.prepare("PRAGMA table_info(media_assets)").all() as Array<Record<string, unknown>>
+    ).map((c) => String(c.name));
+    if (!mediaCols.includes("depicts")) {
+      this.db.exec("ALTER TABLE media_assets ADD COLUMN depicts TEXT;");
+    }
+    if (!mediaCols.includes("video_file_url")) {
+      this.db.exec("ALTER TABLE media_assets ADD COLUMN video_file_url TEXT;");
     }
 
     const evtCols = (
@@ -1109,8 +1121,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
           canonical_url, embed_url, thumbnail_url, publication_date, event_date,
           video_duration_seconds, start_seconds, end_seconds, caption, what_it_shows,
           what_it_does_not_prove, rights_status, attribution, source_id,
-          availability_status, review_status, last_checked_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          availability_status, review_status, last_checked_at, depicts, video_file_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const mediaLookup = new Map<string, MediaAssetRecord>();
       for (const m of mediaData) {
@@ -1138,7 +1150,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
           m.source_id,
           m.availability_status,
           m.review_status,
-          m.last_checked_at
+          m.last_checked_at,
+          m.depicts ?? null,
+          m.video_file_url ?? null
         );
         mediaLookup.set(m.media_id, m);
       }
@@ -1799,11 +1813,13 @@ export class SqliteAtlasRepository implements AtlasRepository {
         variant_id: r.variant_id ? String(r.variant_id) : null,
         media_type: String(r.media_type) as MediaAssetWithLinks["media_type"],
         evidence_role: String(r.evidence_role) as MediaAssetWithLinks["evidence_role"],
+        depicts: r.depicts ? (String(r.depicts) as NonNullable<MediaAssetWithLinks["depicts"]>) : null,
         title: String(r.title),
         publisher: String(r.publisher),
         canonical_url: String(r.canonical_url),
         embed_url: r.embed_url ? String(r.embed_url) : null,
         thumbnail_url: r.thumbnail_url ? String(r.thumbnail_url) : null,
+        video_file_url: r.video_file_url ? String(r.video_file_url) : null,
         publication_date: r.publication_date ? String(r.publication_date) : null,
         event_date: r.event_date ? String(r.event_date) : null,
         video_duration_seconds:

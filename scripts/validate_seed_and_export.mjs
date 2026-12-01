@@ -165,6 +165,7 @@ const ALLOWED_MEDIA_EVIDENCE_ROLES = new Set([
   'other',
 ]);
 const ALLOWED_MEDIA_AVAILABILITY = new Set(['available', 'unavailable', 'link_only']);
+const ALLOWED_MEDIA_SUBJECTS = new Set(['launcher', 'command_post', 'fire_control_radar', 'launch_event', 'missile']);
 
 const mediaMap = new Map();
 for (const m of media) {
@@ -196,6 +197,15 @@ for (const m of media) {
   }
   if (m.embed_url && !m.embed_url.startsWith('https://www.youtube-nocookie.com/embed/')) {
     throw new Error(`Media ${m.media_id} uses non-allowlisted embed_url ${m.embed_url}`);
+  }
+  if (m.video_file_url && !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.webm$/.test(m.video_file_url)) {
+    throw new Error(`Media ${m.media_id} video_file_url must be a Wikimedia Commons .webm file`);
+  }
+  if (m.video_file_url && m.media_type !== 'video') {
+    throw new Error(`Media ${m.media_id} has a video_file_url but is not a video`);
+  }
+  if (m.depicts !== undefined && m.depicts !== null && !ALLOWED_MEDIA_SUBJECTS.has(m.depicts)) {
+    throw new Error(`Media ${m.media_id} has non-canonical depicts ${m.depicts}`);
   }
   if (!m.rights_status || !m.attribution || !m.what_it_shows || !m.what_it_does_not_prove) {
     throw new Error(`Media ${m.media_id} missing rights, attribution, or provenance boundaries`);
@@ -391,9 +401,135 @@ writeCsv(
   }))
 );
 
+// ---------------------------------------------------------------------------------------------
+// Missile types (data/seed/missiles.json): every fact cites an approved claim of the same system
+// or a registered source with a locator; proof media must belong to the same system.
+// ---------------------------------------------------------------------------------------------
+const missileCatalog = JSON.parse(fs.readFileSync(path.join(seedDir, 'missiles.json'), 'utf8'));
+const MISSILE_STATUSES = new Set([
+  'in_indian_service',
+  'indian_trials',
+  'reported_indian_service',
+  'retired_from_indian_service',
+  'cancelled',
+  'contracted',
+  'planned',
+  'family_round_unconfirmed',
+  'global_comparator',
+]);
+const MISSILE_CLASSES = new Set(['manpads', 'short', 'medium', 'long']);
+const NUMERIC_FACTS = new Set(['range_km_max', 'altitude_km_max', 'length_mm', 'diameter_mm', 'mass_kg', 'speed_mach', 'warhead_kg']);
+const TEXT_FACTS = new Set(['designation', 'stages', 'propulsion', 'guidance', 'note']);
+const FACT_STATUSES = new Set(['officially_documented', 'corroborated', 'reported', 'manufacturer_stated']);
+const variantSystem = new Map(catalog.variants.map((v) => [v.variant_id, v.system_id]));
+const missileIds = new Set();
+for (const msl of missileCatalog.missiles) {
+  if (!/^msl_[a-z0-9_]+$/.test(msl.missile_id) || missileIds.has(msl.missile_id)) {
+    throw new Error(`Duplicate or malformed missile_id ${msl.missile_id}`);
+  }
+  missileIds.add(msl.missile_id);
+  if (!systemIds.has(msl.system_id)) throw new Error(`Missile ${msl.missile_id} references unknown system ${msl.system_id}`);
+  if (!Array.isArray(msl.variant_ids) || msl.variant_ids.length === 0) throw new Error(`Missile ${msl.missile_id} lists no variants`);
+  for (const vid of msl.variant_ids) {
+    if (variantSystem.get(vid) !== msl.system_id) throw new Error(`Missile ${msl.missile_id} variant ${vid} is not a variant of ${msl.system_id}`);
+  }
+  if (!MISSILE_STATUSES.has(msl.status)) throw new Error(`Missile ${msl.missile_id} has non-canonical status ${msl.status}`);
+  if (!MISSILE_CLASSES.has(msl.class_hint)) throw new Error(`Missile ${msl.missile_id} has non-canonical class_hint ${msl.class_hint}`);
+  if (!(msl.stages === null || msl.stages === 1 || msl.stages === 2)) throw new Error(`Missile ${msl.missile_id} stages must be null, 1 or 2`);
+  if (!msl.summary || msl.summary.length < 20) throw new Error(`Missile ${msl.missile_id} needs a plain-language summary`);
+  if (!Array.isArray(msl.facts) || msl.facts.length === 0) throw new Error(`Missile ${msl.missile_id} has no cited facts`);
+  for (const f of msl.facts) {
+    if (!FACT_STATUSES.has(f.evidence_status)) throw new Error(`Missile ${msl.missile_id} fact ${f.key} has non-canonical evidence_status ${f.evidence_status}`);
+    if (NUMERIC_FACTS.has(f.key)) {
+      if (typeof f.value !== 'number' || !(f.value > 0)) throw new Error(`Missile ${msl.missile_id} numeric fact ${f.key} needs a positive value`);
+    } else if (TEXT_FACTS.has(f.key)) {
+      if (!f.value_text) throw new Error(`Missile ${msl.missile_id} text fact ${f.key} needs value_text`);
+    } else {
+      throw new Error(`Missile ${msl.missile_id} has non-canonical fact key ${f.key}`);
+    }
+    if (f.claim_id) {
+      const clm = claimMap.get(f.claim_id);
+      if (!clm) throw new Error(`Missile ${msl.missile_id} fact cites unknown claim ${f.claim_id}`);
+      if (clm.subject_id !== msl.system_id) throw new Error(`Missile ${msl.missile_id} fact cites claim ${f.claim_id} of another system`);
+      if (clm.review_status !== 'approved') throw new Error(`Missile ${msl.missile_id} fact cites unapproved claim ${f.claim_id}`);
+    } else {
+      if (!sourceIds.has(f.source_id)) throw new Error(`Missile ${msl.missile_id} fact ${f.key} cites unknown source ${f.source_id}`);
+      if (!f.locator) throw new Error(`Missile ${msl.missile_id} fact ${f.key} lacks a locator`);
+    }
+  }
+  for (const mid of msl.media_ids || []) {
+    const med = mediaMap.get(mid);
+    if (!med) throw new Error(`Missile ${msl.missile_id} references unknown media ${mid}`);
+    if (med.system_id !== msl.system_id) throw new Error(`Missile ${msl.missile_id} media ${mid} belongs to another system`);
+    if (med.review_status !== 'approved') throw new Error(`Missile ${msl.missile_id} media ${mid} is not approved`);
+  }
+}
+writeCsv(
+  path.join(docsDir, 'MISSILE_REGISTER.csv'),
+  ['missile_id', 'system_id', 'name', 'designation', 'status', 'class_hint', 'stages', 'variant_ids', 'fact_count', 'range_km_max', 'altitude_km_max', 'media_count'],
+  missileCatalog.missiles.map((m) => ({
+    ...m,
+    variant_ids: m.variant_ids.join('; '),
+    fact_count: m.facts.length,
+    range_km_max: m.facts.find((f) => f.key === 'range_km_max')?.value ?? '',
+    altitude_km_max: m.facts.find((f) => f.key === 'altitude_km_max')?.value ?? '',
+    media_count: (m.media_ids || []).length,
+  }))
+);
+
+// ---------------------------------------------------------------------------------------------
+// Launch audio (data/seed/launch_audio.json): what each Commons launch clip's soundtrack carries,
+// measured by signal analysis. Only 'natural' clips may be offered as original launch sound.
+// ---------------------------------------------------------------------------------------------
+const launchAudio = JSON.parse(fs.readFileSync(path.join(seedDir, 'launch_audio.json'), 'utf8'));
+const AUDIO_KINDS = new Set(['natural', 'music', 'unverified']);
+const missileSystemOf = new Map(missileCatalog.missiles.map((m) => [m.missile_id, m.system_id]));
+const recordingIds = new Set();
+for (const rec of launchAudio.recordings) {
+  if (!/^rec_[a-z0-9_]+$/.test(rec.recording_id) || recordingIds.has(rec.recording_id)) {
+    throw new Error(`Duplicate or malformed recording_id ${rec.recording_id}`);
+  }
+  recordingIds.add(rec.recording_id);
+  const med = mediaMap.get(rec.media_id);
+  if (!med) throw new Error(`Recording ${rec.recording_id} references unknown media ${rec.media_id}`);
+  if (med.system_id !== rec.system_id) throw new Error(`Recording ${rec.recording_id} media ${rec.media_id} belongs to another system`);
+  if (med.review_status !== 'approved' || med.availability_status !== 'available') {
+    throw new Error(`Recording ${rec.recording_id} media ${rec.media_id} must be approved and available`);
+  }
+  if (med.media_type !== 'video' || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.webm$/.test(med.video_file_url || '')) {
+    throw new Error(`Recording ${rec.recording_id} must point at a Commons WebM video`);
+  }
+  if (!AUDIO_KINDS.has(rec.audio)) throw new Error(`Recording ${rec.recording_id} has non-canonical audio ${rec.audio}`);
+  if (!Array.isArray(rec.missile_ids)) throw new Error(`Recording ${rec.recording_id} needs a missile_ids array (may be empty)`);
+  for (const mid of rec.missile_ids) {
+    if (missileSystemOf.get(mid) !== rec.system_id) throw new Error(`Recording ${rec.recording_id} missile ${mid} is not a missile type of ${rec.system_id}`);
+  }
+  if (rec.audio === 'natural') {
+    if (typeof rec.launch_at_s !== 'number' || rec.launch_at_s < 0) throw new Error(`Natural recording ${rec.recording_id} needs launch_at_s`);
+    if (med.video_duration_seconds && rec.launch_at_s > med.video_duration_seconds) {
+      throw new Error(`Recording ${rec.recording_id} launch_at_s ${rec.launch_at_s} is beyond the ${med.video_duration_seconds} s clip`);
+    }
+  } else if (rec.launch_at_s !== null) {
+    throw new Error(`Recording ${rec.recording_id}: launch_at_s is set only for natural sound`);
+  }
+  if (!rec.evidence || rec.evidence.length < 40) throw new Error(`Recording ${rec.recording_id} needs its measurement evidence`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.measured_at || '')) throw new Error(`Recording ${rec.recording_id} needs an ISO measured_at date`);
+}
+writeCsv(
+  path.join(docsDir, 'LAUNCH_AUDIO_REGISTER.csv'),
+  ['recording_id', 'media_id', 'system_id', 'missile_ids', 'audio', 'launch_at_s', 'measured_at', 'rights_status', 'video_file_url', 'evidence'],
+  launchAudio.recordings.map((r) => ({
+    ...r,
+    missile_ids: r.missile_ids.join('; '),
+    launch_at_s: r.launch_at_s ?? '',
+    rights_status: mediaMap.get(r.media_id).rights_status,
+    video_file_url: mediaMap.get(r.media_id).video_file_url,
+  }))
+);
+
 writeCsv(
   path.join(docsDir, 'MEDIA_REGISTER.csv'),
-  ['media_id', 'system_id', 'variant_id', 'media_type', 'evidence_role', 'title', 'publisher', 'publication_date', 'event_date', 'canonical_url', 'embed_url', 'rights_status', 'source_id', 'availability_status', 'review_status', 'last_checked_at'],
+  ['media_id', 'system_id', 'variant_id', 'media_type', 'evidence_role', 'depicts', 'video_file_url', 'title', 'publisher', 'publication_date', 'event_date', 'canonical_url', 'embed_url', 'rights_status', 'source_id', 'availability_status', 'review_status', 'last_checked_at'],
   media
 );
 
@@ -665,4 +801,4 @@ for (const sys of catalog.systems) {
   }
 }
 
-console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s), ${generatedDossiers} synced dossier markdown(s).`);
+console.log(`SEED VALIDATED: ${sources.length} sources, ${claims.length} claims, ${events.length} timeline events, ${catalog.systems.length} verified system(s), ${catalog.variants.length} variant(s), ${media.length} media asset(s), ${lineageEdges.length} lineage edge(s), ${orgRelationships.length} industry link(s), ${conflicts.length} source conflict(s), ${(countriesData.countries || []).length} country profile(s), ${researchGaps.length} research gap(s), ${(glossaryData.terms || []).length} glossary term(s), ${(museumData.trails || []).length} museum trail(s), ${releases.length} release(s), ${generatedDossiers} synced dossier markdown(s), ${missileCatalog.missiles.length} missile type(s), ${launchAudio.recordings.length} launch recording(s).`);

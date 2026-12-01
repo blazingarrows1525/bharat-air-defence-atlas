@@ -411,6 +411,13 @@ export type MediaEvidenceRole =
 
 export type MediaAvailabilityStatus = "available" | "unavailable" | "link_only";
 
+/**
+ * What a still or clip principally depicts. Optional: only set when the subject is
+ * unambiguous from the file's own description. Command posts and radars are shown only
+ * as publicly displayed vehicles (parade, museum, trade show), never operational sites.
+ */
+export type MediaSubject = "launcher" | "command_post" | "fire_control_radar" | "launch_event" | "missile";
+
 export type MediaClaimRelationType =
   | "direct_support"
   | "contextual_illustration"
@@ -424,11 +431,18 @@ export interface MediaAssetRecord {
   variant_id: string | null;
   media_type: MediaType;
   evidence_role: MediaEvidenceRole;
+  /** Optional subject tag (launcher, command post, fire-control radar, launch). */
+  depicts?: MediaSubject | null;
   title: string;
   publisher: string;
   canonical_url: string;
   embed_url: string | null;
   thumbnail_url: string | null;
+  /**
+   * Rights-cleared video file played natively on click (Wikimedia Commons, upload.wikimedia.org
+   * only). Used instead of embed_url for public-domain, CC and GODL-India footage.
+   */
+  video_file_url?: string | null;
   publication_date: string | null;
   event_date: string | null;
   video_duration_seconds: number | null;
@@ -1053,4 +1067,113 @@ export interface CompareWorkspacePayload {
   }>;
   entries: CompareSystemEntry[];
   editorialNotice: string;
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Missile types (data/seed/missiles.json)                                                         */
+/* ---------------------------------------------------------------------------------------------- */
+
+export type MissileServiceStatus =
+  | "in_indian_service"
+  | "indian_trials"
+  | "reported_indian_service"
+  | "retired_from_indian_service"
+  | "cancelled"
+  | "contracted"
+  | "planned"
+  | "family_round_unconfirmed"
+  | "global_comparator";
+
+export type MissileClassHint = "manpads" | "short" | "medium" | "long";
+
+export type MissileFactKey =
+  | "designation"
+  | "range_km_max"
+  | "altitude_km_max"
+  | "length_mm"
+  | "diameter_mm"
+  | "mass_kg"
+  | "speed_mach"
+  | "warhead_kg"
+  | "stages"
+  | "propulsion"
+  | "guidance"
+  | "note";
+
+export type MissileFactEvidence = "officially_documented" | "corroborated" | "reported" | "manufacturer_stated";
+
+/** One cited fact: either an approved claim of the same system, or a source with a locator. */
+export interface MissileFact {
+  key: MissileFactKey;
+  value: number | null;
+  value_text: string | null;
+  unit: string | null;
+  evidence_status: MissileFactEvidence;
+  claim_id: string | null;
+  source_id: string | null;
+  locator: string | null;
+}
+
+export interface MissileTypeRecord {
+  missile_id: string;
+  system_id: string;
+  variant_ids: string[];
+  name: string;
+  designation: string | null;
+  status: MissileServiceStatus;
+  class_hint: MissileClassHint;
+  /** Number of stages when documented; null when not publicly verified. */
+  stages: 1 | 2 | null;
+  summary: string;
+  facts: MissileFact[];
+  media_ids: string[];
+}
+
+export interface MissileFactSource {
+  source_id: string;
+  title: string;
+  publisher: string;
+  canonical_url: string;
+  tier: number;
+}
+
+export interface ResolvedMissileFact extends MissileFact {
+  /** The source behind the fact (for claims, the claim's first evidence source). */
+  source: MissileFactSource | null;
+}
+
+export interface MissileTypeView extends Omit<MissileTypeRecord, "facts"> {
+  facts: ResolvedMissileFact[];
+}
+
+/**
+ * What a launch clip's soundtrack carries, established by signal analysis
+ * (data/seed/launch_audio.json). Only "natural" clips are offered as original launch sound.
+ */
+export type LaunchAudioKind = "natural" | "music" | "unverified";
+
+export interface LaunchAudioRecord {
+  recording_id: string;
+  media_id: string;
+  system_id: string;
+  /** Missile types the clip shows; empty when the source does not name the round. */
+  missile_ids: string[];
+  audio: LaunchAudioKind;
+  /** Seconds into the file at which the first launch is heard (natural sound only). */
+  launch_at_s: number | null;
+  /** How the audio verdict and launch time were measured. */
+  evidence: string;
+  measured_at: string;
+}
+
+/** A launch recording joined to its approved media record, ready to play. */
+export interface LaunchRecordingView extends LaunchAudioRecord {
+  title: string;
+  publisher: string;
+  rights_status: string;
+  attribution: string;
+  canonical_url: string;
+  video_file_url: string;
+  thumbnail_url: string | null;
+  event_date: string | null;
 }
