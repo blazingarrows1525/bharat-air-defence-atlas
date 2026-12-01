@@ -20,6 +20,8 @@ import type {
   DatasetReleaseRecord,
   GlossaryTermRecord,
   LinkHealthSummary,
+  LaunchRecordingView,
+  MissileTypeView,
   MlLabReportRecord,
   ResearchLabPayload,
   SamSystemRecord,
@@ -29,9 +31,15 @@ import type {
 } from "../domain/types";
 import {
   SqliteAtlasRepository,
+  resolveRepoRoot,
   type AtlasRepository,
   type SystemDetailPayload,
 } from "../infrastructure/sqlite/atlas-repository";
+import { loadMissileCatalogue } from "../infrastructure/seed/missile-catalogue";
+import { loadLaunchRecordings } from "../infrastructure/seed/launch-audio-catalogue";
+
+/** A dossier plus the system's documented missile types and launch recordings (data/seed). */
+export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[] };
 
 function csvCell(value: unknown): string {
   const s = value === null || value === undefined ? "" : String(value);
@@ -92,8 +100,36 @@ export class AtlasService {
     };
   }
 
-  getSystemDossier(slug: string): SystemDetailPayload | null {
-    return this.repo.getSystemDetailBySlug(slug);
+  getSystemDossier(slug: string): SystemDossierPayload | null {
+    const detail = this.repo.getSystemDetailBySlug(slug);
+    if (!detail) return null;
+    return {
+      ...detail,
+      missiles: this.listMissileTypes(detail.system.system_id),
+      recordings: this.listLaunchRecordings(detail.system.system_id),
+    };
+  }
+
+  /** Launch clips of a system with their measured audio verdict (data/seed/launch_audio.json). */
+  listLaunchRecordings(systemId: string): LaunchRecordingView[] {
+    let root: string;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      return [];
+    }
+    return loadLaunchRecordings(root).get(systemId) ?? [];
+  }
+
+  /** Documented missile types of a system, with each fact's source resolved for display. */
+  listMissileTypes(systemId: string): MissileTypeView[] {
+    let root: string;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      return [];
+    }
+    return loadMissileCatalogue(root).get(systemId) ?? [];
   }
 
   listCandidates(): CandidateRegisterEntry[] {
