@@ -220,7 +220,8 @@ describe("original launch recordings", () => {
       ...r,
       title: "t",
       publisher: "p",
-      rights_status: "CC BY 4.0",
+      rights_status: "cc_by",
+      licence_label: "CC BY 4.0",
       attribution: "a",
       canonical_url: "https://commons.wikimedia.org/",
       video_file_url: "https://upload.wikimedia.org/x.webm",
@@ -232,8 +233,13 @@ describe("original launch recordings", () => {
     const ids = (rs: LaunchRecordingView[]) => rs.map((r) => r.recording_id);
     expect(ids(recordingsForMissile(of("sys_vshorads"), "msl_vshorads"))).toEqual(["rec_vshorads_2022_maiden"]);
     expect(ids(recordingsForMissile(of("sys_qrsam"), "msl_qrsam"))).toEqual(["rec_qrsam_2020_flight_test"]);
-    expect(ids(recordingsForMissile(of("sys_s400"), "any_round"))).toEqual(["rec_s400_ashuluk_2013"]);
+    expect(ids(recordingsForMissile(of("sys_s400"), "any_round"))).toEqual(["rec_s400_ashuluk_2013", "rec_s400_ashuluk_2020"]);
+    // Slice F9: a clip that names its round (Igla 9M39) is offered only for that round.
+    expect(ids(recordingsForMissile(of("sys_igla_family"), "msl_9m39"))).toEqual(["rec_igla_northern_fleet_2017"]);
+    expect(ids(recordingsForMissile(of("sys_igla_family"), "msl_igla_s"))).toEqual([]);
+    expect(ids(recordingsForMissile(of("sys_patriot_cmp"), "msl_pac3_mse"))).toEqual(["rec_patriot_crete_2017", "rec_patriot_gopro_2017"]);
     // Music and unverified soundtracks are never offered as launch sound.
     expect(recordingsForMissile(of("sys_akash"), null)).toEqual([]);
+    expect(recordingsForMissile(of("sys_2k12_kub"), "msl_3m9")).toEqual([]);
   });
 });

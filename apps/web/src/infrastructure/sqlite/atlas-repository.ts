@@ -558,6 +558,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
         what_it_shows TEXT NOT NULL,
         what_it_does_not_prove TEXT NOT NULL,
         rights_status TEXT NOT NULL,
+        licence_label TEXT NOT NULL DEFAULT '',
+        image_width INTEGER,
+        image_height INTEGER,
         attribution TEXT NOT NULL,
         source_id TEXT NOT NULL REFERENCES sources(source_id),
         availability_status TEXT NOT NULL,
@@ -821,6 +824,13 @@ export class SqliteAtlasRepository implements AtlasRepository {
     }
     if (!mediaCols.includes("video_file_url")) {
       this.db.exec("ALTER TABLE media_assets ADD COLUMN video_file_url TEXT;");
+    }
+    if (!mediaCols.includes("licence_label")) {
+      this.db.exec("ALTER TABLE media_assets ADD COLUMN licence_label TEXT NOT NULL DEFAULT '';");
+    }
+    if (!mediaCols.includes("image_width")) {
+      this.db.exec("ALTER TABLE media_assets ADD COLUMN image_width INTEGER;");
+      this.db.exec("ALTER TABLE media_assets ADD COLUMN image_height INTEGER;");
     }
 
     const evtCols = (
@@ -1121,8 +1131,9 @@ export class SqliteAtlasRepository implements AtlasRepository {
           canonical_url, embed_url, thumbnail_url, publication_date, event_date,
           video_duration_seconds, start_seconds, end_seconds, caption, what_it_shows,
           what_it_does_not_prove, rights_status, attribution, source_id,
-          availability_status, review_status, last_checked_at, depicts, video_file_url
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          availability_status, review_status, last_checked_at, depicts, video_file_url, licence_label,
+          image_width, image_height
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const mediaLookup = new Map<string, MediaAssetRecord>();
       for (const m of mediaData) {
@@ -1152,7 +1163,10 @@ export class SqliteAtlasRepository implements AtlasRepository {
           m.review_status,
           m.last_checked_at,
           m.depicts ?? null,
-          m.video_file_url ?? null
+          m.video_file_url ?? null,
+          m.licence_label,
+          m.image_width ?? null,
+          m.image_height ?? null
         );
         mediaLookup.set(m.media_id, m);
       }
@@ -1819,6 +1833,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         canonical_url: String(r.canonical_url),
         embed_url: r.embed_url ? String(r.embed_url) : null,
         thumbnail_url: r.thumbnail_url ? String(r.thumbnail_url) : null,
+        image_width: r.image_width !== null && r.image_width !== undefined ? Number(r.image_width) : null,
+        image_height: r.image_height !== null && r.image_height !== undefined ? Number(r.image_height) : null,
         video_file_url: r.video_file_url ? String(r.video_file_url) : null,
         publication_date: r.publication_date ? String(r.publication_date) : null,
         event_date: r.event_date ? String(r.event_date) : null,
@@ -1831,7 +1847,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
         caption: String(r.caption),
         what_it_shows: String(r.what_it_shows),
         what_it_does_not_prove: String(r.what_it_does_not_prove),
-        rights_status: String(r.rights_status),
+        rights_status: String(r.rights_status) as MediaAssetWithLinks["rights_status"],
+        licence_label: String(r.licence_label ?? ""),
         attribution: String(r.attribution),
         source_id: String(r.source_id),
         availability_status: String(r.availability_status) as MediaAssetWithLinks["availability_status"],

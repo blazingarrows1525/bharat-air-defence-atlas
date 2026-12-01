@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { ArchiveImage } from "@/components/ArchiveImage";
 import Link from "next/link";
 import { ArrowUpRight, Camera, ImageBroken } from "@phosphor-icons/react";
 import { formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
-import { formatMediaDateLine, formatRightsStatusLabel } from "@/domain/media-presentation";
+import { formatMediaDateLine } from "@/domain/media-presentation";
 import type { MediaAssetRecord } from "@/domain/types";
 
 export interface DocumentaryFigureProps {
@@ -39,14 +39,15 @@ export function DocumentaryFigure({
     <figure className={`flex flex-col ${className}`}>
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-line bg-surface">
         {showImage && imageUrl ? (
-          <Image
+          <ArchiveImage
             src={imageUrl}
             alt={item.title}
-            fill
-            unoptimized
-            priority={priority}
+            width={item.image_width}
+            height={item.image_height}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             sizes={sizes}
-            className="object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             onError={() => setBroken(true)}
           />
         ) : (
@@ -75,7 +76,7 @@ export function DocumentaryFigure({
           <span aria-hidden="true"> · </span>
           <span>{formatMediaDateLine(item)}</span>
           <span aria-hidden="true"> · </span>
-          <span>Rights: {formatRightsStatusLabel(item.rights_status)}</span>
+          <span>Rights: {item.licence_label}</span>
           <span aria-hidden="true"> · </span>
           <span>Source {item.source_id}</span>
         </p>

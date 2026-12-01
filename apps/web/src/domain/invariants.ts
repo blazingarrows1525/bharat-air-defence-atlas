@@ -216,6 +216,23 @@ export function isAllowlistedEmbedUrl(rawUrl: string | null | undefined): boolea
 }
 
 /**
+ * Slice F9 (B-09): the only hosts whose images may load with a page, before any click. They serve
+ * the archive's own documentary photographs. YouTube and Google hosts (i.ytimg.com) are excluded,
+ * so nothing is requested from them until a visitor chooses to play a clip.
+ */
+export const PRE_CLICK_IMAGE_HOSTS: readonly string[] = ["upload.wikimedia.org", "static.pib.gov.in"];
+
+export function isPreClickImageUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl) return false;
+  try {
+    const u = new URL(rawUrl);
+    return u.protocol === "https:" && PRE_CLICK_IMAGE_HOSTS.includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Section 17.2A invariant: flight-test or launch-test clips alone cannot directly prove
  * combat outcomes or quantitative engineering specifications (range, length, mass).
  */
