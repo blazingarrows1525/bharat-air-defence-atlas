@@ -26,7 +26,8 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://i.ytimg.com https://static.pib.gov.in https://upload.wikimedia.org",
+      // No YouTube or Google image host: clip posters are text until a visitor clicks (Slice F9, B-09).
+      "img-src 'self' data: blob: https://static.pib.gov.in https://upload.wikimedia.org",
       "font-src 'self' data:",
       // Rights-cleared launch footage (Wikimedia Commons) plays natively, only after a click.
       "media-src 'self' https://upload.wikimedia.org",

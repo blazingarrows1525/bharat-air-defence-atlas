@@ -20,7 +20,30 @@ Method: each file was decoded with the Web Audio API (`decodeAudioData`) and ana
 
 These are signal measurements, not listening tests. Confirm each verdict against the file's Commons description before the site labels a clip "natural sound".
 
-## Planned use (not yet built)
+## Where this is used
 
-- `data/seed/launch_audio.json`: a validated catalogue linking these media to missile types, with an audio kind and the launch time.
-- Simulator sound modes: Off (default), Model sound (synthesised for every missile: thrust-driven roar, sound travel time, air absorption, Doppler, transients), and Recording (where a natural-sound clip exists; synced to the simulated launch).
+- `data/seed/launch_audio.json` records each verdict, validated by `scripts/validate_seed_and_export.mjs`.
+- The launch simulator offers Off, Model sound (synthesised for every missile) and Original recording (natural-sound clips only, lined up with the simulated launch). Built in Slice F8.
+
+## Slice F9 additions (measured 1 December 2026)
+
+Found by searching Commons file titles and video categories for each atlas system (API requests paced to stay under the rate limit). Same method as above; the audio of every clip was mixed across channels, because one clip carries sound on one channel only.
+
+| Media ID | Commons file | Licence | Audio | Evidence | Launch sound at (s) |
+| --- | --- | --- | --- | --- | --- |
+| med_patriot_crete_2017 | Patriot Live Fire (563866).webm | Public domain (U.S. Army) | Natural | Third shot: flame first visible at 11.28 s; +14 dB step at 11.22–11.24 s, within one frame; middle shot silent; beat strength 0.22; no tonal partials | 11.24 |
+| med_patriot_gopro_2017 | Patriot Live Fire Go Pro (582982).webm | Public domain (U.S. Army) | Natural | Camera beside the launcher: +14 dB step at 4.6 s, ignition flash at 4.8 s; beat strength 0.07 | 4.6 |
+| med_s400_ashuluk_2020 | S-400 firing at the Ashuluk Training Ground (2020-09-15).webm | CC BY 4.0 (Russian MoD) | Natural | Canister close-up: +17 dB at 37.7 s with the cold-launch ejection seen at 37.8 s, and +17 dB at 38.7 s with motor ignition seen at 38.6 s; beat strength 0.05 | 37.7 |
+| med_igla_northern_fleet_2017 | Игла - Расчеты ПЗРК Северного флота … .ogv (480p WebM) | CC BY 4.0 (Russian MoD) | Natural | Sound on one channel. Ejection flash 29.2 s, +17 dB report 29.3 s; near-silent coast; flight motor ignites at 29.7 s in picture and sound; beat strength 0.14 | 29.3 |
+| med_kub_balt_2017 | Bojové střelby - BALT 2017.ogv (480p WebM) | CC BY 3.0 (Czech MoD) | Unverified | News report with interviews and voice-over; the step at 134.8 s comes after the missile has left the frame | — |
+
+Measured and not added:
+
+- *1537th Anti-Aircraft Rocket Regiment's S-400 at the Ashuluk TG during Kavkaz 2020 exercise (22-09-2020).webm* (CC BY 4.0): an onset at 40.02 s near a cold launch at 40 s, not checked frame by frame; it would be a third S-400 clip.
+- *80th Motorized Rifle Brigade's battalion exercise with 2S1, 9K35 & MT-LBVMK (30-03-2020).webm* (CC BY 4.0): no Strela-10 launch is shown.
+- *Зенитчики ВВО отразили массированный ракетно-авиационный удар … в Бурятии.ogv* (CC BY 4.0): mixes several systems, including Tor, which the atlas does not cover; attribution of each launch is unclear.
+- *B-Roll Patriot Site Validation at Mount Eitam and Large Makhteh (DOD 105395629).webm* (public domain): march order and validation training, no launch.
+
+Excluded on sight: *Airborne Troops air defence combat crews destroy an AFU drone.webm* and *15th artillery reconnaissance brigade destroyed s-400.webm* (combat footage).
+
+Still not found on Commons: openly licensed launch video with sound for S-125/Pechora, Osa, Tunguska, S-75, Barak-8, SPYDER, Aster 30 and HQ-9.

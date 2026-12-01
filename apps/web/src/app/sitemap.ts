@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/domain/site-url";
 const STATIC_PUBLIC_PATHS = [
   "/",
   "/catalogue",
+  "/search",
   "/compare",
   "/technology",
   "/operational-history",

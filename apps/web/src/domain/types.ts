@@ -425,6 +425,19 @@ export type MediaClaimRelationType =
   | "contradicts"
   | "does_not_establish";
 
+/**
+ * Canonical media rights classes. youtube_embed clips are shown only through YouTube's standard
+ * embed and are not licensed for reuse; goi_press_release photographs carry no separate licence.
+ */
+export type MediaRightsStatus =
+  | "godl_india"
+  | "goi_press_release"
+  | "public_domain"
+  | "cc0"
+  | "cc_by"
+  | "cc_by_sa"
+  | "youtube_embed";
+
 export interface MediaAssetRecord {
   media_id: string;
   system_id: string;
@@ -438,6 +451,9 @@ export interface MediaAssetRecord {
   canonical_url: string;
   embed_url: string | null;
   thumbnail_url: string | null;
+  /** Pixel size of the original Commons file (Slice F9): bounds the responsive srcset. */
+  image_width?: number | null;
+  image_height?: number | null;
   /**
    * Rights-cleared video file played natively on click (Wikimedia Commons, upload.wikimedia.org
    * only). Used instead of embed_url for public-domain, CC and GODL-India footage.
@@ -451,7 +467,10 @@ export interface MediaAssetRecord {
   caption: string;
   what_it_shows: string;
   what_it_does_not_prove: string;
-  rights_status: string;
+  /** Canonical rights class (Slice F9, B-07). The exact licence text is in licence_label. */
+  rights_status: MediaRightsStatus;
+  /** Exact licence as stated by the rights holder, for example "CC BY-SA 4.0". */
+  licence_label: string;
   attribution: string;
   source_id: string;
   availability_status: MediaAvailabilityStatus;
@@ -837,9 +856,21 @@ export interface DatasetFileEntry {
   dataset: string;
   format: "json" | "csv" | "jsonl";
   record_count: number;
+  /** For a frozen release, the digest stored at publication; otherwise the current export's. */
   sha256: string;
   download_path: string;
+  /** Frozen releases only: the current export's digest, for comparison (Slice F9, B-08). */
+  live_sha256?: string | null;
+  /** Frozen releases only: true when today's download is byte-identical to the published file. */
+  matches_release?: boolean;
 }
+
+/**
+ * frozen: digests stored when the release was published (immutable).
+ * provisional: the newest release has no frozen manifest yet; digests are computed from current data.
+ * not_recorded: an older release published before digests were stored.
+ */
+export type ReleaseFreezeStatus = "frozen" | "provisional" | "not_recorded";
 
 export interface DatasetReleaseRecord {
   release_id: string;
@@ -858,6 +889,9 @@ export interface DatasetReleaseRecord {
   approval_status: ReviewStatus;
   checksums?: Record<string, string>;
   files?: DatasetFileEntry[];
+  freeze_status?: ReleaseFreezeStatus;
+  /** ISO date the digests were frozen, for a frozen release. */
+  frozen_at?: string;
 }
 
 export interface MlLabRuntimeInfo {
@@ -1170,7 +1204,8 @@ export interface LaunchAudioRecord {
 export interface LaunchRecordingView extends LaunchAudioRecord {
   title: string;
   publisher: string;
-  rights_status: string;
+  rights_status: MediaRightsStatus;
+  licence_label: string;
   attribution: string;
   canonical_url: string;
   video_file_url: string;

@@ -1,0 +1,391 @@
+{
+  "note": "Slice F9 measurements with apps/web/scripts/measure-web-vitals.mjs (Chrome, no throttling). Before: the live F8 site over the network. After: the F9 production build served locally. Byte counts compare; timings do not (different servers).",
+  "before": {
+    "base_url": "https://bharat-air-defence-atlas.vercel.app",
+    "measured_at": "2026-12-01T06:23:28.794Z",
+    "results": [
+      {
+        "route": "/",
+        "profile": "phone",
+        "lcp_ms": 3452,
+        "cls": 0,
+        "load_kb": 755,
+        "load_image_kb": 410,
+        "all_image_kb_after_scroll": 1043,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/catalogue",
+        "profile": "phone",
+        "lcp_ms": 668,
+        "cls": 0,
+        "load_kb": 268,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/search?q=akash",
+        "profile": "phone",
+        "lcp_ms": 464,
+        "cls": 0,
+        "load_kb": 242,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/systems/akash",
+        "profile": "phone",
+        "lcp_ms": 1176,
+        "cls": 0,
+        "load_kb": 476,
+        "load_image_kb": 87,
+        "all_image_kb_after_scroll": 1557,
+        "image_requests_after_scroll": 10,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/s400-triumf",
+        "profile": "phone",
+        "lcp_ms": 796,
+        "cls": 0,
+        "load_kb": 589,
+        "load_image_kb": 219,
+        "all_image_kb_after_scroll": 451,
+        "image_requests_after_scroll": 3,
+        "third_party_hosts": [
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/vshorads",
+        "profile": "phone",
+        "lcp_ms": 660,
+        "cls": 0,
+        "load_kb": 430,
+        "load_image_kb": 63,
+        "all_image_kb_after_scroll": 298,
+        "image_requests_after_scroll": 4,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/media",
+        "profile": "phone",
+        "lcp_ms": 592,
+        "cls": 0,
+        "load_kb": 378,
+        "load_image_kb": 7,
+        "all_image_kb_after_scroll": 33256,
+        "image_requests_after_scroll": 94,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/",
+        "profile": "desktop",
+        "lcp_ms": 1936,
+        "cls": 0,
+        "load_kb": 970,
+        "load_image_kb": 624,
+        "all_image_kb_after_scroll": 1043,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/catalogue",
+        "profile": "desktop",
+        "lcp_ms": 712,
+        "cls": 0,
+        "load_kb": 271,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/search?q=akash",
+        "profile": "desktop",
+        "lcp_ms": 240,
+        "cls": 0,
+        "load_kb": 282,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/systems/akash",
+        "profile": "desktop",
+        "lcp_ms": 1036,
+        "cls": 0,
+        "load_kb": 486,
+        "load_image_kb": 87,
+        "all_image_kb_after_scroll": 1557,
+        "image_requests_after_scroll": 10,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/s400-triumf",
+        "profile": "desktop",
+        "lcp_ms": 944,
+        "cls": 0,
+        "load_kb": 598,
+        "load_image_kb": 219,
+        "all_image_kb_after_scroll": 451,
+        "image_requests_after_scroll": 3,
+        "third_party_hosts": [
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/vshorads",
+        "profile": "desktop",
+        "lcp_ms": 588,
+        "cls": 0,
+        "load_kb": 440,
+        "load_image_kb": 63,
+        "all_image_kb_after_scroll": 298,
+        "image_requests_after_scroll": 4,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/media",
+        "profile": "desktop",
+        "lcp_ms": 1048,
+        "cls": 0,
+        "load_kb": 539,
+        "load_image_kb": 164,
+        "all_image_kb_after_scroll": 33256,
+        "image_requests_after_scroll": 94,
+        "third_party_hosts": [
+          "i.ytimg.com",
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "base_url": "local production build (next start)",
+    "measured_at": "2026-12-01T08:48:54.027Z",
+    "results": [
+      {
+        "route": "/",
+        "profile": "phone",
+        "lcp_ms": 1960,
+        "cls": 0,
+        "load_kb": 625,
+        "load_image_kb": 256,
+        "all_image_kb_after_scroll": 448,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/catalogue",
+        "profile": "phone",
+        "lcp_ms": 460,
+        "cls": 0,
+        "load_kb": 741,
+        "load_image_kb": 438,
+        "all_image_kb_after_scroll": 3331,
+        "image_requests_after_scroll": 23,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/search?q=akash",
+        "profile": "phone",
+        "lcp_ms": 228,
+        "cls": 0,
+        "load_kb": 293,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/systems/akash",
+        "profile": "phone",
+        "lcp_ms": 428,
+        "cls": 0,
+        "load_kb": 488,
+        "load_image_kb": 87,
+        "all_image_kb_after_scroll": 1019,
+        "image_requests_after_scroll": 10,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/s400-triumf",
+        "profile": "phone",
+        "lcp_ms": 300,
+        "cls": 0,
+        "load_kb": 531,
+        "load_image_kb": 154,
+        "all_image_kb_after_scroll": 322,
+        "image_requests_after_scroll": 4,
+        "third_party_hosts": [
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/vshorads",
+        "profile": "phone",
+        "lcp_ms": 260,
+        "cls": 0,
+        "load_kb": 437,
+        "load_image_kb": 63,
+        "all_image_kb_after_scroll": 260,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/media",
+        "profile": "phone",
+        "lcp_ms": 260,
+        "cls": 0,
+        "load_kb": 395,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 13397,
+        "image_requests_after_scroll": 87,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/",
+        "profile": "desktop",
+        "lcp_ms": 1548,
+        "cls": 0,
+        "load_kb": 791,
+        "load_image_kb": 416,
+        "all_image_kb_after_scroll": 668,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/catalogue",
+        "profile": "desktop",
+        "lcp_ms": 576,
+        "cls": 0,
+        "load_kb": 985,
+        "load_image_kb": 680,
+        "all_image_kb_after_scroll": 3332,
+        "image_requests_after_scroll": 23,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/search?q=akash",
+        "profile": "desktop",
+        "lcp_ms": 264,
+        "cls": 0,
+        "load_kb": 296,
+        "load_image_kb": 0,
+        "all_image_kb_after_scroll": 0,
+        "image_requests_after_scroll": 0,
+        "third_party_hosts": []
+      },
+      {
+        "route": "/systems/akash",
+        "profile": "desktop",
+        "lcp_ms": 388,
+        "cls": 0,
+        "load_kb": 513,
+        "load_image_kb": 87,
+        "all_image_kb_after_scroll": 430,
+        "image_requests_after_scroll": 10,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/s400-triumf",
+        "profile": "desktop",
+        "lcp_ms": 532,
+        "cls": 0,
+        "load_kb": 556,
+        "load_image_kb": 154,
+        "all_image_kb_after_scroll": 236,
+        "image_requests_after_scroll": 4,
+        "third_party_hosts": [
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/systems/vshorads",
+        "profile": "desktop",
+        "lcp_ms": 304,
+        "cls": 0,
+        "load_kb": 461,
+        "load_image_kb": 63,
+        "all_image_kb_after_scroll": 160,
+        "image_requests_after_scroll": 5,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      },
+      {
+        "route": "/media",
+        "profile": "desktop",
+        "lcp_ms": 252,
+        "cls": 0,
+        "load_kb": 477,
+        "load_image_kb": 73,
+        "all_image_kb_after_scroll": 5894,
+        "image_requests_after_scroll": 87,
+        "third_party_hosts": [
+          "static.pib.gov.in",
+          "upload.wikimedia.org"
+        ]
+      }
+    ]
+  }
+}

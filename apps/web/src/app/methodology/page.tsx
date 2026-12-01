@@ -166,6 +166,28 @@ export default function MethodologyPage() {
           ))}
         </dl>
       </section>
+
+      <section aria-labelledby="third-party-requests" className="max-w-3xl space-y-3">
+        <h2 id="third-party-requests" className="font-display text-2xl font-bold text-ink">
+          What loads from other sites
+        </h2>
+        <p className="text-sm leading-relaxed text-ink-2">
+          Documentary photographs load with the page from Wikimedia Commons (upload.wikimedia.org) and the Press
+          Information Bureau (static.pib.gov.in), the archives that publish them. Nothing else is requested from
+          another site until you act.
+        </p>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-2">
+          <li>
+            YouTube clips show a text poster. YouTube (youtube-nocookie.com) loads only when you press Play on YouTube,
+            and no thumbnail is fetched from Google before that.
+          </li>
+          <li>Wikimedia Commons launch videos stream only after you press play.</li>
+          <li>
+            The site&apos;s Content Security Policy enforces this: images may come only from this site, Wikimedia
+            Commons and the Press Information Bureau.
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }
