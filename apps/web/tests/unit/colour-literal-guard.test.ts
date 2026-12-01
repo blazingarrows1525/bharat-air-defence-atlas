@@ -17,6 +17,7 @@ const ILLUSTRATION_EXCEPTIONS = new Set([
   "components/System3DScene.tsx",
   "components/TechnologyExplainerClient.tsx",
   "components/BrandMark.tsx",
+  "components/LaunchSimulatorScene.tsx",
   "app/opengraph-image.tsx",
 ]);
 
