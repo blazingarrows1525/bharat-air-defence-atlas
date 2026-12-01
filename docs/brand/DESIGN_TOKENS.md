@@ -5,7 +5,7 @@
   - Contrast is enforced by `apps/web/tests/unit/design-tokens.test.ts`.
   - Final values differ from section 2 where the tests required it: museum `accent-ink`/`accent-line` is `#9A4D0B` (≥4.98 on all museum surfaces), and stage `line-strong` is `#6A88A2`.
   - Pages still on the legacy dark theme: none. Since Slice F3 (2026-11-30), `<html data-theme="museum">` applies Museum Light to every route, and `stage` is used for the header, footer, exhibits and diagrams.
-  - The legacy `:root` values remain only as an inherited fallback. Removal is backlogged.
+  - Museum Light is also the `:root` default. The legacy dark graphite fallback was removed in Slice F10.
 - **Date:** 2026-11-30
 - **Source:** master specification section 4.1 candidate palette, validated below.
 - **Method:** WCAG 2.x relative-luminance contrast, computed with a Node script (formula from WCAG 2.2 SC 1.4.3 / 1.4.11). The ratios are computed values, not estimates.

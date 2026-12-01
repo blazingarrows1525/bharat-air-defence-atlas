@@ -39,7 +39,7 @@ Every assumption made for a given flight is listed under **How this flight was b
 - No target, seeker, guidance law, intercept geometry, engagement envelope, kill probability or salvo logic is modelled or shown.
 - Documented maximum range and altitude are engagement limits, not ballistic distances. The fly-out is a visual reference that touches them, not a performance claim.
 - Motor timing, speeds, pressures and masses beyond cited figures are model outputs and are labelled that way. The CSV export carries a comment line saying so.
-- Launcher, ship and vehicle geometry is procedural and labelled as such. It is not a scan, CAD model or authentic configuration. The missile is built from documented length and diameter where cited; its outline is generic.
+- Launcher, ship and vehicle geometry is procedural and labelled as such. Since Slice F10 the missiles use swept trapezoidal fin planforms, and the dossier 3D exhibit is built from the same documented length, stages and (where cited) diameter, with a caption stating which figures are cited. It is not a scan, CAD model or authentic configuration. The missile is built from documented length and diameter where cited; its outline is generic.
 
 ## Rendering (`apps/web/src/components/LaunchSimulatorScene.tsx`)
 
