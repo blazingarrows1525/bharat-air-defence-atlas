@@ -2,6 +2,84 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F8: launch sound (model and original recordings), cinematic graphics (2026-12-01)
+
+- **Added (original launch sound):** `data/seed/launch_audio.json` records what each Commons launch clip's soundtrack carries, measured by decoding its audio and lining it up with the picture.
+  - Natural launch sound, with the launch time in the clip: VSHORADS maiden test (0.98 s), QRSAM flight test (3.48 s), S-400 firing at Ashuluk (16.3 s) and 9M317M vertical launches (26.2 s).
+  - Not launch sound: the Akash Government of India clip carries a rhythmic music track; the IADWS split-screen composite could not be verified.
+  - The seed validator checks every record (approved Commons WebM of the same system, audio kind, launch time inside the clip) and writes `docs/LAUNCH_AUDIO_REGISTER.csv`.
+- **Added (simulator sound):** a Sound control with Off (default), Model sound and Original recording, plus a volume slider.
+  - **Model sound, every missile:** synthesised by the Web Audio API from the flight. Loudness follows the motor's jet power, pitch follows exhaust speed over nozzle size, sound reaches the camera after its travel time, air absorbs high frequencies with distance, the pitch shifts with Doppler, and supersonic flight towards the camera arrives as a sonic boom. Ejection, ignition and separation sound when they reach the camera, with captions and a live distance and delay readout.
+  - **Original recording, where one exists:** the Commons clip plays with its own sound, lined up so the recorded launch is heard with the simulated one, following pause, scrubbing and speed.
+- **Added (dossiers):** each missile's fact sheet lists its launch sound; video cards say whether their sound is natural launch sound, music or unverified.
+- **Changed (graphics):**
+  - a shader exhaust plume with turbulent flicker and shock diamonds, and bloom in a new Cinematic mode;
+  - lighting from the current sky on metal, water and ground;
+  - softer, sun-lit smoke with irregular density;
+  - a textured ground, a wave-normal sea and a ring of horizon hills (generic scenery, not real sites).
+  Cinematic or Standard is chosen by device and steps down automatically if the frame rate falls.
+- **Fixed:** the flight profile chart's SVG coordinates are rounded, ending a server and browser hydration mismatch; end-to-end locators now tolerate masses (68 kg, 128 kg) that appear in several sections.
+
+## [Unreleased] - Frontend Slice F7: missile types with proof media, physics-based real-time launch simulation (2026-12-01)
+
+- **Added (missile types):** `data/seed/missiles.json` lists 39 missile types across all 25 systems, for example:
+  - Akash Mk-1, Prime and NG;
+  - 48N6 and 40N6;
+  - Python-5 and Derby;
+  - R-73E and R-27 (SAMAR);
+  - 9M33M2 and 9M33M3;
+  - PAC-2 GEM-T, PAC-3 CRI and MSE;
+  - Aster 15 and 30;
+  - HQ-9 and HQ-9B.
+
+  Every fact cites an approved claim of the same system or a registered source with a locator, and carries an evidence status: officially documented, corroborated, reported or manufacturer stated. Facts from copyrighted pages are cited, not quoted. The seed validator checks every rule and writes `docs/MISSILE_REGISTER.csv`.
+- **Added (proof media):** 39 records, 54 sources.
+  - **Missile and launch photographs:** Wikimedia Commons, licence read from file metadata.
+  - **Launch videos from Wikimedia Commons:** Government of India (Akash, QRSAM, VSHORADS, IADWS) and the Russian Ministry of Defence (S-400 firing, 9M317M in 3S90M cells). These play natively and only after a click: a new `video_file_url` field restricted to upload.wikimedia.org, with CSP `media-src`.
+  - **Launch videos on YouTube:** official IAI (MRSAM), MBDA and Marine nationale (Aster 30) uploads, and news publishers (ThePrint, The Economic Times, Hindustan Times), with each uploader verified through oEmbed.
+  - All 45 image, poster and video URLs returned HTTP 200. Combat and strike footage is excluded.
+- **Changed (simulator physics):** `domain/flight-dynamics.ts` replaces the scaled profile with:
+  - RK4 integration over a round Earth;
+  - the US Standard Atmosphere 1976;
+  - Mach-dependent drag and burning mass;
+  - booster separation;
+  - cold and soft launches;
+  - a programmed pitch-over and glide.
+
+  The solver anchors motor energy to the documented speed (or a class-typical speed) and shapes the flight to reach the documented apogee and arrive over the documented range. Every assumption is listed in the interface. No target, guidance or intercept is modelled.
+- **Changed (simulator scene):** true-metre rendering with a logarithmic depth buffer, plus:
+  - missiles built from documented length and diameter;
+  - a spent booster on a drag-damped arc;
+  - an altitude-expanding plume with shock diamonds;
+  - an attached, wind-drifting smoke ribbon;
+  - dawn, day, dusk and night;
+  - seven cameras, including long-lens tracking and an automatic director.
+- **Added (interface):**
+  - a to-scale missile lineup with a metre rule and a person for scale;
+  - cited fact sheets and proof media per missile;
+  - a missile and launcher selector;
+  - real-time playback from 0.25× to 16×;
+  - live readouts and telemetry small multiples with hover and click-to-seek;
+  - a profile chart that states its vertical exaggeration, with a true-scale toggle;
+  - a CSV export;
+  - a "How this flight was built" panel.
+
+  Galleries with photos but no video now say so.
+- **Tests:** `flight-dynamics.test.ts` and a rewritten `launch-simulation.test.ts`, plus depicts and video-source guards. 142 unit and integration tests pass.
+
+## [Unreleased] - Frontend Slice F6: interactive 3D launch simulator, launcher and command-post photographs (2026-12-01)
+
+- **Added (simulator):** every system dossier, and the homepage (Akash), has a user-operated 3D launch stage.
+  - A visitor picks a variant and launches; they can pause, scrub, change speed (0.5–4×) and camera (launcher, chase, side, overview, free orbit), toggle path, smoke, labels and dusk, go fullscreen, and seek to model events. Space/K and R are keyboard shortcuts.
+  - The fly-out comes from a point-mass physics model (thrust, mass loss, drag in an exponential atmosphere, gravity). It is scaled to the variant's documented maximum range and/or altitude, or shown in relative units when neither is verified (23 of 39 variants).
+  - The launcher stage (vertical or inclined, land or naval, shoulder-fired, test rig) is derived from the canonical `launcher_type`.
+  - Rendering uses React Three Fiber with sky and Lightformer lighting (no HDR fetch, CSP-safe), a 1,600-particle shader exhaust, flame and light, shadows and tone mapping. An accessible SVG side profile is always present and is the full fallback without WebGL.
+  - No target, guidance, intercept or engagement envelope is modelled. See `docs/design/LAUNCH_SIMULATOR.md`.
+- **Added (media):** 28 photographs from Wikimedia Commons, each licence-checked against the file's Commons metadata (GODL-India, CC0, public domain, CC BY / BY-SA). They cover 19 systems: launcher vehicles, publicly displayed command posts (PU-12M, Ranzhir-M1 on a TATA chassis, Patriot ECS) and fire-control radars (Rajendra, SNR-75, SNR-125, 1S91, 92N6A). Foreign and museum examples say they do not show the Indian configuration.
+- **Added (data):** optional `media.depicts` (launcher, command post, fire-control radar, launch) in the seed, the validator, SQLite (with an in-place column migration), Postgres and the media register. It is shown as a tag on gallery cards. Hero selection ranks command-post and radar stills below launchers.
+- **Changed (interaction):** site-wide industrial control states in `@layer base`: a pointer cursor on every enabled control, `not-allowed` on disabled ones, a hard offset shadow on hover for solid primary actions, a 1-pixel press while held, and a heavier underline on hovered text links. An audit found no `<button>` without a handler and no dead `#` links.
+- **Tests:** `launch-simulation.test.ts` (15) plus media tests for depicts enums, hero subject ranking and command-post coverage.
+
 ## [Unreleased] - Frontend Slices F3–F5: site-wide Museum Light, homepage narrative, dossier exhibit (2026-11-30)
 
 - **Changed (F3):**

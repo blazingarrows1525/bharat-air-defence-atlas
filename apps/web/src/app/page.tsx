@@ -6,6 +6,7 @@ import { getAtlasService } from "@/application/atlas-service";
 import { AkashViewerShell } from "@/components/AkashViewerShell";
 import { DocumentaryFigure } from "@/components/DocumentaryFigure";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { LaunchSimulator } from "@/components/LaunchSimulator";
 import { selectDecadeHighlights, selectEraExhibits } from "@/domain/homepage-curation";
 import { formatMediaDuration, formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
 import { formatMediaDateLine, formatRightsStatusLabel, selectHeroStill } from "@/domain/media-presentation";
@@ -43,6 +44,7 @@ export default function HomePage() {
     .filter((m) => m.media_type === "video" && m.review_status === "approved")
     .sort((a, b) => (b.event_date ?? "").localeCompare(a.event_date ?? ""));
   const [leadExhibit, ...restExhibits] = exhibits;
+  const showcase = service.getSystemDossier("akash");
 
   return (
     <div className="bg-canvas text-ink">
@@ -251,6 +253,17 @@ export default function HomePage() {
               <AkashViewerShell defaultMode="2d" />
             </div>
           </div>
+          {showcase && (
+            <div className="mx-auto mt-12 max-w-[1400px] px-4 sm:px-6">
+              <LaunchSimulator
+                systemName={showcase.system.name}
+                variants={showcase.variants}
+                missiles={showcase.missiles}
+                recordings={showcase.recordings}
+                headingId="home-launch-simulation"
+              />
+            </div>
+          )}
         </section>
       )}
 

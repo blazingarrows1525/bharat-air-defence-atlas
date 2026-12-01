@@ -267,6 +267,9 @@ CREATE TABLE IF NOT EXISTS media_assets (
   last_checked_at TEXT NOT NULL
 );
 
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS depicts TEXT;
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS video_file_url TEXT;
+
 CREATE TABLE IF NOT EXISTS media_claim_links (
   link_id TEXT PRIMARY KEY,
   media_id TEXT NOT NULL REFERENCES media_assets(media_id) ON DELETE CASCADE,

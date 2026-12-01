@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { DownloadSimple, GitBranch, Info, WarningCircle } from "@phosphor-icons/react";
 import {
@@ -15,6 +15,9 @@ import type {
 } from "@/domain/types";
 import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-repository";
 import { Breadcrumbs } from "./Breadcrumbs";
+import { LaunchSimulator } from "./LaunchSimulator";
+import { MissileFamilyExhibit } from "./MissileFamilyExhibit";
+import type { LaunchRecordingView, MissileTypeView } from "@/domain/types";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
 import { selectHeroStill } from "@/domain/media-presentation";
@@ -30,7 +33,19 @@ function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPay
   return matchingServices;
 }
 
-export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload }) {
+const NO_RECORDINGS: LaunchRecordingView[] = [];
+
+export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[] } }) {
+  const missiles = dossier.missiles ?? [];
+  const recordings = dossier.recordings ?? NO_RECORDINGS;
+  const audioByMedia = useMemo(() => new Map(recordings.map((r) => [r.media_id, { audio: r.audio, launch_at_s: r.launch_at_s }])), [recordings]);
+  const [selectedMissileId, setSelectedMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
+  const flyMissile = (id: string) => {
+    setSelectedMissileId(id);
+    const target = document.getElementById("launch-simulation");
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     dossier.variants[0]?.variant_id ?? ""
   );
@@ -87,6 +102,8 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
   const chapters: Array<{ id: string; label: string }> = [
     { id: "at-a-glance", label: "At a glance" },
     { id: "visual-heading", label: "Exhibit" },
+    ...(missiles.length > 0 ? [{ id: "missile-types-heading", label: "Missile types" }] : []),
+    { id: "launch-simulation", label: "Launch simulation" },
     { id: "variants-heading", label: "Variants" },
     { id: "evidence-boundary", label: "Known and unknown" },
     { id: "media-archive-heading", label: "Documentary media" },
@@ -297,6 +314,27 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
         />
       </section>
 
+      {/* Interactive launch fly-out (illustrative model, calibrated only to documented figures) */}
+      {missiles.length > 0 && (
+        <MissileFamilyExhibit
+          systemName={dossier.system.name}
+          missiles={missiles}
+          media={dossier.media}
+          selectedId={selectedMissileId}
+          onSelect={setSelectedMissileId}
+          onFly={flyMissile}
+          recordings={recordings}
+        />
+      )}
+      <LaunchSimulator
+        systemName={dossier.system.name}
+        variants={dossier.variants}
+        missiles={missiles}
+        recordings={recordings}
+        selectedMissileId={selectedMissileId}
+        onSelectMissile={setSelectedMissileId}
+      />
+
       {/* Variant Selector & Non-Fabrication Matrix */}
       <section aria-labelledby="variants-heading" className="space-y-5">
         <div>
@@ -429,6 +467,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
         heroMediaId={heroStill?.media_id ?? null}
         claims={dossier.claims}
         onInspectClaim={setActiveClaim}
+        audioByMedia={audioByMedia}
       />
 
       {/* Subsystems & Industrial/Service Graph */}
