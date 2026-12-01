@@ -82,7 +82,7 @@ Every missile has model sound, synthesised from its flight and labelled as such.
 
 Where an openly licensed Commons clip carries the launch's own sound, the simulator can play it instead, lined up so the recorded launch is heard when the simulated one happens. It follows pause, scrubbing and speed up to 4×. The clip is a different test seen from a different camera, and the interface says so.
 
-Each clip's soundtrack was measured, not assumed: its audio was decoded and checked for an onset aligned with the launch in the picture, for the beat structure of a music track, and for sustained tonal partials. Only natural-sound clips are offered. Clips with music or an unverified soundtrack are listed with that verdict in "How the sound is made" and on their video cards.
+Eleven clips are measured (Slices F8 and F9). Eight carry natural launch sound: VSHORADS, QRSAM, two S-400 firings at Ashuluk, 9M317M, two Patriot live-fire clips and an Igla practice firing. Akash carries music; the IADWS composite and a 2K12 Kub news report are unverified. Each clip's soundtrack was measured, not assumed: its audio was decoded and checked for an onset aligned with the launch in the picture, for the beat structure of a music track, and for sustained tonal partials. Only natural-sound clips are offered. Clips with music or an unverified soundtrack are listed with that verdict in "How the sound is made" and on their video cards.
 
 ## Interface (`LaunchSimulator.tsx`, `FlightTelemetry.tsx`, `MissileFamilyExhibit.tsx`)
 

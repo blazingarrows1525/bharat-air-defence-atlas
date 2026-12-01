@@ -52,3 +52,11 @@
 1. `Claim.review_status = 'approved'` REQUIRES `COUNT(Evidence WHERE claim_id = Claim.claim_id) >= 1`.
 2. Public API queries MUST filter `Claim.review_status = 'approved'` and `System.verification_status = 'verified_published'`.
 3. `CorrectionSubmission` rows NEVER mutate `Claim` or `System` directly; only authenticated `EditorialReview` transitions update published claims and append an `AuditLog` record.
+
+## Documentary media rights and release manifests (Slice F9)
+
+- **`media.rights_status`** is one of: `godl_india`, `goi_press_release` (a PIB release photograph with no separate licence stated), `public_domain`, `cc0`, `cc_by`, `cc_by_sa`, `youtube_embed` (shown only through YouTube's embed; not licensed for reuse).
+- **`media.licence_label`** holds the exact licence as the rights holder states it, for example "CC BY-SA 4.0". CC labels must name the licence and its version.
+- **`media.image_width` / `media.image_height`** are the original Commons file's pixel size. They are required for Commons files, and bound the responsive `srcset`.
+- **`data/seed/release_manifests/<release_id>.json`** stores a release's export digests frozen at publication: `release_id`, `version`, `frozen_at`, `dataset_version_sha256`, `files` (dataset, format, record count, SHA-256) and `manifest_sha256`, the SHA-256 of the canonical file list. Releases created from 2026-12-01 must have one; `pnpm release:freeze` writes it and refuses to overwrite.
+
