@@ -124,11 +124,11 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/catalogue"
+            href="/search"
             className="hidden items-center gap-2 rounded-[4px] border border-line-strong px-3 py-1.5 text-sm text-ink-2 transition hover:border-accent-line hover:text-ink md:inline-flex"
           >
             <MagnifyingGlass size={15} weight="bold" aria-hidden="true" />
-            <span>Search catalogue</span>
+            <span>Search the atlas</span>
           </Link>
           <button
             type="button"
