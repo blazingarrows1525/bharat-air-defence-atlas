@@ -446,7 +446,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             listener={listenerRef}
             quality={quality}
             onPerformanceDrop={onPerformanceDrop}
-          />
+            airframe={missile?.airframe ?? null}
+            />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
             <p role={failed ? "status" : undefined} className="max-w-[46ch] text-sm leading-relaxed text-ink-2">

@@ -60,3 +60,19 @@
 - **`media.image_width` / `media.image_height`** are the original Commons file's pixel size. They are required for Commons files, and bound the responsive `srcset`.
 - **`data/seed/release_manifests/<release_id>.json`** stores a release's export digests frozen at publication: `release_id`, `version`, `frozen_at`, `dataset_version_sha256`, `files` (dataset, format, record count, SHA-256) and `manifest_sha256`, the SHA-256 of the canonical file list. Releases created from 2026-12-01 must have one; `pnpm release:freeze` writes it and refuses to overwrite.
 
+## Missile exterior configurations (Slice F11)
+
+`data/seed/airframes.json` holds one record per researched missile type (`missile_id`). It describes the outside of the round only, for the procedural 3D exhibit, the 2D profile and the launch simulator:
+
+- **`profile`:** stations from the tail (0) to the nose base, each `[station, diameter ÷ body diameter]`. A wider booster or a flare is a change of diameter.
+- **`nose`:** `ogive`, `cone`, `blunt`, `dome` or `spike`, with an optional `bluntness`.
+- **`booster`:** present only for a separable stage; `to` is where it ends. A missile type that documents two stages must have one, and one that documents a single stage must not.
+- **`surfaces`:** every set of `nose_vane`, `canard`, `wing`, `fin` (fixed fins), `strake`, `tail` and `booster_fin` surfaces, with count, roll (0 for "+", 45 for "X"), root trailing-edge station, root chord, taper, exposed span in body diameters and leading-edge sweep. `rollAssumed` marks a roll no source or photograph shows.
+- **`intakes`, `raceways`, `nozzle`:** external features in the same units.
+- **`paint`:** names from a fixed palette, as photographed; notes say when a photograph shows a display or museum scheme.
+- **`launch`:** `method` (`rail`, `canister`, `tube`, `twin_arm`, `vls_cell`, `vertical`) and `ignition` (`hot`, `cold`, `eject`, or `unstated` when no source says), `folding` surfaces and an optional `container`.
+- **`basis`:** for each part, a registered source (`kind: "source"`) or the photograph it was read from (`kind: "photo"`: an approved image of the same system, or a registered Commons image source).
+- **`confidence`:** `documented` (a cited source describes the profile or surfaces) or `photo_read`. Missile types with no record get a class-typical shape, labelled as such.
+
+Length and diameter are never stored here; they come from the missile type's cited facts in `missiles.json`. A missile type with no cited length is drawn at a class-typical size for its class (MANPADS, short, medium or long range) and says so.
+
