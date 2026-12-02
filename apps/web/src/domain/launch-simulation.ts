@@ -80,11 +80,18 @@ export function flightInputsFor(variant: VariantRecord, missile: MissileTypeView
   const launcherType = variant.launcher_type ?? "";
   const platform = classifyLaunchPlatform(launcherType);
   const pick = (k: MissileFactKey, vk: string, scale = 1) => missileFigure(missile, k, scale) ?? variantFigure(variant, vk, scale);
+  // Slice F11: a researched airframe settles how the round leaves the launcher and whether it
+  // sheds a booster, when the canonical records do not say.
+  const air = missile?.airframe ?? null;
+  const knows = (part: "launch" | "profile") => Boolean(air?.basis.some((b) => b.part === part));
+  const specMode: LaunchMode | null =
+    air && knows("launch") && air.launch.ignition !== "unstated" ? (air.launch.ignition === "cold" ? "cold" : air.launch.ignition === "eject" ? "soft" : "hot") : null;
+  const specStages: 1 | 2 | null = air && knows("profile") ? (air.booster ? 2 : 1) : null;
   return {
     platform,
-    launchMode: launchModeFor(launcherType, platform),
-    stages: missile?.stages ?? 1,
-    stagesDocumented: missile?.stages != null,
+    launchMode: /cold[- ]?launch/i.test(launcherType) ? "cold" : (specMode ?? launchModeFor(launcherType, platform)),
+    stages: missile?.stages ?? specStages ?? 1,
+    stagesDocumented: missile?.stages != null || specStages !== null,
     classHint: missile?.class_hint ?? null,
     rangeKm: pick("range_km_max", "range_km_max"),
     altitudeKm: pick("altitude_km_max", "altitude_km_max"),

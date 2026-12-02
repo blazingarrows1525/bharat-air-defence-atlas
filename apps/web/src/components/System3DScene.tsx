@@ -2,143 +2,159 @@
 
 import React, { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import type { SilhouetteType } from "@/domain/types";
-import { layoutAirframe, type AirframeDims } from "@/domain/exhibit-airframe";
-import { FinRing, useFinGeometry, useNozzleBell, useOgiveNose } from "./procedural-parts";
+import type { ExteriorZone, ResolvedAirframe } from "@/domain/airframe-spec";
+import { AirframeModel, ContainerModel } from "./airframe-model";
 
 interface System3DSceneProps {
-  systemId: string;
-  silhouetteType: SilhouetteType;
-  /** Documented (or class-typical) length, diameter and stages (Slice F10). */
-  dims: AirframeDims;
+  /** Slice F11: the selected round's exterior, laid out in metres from its airframe spec. */
+  airframe: ResolvedAirframe;
+  /** Labels for the dimension lines, e.g. "5.87 m (cited)". */
+  lengthLabel: string;
+  diameterLabel: string;
   selectedZone: string;
   onSelectZone: (zoneId: string) => void;
   reducedMotion: boolean;
   explodedExterior: boolean;
+  showScale: boolean;
+  showContainer: boolean;
   resetSignal: number;
 }
 
-const ACTIVE = "#e08e36";
-const SKIN = "#d6d3c8";
-const SKIN_AFT = "#a9a79b";
-const BOOSTER = "#6b705c";
-const FIN = "#8f8d82";
-const RADOME = "#3b3f42";
-const NOZZLE = "#1e2326";
+/** The exhibit fits the longest thing on stage (missile or scale figure) into this many units. */
+const STAGE_LENGTH = 5.6;
+const FLOOR_Y = -1.35;
+const FIGURE_HEIGHT_M = 1.8;
 
-/**
- * Slice F10: the procedural exterior built from the system's documented length and diameter
- * (exhibit-airframe.ts): tangent-ogive nose, sustainer body, booster for two-stage rounds, swept
- * fin planforms and a nozzle bell. Generic outline, true slenderness; labelled as procedural.
- */
-function SystemProceduralMesh({
-  systemId,
-  silhouetteType,
-  dims,
-  selectedZone,
-  onSelectZone,
-  reducedMotion,
-  explodedExterior,
-}: Omit<System3DSceneProps, "resetSignal">) {
-  const groupRef = useRef<THREE.Group>(null);
-  const a = useMemo(() => layoutAirframe(dims), [dims]);
-  const e = explodedExterior ? 0.45 : 0;
-  const canister = silhouetteType === "vertical_launch_naval" || systemId === "sys_9k33_osa";
-
-  // Single-stage rounds: the aft 38% of the body is the motor section (propulsion zone).
-  const two = dims.stages === 2;
-  const aftLen = two ? 0 : a.bodyLen * 0.38;
-  const fwdLen = a.bodyLen - aftLen;
-  const fwdStart = a.bodyStart + aftLen;
-
-  const nose = useOgiveNose(a.r, a.noseLen);
-  const bell = useNozzleBell(a.rBooster * 0.55, a.rBooster * 0.82, a.rBooster * 0.9);
-  const thick = Math.max(0.012, a.r * 0.12);
-  const wingGeo = useFinGeometry(a.wings.span, a.wings.root, a.wings.tip, a.wings.sweep, thick);
-  const tailGeo = useFinGeometry(a.tailFins.span, a.tailFins.root, a.tailFins.tip, a.tailFins.sweep, thick);
-  const bf = a.boosterFins;
-  const boosterFinGeo = useFinGeometry(bf?.span ?? 0.1, bf?.root ?? 0.1, bf?.tip ?? 0.05, bf?.sweep ?? 0, thick * 1.3);
-
-  useFrame((_state, delta) => {
-    if (!reducedMotion && groupRef.current) groupRef.current.rotation.y += delta * 0.16;
-  });
-
-  const pick = (zone: string) => (ev: { stopPropagation: () => void }) => {
-    ev.stopPropagation();
-    onSelectZone(zone);
-  };
-  const tint = (zone: string, base: string) => (selectedZone === zone ? ACTIVE : base);
-
+/** A screen-sized text label drawn into a canvas texture (no DOM overlay inside the WebGL scene). */
+function TextLabel({ text, position, tone = "ink" }: { text: string; position: [number, number, number]; tone?: "ink" | "muted" }) {
+  const { texture, aspect } = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d")!;
+    const fontPx = 36;
+    const font = `500 ${fontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.font = font;
+    const w = Math.ceil(ctx.measureText(text).width) + 36;
+    const h = fontPx + 24;
+    canvas.width = w;
+    canvas.height = h;
+    ctx.fillStyle = "rgba(13,18,24,0.88)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = tone === "ink" ? "#f3ae5c" : "#cbd5e1";
+    ctx.font = font;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 18, h / 2 + 1);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { texture: tex, aspect: w / h };
+  }, [text, tone]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const hgt = 0.04;
   return (
-    <group ref={groupRef} rotation={[0.14, -0.55, Math.PI / 2]}>
-      {/* Guidance: tangent-ogive nose */}
-      <mesh geometry={nose} position={[0, fwdStart + fwdLen + e, 0]} onClick={pick("guidance")}>
-        <meshStandardMaterial color={tint("guidance", RADOME)} metalness={0.3} roughness={0.35} />
+    <sprite position={position} scale={[hgt * aspect, hgt, 1]} renderOrder={10}>
+      <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} />
+    </sprite>
+  );
+}
+
+/** A plain 1.8 m human figure for scale (museum convention), standing on the floor. */
+function ScaleFigure({ scale, x }: { scale: number; x: number }) {
+  const h = FIGURE_HEIGHT_M * scale;
+  const u = h / 1.8;
+  return (
+    <group position={[x, FLOOR_Y, 0.9]}>
+      <mesh position={[0, 0.47 * u, 0]} castShadow>
+        <capsuleGeometry args={[0.12 * u, 0.62 * u, 4, 12]} />
+        <meshStandardMaterial color="#5b6670" roughness={0.85} />
       </mesh>
-
-      {/* Mid-body: forward sustainer body and wings */}
-      <mesh position={[0, fwdStart + fwdLen / 2, 0]} onClick={pick("midbody")}>
-        <cylinderGeometry args={[a.r, a.r, fwdLen, 40]} />
-        <meshStandardMaterial color={tint("midbody", SKIN)} metalness={0.35} roughness={0.4} />
+      <mesh position={[0, 1.2 * u, 0]} castShadow>
+        <capsuleGeometry args={[0.17 * u, 0.42 * u, 4, 12]} />
+        <meshStandardMaterial color="#5b6670" roughness={0.85} />
       </mesh>
-      <FinRing geometry={wingGeo} r={a.r} y={a.wings.y} onClick={pick("midbody")}>
-        <meshStandardMaterial color={tint("midbody", FIN)} metalness={0.3} roughness={0.5} />
-      </FinRing>
-
-      {/* Propulsion: motor section or booster, and the nozzle */}
-      <group position={[0, -e, 0]}>
-        {two ? (
-          <mesh position={[0, a.tail + a.boosterLen / 2, 0]} onClick={pick("propulsion")}>
-            <cylinderGeometry args={[a.r * 1.02, a.rBooster, a.boosterLen, 40]} />
-            <meshStandardMaterial color={tint("propulsion", BOOSTER)} metalness={0.3} roughness={0.55} />
-          </mesh>
-        ) : (
-          <mesh position={[0, a.bodyStart + aftLen / 2, 0]} onClick={pick("propulsion")}>
-            <cylinderGeometry args={[a.r, a.r, aftLen, 40]} />
-            <meshStandardMaterial color={tint("propulsion", SKIN_AFT)} metalness={0.4} roughness={0.45} />
-          </mesh>
-        )}
-        <mesh geometry={bell} position={[0, a.tail, 0]}>
-          <meshStandardMaterial color={NOZZLE} metalness={0.7} roughness={0.35} side={THREE.DoubleSide} />
-        </mesh>
-        {canister && (
-          <mesh position={[0, a.tail + a.bodyLen * 0.35, 0]} onClick={pick("propulsion")}>
-            <cylinderGeometry args={[a.rBooster * 1.6, a.rBooster * 1.6, a.bodyLen * 0.9, 18, 1, true]} />
-            <meshStandardMaterial color="#334155" transparent opacity={0.35} wireframe />
-          </mesh>
-        )}
-      </group>
-
-      {/* Fins: tail control fins (and booster fins on two-stage rounds) */}
-      <group position={[0, -e * 1.4, 0]}>
-        <FinRing geometry={tailGeo} r={a.r} y={a.tailFins.y} onClick={pick("fins")}>
-          <meshStandardMaterial color={tint("fins", FIN)} metalness={0.3} roughness={0.5} />
-        </FinRing>
-        {bf && (
-          <FinRing geometry={boosterFinGeo} r={bf.r} y={bf.y} roll={0} onClick={pick("fins")}>
-            <meshStandardMaterial color={tint("fins", BOOSTER)} metalness={0.25} roughness={0.6} />
-          </FinRing>
-        )}
-      </group>
+      <mesh position={[0, 1.65 * u, 0]} castShadow>
+        <sphereGeometry args={[0.11 * u, 16, 12]} />
+        <meshStandardMaterial color="#5b6670" roughness={0.85} />
+      </mesh>
+      <TextLabel text="1.8 m figure" position={[0, h + 0.18, 0]} tone="muted" />
     </group>
   );
 }
 
-function CameraController({
-  reducedMotion,
-  resetSignal,
-}: {
-  reducedMotion: boolean;
-  resetSignal: number;
-}) {
+/** Overall length along the floor, and body diameter beside the mid-body. `cy` is the axis height. */
+function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel }: { a: ResolvedAirframe; scale: number; cy: number; lengthLabel: string; diameterLabel: string }) {
+  const half = (a.L * scale) / 2;
+  const y = FLOOR_Y + 0.04;
+  const z = a.maxRadius * scale + 0.55;
+  const dr = (a.d / 2) * scale;
+  // The round lies nose-left: station s (m from the tail) sits at world x = half - s × scale.
+  const dx = half - ((a.zones.midbody[0] + a.zones.midbody[1]) / 2) * scale;
+  const dz = -(a.maxRadius * scale) - 0.3;
+  return (
+    <group>
+      <Line points={[[-half, y, z], [half, y, z]]} color="#e08e36" lineWidth={1.5} />
+      <Line points={[[-half, y, z - 0.12], [-half, y, z + 0.12]]} color="#e08e36" lineWidth={1.5} />
+      <Line points={[[half, y, z - 0.12], [half, y, z + 0.12]]} color="#e08e36" lineWidth={1.5} />
+      <TextLabel text={lengthLabel} position={[0, y + 0.06, z + 0.25]} />
+      <Line points={[[dx, cy - dr, dz], [dx, cy + dr, dz]]} color="#94a3b8" lineWidth={1.25} />
+      <Line points={[[dx - 0.08, cy - dr, dz], [dx + 0.08, cy - dr, dz]]} color="#94a3b8" lineWidth={1.25} />
+      <Line points={[[dx - 0.08, cy + dr, dz], [dx + 0.08, cy + dr, dz]]} color="#94a3b8" lineWidth={1.25} />
+      <TextLabel text={diameterLabel} position={[dx, cy + dr + 0.22, dz]} tone="muted" />
+    </group>
+  );
+}
+
+function Exhibit(props: System3DSceneProps) {
+  const { airframe: a, reducedMotion, explodedExterior, showScale, showContainer } = props;
+  const turntable = useRef<THREE.Group>(null);
+  // Fit the missile, or the scale figure when the missile is shorter than a person.
+  const scale = STAGE_LENGTH / Math.max(a.L, FIGURE_HEIGHT_M * 2.4);
+  const lift = Math.max(a.maxRadius * scale, 0.25) + 0.15;
+  const explode = explodedExterior ? 0.09 * a.L : 0;
+
+  // A slow sway keeps the side view (and its dimension lines) readable; orbit for any other angle.
+  useFrame((state) => {
+    if (!reducedMotion && turntable.current) turntable.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.22) * 0.42;
+  });
+
+  return (
+    <>
+      {/* The round lies along X (nose to the left), raised on the turntable with its scale references. */}
+      <group ref={turntable}>
+        <group position={[0, FLOOR_Y + lift, 0]} rotation={[0, 0, Math.PI / 2]} scale={scale}>
+          <group position={[0, -a.L / 2, 0]}>
+            <AirframeModel
+              a={a}
+              finish="exhibit"
+              selectedZone={props.selectedZone}
+              onPick={(z: ExteriorZone) => props.onSelectZone(z)}
+              explode={explode}
+              segments={48}
+            />
+            {showContainer && <ContainerModel a={a} opacity={0.28} color="#64748b" />}
+          </group>
+        </group>
+        {/* Cradle stands */}
+        {[-0.3, 0.3].map((f) => (
+          <mesh key={f} position={[f * a.L * scale, FLOOR_Y + (lift - a.maxRadius * scale) / 2, 0]} castShadow>
+            <boxGeometry args={[0.08, Math.max(lift - a.maxRadius * scale, 0.04), 0.5]} />
+            <meshStandardMaterial color="#2a3138" roughness={0.6} metalness={0.4} />
+          </mesh>
+        ))}
+        <DimensionLines a={a} scale={scale} cy={FLOOR_Y + lift} lengthLabel={props.lengthLabel} diameterLabel={props.diameterLabel} />
+        {showScale && <ScaleFigure scale={scale} x={(a.L * scale) / 2 + 0.7} />}
+      </group>
+    </>
+  );
+}
+
+function CameraController({ reducedMotion, resetSignal }: { reducedMotion: boolean; resetSignal: number }) {
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const { camera } = useThree();
 
   useEffect(() => {
-    camera.position.set(0, 1.5, 6.4);
-    controlsRef.current?.target.set(0, 0, 0);
+    camera.position.set(0.4, 1.1, 7.2);
+    controlsRef.current?.target.set(0, -0.6, 0);
     controlsRef.current?.update();
   }, [camera, resetSignal]);
 
@@ -146,40 +162,62 @@ function CameraController({
     <OrbitControls
       ref={controlsRef}
       enablePan={false}
-      minDistance={4.0}
-      maxDistance={11.0}
+      minDistance={2.2}
+      maxDistance={12.0}
+      maxPolarAngle={Math.PI * 0.53}
       enableDamping={!reducedMotion}
       dampingFactor={0.08}
     />
   );
 }
 
-export default function System3DScene(props: System3DSceneProps) {
+/** Studio lighting from emissive light panels (no image files are fetched). */
+function StudioEnvironment() {
   return (
-    <div className="h-[340px] w-full rounded-[4px] border border-line bg-canvas sm:h-[380px]">
+    <Environment resolution={256} frames={1}>
+      <Lightformer form="rect" intensity={2.4} position={[0, 5, -2]} scale={[10, 2, 1]} rotation-x={Math.PI / 2} />
+      <Lightformer form="rect" intensity={1.4} position={[-6, 1, 1]} scale={[2, 6, 1]} rotation-y={Math.PI / 2} />
+      <Lightformer form="rect" intensity={1.1} position={[6, 1, -1]} scale={[2, 6, 1]} rotation-y={-Math.PI / 2} color="#ffd9b0" />
+      <Lightformer form="ring" intensity={0.8} position={[0, 1, 6]} scale={3} />
+    </Environment>
+  );
+}
+
+export default function System3DScene(props: System3DSceneProps) {
+  const exhibitKey = useMemo(() => props.airframe.spec.missile_id, [props.airframe]);
+  return (
+    <div className="h-[380px] w-full rounded-[4px] border border-line bg-canvas sm:h-[460px]">
       <Canvas
+        shadows
         dpr={[1, 1.75]}
-        camera={{ position: [0, 1.5, 6.4], fov: 38 }}
-        gl={{ antialias: true, powerPreference: "default" }}
+        camera={{ position: [0.4, 1.1, 7.2], fov: 36 }}
+        gl={{ antialias: true, powerPreference: "default", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       >
-        <color attach="background" args={["#0b1016"]} />
-        <ambientLight intensity={0.85} />
-        <directionalLight position={[5, 6, 5]} intensity={1.5} color="#f8fafc" />
-        <directionalLight position={[-5, -2, -3]} intensity={0.75} color="#e08e36" />
-        <gridHelper args={[12, 18, "#263244", "#172130"]} position={[0, -1.3, 0]} />
-        <SystemProceduralMesh
-          systemId={props.systemId}
-          silhouetteType={props.silhouetteType}
-          dims={props.dims}
-          selectedZone={props.selectedZone}
-          onSelectZone={props.onSelectZone}
-          reducedMotion={props.reducedMotion}
-          explodedExterior={props.explodedExterior}
+        <color attach="background" args={["#0d1218"]} />
+        <fog attach="fog" args={["#0d1218", 11, 22]} />
+        <hemisphereLight args={["#dfe7ee", "#20262c", 0.55]} />
+        <directionalLight
+          position={[4, 7, 5]}
+          intensity={1.6}
+          color="#fff6ea"
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-camera-left={-6}
+          shadow-camera-right={6}
+          shadow-camera-top={4}
+          shadow-camera-bottom={-4}
         />
-        <CameraController
-          reducedMotion={props.reducedMotion}
-          resetSignal={props.resetSignal}
-        />
+        <directionalLight position={[-6, 2, -4]} intensity={0.7} color="#e08e36" />
+        <StudioEnvironment />
+        <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR_Y, 0]} receiveShadow>
+          <circleGeometry args={[9, 64]} />
+          <meshStandardMaterial color="#151b22" roughness={0.92} metalness={0.05} />
+        </mesh>
+        <gridHelper args={[14, 28, "#263244", "#19222d"]} position={[0, FLOOR_Y + 0.002, 0]} />
+        <ContactShadows position={[0, FLOOR_Y + 0.004, 0]} opacity={0.55} scale={14} blur={2.4} far={4} />
+        <Exhibit key={exhibitKey} {...props} />
+        <CameraController reducedMotion={props.reducedMotion} resetSignal={props.resetSignal} />
       </Canvas>
     </div>
   );

@@ -503,6 +503,90 @@ writeCsv(
 );
 
 // ---------------------------------------------------------------------------------------------
+// Airframe specs (data/seed/airframes.json, Slice F11): the exterior configuration of a missile
+// type, for the procedural 3D exhibit, the 2D profile and the launch simulator. Every spec states
+// its basis: a registered source, or an approved photograph of the same system it was read from.
+// Length and diameter are never stored here; they come from the missile type's cited facts.
+// ---------------------------------------------------------------------------------------------
+const airframeFile = path.join(seedDir, 'airframes.json');
+const airframes = fs.existsSync(airframeFile) ? JSON.parse(fs.readFileSync(airframeFile, 'utf8')).airframes : [];
+const AIRFRAME_NOSES = new Set(['ogive', 'cone', 'blunt', 'dome', 'spike']);
+const AIRFRAME_SURFACES = new Set(['nose_vane', 'canard', 'wing', 'fin', 'strake', 'tail', 'booster_fin']);
+const AIRFRAME_PAINTS = new Set(['white', 'offwhite', 'light_grey', 'grey', 'olive', 'green_grey', 'sand', 'dark_grey', 'black', 'terracotta', 'red', 'yellow', 'slate', 'bronze', 'metal']);
+const AIRFRAME_METHODS = new Set(['rail', 'canister', 'tube', 'twin_arm', 'vls_cell', 'vertical']);
+const AIRFRAME_IGNITION = new Set(['hot', 'cold', 'eject', 'unstated']);
+const AIRFRAME_PARTS = new Set(['dimensions', 'profile', 'nose', 'surfaces', 'intakes', 'paint', 'launch']);
+const missileById = new Map(missileCatalog.missiles.map((m) => [m.missile_id, m]));
+const airframeIds = new Set();
+const inUnit = (v) => typeof v === 'number' && v >= 0 && v <= 1;
+for (const a of airframes) {
+  const where = `Airframe ${a.missile_id}`;
+  const msl = missileById.get(a.missile_id);
+  if (!msl) throw new Error(`${where} references unknown missile type`);
+  if (airframeIds.has(a.missile_id)) throw new Error(`${where} is listed twice`);
+  airframeIds.add(a.missile_id);
+  if (!Array.isArray(a.profile) || a.profile.length < 2) throw new Error(`${where} needs at least two profile stations`);
+  let prev = -1;
+  for (const st of a.profile) {
+    if (!Array.isArray(st) || st.length !== 2 || !inUnit(st[0]) || !(st[1] > 0 && st[1] <= 3)) throw new Error(`${where} has a malformed profile station ${JSON.stringify(st)}`);
+    if (st[0] < prev) throw new Error(`${where} profile stations must not go backwards`);
+    prev = st[0];
+  }
+  const noseBase = a.profile[a.profile.length - 1][0];
+  if (a.profile[0][0] !== 0 || !(noseBase > 0.5 && noseBase < 1)) throw new Error(`${where} profile must start at 0 and end at a nose base between 0.5 and 1`);
+  if (!AIRFRAME_NOSES.has(a.nose?.kind)) throw new Error(`${where} has non-canonical nose kind ${a.nose?.kind}`);
+  if (a.nose.bluntness !== undefined && !(a.nose.bluntness > 0 && a.nose.bluntness <= 1)) throw new Error(`${where} nose bluntness must be in (0, 1]`);
+  if (a.booster && !(a.booster.to > 0 && a.booster.to < noseBase)) throw new Error(`${where} booster must end before the nose`);
+  if (msl.stages === 2 && !a.booster) throw new Error(`${where}: the missile type documents two stages but the airframe has no booster`);
+  if (msl.stages === 1 && a.booster) throw new Error(`${where}: the missile type documents one stage but the airframe has a booster`);
+  if (!Array.isArray(a.surfaces) || a.surfaces.length === 0) throw new Error(`${where} lists no surfaces`);
+  for (const s of a.surfaces) {
+    if (!AIRFRAME_SURFACES.has(s.kind)) throw new Error(`${where} has non-canonical surface kind ${s.kind}`);
+    if (!(Number.isInteger(s.count) && s.count >= 1 && s.count <= 8)) throw new Error(`${where} ${s.kind} count must be 1–8`);
+    if (!(s.rollDeg >= 0 && s.rollDeg < 360)) throw new Error(`${where} ${s.kind} roll must be 0–360°`);
+    if (!inUnit(s.at) || !(s.root > 0) || s.at + s.root > 1.0001) throw new Error(`${where} ${s.kind} must lie within the airframe`);
+    if (!(s.taper >= 0 && s.taper <= 1.5) || !(s.span > 0 && s.span <= 4) || !(s.sweepDeg >= 0 && s.sweepDeg <= 85)) {
+      throw new Error(`${where} ${s.kind} has an implausible planform`);
+    }
+    if (s.kind === 'booster_fin' && !(a.booster && s.at + s.root / 2 < a.booster.to)) throw new Error(`${where} booster fins must sit on the booster`);
+  }
+  if (a.intakes) {
+    const i = a.intakes;
+    if (!(Number.isInteger(i.count) && i.count >= 1 && i.count <= 8) || !inUnit(i.from) || !inUnit(i.to) || !(i.from < i.to) || !(i.height > 0) || !(i.width > 0)) {
+      throw new Error(`${where} has malformed intakes`);
+    }
+  }
+  if (!(a.nozzle?.exit > 0 && a.nozzle.exit <= 2) || !(a.nozzle.length >= 0)) throw new Error(`${where} has a malformed nozzle`);
+  const paints = [a.paint?.body, a.paint?.nose, a.paint?.booster, a.paint?.surfaces, ...(a.paint?.bands ?? []).map((b) => b.paint)].filter(Boolean);
+  for (const p of paints) if (!AIRFRAME_PAINTS.has(p)) throw new Error(`${where} has non-canonical paint ${p}`);
+  if (!AIRFRAME_METHODS.has(a.launch?.method) || !AIRFRAME_IGNITION.has(a.launch?.ignition)) throw new Error(`${where} has a non-canonical launch method or ignition`);
+  if (a.launch.container && !(a.launch.container.length >= 1 && a.launch.container.diameter >= 1)) throw new Error(`${where} container must enclose the round`);
+  if (!Array.isArray(a.basis) || a.basis.length === 0) throw new Error(`${where} states no basis`);
+  for (const b of a.basis) {
+    if (!AIRFRAME_PARTS.has(b.part)) throw new Error(`${where} basis has non-canonical part ${b.part}`);
+    if (b.kind === 'source') {
+      if (!sourceIds.has(b.ref)) throw new Error(`${where} basis cites unknown source ${b.ref}`);
+    } else if (b.kind === 'photo') {
+      // An approved photograph of the same system, or a registered image source (e.g. a Commons file).
+      const med = mediaMap.get(b.ref);
+      const img = sources.find((s) => s.source_id === b.ref);
+      if (med) {
+        if (med.system_id !== msl.system_id) throw new Error(`${where} basis photograph ${b.ref} belongs to another system`);
+        if (med.review_status !== 'approved' || med.media_type !== 'image') throw new Error(`${where} basis ${b.ref} is not an approved photograph`);
+      } else if (!img || !/image$/.test(img.source_type)) {
+        throw new Error(`${where} basis names unknown photograph ${b.ref}`);
+      }
+    } else {
+      throw new Error(`${where} basis kind must be source or photo`);
+    }
+  }
+  const sourced = a.basis.some((b) => b.kind === 'source' && (b.part === 'surfaces' || b.part === 'profile'));
+  if (a.confidence === 'documented' ? !sourced : a.confidence !== 'photo_read') {
+    throw new Error(`${where} confidence must be documented (with a cited source for its profile or surfaces) or photo_read`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Launch audio (data/seed/launch_audio.json): what each Commons launch clip's soundtrack carries,
 // measured by signal analysis. Only 'natural' clips may be offered as original launch sound.
 // ---------------------------------------------------------------------------------------------

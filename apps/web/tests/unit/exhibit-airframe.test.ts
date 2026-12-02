@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { airframeDims, layoutAirframe, SILHOUETTE_DEFAULTS } from "../../src/domain/exhibit-airframe";
+import { describeAirframe, resolveAirframe, sideProfile, specFor, type AirframeSpec } from "../../src/domain/airframe-spec";
+import { airframeDims, CLASS_HINT_DEFAULTS, roundDims, SILHOUETTE_DEFAULTS } from "../../src/domain/exhibit-airframe";
 import type { MissileTypeView, SamSystemRecord, VariantRecord } from "../../src/domain/types";
 import { loadMissileCatalogue } from "../../src/infrastructure/seed/missile-catalogue";
 
@@ -25,42 +26,112 @@ function missile(name: string, length_mm: number | null, diameter_mm: number | n
   } as unknown as MissileTypeView;
 }
 
-describe("Slice F10: procedural exhibit proportions", () => {
-  it("takes length and diameter from the first round that documents both", () => {
-    const d = airframeDims([missile("A", 5780, 350, 1), missile("B", 4000, 200)], "two_stage_command");
-    expect(d).toMatchObject({ lengthM: 5.78, diameterM: 0.35, stages: 1, lengthDocumented: true, diameterDocumented: true, missileName: "A" });
-    expect(airframeDims([missile("A", 5780, null)], "two_stage_command").diameterDocumented).toBe(false);
+const twoStage: AirframeSpec = {
+  missile_id: "msl_test",
+  profile: [[0, 1.5], [0.3, 1.5], [0.32, 1], [0.85, 1]],
+  nose: { kind: "ogive" },
+  booster: { to: 0.32 },
+  surfaces: [
+    { kind: "booster_fin", count: 4, rollDeg: 45, at: 0.01, root: 0.12, taper: 0.5, span: 1.6, sweepDeg: 40 },
+    { kind: "wing", count: 4, rollDeg: 0, at: 0.5, root: 0.15, taper: 0.3, span: 1, sweepDeg: 50 },
+    { kind: "canard", count: 4, rollDeg: 0, at: 0.8, root: 0.03, taper: 0, span: 0.4, sweepDeg: 60 },
+  ],
+  nozzle: { exit: 0.8, length: 0.3 },
+  paint: { body: "offwhite", nose: "dark_grey" },
+  launch: { method: "rail", ignition: "hot" },
+  basis: [{ part: "surfaces", kind: "photo", ref: "med_x" }],
+  confidence: "photo_read",
+};
+
+describe("Slice F11: per-round dimensions", () => {
+  it("uses each round's own cited length and diameter", () => {
+    expect(roundDims(missile("A", 5780, 350, 1), "two_stage_command")).toMatchObject({ lengthM: 5.78, diameterM: 0.35, lengthDocumented: true, diameterDocumented: true });
+    const b = roundDims(missile("B", 4000, null), "two_stage_command");
+    expect(b.diameterDocumented).toBe(false);
+    // An undocumented diameter follows the missile class's typical slenderness.
+    expect(b.diameterM).toBeCloseTo(4 / (CLASS_HINT_DEFAULTS.medium.lengthM / CLASS_HINT_DEFAULTS.medium.diameterM), 9);
   });
 
-  it("falls back to class-typical proportions and says so", () => {
-    const d = airframeDims([missile("A", null, null)], "manpads_tube");
-    expect(d.lengthDocumented).toBe(false);
-    expect(d.lengthM).toBe(SILHOUETTE_DEFAULTS.manpads_tube.lengthM);
+  it("falls back to class-typical size, and keeps the F10 first-documented rule for the system", () => {
+    const none = roundDims(missile("A", null, null), "manpads_tube");
+    expect(none.lengthDocumented).toBe(false);
+    expect(none.lengthM).toBe(CLASS_HINT_DEFAULTS.medium.lengthM);
+    expect(roundDims(null, "manpads_tube").lengthM).toBe(SILHOUETTE_DEFAULTS.manpads_tube.lengthM);
+    expect(airframeDims([missile("A", null, null), missile("B", 4000, 200)], "two_stage_command").missileName).toBe("B");
+  });
+});
+
+describe("Slice F11: airframe layout", () => {
+  const a = resolveAirframe(twoStage, 10, 0.5);
+
+  it("runs from the tail to a pointed nose at the stated length", () => {
+    expect(a.outline[0]).toEqual([0, 0.375]);
+    const tip = a.outline[a.outline.length - 1]!;
+    expect(tip[0]).toBeCloseTo(10, 9);
+    expect(tip[1]).toBeLessThan(0.01);
+    expect(a.noseBase).toBeCloseTo(8.5, 9);
+    expect(a.maxRadius).toBeCloseTo(0.375, 9);
   });
 
-  it("keeps the real slenderness and a nose of at most 3.2 calibres", () => {
-    const dims = { lengthM: 5.78, diameterM: 0.35, stages: 1 as const, lengthDocumented: true, diameterDocumented: true, missileName: "Akash" };
-    const a = layoutAirframe(dims, 5.6);
-    expect((2 * a.r) / 5.6).toBeCloseTo(0.35 / 5.78, 6);
-    expect(a.noseLen).toBeLessThanOrEqual(3.2 * 2 * a.r + 1e-9);
-    expect(a.tail).toBeCloseTo(-2.8, 9);
-    expect(a.bodyStart + a.bodyLen + a.noseLen).toBeCloseTo(2.8, 9);
-    expect(a.boosterFins).toBeNull();
+  it("splits a separable booster and keeps its fins with it", () => {
+    expect(a.boosterEnd).toBeCloseTo(3.2, 9);
+    expect(a.surfaces.filter((s) => s.onBooster).map((s) => s.kind)).toEqual(["booster_fin"]);
+    expect(a.zones.propulsion).toEqual([0, 3.2]);
   });
 
-  it("adds a wider booster with its own fins for two-stage rounds", () => {
-    const a = layoutAirframe({ lengthM: 10.6, diameterM: 0.5, stages: 2, lengthDocumented: true, diameterDocumented: true, missileName: "V-750" });
-    expect(a.boosterLen).toBeGreaterThan(0);
-    expect(a.rBooster).toBeGreaterThan(a.r);
-    expect(a.boosterFins?.span).toBeGreaterThan(a.tailFins.span);
+  it("sizes surfaces from length and diameter, sitting on the local body radius", () => {
+    const wing = a.surfaces.find((s) => s.kind === "wing")!;
+    expect(wing.root).toBeCloseTo(1.5, 9);
+    expect(wing.span).toBeCloseTo(0.5, 9);
+    expect(wing.r).toBeCloseTo(0.25, 9);
+    const fin = a.surfaces.find((s) => s.kind === "booster_fin")!;
+    expect(fin.r).toBeCloseTo(0.375, 9);
+  });
+
+  it("draws + surfaces in full side view and omits the ones pointing at the viewer", () => {
+    const side = sideProfile(a);
+    // Wing and canard sets are "+": 2 of 4 show each; the X booster fins show all 4, foreshortened.
+    expect(side.surfaces.filter((s) => s.kind === "wing")).toHaveLength(2);
+    expect(side.surfaces.filter((s) => s.kind === "booster_fin")).toHaveLength(4);
+  });
+
+  it("describes the airframe in words, tagged with how each part is known", () => {
+    const text = describeAirframe(twoStage);
+    expect(text.map((f) => f.text)).toContain("4 delta canards in + arrangement near the nose");
+    expect(text.find((f) => f.part === "surfaces")!.basis).toBe("read from photo");
+    expect(text.find((f) => f.part === "launch")!.basis).toBe("class-typical");
+  });
+
+  it("gives an unresearched round a class-typical spec", () => {
+    const s = specFor("msl_unknown", "manpads_tube", [twoStage]);
+    expect(s.confidence).toBe("class_typical");
+    expect(s.launch.method).toBe("tube");
+  });
+});
+
+describe("Slice F11: seed airframes", () => {
+  const repo = path.join(__dirname, "..", "..", "..", "..");
+  // Read the seed files directly: other test files hold the shared SQLite store while they re-seed it.
+  const catalog = JSON.parse(fs.readFileSync(path.join(repo, "data", "seed", "systems.json"), "utf8")) as {
+    systems: SamSystemRecord[];
+    variants: VariantRecord[];
+  };
+  const missiles = loadMissileCatalogue(repo);
+
+  it("lays out every catalogued round without degenerate geometry", () => {
+    for (const sys of catalog.systems) {
+      const silhouette = sys.schematic_profile?.silhouette_type ?? "two_stage_command";
+      for (const m of missiles.get(sys.system_id) ?? []) {
+        const dims = roundDims(m, silhouette, catalog.variants.filter((v) => v.system_id === sys.system_id));
+        const a = resolveAirframe(specFor(m.missile_id, silhouette, m.airframe ? [m.airframe] : []), dims.lengthM, dims.diameterM);
+        expect(a.outline.every(([x, r]) => Number.isFinite(x) && Number.isFinite(r) && r >= 0), m.missile_id).toBe(true);
+        expect(a.outline[a.outline.length - 1]![0], m.missile_id).toBeCloseTo(dims.lengthM, 6);
+        for (const s of a.surfaces) expect(s.span > 0 && s.root > 0 && s.x >= 0 && s.x + s.root <= a.L + 1e-9, `${m.missile_id} ${s.kind}`).toBe(true);
+      }
+    }
   });
 
   it("uses a cited length wherever the simulator does", () => {
-    // Read the seed files directly: other test files hold the shared SQLite store while they re-seed it.
-    const catalog = JSON.parse(
-      fs.readFileSync(path.join(__dirname, "..", "..", "..", "..", "data", "seed", "systems.json"), "utf8"),
-    ) as { systems: SamSystemRecord[]; variants: VariantRecord[] };
-    const missiles = loadMissileCatalogue(path.join(__dirname, "..", "..", "..", ".."));
     const withLength = catalog.systems.filter((s) =>
       airframeDims(
         missiles.get(s.system_id) ?? [],

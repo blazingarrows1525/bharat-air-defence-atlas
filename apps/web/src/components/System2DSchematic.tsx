@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import type { SamSystemRecord, SilhouetteType, VariantRecord } from "@/domain/types";
+import type { ResolvedAirframe } from "@/domain/airframe-spec";
+import { AirframeProfile } from "./AirframeProfile";
 
 interface ProfileZone {
   id: string;
@@ -109,9 +111,12 @@ export function getPinsForSilhouette(silhouetteType: SilhouetteType) {
 export function System2DSchematic({
   system,
   variants,
+  profile,
 }: {
   system: SamSystemRecord;
   variants: VariantRecord[];
+  /** Slice F11: the selected round, drawn to scale from its airframe spec instead of a class silhouette. */
+  profile?: { airframe: ResolvedAirframe; name: string; lengthLabel: string; diameterLabel: string };
 }) {
   const [selectedZone, setSelectedZone] = useState<string>("guidance");
   const meta = resolveProfileMeta(system, variants);
@@ -121,14 +126,24 @@ export function System2DSchematic({
     <div data-theme="stage" className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-line bg-canvas p-4 text-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-          2D Exterior Technical Profile · {meta.dimensionCallout}
+          2D Exterior Technical Profile · {profile ? profile.name : meta.dimensionCallout}
         </span>
         <span className="font-mono text-[11px] text-ink-3">
-          Illustrative Silhouette Only · Non-Operational · CC BY 4.0
+          {profile ? "Drawn to scale from documented proportions" : "Illustrative Silhouette Only"} · Non-Operational · CC BY 4.0
         </span>
       </div>
 
       <div className="my-4 w-full overflow-x-auto">
+        {profile ? (
+          <AirframeProfile
+            a={profile.airframe}
+            name={profile.name}
+            lengthLabel={profile.lengthLabel}
+            diameterLabel={profile.diameterLabel}
+            selectedZone={selectedZone}
+            onSelectZone={setSelectedZone}
+          />
+        ) : (
         <svg
           viewBox="0 0 820 230"
           role="img"
@@ -468,6 +483,7 @@ export function System2DSchematic({
             );
           })}
         </svg>
+        )}
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
@@ -478,7 +494,7 @@ export function System2DSchematic({
             onClick={() => setSelectedZone(z.id)}
             className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               selectedZone === z.id
-                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
                 : "border-line bg-surface text-ink-2 hover:border-line-strong"
             }`}
           >
