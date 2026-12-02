@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
 import { LineageExplorerClient } from "@/components/LineageExplorerClient";
 import type { SourceRecord } from "@/domain/types";
+import { ResearchPageHeader, HeaderDownload } from "@/components/ResearchPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,36 +23,12 @@ export default async function LineagePage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-line pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            History · Programme and variant relationships
-          </p>
-          <a
-            href="/api/v1/exports/lineage?format=json"
-            download
-            className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
-          >
-            Export Verified Lineage (JSON)
-          </a>
-        </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          SAM Family &amp; Technology Lineage Explorer
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
-          Inspect explicitly source-cited derivation, variant, naval adaptation, shared IGMDP
-          programme, and procurement substitution links. Explore cleanly with interactive SVG
-          mapping, chronology, or accessible tabular records without requiring 3D/WebGL.{" "}
-          <Link href="/procurement" className="text-accent-ink hover:underline">
-            Jump to Procurement Swimlanes
-          </Link>{" "}
-          or{" "}
-          <Link href="/industry" className="text-accent-ink hover:underline">
-            Defence Industry Graph
-          </Link>
-          .
-        </p>
-      </header>
+      <ResearchPageHeader
+        title="Lineage"
+        lede="How the systems descend from, adapt or replace one another. Every link cites its source, and disputed links stay hidden until you ask for them."
+        related={<>Related: <Link href="/procurement" className="text-accent-ink underline underline-offset-4">procurement and service life</Link> and <Link href="/industry" className="text-accent-ink underline underline-offset-4">the defence industry graph</Link>.</>}
+        actions={<HeaderDownload href="/api/v1/exports/lineage?format=json">Download lineage (JSON)</HeaderDownload>}
+      />
 
       <LineageExplorerClient
         allEdges={edges}

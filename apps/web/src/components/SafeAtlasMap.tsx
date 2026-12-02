@@ -66,7 +66,7 @@ export function SafeAtlasMap({
       {/* Safety & Coarse Geography Notice */}
       <div
         role="note"
-        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs text-ink"
+        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-[13px] text-ink"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
@@ -89,7 +89,7 @@ export function SafeAtlasMap({
               <GlobeHemisphereEast size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
               <span>CoverageUniverse Country Graph ({countries.length} Countries)</span>
             </h2>
-            <span className="font-mono text-[11px] text-ink-3">
+            <span className="font-mono text-[13px] text-ink-3">
               Select any country node to inspect origins &amp; gaps
             </span>
           </div>
@@ -224,11 +224,7 @@ export function SafeAtlasMap({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedCountryId(c.country_id)}
-                  className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
-                    active
-                      ? "border-accent-edge bg-accent font-semibold text-on-accent"
-                      : "border-line bg-canvas text-ink-2 hover:border-line-strong"
-                  }`}
+                  className={`rounded-[4px] border px-2.5 py-1 font-mono text-[13px] ${ active ? "border-accent-edge bg-accent font-semibold text-on-accent" : "border-line bg-canvas text-ink-2 hover:border-line-strong" }`}
                 >
                   {c.name} ({c.origin_or_joint_system_ids.length})
                 </button>
@@ -244,7 +240,7 @@ export function SafeAtlasMap({
             className="flex flex-col justify-between space-y-4 rounded-[4px] border border-line bg-surface p-5 lg:col-span-4"
           >
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
                 <span className="rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 text-ink">
                   {selected.iso_alpha3} · {selected.region_band}
                 </span>
@@ -256,18 +252,18 @@ export function SafeAtlasMap({
               </div>
 
               <h3 className="font-display text-2xl font-bold text-ink">{selected.name}</h3>
-              <p className="text-xs leading-relaxed text-ink-2">{selected.relationship_summary}</p>
-              <p className="rounded-[4px] border border-line bg-canvas p-3 text-xs leading-relaxed text-ink">
+              <p className="text-[13px] leading-relaxed text-ink-2">{selected.relationship_summary}</p>
+              <p className="rounded-[4px] border border-line bg-canvas p-3 text-[13px] leading-relaxed text-ink">
                 {selected.notes}
               </p>
 
               {selected.safe_public_sites.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-ink">
+                  <p className="flex items-center gap-1.5 font-mono text-[13px] font-semibold text-accent-ink">
                     <MapPin size={14} weight="bold" aria-hidden="true" />
                     <span>Public Test &amp; Industrial References ({selected.safe_public_sites.length})</span>
                   </p>
-                  <ul className="space-y-1.5 text-xs text-ink-2">
+                  <ul className="space-y-1.5 text-[13px] text-ink-2">
                     {selected.safe_public_sites.slice(0, 3).map((s) => (
                       <li key={s.site_name} className="rounded-[4px] border border-line bg-canvas p-2">
                         <strong className="text-ink">{s.site_name}</strong> ({s.region})
@@ -280,7 +276,7 @@ export function SafeAtlasMap({
 
             <Link
               href={`/countries/${selected.slug}`}
-              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2.5 font-mono text-xs font-semibold text-on-accent hover:bg-accent-hover"
+              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2.5 font-mono text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
             >
               <span>Open Country Dossier &amp; Gaps</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -300,9 +296,9 @@ export function SafeAtlasMap({
           aria-label="Global CoverageUniverse country index"
           className="overflow-x-auto rounded-[4px] border border-line bg-surface"
         >
-          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
+              <tr className="border-b border-line bg-surface-3 font-mono text-[13px] uppercase text-ink-2">
                 <th className="px-4 py-3">Country</th>
                 <th className="px-4 py-3">Region</th>
                 <th className="px-4 py-3">Atlas Role</th>
@@ -320,7 +316,7 @@ export function SafeAtlasMap({
                     <td className="px-4 py-3 font-mono text-ink-3">{c.region_band}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-block whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium ${badge.classes}`}
+                        className={`inline-block whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-[13px] font-medium ${badge.classes}`}
                       >
                         {badge.label}
                       </span>

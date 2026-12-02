@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
 import { ProcurementTrackerClient } from "@/components/ProcurementTrackerClient";
+import { ResearchPageHeader, HeaderDownload } from "@/components/ResearchPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -17,36 +18,12 @@ export default async function ProcurementPage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3 border-b border-line pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            History · Approvals, contracts, trials and deliveries
-          </p>
-          <a
-            href="/api/v1/exports/timeline?format=csv"
-            download
-            className="rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink hover:border-accent-line"
-          >
-            Export Canonical Milestones (CSV)
-          </a>
-        </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          SAM Procurement &amp; Lifecycle Swimlane Tracker
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
-          Separates Cabinet/DAC approvals, exploratory talks, signed contracts, deliveries, CAG
-          audit findings, and formal foreclosures over canonical timeline events without conflating
-          ordered vs delivered counts or converting nominal costs across decades.{" "}
-          <Link href="/lineage" className="text-accent-ink hover:underline">
-            Explore Lineage
-          </Link>{" "}
-          or{" "}
-          <Link href="/industry" className="text-accent-ink hover:underline">
-            Defence Industry Graph
-          </Link>
-          .
-        </p>
-      </header>
+      <ResearchPageHeader
+        title="Procurement and service life"
+        lede="Approvals, contracts, trials, deliveries and retirements for each system, kept as separate events. Ordered and delivered numbers are never added together, and rupee costs stay in the year they were reported."
+        related={<>Related: <Link href="/lineage" className="text-accent-ink underline underline-offset-4">lineage</Link> and <Link href="/industry" className="text-accent-ink underline underline-offset-4">the defence industry graph</Link>.</>}
+        actions={<HeaderDownload href="/api/v1/exports/timeline?format=csv">Download milestones (CSV)</HeaderDownload>}
+      />
 
       <ProcurementTrackerClient
         milestones={milestones}

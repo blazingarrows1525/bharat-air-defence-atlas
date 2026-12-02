@@ -52,7 +52,7 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-xs font-medium tracking-tight ${entry.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-[13px] font-medium tracking-tight ${entry.classes}`}
     >
       {entry.icon}
       <span>{label}</span>
