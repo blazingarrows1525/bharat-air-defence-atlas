@@ -1,9 +1,8 @@
 /**
- * Slice F10: proportions for the procedural 3D exterior exhibit.
- *
- * The exhibit is built from the documented length and diameter of the system's first catalogued
- * round that has both, so its slenderness is the real missile's. Shapes (nose ogive, fin
- * planforms, nozzle) are generic and the viewer says so. Nothing here is a scan or CAD model.
+ * Slices F10–F11: the documented length and diameter of each round, for the procedural 3D exhibit
+ * and the launch simulator. Shapes come from the round's airframe spec (airframe-spec.ts); this
+ * module only decides how long and how thick it is, and whether those figures are cited.
+ * Nothing here is a scan or CAD model.
  */
 import type { MissileTypeView, SilhouetteType, VariantRecord } from "./types";
 
@@ -28,6 +27,14 @@ export const SILHOUETTE_DEFAULTS: Record<SilhouetteType, { lengthM: number; diam
   manpads_tube: { lengthM: 1.6, diameterM: 0.072, stages: 1 },
 };
 
+/** Class-typical size by missile class, used when a round's own length is not documented. */
+export const CLASS_HINT_DEFAULTS: Record<"manpads" | "short" | "medium" | "long", { lengthM: number; diameterM: number }> = {
+  manpads: { lengthM: 1.6, diameterM: 0.072 },
+  short: { lengthM: 3.0, diameterM: 0.17 },
+  medium: { lengthM: 5.0, diameterM: 0.3 },
+  long: { lengthM: 7.0, diameterM: 0.5 },
+};
+
 function missileFact(m: MissileTypeView, key: "length_mm" | "diameter_mm"): number | null {
   const f = m.facts.find((x) => x.key === key);
   return f && typeof f.value === "number" && f.value > 0 ? f.value : null;
@@ -43,89 +50,52 @@ function variantLength(variants: readonly VariantRecord[], m: MissileTypeView): 
 }
 
 /**
- * Exhibit proportions, by the launch simulator's rule: length from the first round with a cited
- * length (missile fact, else its variant's verified spec); diameter from that round's fact, else the
- * class-typical slenderness applied to the documented length.
+ * One round's proportions: length from its cited fact, else its variant's verified spec; diameter
+ * from its cited fact, else the class-typical slenderness applied to the length. With no length at
+ * all, the class-typical size is used and flagged.
  */
+export function roundDims(
+  m: MissileTypeView | null,
+  silhouette: SilhouetteType,
+  variants: readonly VariantRecord[] = [],
+): AirframeDims {
+  const sil = SILHOUETTE_DEFAULTS[silhouette];
+  const def = m?.class_hint && m.class_hint in CLASS_HINT_DEFAULTS ? { ...CLASS_HINT_DEFAULTS[m.class_hint as keyof typeof CLASS_HINT_DEFAULTS], stages: sil.stages } : sil;
+  const fineness = def.lengthM / def.diameterM;
+  const len = m ? (missileFact(m, "length_mm") ?? variantLength(variants, m)) : null;
+  const dia = m ? missileFact(m, "diameter_mm") : null;
+  const stages = m?.stages ?? (m?.airframe?.booster ? 2 : def.stages);
+  if (!len) {
+    return {
+      lengthM: def.lengthM,
+      diameterM: dia ? dia / 1000 : def.diameterM,
+      stages,
+      lengthDocumented: false,
+      diameterDocumented: Boolean(dia),
+      missileName: m?.name ?? null,
+    };
+  }
+  const lengthM = len / 1000;
+  return {
+    lengthM,
+    diameterM: dia ? dia / 1000 : lengthM / fineness,
+    stages,
+    lengthDocumented: true,
+    diameterDocumented: Boolean(dia),
+    missileName: m?.name ?? null,
+  };
+}
+
+/** The first round with a cited length (the F10 exhibit rule), else the class-typical size. */
 export function airframeDims(
   missiles: readonly MissileTypeView[],
   silhouette: SilhouetteType,
   variants: readonly VariantRecord[] = [],
 ): AirframeDims {
-  const def = SILHOUETTE_DEFAULTS[silhouette];
-  const fineness = def.lengthM / def.diameterM;
   for (const m of missiles) {
-    const len = missileFact(m, "length_mm") ?? variantLength(variants, m);
-    if (!len) continue;
-    const dia = missileFact(m, "diameter_mm");
-    const lengthM = len / 1000;
-    return {
-      lengthM,
-      diameterM: dia ? dia / 1000 : lengthM / fineness,
-      stages: m.stages ?? def.stages,
-      lengthDocumented: true,
-      diameterDocumented: Boolean(dia),
-      missileName: m.name,
-    };
+    const d = roundDims(m, silhouette, variants);
+    if (d.lengthDocumented) return d;
   }
+  const def = SILHOUETTE_DEFAULTS[silhouette];
   return { ...def, lengthDocumented: false, diameterDocumented: false, missileName: null };
-}
-
-export interface FinSpec {
-  /** Radial span beyond the body surface. */
-  span: number;
-  /** Chord at the body (along the axis). */
-  root: number;
-  /** Chord at the tip. */
-  tip: number;
-  /** Leading-edge setback from root to tip. */
-  sweep: number;
-  /** Axial position of the root trailing edge. */
-  y: number;
-  /** Body radius at the fin root. */
-  r: number;
-}
-
-export interface AirframeLayout {
-  /** Display units per metre. */
-  scale: number;
-  r: number;
-  rBooster: number;
-  boosterLen: number;
-  bodyLen: number;
-  noseLen: number;
-  /** Tail end of the airframe (negative y); the nose tip is at -tail. */
-  tail: number;
-  /** Sustainer body: from bodyStart to bodyStart + bodyLen (the nose sits above). */
-  bodyStart: number;
-  wings: FinSpec;
-  tailFins: FinSpec;
-  boosterFins: FinSpec | null;
-}
-
-/**
- * Lays the airframe out along +y, centred, at `displayLength` units long. Fineness ratio is
- * preserved; the nose is a tangent ogive no longer than 3.2 calibres or 28% of the sustainer.
- */
-export function layoutAirframe(dims: AirframeDims, displayLength = 5.6): AirframeLayout {
-  const scale = displayLength / dims.lengthM;
-  const L = displayLength;
-  const d = dims.diameterM * scale;
-  const r = d / 2;
-  const two = dims.stages === 2;
-  const boosterLen = two ? L * 0.36 : 0;
-  const sustainer = L - boosterLen;
-  const noseLen = Math.min(sustainer * 0.28, d * 3.2);
-  const bodyLen = sustainer - noseLen;
-  const tail = -L / 2;
-  const bodyStart = tail + boosterLen;
-  const rBooster = two ? r * 1.45 : r;
-  // Fin sizes scale with calibre but stay legible on very slender rounds (MANPADS).
-  const vis = Math.max(d, L * 0.045);
-  const wings: FinSpec = { span: vis * 0.75, root: bodyLen * 0.16, tip: bodyLen * 0.06, sweep: bodyLen * 0.07, y: bodyStart + bodyLen * 0.5, r };
-  const tailFins: FinSpec = { span: vis * 0.95, root: bodyLen * 0.14, tip: bodyLen * 0.06, sweep: bodyLen * 0.06, y: bodyStart + bodyLen * 0.02, r };
-  const boosterFins: FinSpec | null = two
-    ? { span: vis * 1.45, root: boosterLen * 0.34, tip: boosterLen * 0.16, sweep: boosterLen * 0.12, y: tail + boosterLen * 0.04, r: rBooster }
-    : null;
-  return { scale, r, rBooster, boosterLen, bodyLen, noseLen, tail, bodyStart, wings, tailFins, boosterFins };
 }

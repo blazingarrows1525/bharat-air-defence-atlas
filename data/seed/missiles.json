@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_reviewed_at": "2026-12-01",
+  "last_reviewed_at": "2026-12-02",
   "missiles": [
     {
       "missile_id": "msl_akash_mk1",
@@ -55,6 +55,16 @@
           "claim_id": "clm_akash_012",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "diameter_mm",
+          "value": 350,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "officially_documented",
+          "claim_id": null,
+          "source_id": "src_ddp_akash",
+          "locator": "Product specifications: diameter 350 mm"
         }
       ],
       "media_ids": [
@@ -195,6 +205,16 @@
           "claim_id": null,
           "source_id": "src_wp_s75",
           "locator": "Development and operational history sections"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 500,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_apa_s75",
+          "locator": "Variant table: sustainer (2nd stage) diameter 500 mm; booster 654 mm"
         }
       ],
       "media_ids": [
@@ -275,6 +295,16 @@
           "claim_id": null,
           "source_id": "src_ausair_s125_neva",
           "locator": "Section '5V24 and 5V27 Surface to Air Missiles'"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 379,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_s125",
+          "locator": "5V27 characteristics: sustainer diameter 379 mm, booster 552 mm (Jane's via Wikipedia gives 375 mm)"
         }
       ],
       "media_ids": [
@@ -334,6 +364,16 @@
           "claim_id": "clm_seacat_003",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "diameter_mm",
+          "value": 190,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_navweaps_seacat",
+          "locator": "Data table: diameter 190 mm (Seaforces and Wikipedia give 0.22 m)"
         }
       ],
       "media_ids": [
@@ -374,6 +414,16 @@
           "claim_id": "clm_volna_003",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 5885,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_m1",
+          "locator": "V-600 (4K90) characteristics: length 5,885 mm"
         }
       ],
       "media_ids": []
@@ -410,6 +460,26 @@
           "claim_id": null,
           "source_id": "src_wp_s125",
           "locator": "Naval variants section (Volna-M)"
+        },
+        {
+          "key": "length_mm",
+          "value": 5948,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_m1",
+          "locator": "V-601 (4K91) characteristics: length 5,948 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 379,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_m1",
+          "locator": "V-601 characteristics: second-stage diameter 379 mm; first stage 552 mm"
         }
       ],
       "media_ids": []
@@ -446,6 +516,26 @@
           "claim_id": "clm_vlsrsam_002",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 3931,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_bdl_vlsrsam",
+          "locator": "Specifications: length 3931 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 178,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_bdl_vlsrsam",
+          "locator": "Specifications: diameter 178 mm"
         }
       ],
       "media_ids": [
@@ -584,6 +674,26 @@
           "claim_id": null,
           "source_id": "src_missilery_osam",
           "locator": "Missile description"
+        },
+        {
+          "key": "length_mm",
+          "value": 3158,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osa_akm",
+          "locator": "9M33M2/M3 airframe: length 3158 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 206,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osa_akm",
+          "locator": "Case diameter 206 mm"
         }
       ],
       "media_ids": [
@@ -632,6 +742,16 @@
           "claim_id": "clm_osa_005",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "diameter_mm",
+          "value": 206,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osa_akm",
+          "locator": "9M33M3 characteristics: case diameter 206 mm (FAS via Wikipedia gives 209.6 mm)"
         }
       ],
       "media_ids": [
@@ -671,6 +791,26 @@
           "claim_id": "clm_qrsam_002",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 4364,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "officially_documented",
+          "claim_id": null,
+          "source_id": "src_ddp_qrsam",
+          "locator": "Product specifications: length 4364 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 225,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "officially_documented",
+          "claim_id": null,
+          "source_id": "src_ddp_qrsam",
+          "locator": "Product specifications: 'Length & Dia: 4.4 m & 0.225 m'"
         }
       ],
       "media_ids": [
@@ -713,6 +853,26 @@
           "claim_id": "clm_vshorads_001",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 2000,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_vshorad",
+          "locator": "Infobox: length 2.00 m (uncited)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 90,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_vshorad",
+          "locator": "Infobox: diameter 90 mm (uncited)"
         }
       ],
       "media_ids": [
@@ -744,6 +904,26 @@
           "claim_id": null,
           "source_id": "src_wp_spyder",
           "locator": "Introduction and Design sections"
+        },
+        {
+          "key": "length_mm",
+          "value": 3100,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Missiles section: Python-5 about 3.1 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 160,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Missiles section: 160 mm"
         }
       ],
       "media_ids": [
@@ -773,6 +953,26 @@
           "claim_id": null,
           "source_id": "src_wp_spyder",
           "locator": "Introduction and Design sections"
+        },
+        {
+          "key": "length_mm",
+          "value": 3620,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Missiles section: Derby about 3.62 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 160,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_spyder",
+          "locator": "Missiles section: 160 mm (Army Technology gives 0.156 m)"
         }
       ],
       "media_ids": [
@@ -879,6 +1079,26 @@
           "claim_id": "clm_barak8_001",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 4500,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_bdl_mrsam",
+          "locator": "Specifications: length 4,500 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 225,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_bdl_mrsam",
+          "locator": "Specifications: diameter 225 mm"
         }
       ],
       "media_ids": [
@@ -922,6 +1142,26 @@
           "claim_id": null,
           "source_id": "src_csis_s400",
           "locator": "Specifications section (high-explosive fragmentation)"
+        },
+        {
+          "key": "length_mm",
+          "value": 7500,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_apa_grumble_gargoyle",
+          "locator": "48N6 data table: length 7.5 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 519,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_apa_grumble_gargoyle",
+          "locator": "48N6 data table: diameter 0.519 m (FAS gives 0.50 m)"
         }
       ],
       "media_ids": []
@@ -1033,6 +1273,26 @@
           "claim_id": null,
           "source_id": "src_wp_buk",
           "locator": "Naval variants section"
+        },
+        {
+          "key": "length_mm",
+          "value": 5550,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_9m317",
+          "locator": "9M317E characteristics: length 5,550 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 400,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_9m317",
+          "locator": "9M317E characteristics: maximum body diameter 400 mm"
         }
       ],
       "media_ids": [
@@ -1072,6 +1332,26 @@
           "claim_id": "clm_shtil_002",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 5083,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_9m317",
+          "locator": "9M317ME characteristics: length 5,083 mm (a user-made Commons drawing gives 5,180 mm)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 360,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_9m317",
+          "locator": "9M317ME characteristics: diameter 360 mm"
         }
       ],
       "media_ids": [
@@ -1111,6 +1391,26 @@
           "claim_id": "clm_barak1_002",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 2175,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_seaforces_barak1",
+          "locator": "Data: length 2.175 m (Wikipedia, citing Rafael, gives 2.1 m)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 170,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_seaforces_barak1",
+          "locator": "Data: diameter 170 mm"
         }
       ],
       "media_ids": [
@@ -1189,6 +1489,26 @@
           "claim_id": null,
           "source_id": "src_missilery_igla",
           "locator": "Specification table"
+        },
+        {
+          "key": "length_mm",
+          "value": 1639,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_tpu_igla_manual",
+          "locator": "Table 5, p. 14: 9M39 length 1639 mm (Wikipedia gives 1574 mm)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 72,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_tpu_igla_manual",
+          "locator": "Table 5, p. 14: calibre 72.2 mm"
         }
       ],
       "media_ids": [
@@ -1219,6 +1539,26 @@
           "claim_id": null,
           "source_id": "src_wp_igla",
           "locator": "Development section"
+        },
+        {
+          "key": "length_mm",
+          "value": 1673,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_igla1",
+          "locator": "9M313 characteristics: length 1673 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 72,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_igla1",
+          "locator": "9M313 characteristics: body diameter 72 mm"
         }
       ],
       "media_ids": []
@@ -1245,6 +1585,26 @@
           "claim_id": "clm_igla_004",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 1635,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_igla_s",
+          "locator": "9M342 characteristics: length 1635 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 72,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_igla_s",
+          "locator": "9M342 characteristics: diameter 72 mm"
         }
       ],
       "media_ids": [
@@ -1294,6 +1654,26 @@
           "claim_id": null,
           "source_id": "src_missilery_kub",
           "locator": "Specification table"
+        },
+        {
+          "key": "length_mm",
+          "value": 5850,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_kub",
+          "locator": "3M9 characteristics (Soviet technical description): length 5,850 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 330,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_kub",
+          "locator": "3M9 characteristics: body diameter 330 mm; 561 mm across the air intakes"
         }
       ],
       "media_ids": [
@@ -1344,6 +1724,16 @@
           "claim_id": null,
           "source_id": "src_wp_strela10",
           "locator": "Description section"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 120,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_9m37m",
+          "locator": "9M37M characteristics: calibre 120 mm"
         }
       ],
       "media_ids": [
@@ -1373,6 +1763,26 @@
           "claim_id": null,
           "source_id": "src_csis_patriot",
           "locator": "Patriot Guided Missile section"
+        },
+        {
+          "key": "length_mm",
+          "value": 5310,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_designation_mim104",
+          "locator": "Data for MIM-104A/B: length 5.31 m (no separate GEM-T figures)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 410,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_designation_mim104",
+          "locator": "Data for MIM-104A/B: diameter 41 cm"
         }
       ],
       "media_ids": [
@@ -1578,6 +1988,26 @@
           "claim_id": null,
           "source_id": "src_csis_sampt",
           "locator": "Specifications paragraph"
+        },
+        {
+          "key": "length_mm",
+          "value": 4200,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_eurosam_aster",
+          "locator": "Aster 15: length 4.2 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 180,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "manufacturer_stated",
+          "claim_id": null,
+          "source_id": "src_eurosam_aster",
+          "locator": "Aster 15: diameter 0.18 m"
         }
       ],
       "media_ids": []
@@ -1713,6 +2143,26 @@
           "claim_id": null,
           "source_id": "src_missilery_osam",
           "locator": "Missile description"
+        },
+        {
+          "key": "length_mm",
+          "value": 3158,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osa_m",
+          "locator": "Naval 9M33: length 3158 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 206,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_missilery_osa_m",
+          "locator": "Naval 9M33: case diameter 206 mm"
         }
       ],
       "media_ids": [

@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F11: researched missile exteriors in 3D, accurate launch simulation airframes (2026-12-02)
+
+- **Added (research):** the outside of every catalogued missile type researched from public sources and openly licensed photographs (notes in `research_notes/SAM missile exterior configurations/`). No museum 3D scan or Commons model of these missiles exists, and the openly licensed Sketchfab models are game assets of unchecked accuracy, so the exhibits stay procedural and cited.
+- **Added (data):** `data/seed/airframes.json` with 33 exterior configurations (body profile, nose, every set of surfaces, intakes, paint, launch method, each with its basis), 45 cited length and diameter facts and 37 sources. Release `rel_2026_12_v12_f11` (v1.4.0) is cut and frozen; v1.3.0 reports its changed `sources` export.
+- **Changed (3D exhibit):** one exhibit per missile type, with a type switcher, studio lighting, true proportions, dimension lines marked cited or estimated, a 1.8 m scale figure, an optional canister or launch tube, and a feature list tagged "cited", "read from photo" or "class-typical" as the text alternative.
+- **Changed (2D profile):** the selected round is drawn to scale from its spec, with every surface as seen from the side, the booster joint, intakes and dimension lines, instead of a hand-drawn class silhouette.
+- **Changed (simulator):** each launch flies the round's own airframe, sheds its real booster, opens folding surfaces after leaving the canister or tube, and fires from rails, canisters and tubes sized to it. A spec's documented ignition sets hot, cold or eject launch when the launcher record is silent.
+- **Fixed:** a hydration mismatch in the flight chart's scale bar; pressed viewer toggles failed colour contrast (4.32:1) and now use the tinted style.
+
 ## [Unreleased] - Frontend Slice F10: research pages, missing photos, QA hardening, procedural 3D exhibits (2026-12-01)
 
 - **Changed (research pages, BAA-UX-007):** one plain header (`ResearchPageHeader`) on the eight research pages, with no uppercase eyebrow and with plain titles: Chronology, Sources, Lineage, Procurement and service life, Where sources disagree, Research gaps, Countries, Compare systems. The chronology is grouped by decade and the sources by evidence tier, instead of a boxed card per item. Text of 10–12 px was raised to 12–13 px, so small text fell from 55–95% to 0–2% on six pages. The legacy dark `:root` token block was removed; Museum Light is the root default.

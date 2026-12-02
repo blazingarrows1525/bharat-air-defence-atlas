@@ -49,7 +49,8 @@ Every assumption made for a given flight is listed under **How this flight was b
 - **Smoke:** a billboarded ribbon follows the powered path. It widens with age, drifts with the chosen wind, fades with altitude, and its newest end stays attached to the missile's tail with a hot tint. A deterministic point-sprite cloud covers gas ejection, ignition blast and the low smoke column.
 - **Scene:**
   - Sky, fog and lighting for dawn, day, dusk and night (with stars), using ACES tone mapping.
-  - Platforms in metres: wheeled launchers, a 125 m ship with vertical cells or a trainable launcher, a shoulder gunner, and a test rig.
+  - Platforms in metres: wheeled launchers, a 125 m ship with vertical cells or a trainable launcher, a shoulder gunner, and a test rig. Since Slice F11 the rails, canisters and launch tube are sized to the round being fired.
+- **Missile (Slice F11):** the round is drawn from its researched airframe spec (`domain/airframe-spec.ts`, `components/airframe-model.tsx`): its own body profile, nose, every set of surfaces, intakes and paint, at its cited length and diameter. A separating round sheds its real booster, which tumbles away on a drag-damped arc. Surfaces that fold in a canister or tube open after the round has cleared it. The plume starts at the nozzle exit. A spec's documented ignition (hot, cold or eject) sets the launch mode when the launcher record is silent. Rounds with no research keep a class-typical airframe, and the dossier says so.
   - Shadows near the launcher.
 - **Cameras:** director (switches automatically), launcher, a long-lens ground tracking camera that narrows its field of view with distance, a three-quarter chase view, on-board looking aft, side profile, and free orbit. Launch shake is switched off under reduced motion.
 

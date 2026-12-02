@@ -19,7 +19,9 @@ import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
-import { FinRing, useFinGeometry } from "./procedural-parts";
+import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } from "@/domain/airframe-spec";
+import type { SilhouetteType } from "@/domain/types";
+import { AirframeModel } from "./airframe-model";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -71,6 +73,8 @@ export interface SceneProps {
   quality: GraphicsQuality;
   /** Called when the frame rate stays low, so the shell can step down to Standard graphics. */
   onPerformanceDrop?: () => void;
+  /** Slice F11: the round's researched exterior; without one a class-typical airframe flies. */
+  airframe?: AirframeSpec | null;
 }
 
 const PHASE_LABEL: Record<string, string> = {
@@ -168,7 +172,17 @@ function Ship() {
   );
 }
 
-function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevationRad: number }) {
+/**
+ * Slice F11: rails, canisters and tubes are sized to the round (its length, diameter and
+ * container from the airframe spec) instead of one fixed size for every missile.
+ */
+function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe }) {
+  const railLen = Math.max(2, air.L * 0.95 + 0.5);
+  const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
+  const canLen = air.L * container.length;
+  const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
+  // Vertical canisters hold the round with its tail at the launch point less 15% of its length.
+  const canBase = LAUNCH_HEIGHT.vertical_land - air.L * 0.15 - air.nozzle.len - 0.1;
   switch (platform) {
     case "inclined_land":
       return (
@@ -180,8 +194,8 @@ function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevat
           </mesh>
           <group position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
             {[-0.55, 0.55].map((z) => (
-              <mesh key={z} position={[3, 0.2, z]} castShadow>
-                <boxGeometry args={[6.5, 0.2, 0.28]} />
+              <mesh key={z} position={[railLen / 2 - 0.25, 0.2, z * Math.max(0.5, air.d * 1.6)]} castShadow>
+                <boxGeometry args={[railLen, 0.2, 0.28]} />
                 <meshStandardMaterial color="#3e4433" roughness={0.6} metalness={0.45} />
               </mesh>
             ))}
@@ -192,16 +206,27 @@ function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevat
       return (
         <group position={[4, 0, 0]}>
           <Truck length={12} />
-          <mesh position={[-4, 4.2, 0]} castShadow>
-            <boxGeometry args={[1.9, 6.2, 2.3]} />
-            <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
-          </mesh>
-          {[-0.55, 0.55].map((z) => (
-            <mesh key={z} position={[-4, 7.34, z]}>
-              <cylinderGeometry args={[0.42, 0.42, 0.08, 24]} />
-              <meshStandardMaterial color="#2c3024" roughness={0.85} />
-            </mesh>
+          {/* A pair of raised transport-launch canisters at the rear; the round fires from the near one. */}
+          {[-1, 1].map((k) => (
+            <group key={k} position={[-4, canBase, k * (canR * 1.08)]}>
+              <mesh position={[0, canLen / 2, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[canR, canR, canLen, 28]} />
+                <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
+              </mesh>
+              {k === 1 && (
+                <mesh position={[0, canLen + 0.02, 0]}>
+                  <cylinderGeometry args={[canR * 0.98, canR * 0.98, 0.05, 28]} />
+                  <meshStandardMaterial color="#2c3024" roughness={0.85} />
+                </mesh>
+              )}
+            </group>
           ))}
+          {canBase > 1.7 && (
+            <mesh position={[-4, (1.7 + canBase) / 2, 0]} castShadow>
+              <boxGeometry args={[canR * 1.6, canBase - 1.7, canR * 3.6]} />
+              <meshStandardMaterial color={DARK} roughness={0.8} metalness={0.3} />
+            </mesh>
+          )}
         </group>
       );
     case "inclined_naval":
@@ -214,8 +239,8 @@ function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevat
           </mesh>
           <group position={[0, 9.3, 0]} rotation={[0, 0, elevationRad]}>
             {[-0.6, 0.6].map((z) => (
-              <mesh key={z} position={[1.8, 0.15, z]} castShadow>
-                <boxGeometry args={[4, 0.24, 0.26]} />
+              <mesh key={z} position={[railLen * 0.6 / 2 - 0.2, 0.15, z * Math.max(1, air.d * 2.4)]} castShadow>
+                <boxGeometry args={[railLen * 0.6, 0.24, 0.26]} />
                 <meshStandardMaterial color="#59636a" roughness={0.55} metalness={0.45} />
               </mesh>
             ))}
@@ -246,7 +271,7 @@ function Platform({ platform, elevationRad }: { platform: LaunchPlatform; elevat
             <meshStandardMaterial color="#4b5340" roughness={0.9} />
           </mesh>
           <mesh position={[0.6, 1.5, 0]} rotation={[0, 0, elevationRad - Math.PI / 2]} castShadow>
-            <cylinderGeometry args={[0.055, 0.055, 1.7, 16]} />
+            <cylinderGeometry args={[canR, canR, canLen, 16]} />
             <meshStandardMaterial color="#4d5340" roughness={0.6} />
           </mesh>
         </group>
@@ -285,82 +310,12 @@ interface MissileDims {
   stages: 1 | 2;
 }
 
-function useNoseGeometry(r: number, len: number) {
-  return useMemo(() => {
-    // Tangent ogive: radius r at its base (h = 0), a point at the tip (h = len).
-    const rho = (r * r + len * len) / (2 * r);
-    const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 16; i++) {
-      const h = (len * i) / 16;
-      const radius = Math.sqrt(Math.max(0, rho * rho - h * h)) + r - rho;
-      pts.push(new THREE.Vector2(Math.max(0.0005, radius), h));
-    }
-    return new THREE.LatheGeometry(pts, 24);
-  }, [r, len]);
-}
-
-/** Slice F10: swept trapezoidal fin planforms (procedural-parts) instead of flat boxes. */
-function Fins({ count, span, chord, y, r, color }: { count: number; span: number; chord: number; y: number; r: number; color: string }) {
-  const geometry = useFinGeometry(span, chord, chord * 0.45, chord * 0.35, Math.max(0.006, r * 0.08));
-  return (
-    <FinRing geometry={geometry} count={count} r={r} y={y - chord / 2}>
-      <meshStandardMaterial color={color} roughness={0.5} metalness={0.25} />
-    </FinRing>
-  );
-}
-
-/** The flying missile: its local +Y is the missile axis; the tail sits at y = 0. */
-function MissileModel({ dims, boosterRef }: { dims: MissileDims; boosterRef: React.RefObject<THREE.Group | null> }) {
-  const r = dims.d / 2;
-  const two = dims.stages === 2;
-  const boostLen = two ? dims.L * 0.36 : 0;
-  const susLen = dims.L - boostLen;
-  const noseLen = Math.min(susLen * 0.28, dims.d * 3.2);
-  const nose = useNoseGeometry(r, noseLen);
-  useEffect(() => () => nose.dispose(), [nose]);
-  const rb = r * 1.45;
-  return (
-    <group>
-      <group position={[0, boostLen, 0]}>
-        <mesh position={[0, (susLen - noseLen) / 2, 0]} castShadow>
-          <cylinderGeometry args={[r, r, susLen - noseLen, 20]} />
-          <meshStandardMaterial color="#ebe9e2" roughness={0.42} metalness={0.2} />
-        </mesh>
-        <mesh position={[0, susLen - noseLen, 0]} geometry={nose} castShadow>
-          <meshStandardMaterial color="#3b3f42" roughness={0.35} metalness={0.3} />
-        </mesh>
-        <mesh position={[0, (susLen - noseLen) * 0.72, 0]}>
-          <cylinderGeometry args={[r * 1.002, r * 1.002, dims.d * 0.25, 20]} />
-          <meshStandardMaterial color="#c9a24a" roughness={0.5} metalness={0.3} />
-        </mesh>
-        <Fins count={4} span={dims.d * 0.9} chord={susLen * 0.1} y={susLen * 0.07} r={r} color="#d9d6cc" />
-        <Fins count={4} span={dims.d * 0.45} chord={susLen * 0.08} y={susLen * 0.58} r={r} color="#d9d6cc" />
-      </group>
-      {two && (
-        <group ref={boosterRef}>
-          <mesh position={[0, boostLen / 2, 0]} castShadow>
-            <cylinderGeometry args={[r, rb, boostLen, 20]} />
-            <meshStandardMaterial color="#6b705c" roughness={0.6} metalness={0.25} />
-          </mesh>
-          <Fins count={4} span={dims.d * 1.5} chord={boostLen * 0.32} y={boostLen * 0.18} r={rb} color="#5b604e" />
-        </group>
-      )}
-    </group>
-  );
-}
-
-function SpentBooster({ dims, groupRef }: { dims: MissileDims; groupRef: React.RefObject<THREE.Group | null> }) {
-  const r = dims.d / 2;
-  const boostLen = dims.L * 0.36;
-  return (
-    <group ref={groupRef} visible={false}>
-      <mesh position={[0, boostLen / 2, 0]} castShadow>
-        <cylinderGeometry args={[r, r * 1.45, boostLen, 20]} />
-        <meshStandardMaterial color="#6b705c" roughness={0.6} metalness={0.25} />
-      </mesh>
-      <Fins count={4} span={dims.d * 1.5} chord={boostLen * 0.32} y={boostLen * 0.18} r={r * 1.45} color="#5b604e" />
-    </group>
-  );
+/** The class-typical airframe for a round with no researched spec, from how it is launched. */
+function fallbackSilhouette(platform: LaunchPlatform, stages: 1 | 2): SilhouetteType {
+  if (platform === "shoulder") return "manpads_tube";
+  if (stages === 2) return platform === "inclined_naval" ? "naval_twinstage" : "two_stage_command";
+  if (platform === "vertical_land" || platform === "vertical_naval") return "vertical_launch_naval";
+  return "naval_short";
 }
 
 /* -------------------------------------------------------------------------------------------- */
@@ -938,6 +893,13 @@ function SceneContent(props: SceneProps) {
     [flight]
   );
   const prepared = useMemo(() => prepare(flight, platform, dims), [flight, platform, dims]);
+  // Slice F11: the round's own exterior. A researched spec without a booster cannot shed one, so a
+  // separating round with such a spec falls back to the class-typical two-stage airframe.
+  const air = useMemo(() => {
+    const own = props.airframe ?? null;
+    const usable = own && (dims.stages === 2) === Boolean(own.booster) ? [own] : [];
+    return resolveAirframe(specFor(own?.missile_id ?? "flight", fallbackSilhouette(platform, dims.stages), usable), dims.L, dims.d);
+  }, [props.airframe, dims, platform]);
   useEffect(
     () => () => {
       prepared.ribbon.dispose();
@@ -1039,6 +1001,16 @@ function SceneContent(props: SceneProps) {
       m.quaternion.copy(tmp.q);
       const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land");
       m.visible = !hiddenInCell && t < dur;
+    }
+
+    // Folding surfaces stay stowed until the round has cleared its canister or tube, then open.
+    if (m && air.spec.launch.folding) {
+      const cleared = Math.hypot(s.s, s.h);
+      const stowedFor = air.L * (air.spec.launch.container?.length ?? 1.05);
+      const open = launched ? THREE.MathUtils.smoothstep(cleared, stowedFor, stowedFor + air.L * 0.8) : 0;
+      m.traverse((o) => {
+        if (o.userData.foldable) o.scale.x = 0.12 + 0.88 * open;
+      });
     }
 
     // Booster separation: the attached booster hides; the spent stage follows a drag-damped arc.
@@ -1219,11 +1191,15 @@ function SceneContent(props: SceneProps) {
       <GroundGrid extent={prepared.extent} color={naval ? "#4f7a96" : "#5d5847"} />
       {!naval && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} />
+      <Platform platform={platform} elevationRad={elevationRad} air={air} />
 
       <group ref={missileRef}>
-        <MissileModel dims={dims} boosterRef={boosterRef} />
-        <group ref={plumeRef} visible={false}>
+        <AirframeModel a={air} part="upper" segments={28} />
+        <group ref={boosterRef}>
+          <AirframeModel a={air} part="booster" segments={28} />
+        </group>
+        {/* The plume starts at the nozzle exit, just aft of the tail. */}
+        <group ref={plumeRef} visible={false} position={[0, -air.nozzle.len, 0]}>
           {/* Cones hang from the nozzle (y = 0) so scaling stretches them away from it. */}
           <group ref={flameRef}>
             {/* Flares from the nozzle (top, y = 0) towards the tail. */}
@@ -1239,7 +1215,11 @@ function SceneContent(props: SceneProps) {
           <pointLight ref={lightRef} position={[0, -nozzleR * 4, 0]} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
         </group>
       </group>
-      {dims.stages === 2 && <SpentBooster dims={dims} groupRef={spentRef} />}
+      {air.boosterEnd !== null && (
+        <group ref={spentRef} visible={false}>
+          <AirframeModel a={air} part="booster" segments={24} />
+        </group>
+      )}
 
       <mesh geometry={prepared.ribbon} material={ribbonMat} frustumCulled={false} renderOrder={2} />
       <points geometry={prepared.cloud} material={cloudMat} frustumCulled={false} renderOrder={3} />
