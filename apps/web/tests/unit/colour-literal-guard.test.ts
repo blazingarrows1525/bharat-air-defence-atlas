@@ -16,6 +16,8 @@ const ILLUSTRATION_EXCEPTIONS = new Set([
   "components/TechnologyExplainerClient.tsx",
   "components/BrandMark.tsx",
   "components/LaunchSimulatorScene.tsx",
+  "components/airframe-model.tsx",
+  "components/AirframeProfile.tsx",
   "app/opengraph-image.tsx",
 ]);
 

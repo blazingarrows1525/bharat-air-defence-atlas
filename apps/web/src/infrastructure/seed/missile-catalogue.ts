@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { AirframeSpec } from "../../domain/airframe-spec";
 import type {
   AtomicClaimRecord,
   MissileFactSource,
@@ -25,7 +26,8 @@ export function loadMissileCatalogue(repoRoot: string): Map<string, MissileTypeV
   const seed = path.join(repoRoot, "data", "seed");
   const file = path.join(seed, "missiles.json");
   if (!fs.existsSync(file)) return new Map();
-  const stamp = `${file}:${fs.statSync(file).mtimeMs}`;
+  const airframeFile = path.join(seed, "airframes.json");
+  const stamp = `${file}:${fs.statSync(file).mtimeMs}:${fs.existsSync(airframeFile) ? fs.statSync(airframeFile).mtimeMs : 0}`;
   if (cache && cache.key === stamp) return cache.bySystem;
 
   const catalog = JSON.parse(fs.readFileSync(file, "utf8")) as { missiles: MissileTypeRecord[] };
@@ -36,10 +38,31 @@ export function loadMissileCatalogue(repoRoot: string): Map<string, MissileTypeV
     return s ? { source_id: s.source_id, title: s.title, publisher: s.publisher, canonical_url: s.canonical_url, tier: s.tier } : null;
   };
 
+  // Slice F11: researched exterior configurations, keyed by missile, with each basis resolved to
+  // the title and page of its source or photograph for display.
+  const media = new Map(
+    readJsonl<{ media_id: string; title: string; canonical_url: string | null }>(path.join(seed, "media.jsonl")).map((m) => [m.media_id, m]),
+  );
+  const specs = fs.existsSync(airframeFile) ? (JSON.parse(fs.readFileSync(airframeFile, "utf8")) as { airframes: AirframeSpec[] }).airframes : [];
+  const airframes = new Map(
+    specs.map((a) => [
+      a.missile_id,
+      {
+        ...a,
+        basis: a.basis.map((b) => {
+          const src = b.kind === "source" ? sources.get(b.ref) : undefined;
+          const med = b.kind === "photo" ? media.get(b.ref) : undefined;
+          return { ...b, title: src?.title ?? med?.title ?? b.ref, url: src?.canonical_url ?? med?.canonical_url ?? null };
+        }),
+      },
+    ]),
+  );
+
   const bySystem = new Map<string, MissileTypeView[]>();
   for (const m of catalog.missiles) {
     const view: MissileTypeView = {
       ...m,
+      airframe: airframes.get(m.missile_id) ?? null,
       facts: m.facts.map((f) => ({
         ...f,
         source: f.claim_id ? toSource(claims.get(f.claim_id)?.evidence?.[0]?.source_id) : toSource(f.source_id),

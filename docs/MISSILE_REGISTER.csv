@@ -1,40 +1,40 @@
 missile_id,system_id,name,designation,status,class_hint,stages,variant_ids,fact_count,range_km_max,altitude_km_max,media_count
-msl_akash_mk1,sys_akash,Akash Mk-1,Akash,in_indian_service,medium,,var_akash_mk1; var_akash_1s,4,25,20,3
+msl_akash_mk1,sys_akash,Akash Mk-1,Akash,in_indian_service,medium,,var_akash_mk1; var_akash_1s,5,25,20,3
 msl_akash_prime,sys_akash,Akash Prime,Akash Prime,indian_trials,medium,,var_akash_prime,1,,,2
 msl_akash_ng,sys_akash,Akash-NG,Akash-NG,indian_trials,medium,,var_akash_ng,1,,,4
-msl_v750,sys_s75_dvina,V-750 (SA-2 Guideline),V-750,retired_from_indian_service,medium,2,var_s75_v750,6,40,30,2
-msl_5v27,sys_s125_pechora,V-601P / 5V27 (Pechora),5V27,in_indian_service,medium,2,var_s125_neva_m; var_s125_digitised,6,25,18,2
-msl_seacat,sys_sea_cat,Sea Cat (GWS-22 fit),Sea Cat,retired_from_indian_service,short,1,var_seacat_gws22,4,5,,3
-msl_v600,sys_m1_volna,V-600 (4K90),V-600,retired_from_indian_service,short,,var_volna_v600,2,15,10,0
-msl_v601,sys_m1_volna,"V-601 (4K91, Volna-M)",V-601,retired_from_indian_service,short,,var_volna_v601,2,20,,0
-msl_vlsrsam,sys_vlsrsam,VL-SRSAM,VL-SRSAM,indian_trials,short,,var_vlsrsam_mk1,2,,,5
+msl_v750,sys_s75_dvina,V-750 (SA-2 Guideline),V-750,retired_from_indian_service,medium,2,var_s75_v750,7,40,30,2
+msl_5v27,sys_s125_pechora,V-601P / 5V27 (Pechora),5V27,in_indian_service,medium,2,var_s125_neva_m; var_s125_digitised,7,25,18,2
+msl_seacat,sys_sea_cat,Sea Cat (GWS-22 fit),Sea Cat,retired_from_indian_service,short,1,var_seacat_gws22,5,5,,3
+msl_v600,sys_m1_volna,V-600 (4K90),V-600,retired_from_indian_service,short,,var_volna_v600,3,15,10,0
+msl_v601,sys_m1_volna,"V-601 (4K91, Volna-M)",V-601,retired_from_indian_service,short,,var_volna_v601,4,20,,0
+msl_vlsrsam,sys_vlsrsam,VL-SRSAM,VL-SRSAM,indian_trials,short,,var_vlsrsam_mk1,4,,,5
 msl_trishul,sys_trishul,Trishul,Trishul,cancelled,short,2,var_trishul_td,4,9,,0
-msl_9m33m2,sys_9k33_osa,9M33M2 (Osa-AK),9M33M2,in_indian_service,short,1,var_osa_ak,6,10,5,1
-msl_9m33m3,sys_9k33_osa,9M33M3 (Osa-AKM),9M33M3,in_indian_service,short,1,var_osa_akm,3,10,5,2
-msl_qrsam,sys_qrsam,QRSAM,QRSAM,indian_trials,short,,var_qrsam,2,,,5
-msl_vshorads,sys_vshorads,VSHORADS,VSHORADS,indian_trials,manpads,,var_vshorads,2,,,4
-msl_python5,sys_spyder,Python-5 (surface-launched),Python-5,reported_indian_service,short,1,var_spyder_iaf,1,,,2
-msl_derby,sys_spyder,Derby (surface-launched),Derby,reported_indian_service,short,1,var_spyder_iaf,1,,,1
+msl_9m33m2,sys_9k33_osa,9M33M2 (Osa-AK),9M33M2,in_indian_service,short,1,var_osa_ak,8,10,5,1
+msl_9m33m3,sys_9k33_osa,9M33M3 (Osa-AKM),9M33M3,in_indian_service,short,1,var_osa_akm,4,10,5,2
+msl_qrsam,sys_qrsam,QRSAM,QRSAM,indian_trials,short,,var_qrsam,4,,,5
+msl_vshorads,sys_vshorads,VSHORADS,VSHORADS,indian_trials,manpads,,var_vshorads,4,,,4
+msl_python5,sys_spyder,Python-5 (surface-launched),Python-5,reported_indian_service,short,1,var_spyder_iaf,3,,,2
+msl_derby,sys_spyder,Derby (surface-launched),Derby,reported_indian_service,short,1,var_spyder_iaf,3,,,1
 msl_r73_samar,sys_samar,R-73E (SAMAR-1),R-73,in_indian_service,short,1,var_samar_1,2,12,,2
 msl_r27_samar,sys_samar,R-27 (SAMAR-2),R-27,planned,medium,1,var_samar_1,1,,,1
-msl_barak8,sys_barak_8,Barak-8 (MRSAM / LR-SAM),Barak-8,in_indian_service,medium,,var_barak8_lrsam; var_barak8_mrsam,2,70,,6
-msl_48n6,sys_s400,48N6 series,48N6,family_round_unconfirmed,long,1,var_s400_iaf,2,250,,0
+msl_barak8,sys_barak_8,Barak-8 (MRSAM / LR-SAM),Barak-8,in_indian_service,medium,,var_barak8_lrsam; var_barak8_mrsam,4,70,,6
+msl_48n6,sys_s400,48N6 series,48N6,family_round_unconfirmed,long,1,var_s400_iaf,4,250,,0
 msl_40n6,sys_s400,40N6,40N6,family_round_unconfirmed,long,1,var_s400_iaf,2,400,,0
 msl_kusha,sys_kusha,Kusha interceptor (first flight-tested round),Kusha,indian_trials,long,,var_kusha_lrsam,3,,,2
-msl_shtil1,sys_shtil,Shtil-1 round (9M317 family),9M317,in_indian_service,medium,1,var_shtil_1,1,,,2
-msl_vl_shtil,sys_shtil,VL-Shtil round,,contracted,medium,1,var_vl_shtil,2,,,2
-msl_barak1,sys_barak_1,Barak-1,Barak-1,in_indian_service,short,,var_barak_1,2,,,3
+msl_shtil1,sys_shtil,Shtil-1 round (9M317 family),9M317,in_indian_service,medium,1,var_shtil_1,3,,,2
+msl_vl_shtil,sys_shtil,VL-Shtil round,,contracted,medium,1,var_vl_shtil,4,,,2
+msl_barak1,sys_barak_1,Barak-1,Barak-1,in_indian_service,short,,var_barak_1,4,,,3
 msl_9m311,sys_2k22_tunguska,9M311,9M311,contracted,short,,var_2k22_tunguska,2,8,,1
-msl_9m39,sys_igla_family,9M39 (Igla),9M39,in_indian_service,manpads,1,var_igla_legacy,2,5,,3
-msl_9m313,sys_igla_family,9M313 (Igla-1),9M313,in_indian_service,manpads,1,var_igla_legacy,1,,,0
-msl_igla_s,sys_igla_family,Igla-S,Igla-S,reported_indian_service,manpads,1,var_igla_s_india,1,,,2
-msl_3m9,sys_2k12_kub,3M9 (Kvadrat),3M9,retired_from_indian_service,short,1,var_2k12_kvadrat,3,22,,3
-msl_9m37,sys_9k35_strela10,9M37 family,9M37,in_indian_service,manpads,1,var_strela10m_india,3,10,,2
-msl_pac2_gemt,sys_patriot_cmp,PAC-2 GEM-T,GEM-T,global_comparator,long,1,var_patriot_pac2_cmp,1,,,1
+msl_9m39,sys_igla_family,9M39 (Igla),9M39,in_indian_service,manpads,1,var_igla_legacy,4,5,,3
+msl_9m313,sys_igla_family,9M313 (Igla-1),9M313,in_indian_service,manpads,1,var_igla_legacy,3,,,0
+msl_igla_s,sys_igla_family,Igla-S,Igla-S,reported_indian_service,manpads,1,var_igla_s_india,3,,,2
+msl_3m9,sys_2k12_kub,3M9 (Kvadrat),3M9,retired_from_indian_service,short,1,var_2k12_kvadrat,5,22,,3
+msl_9m37,sys_9k35_strela10,9M37 family,9M37,in_indian_service,manpads,1,var_strela10m_india,4,10,,2
+msl_pac2_gemt,sys_patriot_cmp,PAC-2 GEM-T,GEM-T,global_comparator,long,1,var_patriot_pac2_cmp,3,,,1
 msl_pac3_cri,sys_patriot_cmp,PAC-3 CRI,PAC-3 CRI,global_comparator,medium,1,var_patriot_pac3_cmp,2,,,0
 msl_pac3_mse,sys_patriot_cmp,PAC-3 MSE,PAC-3 MSE,global_comparator,medium,1,var_patriot_pac3_cmp,2,,,1
 msl_aster30,sys_sampt_aster_cmp,Aster 30,Aster 30,global_comparator,long,2,var_aster_30_sampt_cmp,7,120,20,6
-msl_aster15,sys_sampt_aster_cmp,Aster 15,Aster 15,global_comparator,short,2,var_aster_15_cmp,2,30,,0
+msl_aster15,sys_sampt_aster_cmp,Aster 15,Aster 15,global_comparator,short,2,var_aster_15_cmp,4,30,,0
 msl_hq9,sys_hq9_cmp,HQ-9,HQ-9,global_comparator,long,,var_hq9_base_cmp,1,200,,3
 msl_hq9b,sys_hq9_cmp,HQ-9B,HQ-9B,global_comparator,long,,var_hq9b_cmp,1,,,1
-msl_9m33_naval,sys_osa_m,9M33 / 9M33M (Osa-M),9M33M,retired_from_indian_service,short,1,var_osam_durg; var_osam_godavari,6,15,3.048,3
+msl_9m33_naval,sys_osa_m,9M33 / 9M33M (Osa-M),9M33M,retired_from_indian_service,short,1,var_osam_durg; var_osam_godavari,8,15,3.048,3
