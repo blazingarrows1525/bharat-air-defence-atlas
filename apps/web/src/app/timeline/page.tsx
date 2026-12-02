@@ -1,6 +1,7 @@
 import React from "react";
 import { getAtlasService } from "@/application/atlas-service";
 import { TimelineClient } from "@/components/TimelineClient";
+import { ResearchPageHeader } from "@/components/ResearchPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -16,18 +17,10 @@ export default async function TimelinePage({
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-10 sm:px-6">
-      <div className="max-w-3xl space-y-3">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-          Verified Chronology (1964 to 2026)
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Historical Milestones &amp; Audit Events
-        </h1>
-        <p className="text-sm leading-relaxed text-ink-2">
-          Dates retain their exact verified precision (year, month, or day) without inventing false
-          granularity or collapsing contract, commissioning, and formal induction ceremonies.
-        </p>
-      </div>
+      <ResearchPageHeader
+        title="Chronology"
+        lede={`Every dated event in the archive, from the first SA-2 deliveries in 1964 to the present. Each date keeps the precision its source gives: a year, a month or a day.`}
+      />
 
       <TimelineClient
         events={events}
