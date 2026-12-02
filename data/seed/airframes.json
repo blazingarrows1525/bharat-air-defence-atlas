@@ -1,0 +1,3075 @@
+{
+  "schema_version": "1.0",
+  "last_reviewed_at": "2026-12-02",
+  "notes": "Slice F11 exterior configurations. Stations are fractions of overall length from the tail; spans are in body diameters. Basis entries cite a source or the photograph the configuration was read from.",
+  "airframes": [
+    {
+      "missile_id": "msl_akash_mk1",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.88,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.02,
+          "root": 0.1,
+          "taper": 0.35,
+          "span": 0.8,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.2,
+          "root": 0.2,
+          "taper": 0.3,
+          "span": 1.08,
+          "sweepDeg": 50
+        }
+      ],
+      "intakes": {
+        "count": 4,
+        "rollDeg": 0,
+        "from": 0.32,
+        "to": 0.72,
+        "height": 0.28,
+        "width": 0.3
+      },
+      "nozzle": {
+        "exit": 0.62,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "white",
+        "nose": "olive",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_ddp_akash"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_akash_missile_bengaluru"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_akash_aero2011"
+        },
+        {
+          "part": "intakes",
+          "kind": "photo",
+          "ref": "src_wm_akash_aero2011"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "src_wm_akash_rday2026"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_akash_rday2026"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_akash_seeker_2017_photo"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "One integral rocket-ramjet body: the booster burns inside the ramjet combustor, so nothing separates. Intake and wing positions are read from photographs and approximate; the wingspan is not officially published."
+    },
+    {
+      "missile_id": "msl_akash_prime",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.88,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.02,
+          "root": 0.1,
+          "taper": 0.35,
+          "span": 0.8,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.2,
+          "root": 0.2,
+          "taper": 0.3,
+          "span": 1.08,
+          "sweepDeg": 50
+        }
+      ],
+      "intakes": {
+        "count": 4,
+        "rollDeg": 0,
+        "from": 0.32,
+        "to": 0.72,
+        "height": 0.28,
+        "width": 0.3
+      },
+      "nozzle": {
+        "exit": 0.62,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "white",
+        "nose": "olive",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_akash_prime_pib_photo"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_akash_prime_pib_photo"
+        },
+        {
+          "part": "intakes",
+          "kind": "photo",
+          "ref": "src_wm_akash_aero2011"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_akash_prime_pib_photo"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Drawn with the Akash Mk-1 exterior: Akash Prime test photographs show the same silhouette. No separate Akash Prime dimensions are published."
+    },
+    {
+      "missile_id": "msl_akash_ng",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.88,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.12,
+          "taper": 0.35,
+          "span": 0.9,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.54,
+          "root": 0.08,
+          "taper": 0.35,
+          "span": 0.6,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "dark_grey",
+        "nose": "green_grey",
+        "surfaces": "light_grey",
+        "bands": [
+          {
+            "at": 0.62,
+            "width": 0.26,
+            "paint": "light_grey"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_akash_ng_jan2021"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_akash_ng_jan2021"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_akash_ng_jan2021"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_akash_ng_jan2021"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "A slimmer airframe than Akash Mk-1, with no ramjet intakes. No official length or diameter is published, so it is drawn at a class-typical size."
+    },
+    {
+      "missile_id": "msl_qrsam",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.92,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.09,
+          "taper": 0.35,
+          "span": 0.9,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.42,
+          "root": 0.17,
+          "taper": 0.35,
+          "span": 1.0,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.62,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "slate",
+        "nose": "black",
+        "surfaces": "yellow",
+        "bands": [
+          {
+            "at": 0.64,
+            "width": 0.265,
+            "paint": "light_grey"
+          },
+          {
+            "at": 0.905,
+            "width": 0.015,
+            "paint": "sand"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_ddp_qrsam"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_ddp_qrsam",
+          "note": "Canisterised inclined launch"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_qrsam_dec2019"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_qrsam_dec2019"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_qrsam_dec2019"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Paint follows the December 2019 test round; service rounds may be finished differently."
+    },
+    {
+      "missile_id": "msl_vlsrsam",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.9,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.03,
+          "root": 0.06,
+          "taper": 0.35,
+          "span": 0.7,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.33,
+          "root": 0.18,
+          "taper": 0.85,
+          "span": 0.45,
+          "sweepDeg": 20,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.04,
+          "to": 0.67
+        }
+      ],
+      "nozzle": {
+        "exit": 0.65,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "grey",
+        "surfaces": "white",
+        "bands": [
+          {
+            "at": 0.09,
+            "width": 0.12,
+            "paint": "olive"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_bdl_vlsrsam"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_bdl_vlsrsam",
+          "note": "Vertically launched SAM"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_vlsrsam_vls"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_vlsrsam_vls"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_vlsrsam_vls"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "An Astra-derived airframe launched vertically from a canister. Wikipedia reports a hot launch, but no cited source confirms it."
+    },
+    {
+      "missile_id": "msl_vshorads",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.9,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.5,
+          "span": 1.0,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.46,
+          "root": 0.06,
+          "taper": 0.6,
+          "span": 1.28,
+          "sweepDeg": 25,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.7,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "surfaces": "light_grey"
+      },
+      "launch": {
+        "method": "tube",
+        "ignition": "unstated",
+        "folding": true,
+        "container": {
+          "length": 1.08,
+          "diameter": 1.6
+        }
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_vshorad"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_vshorads_feb2025"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_vshorads_feb2025"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_vshorads_feb2025"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Paint follows the February 2025 trial round. The fins are drawn folding because a 32 cm span cannot otherwise fit the launch tube; no source states it. Tube size is assumed."
+    },
+    {
+      "missile_id": "msl_kusha",
+      "profile": [
+        [
+          0,
+          1.35
+        ],
+        [
+          0.18,
+          1.35
+        ],
+        [
+          0.21,
+          1
+        ],
+        [
+          0.91,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.09,
+          "taper": 0.9,
+          "span": 1.0,
+          "sweepDeg": 10,
+          "rollAssumed": true
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.27,
+          "root": 0.06,
+          "taper": 0.35,
+          "span": 0.6,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.62,
+          "root": 0.05,
+          "taper": 0.35,
+          "span": 0.5,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.8,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "grey",
+        "nose": "olive",
+        "surfaces": "grey",
+        "bands": [
+          {
+            "at": 0.7,
+            "width": 0.21,
+            "paint": "light_grey"
+          }
+        ]
+      },
+      "launch": {
+        "method": "vertical",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_kusha_pib_2026_photo"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_kusha_pib_2026_photo"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_kusha_pib_2026_photo"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Read from the single photograph of the first flight test (July 2026). The wider finned aft section may be a booster; no source confirms it. No dimensions are published, so it is drawn at a class-typical size."
+    },
+    {
+      "missile_id": "msl_barak8",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.8,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.07,
+          "taper": 0.45,
+          "span": 0.9,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.7,
+          "root": 0.08,
+          "taper": 0.0,
+          "span": 0.8,
+          "sweepDeg": 60,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.1,
+          "to": 0.7
+        }
+      ],
+      "nozzle": {
+        "exit": 0.65,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_bdl_mrsam"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_bdl_mrsam",
+          "note": "Vertical launch from ship or vehicle"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_iai_missiles_2015"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_iai_missiles_2015"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_iai_missiles_2015"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Baseline round, with no booster: only the Barak-8ER adds one. The long strip along the body may be a raceway or a strake. Read from an exhibition display; service paint may differ."
+    },
+    {
+      "missile_id": "msl_barak1",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.86,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.07,
+          "taper": 0.5,
+          "span": 1.0,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.25,
+          "root": 0.45,
+          "taper": 0.05,
+          "span": 1.5,
+          "sweepDeg": 74,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.65,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "grey",
+        "nose": "black",
+        "surfaces": "black"
+      },
+      "launch": {
+        "method": "vls_cell",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_seaforces_barak1"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_barak1_missile"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_barak1_missile"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_barak1_missile"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_barak1_rss_vengeance"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Fired straight up from an eight-cell module. The display round's paint may differ from service rounds."
+    },
+    {
+      "missile_id": "msl_python5",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.965,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "dome",
+        "bluntness": 0.9
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.2,
+          "taper": 0.3,
+          "span": 1.5,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.78,
+          "root": 0.07,
+          "taper": 0.05,
+          "span": 1.1,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.88,
+          "root": 0.03,
+          "taper": 0.3,
+          "span": 0.45,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "bronze",
+        "surfaces": "light_grey"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_spyder"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_spyder",
+          "note": "Slant launch from canisters on a truck"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "src_wm_python5_001"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_python5_001"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_python5_001"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Read from an inert display round; exhibition paint may differ from service rounds."
+    },
+    {
+      "missile_id": "msl_derby",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.9,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.09,
+          "taper": 0.5,
+          "span": 1.3,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.78,
+          "root": 0.07,
+          "taper": 0.25,
+          "span": 1.2,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "grey",
+        "nose": "grey",
+        "surfaces": "grey"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_spyder"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_spyder",
+          "note": "Slant launch from canisters on a truck"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_iderby_mockups"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_iderby_mockups"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "The short-range SPYDER round, without the booster that SPYDER-MR adds. Read from full-scale I-Derby mock-ups."
+    },
+    {
+      "missile_id": "msl_seacat",
+      "profile": [
+        [
+          0,
+          0.8
+        ],
+        [
+          0.08,
+          1
+        ],
+        [
+          0.81,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "blunt",
+        "bluntness": 0.35
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.9,
+          "span": 0.5,
+          "sweepDeg": 8
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.45,
+          "root": 0.2,
+          "taper": 0.45,
+          "span": 1.28,
+          "sweepDeg": 50
+        }
+      ],
+      "nozzle": {
+        "exit": 0.55,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "surfaces": "yellow"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_navweaps_seacat"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_seacat_iwm"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_seacat_iwm"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_seacat_iwm"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_seacat_evertsen_1972"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Paint follows the museum display round at IWM Duxford (yellow wings)."
+    },
+    {
+      "missile_id": "msl_48n6",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.5,
+          "span": 0.59,
+          "sweepDeg": 35,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.08,
+          "to": 0.8
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "surfaces": "red"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "cold"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_apa_grumble_gargoyle"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_apa_grumble_gargoyle",
+          "note": "Tail-surface span 1.134 m; no wing span"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_fas_s300pmu",
+          "note": "Catapult ejection from a sealed canister before motor ignition"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_48n6e3"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_48n6e3"
+        }
+      ],
+      "confidence": "documented",
+      "note": "Tail control surfaces only. Their count and roll are not published, and they probably fold inside the canister (unconfirmed). Paint follows the 48N6E3 exhibition round."
+    },
+    {
+      "missile_id": "msl_shtil1",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.84,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.1,
+          "taper": 0.45,
+          "span": 0.575,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.4,
+          "root": 0.35,
+          "taper": 0.7,
+          "span": 0.3,
+          "sweepDeg": 75
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "olive",
+        "nose": "white",
+        "surfaces": "light_grey"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_9m317"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_9m317",
+          "note": "Directional single-rail launcher"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_9m317_buk"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_9m317_buk"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_9m317_buk"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Buk-family airframe. Shape and paint are read from the land 9M317 shown at MAKS 2007; the naval 9M317E's finish may differ."
+    },
+    {
+      "missile_id": "msl_vl_shtil",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.84,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.09,
+          "taper": 0.45,
+          "span": 0.64,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "strake",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.12,
+          "root": 0.18,
+          "taper": 0.8,
+          "span": 0.12,
+          "sweepDeg": 80,
+          "rollAssumed": true
+        },
+        {
+          "kind": "strake",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.5,
+          "root": 0.22,
+          "taper": 0.8,
+          "span": 0.12,
+          "sweepDeg": 80,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.75,
+        "length": 0.3
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "surfaces": "light_grey"
+      },
+      "launch": {
+        "method": "vls_cell",
+        "ignition": "cold",
+        "folding": true
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_9m317"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_9m317",
+          "note": "Significantly reduced wings; folding tail rudders; gas rudders on the nozzle block"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_9m317",
+          "note": "Catapult ejection from the MS-487 container, motor ignition in the air"
+        },
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_wm_9m317_drawing",
+          "note": "User-made drawing: two groups of low strakes"
+        }
+      ],
+      "confidence": "documented",
+      "note": "Strake positions follow a user-made Commons drawing, not an official one. Paint is not documented, so a neutral grey is shown."
+    },
+    {
+      "missile_id": "msl_pac2_gemt",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.77,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.15,
+          "taper": 0.25,
+          "span": 0.52,
+          "sweepDeg": 62,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.12,
+          "to": 0.74
+        }
+      ],
+      "nozzle": {
+        "exit": 0.55,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "terracotta",
+        "nose": "white",
+        "surfaces": "terracotta",
+        "bands": [
+          {
+            "at": 0.56,
+            "width": 0.012,
+            "paint": "black"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot",
+        "container": {
+          "length": 1.15,
+          "diameter": 2.4,
+          "documented": true
+        }
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_designation_mim104"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_mim104_wsmr"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_mim104_wsmr"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_mim104_wsmr"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_csis_patriot",
+          "note": "Sealed canisters on a trailer launcher"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_patriot_launch_pd"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Figures are for the MIM-104 family airframe; GEM-T changes are internal. Paint follows the White Sands museum display round, not service rounds."
+    },
+    {
+      "missile_id": "msl_pac3_cri",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.84,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.08,
+          "root": 0.05,
+          "taper": 0.9,
+          "span": 0.35,
+          "sweepDeg": 5
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.15,
+          "root": 0.16,
+          "taper": 0.5,
+          "span": 0.35,
+          "sweepDeg": 70
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 45,
+          "from": 0.15,
+          "to": 0.75
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.15
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "surfaces": "white",
+        "bands": [
+          {
+            "at": 0.76,
+            "width": 0.07,
+            "paint": "dark_grey"
+          },
+          {
+            "at": 0.835,
+            "width": 0.006,
+            "paint": "red"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_pac3_dummy"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "src_wm_pac3_dummy"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_pac3_dummy"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_pac3_dummy"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_csis_patriot",
+          "note": "Four PAC-3 CRI per canister"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_patriot_launch_pd"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "The dark band behind the radome is the ring of attitude-control-motor ports. No primary source publishes the length or diameter, so it is drawn at a class-typical size. Paint follows a JASDF training dummy."
+    },
+    {
+      "missile_id": "msl_pac3_mse",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.86,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.5,
+          "span": 0.55,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "fin",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.1,
+          "root": 0.32,
+          "taper": 0.6,
+          "span": 0.3,
+          "sweepDeg": 75
+        }
+      ],
+      "nozzle": {
+        "exit": 0.65,
+        "length": 0.15
+      },
+      "paint": {
+        "body": "olive",
+        "nose": "dark_grey",
+        "surfaces": "olive"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_pac3_mse"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_pac3_mse"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_pac3_mse"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_csis_patriot",
+          "note": "Single-packed canisters"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_patriot_launch_pd"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Read from Lockheed Martin's full-scale exhibit. No primary source publishes the length or diameter, so it is drawn at a class-typical size."
+    },
+    {
+      "missile_id": "msl_aster30",
+      "profile": [
+        [
+          0,
+          2.1
+        ],
+        [
+          0.41,
+          2.1
+        ],
+        [
+          0.47,
+          1
+        ],
+        [
+          0.88,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "booster": {
+        "to": 0.47
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.27,
+          "taper": 0.35,
+          "span": 1.22,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.49,
+          "root": 0.03,
+          "taper": 0.4,
+          "span": 0.6,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.57,
+          "root": 0.17,
+          "taper": 0.95,
+          "span": 0.5,
+          "sweepDeg": 3,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 1.2,
+        "length": 0.3
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "booster": "white",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_mbda_aster_brochure",
+          "note": "Vertical launch; booster performs turnover and is jettisoned"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_aster30_display"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_aster30_display"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_aster30_display"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "The booster's diameter, about twice the dart's, is read from a photograph of MBDA's full-scale model; no official figure is published. Per-cell exhaust vents suggest a hot launch, but no source states it."
+    },
+    {
+      "missile_id": "msl_aster15",
+      "profile": [
+        [
+          0,
+          2.1
+        ],
+        [
+          0.31,
+          2.1
+        ],
+        [
+          0.38,
+          1
+        ],
+        [
+          0.857,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "booster": {
+        "to": 0.38
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.21,
+          "taper": 0.35,
+          "span": 1.14,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.405,
+          "root": 0.035,
+          "taper": 0.4,
+          "span": 0.6,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.5,
+          "root": 0.21,
+          "taper": 0.95,
+          "span": 0.5,
+          "sweepDeg": 3,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 1.2,
+        "length": 0.3
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "booster": "white",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "unstated"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_eurosam_aster"
+        },
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_eurosam_aster",
+          "note": "Two-stage; same dart as Aster 30 on a shorter booster"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_aster30_display",
+          "note": "The Aster 30 model shows the shared dart"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The Aster 30 dart on a shorter booster. Booster diameter and fin planforms are taken from the Aster 30 model."
+    },
+    {
+      "missile_id": "msl_9m33m3",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.89,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.01,
+          "root": 0.09,
+          "taper": 0.4,
+          "span": 1.08,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.79,
+          "root": 0.07,
+          "taper": 0.05,
+          "span": 0.55,
+          "sweepDeg": 55
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "white",
+        "nose": "green_grey",
+        "surfaces": "grey",
+        "bands": [
+          {
+            "at": 0.88,
+            "width": 0.01,
+            "paint": "red"
+          }
+        ]
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot",
+        "folding": true
+      },
+      "basis": [
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_osa_akm",
+          "note": "Canard layout, free-rotating tail wing unit"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_osa_9m33m3"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_osa_9m33m3"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_osa_9m33m3"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_osa",
+          "note": "Six transport-launch containers on the Osa-AK/AKM vehicle"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The tail wing unit spins freely in flight; the Osa-AK/AKM rounds fold their tail wings in the container. Paint follows a manufacturer display round."
+    },
+    {
+      "missile_id": "msl_9m33m2",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.89,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.01,
+          "root": 0.09,
+          "taper": 0.4,
+          "span": 1.08,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.79,
+          "root": 0.07,
+          "taper": 0.05,
+          "span": 0.55,
+          "sweepDeg": 55
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "green_grey",
+        "surfaces": "grey"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot",
+        "folding": true
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_osa_akm"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_osa_akm",
+          "note": "Same airframe as the 9M33M3: canard layout, folding free-rotating tail wings"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_osa_9m33m3"
+        }
+      ],
+      "confidence": "documented",
+      "note": "Drawn with the 9M33M3 airframe, which shares the same length, diameter and layout."
+    },
+    {
+      "missile_id": "msl_9m33_naval",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.89,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.01,
+          "root": 0.09,
+          "taper": 0.4,
+          "span": 1.08,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.79,
+          "root": 0.07,
+          "taper": 0.05,
+          "span": 0.55,
+          "sweepDeg": 55
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "green_grey",
+        "surfaces": "grey"
+      },
+      "launch": {
+        "method": "twin_arm",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_osa_m"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_osa_m",
+          "note": "Duck layout, free-rotating four-wing unit"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_osam_9m33_park_patriot"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_osa_m",
+          "note": "ZIF-122 pop-up launcher with two launch beams"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The same airframe as the land 9M33, with fixed rather than folding tail wings."
+    },
+    {
+      "missile_id": "msl_9m311",
+      "profile": [
+        [
+          0,
+          2
+        ],
+        [
+          0.38,
+          2
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0.9,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "booster": {
+        "to": 0.4
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.1,
+          "taper": 0.5,
+          "span": 0.9,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 1.4,
+        "length": 0.4
+      },
+      "paint": {
+        "body": "olive",
+        "nose": "olive",
+        "booster": "green_grey",
+        "surfaces": "green_grey"
+      },
+      "launch": {
+        "method": "tube",
+        "ignition": "cold",
+        "folding": true
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_missilery_9m311",
+          "note": "152 mm booster behind a 76 mm unpowered dart"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_9m311",
+          "note": "Gas ejector clears the tube, then the booster fires"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_9m311"
+        }
+      ],
+      "confidence": "documented",
+      "note": "A two-calibre round. The joint between booster and dart is not published and is drawn at 40% of length; the dart's own control surfaces are not documented and are omitted. Paint is not documented."
+    },
+    {
+      "missile_id": "msl_9m37",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.92,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "dome",
+        "bluntness": 0.85
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.08,
+          "taper": 0.5,
+          "span": 1.0,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.8,
+          "root": 0.07,
+          "taper": 0.3,
+          "span": 0.9,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.55,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "green_grey",
+        "nose": "dark_grey",
+        "surfaces": "green_grey"
+      },
+      "launch": {
+        "method": "canister",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_9m37m"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_9m37m",
+          "note": "Canard layout; nose controls and tail wings in the same plane"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_strela10_9m37"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_strela10_9m37"
+        }
+      ],
+      "confidence": "documented",
+      "note": "Whether the wings fold in the 303 × 320 mm box is not stated: the 360 mm span would fit the box diagonally."
+    },
+    {
+      "missile_id": "msl_9m39",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.95,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "spike"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.7,
+          "span": 0.8,
+          "sweepDeg": 20,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 2,
+          "rollDeg": 0,
+          "at": 0.8,
+          "root": 0.025,
+          "taper": 0.4,
+          "span": 0.55,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "nose_vane",
+          "count": 2,
+          "rollDeg": 90,
+          "at": 0.84,
+          "root": 0.02,
+          "taper": 0.4,
+          "span": 0.35,
+          "sweepDeg": 45
+        }
+      ],
+      "nozzle": {
+        "exit": 0.7,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "surfaces": "dark_grey",
+        "bands": [
+          {
+            "at": 0.55,
+            "width": 0.01,
+            "paint": "black"
+          },
+          {
+            "at": 0.4,
+            "width": 0.01,
+            "paint": "black"
+          }
+        ]
+      },
+      "launch": {
+        "method": "tube",
+        "ignition": "eject",
+        "folding": true,
+        "container": {
+          "length": 1.037,
+          "diameter": 1.3
+        }
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_tpu_igla_manual"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_tpu_igla_manual",
+          "note": "One pair of folding canards, smaller destabilisers at 90°, four folding wings"
+        },
+        {
+          "part": "nose",
+          "kind": "source",
+          "ref": "src_tpu_igla_manual",
+          "note": "Metal aerodynamic spike on the nose fairing"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_tpu_igla_manual",
+          "note": "Eject motor, flight motor lights about 0.4 s later"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_igla_pd_diagram"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The 9P39 tube is 1699 mm long (documented); its outer diameter is assumed. Paint follows a US Navy recognition chart."
+    },
+    {
+      "missile_id": "msl_9m313",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.95,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "spike"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.7,
+          "span": 0.8,
+          "sweepDeg": 20,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 2,
+          "rollDeg": 0,
+          "at": 0.8,
+          "root": 0.025,
+          "taper": 0.4,
+          "span": 0.55,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "nose_vane",
+          "count": 2,
+          "rollDeg": 90,
+          "at": 0.84,
+          "root": 0.02,
+          "taper": 0.4,
+          "span": 0.35,
+          "sweepDeg": 45
+        }
+      ],
+      "nozzle": {
+        "exit": 0.7,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "surfaces": "dark_grey"
+      },
+      "launch": {
+        "method": "tube",
+        "ignition": "eject",
+        "folding": true,
+        "container": {
+          "length": 1.04,
+          "diameter": 1.3
+        }
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_igla1"
+        },
+        {
+          "part": "nose",
+          "kind": "source",
+          "ref": "src_missilery_igla1",
+          "note": "Conical fairing on a three-rod tripod ahead of the seeker"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_igla1",
+          "note": "Destabiliser perpendicular to the canards"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_tpu_igla_manual",
+          "note": "Igla-family eject and delayed ignition"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The tripod nose fairing is drawn as a slender spike. Tube size is assumed."
+    },
+    {
+      "missile_id": "msl_igla_s",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.95,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "spike"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.7,
+          "span": 0.8,
+          "sweepDeg": 20,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 2,
+          "rollDeg": 0,
+          "at": 0.8,
+          "root": 0.025,
+          "taper": 0.4,
+          "span": 0.55,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "nose_vane",
+          "count": 2,
+          "rollDeg": 90,
+          "at": 0.84,
+          "root": 0.02,
+          "taper": 0.4,
+          "span": 0.35,
+          "sweepDeg": 45
+        }
+      ],
+      "nozzle": {
+        "exit": 0.7,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "olive",
+        "nose": "light_grey",
+        "surfaces": "dark_grey"
+      },
+      "launch": {
+        "method": "tube",
+        "ignition": "eject",
+        "folding": true,
+        "container": {
+          "length": 1.04,
+          "diameter": 1.3
+        }
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_igla_s"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_igla_s",
+          "note": "Flight motor starts after the missile leaves the tube"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "med_igla_s_9m342"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_igla_s_9m342"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_igla_s_9m342"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Needle spike nose and Igla-family canard layout, read from a display round. Tube size is assumed."
+    },
+    {
+      "missile_id": "msl_v750",
+      "profile": [
+        [
+          0,
+          1.31
+        ],
+        [
+          0.235,
+          1.31
+        ],
+        [
+          0.26,
+          1
+        ],
+        [
+          0.89,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "booster": {
+        "to": 0.26
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.1,
+          "taper": 0.4,
+          "span": 1.91,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.27,
+          "root": 0.04,
+          "taper": 0.4,
+          "span": 0.6,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.42,
+          "root": 0.16,
+          "taper": 0.3,
+          "span": 1.19,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "nose_vane",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.8,
+          "root": 0.03,
+          "taper": 0.3,
+          "span": 0.4,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 1.1,
+        "length": 0.3
+      },
+      "paint": {
+        "body": "green_grey",
+        "nose": "green_grey",
+        "booster": "green_grey",
+        "surfaces": "green_grey"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_apa_s75"
+        },
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_apa_s75",
+          "note": "654 mm booster, 500 mm sustainer"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_apa_s75",
+          "note": "Booster span 2,566 mm; sustainer wing span 1,691 mm"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_apa_s75",
+          "note": "SM-63 single-rail launcher"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_v750_sm63"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_v750_sm63"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The stage joint is not published; it is drawn about three-quarters of the way back, consistent with the roughly 8 m second stage a 1963 report describes. Surface planforms are read from a museum round."
+    },
+    {
+      "missile_id": "msl_5v27",
+      "profile": [
+        [
+          0,
+          1.46
+        ],
+        [
+          0.34,
+          1.46
+        ],
+        [
+          0.36,
+          0.8
+        ],
+        [
+          0.38,
+          1
+        ],
+        [
+          0.86,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "booster": {
+        "to": 0.37
+      },
+      "nozzle": {
+        "exit": 1.2,
+        "length": 0.3
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.12,
+          "taper": 0.85,
+          "span": 1.5,
+          "sweepDeg": 15,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.39,
+          "root": 0.13,
+          "taper": 0.3,
+          "span": 1.2,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.8,
+          "root": 0.04,
+          "taper": 0.3,
+          "span": 0.55,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "booster": "offwhite",
+        "surfaces": "light_grey",
+        "bands": [
+          {
+            "at": 0.76,
+            "width": 0.03,
+            "paint": "red"
+          }
+        ]
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_missilery_s125",
+          "note": "552 mm booster, 379 mm sustainer"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_s125",
+          "note": "Canard layout; booster stabilisers swing out after launch"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_s125",
+          "note": "Inclined 5P71 and 5P73 launchers"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_s125_5p73_perm"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_s125_5p73_perm"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The stage joint is drawn where the Volna's 4K90 shows it (about 60–65% back from the nose); no source gives it for the 5V27. The red band may be a museum marking."
+    },
+    {
+      "missile_id": "msl_v600",
+      "profile": [
+        [
+          0,
+          1.46
+        ],
+        [
+          0.34,
+          1.46
+        ],
+        [
+          0.36,
+          0.8
+        ],
+        [
+          0.38,
+          1
+        ],
+        [
+          0.86,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "booster": {
+        "to": 0.37
+      },
+      "nozzle": {
+        "exit": 1.2,
+        "length": 0.3
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.12,
+          "taper": 0.85,
+          "span": 1.5,
+          "sweepDeg": 15,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.39,
+          "root": 0.13,
+          "taper": 0.3,
+          "span": 1.2,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.8,
+          "root": 0.04,
+          "taper": 0.3,
+          "span": 0.55,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.42,
+          "to": 0.8
+        }
+      ],
+      "paint": {
+        "body": "metal",
+        "nose": "red",
+        "booster": "metal",
+        "surfaces": "metal"
+      },
+      "launch": {
+        "method": "twin_arm",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_m1"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_m1",
+          "note": "ZIF-101 twin-arm launcher"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "src_wm_4k90_vladivostok"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_4k90_vladivostok"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "src_wm_4k90_vladivostok"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Read from the 4K90 at the Vladivostok Fortress museum, with its booster fins deployed. Its natural-metal finish and red tips are probably museum paint."
+    },
+    {
+      "missile_id": "msl_v601",
+      "profile": [
+        [
+          0,
+          1.46
+        ],
+        [
+          0.34,
+          1.46
+        ],
+        [
+          0.36,
+          0.8
+        ],
+        [
+          0.38,
+          1
+        ],
+        [
+          0.86,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "cone"
+      },
+      "booster": {
+        "to": 0.37
+      },
+      "nozzle": {
+        "exit": 1.2,
+        "length": 0.3
+      },
+      "surfaces": [
+        {
+          "kind": "booster_fin",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.12,
+          "taper": 0.85,
+          "span": 1.5,
+          "sweepDeg": 15,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.39,
+          "root": 0.13,
+          "taper": 0.3,
+          "span": 1.2,
+          "sweepDeg": 55,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.8,
+          "root": 0.04,
+          "taper": 0.3,
+          "span": 0.55,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.42,
+          "to": 0.8
+        }
+      ],
+      "paint": {
+        "body": "light_grey",
+        "nose": "light_grey",
+        "booster": "light_grey",
+        "surfaces": "light_grey"
+      },
+      "launch": {
+        "method": "twin_arm",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_m1"
+        },
+        {
+          "part": "profile",
+          "kind": "source",
+          "ref": "src_missilery_m1",
+          "note": "552 mm first stage, 379 mm second stage"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_m1",
+          "note": "Twin-arm naval launcher"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "src_wm_4k90_vladivostok",
+          "note": "Same family layout as the 4K90"
+        }
+      ],
+      "confidence": "documented",
+      "note": "The naval counterpart of the 5V27, drawn with the 4K90's layout. Paint is not documented, so a neutral grey is shown."
+    },
+    {
+      "missile_id": "msl_3m9",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.82,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.1,
+          "taper": 0.35,
+          "span": 1.34,
+          "sweepDeg": 45,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.42,
+          "root": 0.12,
+          "taper": 0.3,
+          "span": 0.91,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        }
+      ],
+      "intakes": {
+        "count": 4,
+        "rollDeg": 0,
+        "from": 0.22,
+        "to": 0.58,
+        "height": 0.35,
+        "width": 0.32
+      },
+      "nozzle": {
+        "exit": 0.7,
+        "length": 0.25
+      },
+      "paint": {
+        "body": "olive",
+        "nose": "offwhite",
+        "surfaces": "olive"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot"
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_missilery_kub"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_missilery_kub",
+          "note": "Wing span 932 mm, tail span 1,214 mm; rotating mid wings"
+        },
+        {
+          "part": "intakes",
+          "kind": "source",
+          "ref": "src_missilery_kub",
+          "note": "Four intakes, 561 mm across"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_kub",
+          "note": "Three rounds on the tracked 2P25"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_kub_2p25_3m9_museum"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_kub_2p25_3m9_museum"
+        }
+      ],
+      "confidence": "documented",
+      "note": "An integral rocket-ramjet: nothing separates. The intakes' position along the body is not documented and is approximate."
+    }
+  ]
+}

@@ -22,6 +22,7 @@ const ROUTES = [
   "/media",
   "/datasets/rel_2026_12_v10_f9",
   "/datasets/rel_2026_12_v11_f10",
+  "/datasets/rel_2026_12_v12_f11",
 ];
 
 test.beforeEach(({}, testInfo) => {
