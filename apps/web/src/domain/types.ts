@@ -3,6 +3,7 @@
  * Strictly separates SystemFamily, SamSystem, Variant, Subsystem, Service,
  * AtomicClaim, EvidenceRecord, SourceRecord, TimelineEvent, and Conflicts.
  */
+import type { AirframeSpec } from "./airframe-spec";
 
 export type EvidenceStatus =
   | "officially_documented"
@@ -1178,6 +1179,8 @@ export interface ResolvedMissileFact extends MissileFact {
 
 export interface MissileTypeView extends Omit<MissileTypeRecord, "facts"> {
   facts: ResolvedMissileFact[];
+  /** Slice F11: researched exterior configuration (data/seed/airframes.json), when one exists. */
+  airframe?: AirframeSpec | null;
 }
 
 /**
