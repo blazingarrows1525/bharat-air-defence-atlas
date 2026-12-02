@@ -8,10 +8,13 @@ import {
   Blueprint,
   Cube,
   Info,
+  Package,
+  PersonSimple,
   WarningCircle,
 } from "@phosphor-icons/react";
 import type { MissileTypeView, SamSystemRecord, ThreeDAssetMetadata, VariantRecord } from "@/domain/types";
-import { airframeDims } from "@/domain/exhibit-airframe";
+import { describeAirframe, resolveAirframe, specFor, type FeatureBasis } from "@/domain/airframe-spec";
+import { roundDims } from "@/domain/exhibit-airframe";
 import { useMotionPreference } from "./MotionProvider";
 import { System2DSchematic } from "./System2DSchematic";
 
@@ -83,7 +86,19 @@ export function System3DViewerShell({
   missiles?: MissileTypeView[];
 }) {
   const silhouette = system.schematic_profile?.silhouette_type ?? "two_stage_command";
-  const dims = useMemo(() => airframeDims(missiles, silhouette, variants), [missiles, silhouette, variants]);
+  // Slice F11: one exhibit per catalogued round, built from its airframe spec and cited figures.
+  const [roundId, setRoundId] = useState<string | null>(missiles[0]?.missile_id ?? null);
+  const round = missiles.find((m) => m.missile_id === roundId) ?? missiles[0] ?? null;
+  const exhibit = useMemo(() => {
+    const dims = roundDims(round, silhouette, variants);
+    const spec = specFor(round?.missile_id ?? system.system_id, silhouette, round?.airframe ? [round.airframe] : []);
+    const airframe = resolveAirframe(spec, dims.lengthM, dims.diameterM);
+    const lengthLabel = `${dims.lengthM.toFixed(2)} m ${dims.lengthDocumented ? "(cited)" : "(class-typical)"}`;
+    const diameterLabel = `${Math.round(dims.diameterM * 1000)} mm ${dims.diameterDocumented ? "(cited)" : "(estimated)"}`;
+    return { dims, spec, airframe, lengthLabel, diameterLabel, features: describeAirframe(spec) };
+  }, [round, silhouette, variants, system.system_id]);
+  const [showScale, setShowScale] = useState(true);
+  const [showContainer, setShowContainer] = useState(false);
   const { reducedMotion } = useMotionPreference();
   const [mode, setMode] = useState<"3d" | "2d">(defaultMode);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -91,7 +106,13 @@ export function System3DViewerShell({
   const [provenanceOpen, setProvenanceOpen] = useState(false);
   const viewerContainerRef = useRef<HTMLDivElement>(null);
   const webglAvailable = useSyncExternalStore(emptySubscribe, getWebglSupport, () => false);
-  const [selectedZone, setSelectedZone] = useState<string>("guidance");
+  const [selectedZone, setSelectedZoneState] = useState<string>("guidance");
+  // The 3D exhibit highlights a zone only once the visitor has chosen one, so paint reads true at first.
+  const [zonePicked, setZonePicked] = useState(false);
+  const setSelectedZone = (zone: string) => {
+    setSelectedZoneState(zone);
+    setZonePicked(true);
+  };
   const [resetSignal, setResetSignal] = useState(0);
 
   const effectiveMode = reducedMotion || !webglAvailable || webglFailed ? "2d" : mode;
@@ -133,7 +154,7 @@ export function System3DViewerShell({
             aria-pressed={effectiveMode === "2d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "2d"
-                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
                 : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             }`}
           >
@@ -151,7 +172,7 @@ export function System3DViewerShell({
             aria-pressed={effectiveMode === "3d"}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
               effectiveMode === "3d"
-                ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
                 : "border-line bg-canvas text-ink-2 hover:border-line-strong"
             } disabled:cursor-not-allowed disabled:opacity-40`}
           >
@@ -176,6 +197,30 @@ export function System3DViewerShell({
               </button>
               <button
                 type="button"
+                aria-pressed={showScale}
+                onClick={() => setShowScale((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
+                  showScale ? "border-accent-edge bg-accent-tint text-accent-ink" : "border-line bg-canvas text-ink-2 hover:border-line-strong"
+                }`}
+              >
+                <PersonSimple size={14} weight="bold" aria-hidden="true" />
+                <span>Scale figure</span>
+              </button>
+              {exhibit.spec.launch.container && (
+                <button
+                  type="button"
+                  aria-pressed={showContainer}
+                  onClick={() => setShowContainer((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
+                    showContainer ? "border-accent-edge bg-accent-tint text-accent-ink" : "border-line bg-canvas text-ink-2 hover:border-line-strong"
+                  }`}
+                >
+                  <Package size={14} weight="bold" aria-hidden="true" />
+                  <span>{exhibit.spec.launch.method === "tube" ? "Launch tube" : "Canister"}</span>
+                </button>
+              )}
+              <button
+                type="button"
                 onClick={() => setResetSignal((n) => n + 1)}
                 className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
@@ -198,6 +243,27 @@ export function System3DViewerShell({
           )}
         </div>
       </div>
+
+      {missiles.length > 1 && (
+        <div role="group" aria-label="Missile type" className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-[13px] text-ink-3">Missile type</span>
+          {missiles.map((m) => (
+            <button
+              key={m.missile_id}
+              type="button"
+              aria-pressed={m.missile_id === round?.missile_id}
+              onClick={() => setRoundId(m.missile_id)}
+              className={`rounded-[4px] border px-2.5 py-1 text-[13px] ${
+                m.missile_id === round?.missile_id
+                  ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
+                  : "border-line bg-canvas text-ink-2 hover:border-line-strong"
+              }`}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {provenanceOpen && primary3dAsset && (
         <div
@@ -237,25 +303,19 @@ export function System3DViewerShell({
         <div ref={viewerContainerRef} className="space-y-3">
           <ViewerErrorBoundary onFail={() => setWebglFailed(true)}>
             <LazySystem3DScene
-              systemId={system.system_id}
-              silhouetteType={silhouette}
-              dims={dims}
-              selectedZone={selectedZone}
+              airframe={exhibit.airframe}
+              lengthLabel={exhibit.lengthLabel}
+              diameterLabel={exhibit.diameterLabel}
+              selectedZone={zonePicked ? selectedZone : ""}
               onSelectZone={setSelectedZone}
               reducedMotion={reducedMotion}
               explodedExterior={explodedExterior}
+              showScale={showScale}
+              showContainer={showContainer && Boolean(exhibit.spec.launch.container)}
               resetSignal={resetSignal}
             />
           </ViewerErrorBoundary>
-          <p className="text-[13px] leading-relaxed text-ink-3">
-            {!dims.lengthDocumented
-              ? "Procedural exterior with class-typical proportions: no round of this system has a documented length. Nose, fin and nozzle shapes are generic."
-              : `Procedural exterior of the ${dims.missileName}: ${dims.lengthM.toFixed(2)} m long (cited)${
-                  dims.diameterDocumented
-                    ? `, ${Math.round(dims.diameterM * 1000)} mm in diameter (cited)`
-                    : ", with a class-typical diameter because none is documented"
-                }${dims.stages === 2 ? ", two stages" : ""}. Nose, fin and nozzle shapes are generic.`}
-          </p>
+          <ExhibitNotes exhibit={exhibit} />
           {zones.length > 0 && (
             <>
               <div className="flex flex-wrap gap-2">
@@ -266,7 +326,7 @@ export function System3DViewerShell({
                     onClick={() => setSelectedZone(z.id)}
                     className={`rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
                       selectedZone === z.id
-                        ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                        ? "border-accent-edge bg-accent-tint font-semibold text-accent-ink"
                         : "border-line bg-canvas text-ink-2 hover:border-line-strong"
                     }`}
                   >
@@ -287,8 +347,79 @@ export function System3DViewerShell({
           )}
         </div>
       ) : (
-        <System2DSchematic system={system} variants={variants} />
+        <div className="space-y-3">
+          <System2DSchematic
+            system={system}
+            variants={variants}
+            profile={{ airframe: exhibit.airframe, name: round?.name ?? system.name, lengthLabel: exhibit.lengthLabel, diameterLabel: exhibit.diameterLabel }}
+          />
+          <ExhibitNotes exhibit={exhibit} />
+        </div>
       )}
     </section>
+  );
+}
+
+const BASIS_STYLE: Record<FeatureBasis, string> = {
+  cited: "border-line-strong text-ink-2",
+  "read from photo": "border-accent-line/50 text-accent-ink",
+  "class-typical": "border-dashed border-line-strong text-ink-3",
+};
+
+type Exhibit = {
+  dims: ReturnType<typeof roundDims>;
+  spec: ReturnType<typeof specFor>;
+  features: ReturnType<typeof describeAirframe>;
+};
+
+/** What the exhibit shows and how each part of it is known: the text alternative to the 3D view. */
+function ExhibitNotes({ exhibit }: { exhibit: Exhibit }) {
+  const { dims, spec, features } = exhibit;
+  const name = dims.missileName ?? "this system's round";
+  const lead = !dims.lengthDocumented
+    ? `Procedural exterior of the ${name} with class-typical proportions: no length is documented for it.`
+    : `Procedural exterior of the ${name}: ${dims.lengthM.toFixed(2)} m long (cited)${
+        dims.diameterDocumented ? `, ${Math.round(dims.diameterM * 1000)} mm in diameter (cited)` : ", with an estimated diameter because none is documented"
+      }${dims.stages === 2 ? ", two stages" : ""}.`;
+  const shape =
+    spec.confidence === "class_typical"
+      ? "Its shape is class-typical: no researched configuration is recorded for this round yet."
+      : spec.confidence === "photo_read"
+        ? "Its configuration is read from the rights-cleared photographs listed below; exact planform proportions are approximate."
+        : "Its configuration follows the sources listed below; exact planform proportions are approximate.";
+  const refs = spec.basis.filter((b, i, all) => all.findIndex((x) => x.ref === b.ref) === i);
+  return (
+    <div className="space-y-2.5">
+      <p className="text-[13px] leading-relaxed text-ink-2">
+        {lead} {shape} It is a procedural model, not a scan or CAD drawing; nothing inside the airframe is shown.
+      </p>
+      <ul aria-label="Exterior features" className="grid gap-1.5 sm:grid-cols-2">
+        {features.map((f, i) => (
+          <li key={i} className="flex items-start justify-between gap-3 rounded-[4px] border border-line bg-canvas px-3 py-2 text-[13px] text-ink">
+            <span>{f.text}</span>
+            <span className={`shrink-0 rounded-[3px] border px-1.5 py-0.5 text-xs ${BASIS_STYLE[f.basis]}`}>{f.basis}</span>
+          </li>
+        ))}
+      </ul>
+      {spec.note && <p className="text-[13px] leading-relaxed text-ink-3">{spec.note}</p>}
+      {refs.length > 0 && (
+        <p className="text-[13px] leading-relaxed text-ink-3">
+          Configuration basis:{" "}
+          {refs.map((b, i) => (
+            <React.Fragment key={b.ref}>
+              {i > 0 && "; "}
+              {b.url ? (
+                <a href={b.url} className="underline decoration-line-strong underline-offset-2 hover:text-accent-ink" rel="noopener noreferrer" target="_blank">
+                  {b.title ?? b.ref}
+                </a>
+              ) : (
+                (b.title ?? b.ref)
+              )}
+              {b.kind === "photo" ? " (photograph)" : ""}
+            </React.Fragment>
+          ))}
+        </p>
+      )}
+    </div>
   );
 }

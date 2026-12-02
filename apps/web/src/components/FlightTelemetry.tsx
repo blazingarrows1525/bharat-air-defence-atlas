@@ -69,6 +69,8 @@ function ProfileChart({ flight, time, onSeek, documentedAltitudeKm, documentedRa
   const xt = ticks(xMax, 5);
   const yt = ticks(yMax, 3);
   const scaleKm = niceStep(xMax, 4);
+  // Rounded so server and browser render identical attributes (their last floating-point digits can differ).
+  const scaleW = Math.round((scaleKm / xMax) * pw * 100) / 100;
   const label = (v: number, total: number) => (km ? fmt(v) : `${Math.round((v / total) * 100)}%`);
 
   const pick = (e: React.PointerEvent<SVGRectElement>) => {
@@ -114,10 +116,10 @@ function ProfileChart({ flight, time, onSeek, documentedAltitudeKm, documentedRa
         {/* Scale bar (horizontal) */}
         {km && (
           <g transform={`translate(${L + pw * 0.42},${sy(0) - 28})`}>
-            <rect x={-4} y={-4} width={(scaleKm / xMax) * pw + 8} height={22} fill="var(--t-canvas)" opacity="0.85" />
-            <line x1={0} x2={(scaleKm / xMax) * pw} y1={6} y2={6} stroke="var(--t-ink)" strokeWidth="2" />
+            <rect x={-4} y={-4} width={scaleW + 8} height={22} fill="var(--t-canvas)" opacity="0.85" />
+            <line x1={0} x2={scaleW} y1={6} y2={6} stroke="var(--t-ink)" strokeWidth="2" />
             <line x1={0} x2={0} y1={2} y2={10} stroke="var(--t-ink)" strokeWidth="2" />
-            <line x1={(scaleKm / xMax) * pw} x2={(scaleKm / xMax) * pw} y1={2} y2={10} stroke="var(--t-ink)" strokeWidth="2" />
+            <line x1={scaleW} x2={scaleW} y1={2} y2={10} stroke="var(--t-ink)" strokeWidth="2" />
             <text x={0} y={17} fontSize="10" fill="var(--t-ink-2)">{fmt(scaleKm)} km</text>
           </g>
         )}
