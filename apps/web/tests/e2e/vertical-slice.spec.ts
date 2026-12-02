@@ -160,7 +160,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // 8. Slice 2 Views: Lineage Explorer, Defence Industry Graph, Organisation Dossier, Procurement Swimlanes, & Batch 03 Dossiers
     await page.goto("/lineage");
     await expect(
-      page.getByRole("heading", { level: 1, name: /SAM Family & Technology Lineage Explorer/i })
+      page.getByRole("heading", { level: 1, name: /^Lineage$/ })
     ).toBeVisible();
     await expect(page.getByText(/2K12 Kub \/ SA-6 \(Reported Layout\)/i)).toHaveCount(0);
     await page.getByLabel(/Include disputed \/ under-review edges/i).check();
@@ -196,7 +196,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     await page.goto("/procurement");
     await expect(
-      page.getByRole("heading", { level: 1, name: /SAM Procurement & Lifecycle Swimlane Tracker/i })
+      page.getByRole("heading", { level: 1, name: /^Procurement and service life$/ })
     ).toBeVisible();
     await page.getByRole("button", { name: /Event Definitions/i }).click();
     await expect(
@@ -229,7 +229,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // 8B. Slice 3 Views: Source Conflicts Explorer, Conflict Detail Audit Trail, & Evidence Coverage Dashboard
     await page.goto("/conflicts");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Source Discrepancy & Conflict Explorer/i })
+      page.getByRole("heading", { level: 1, name: /^Where sources disagree$/ })
     ).toBeVisible();
     await page.locator("#conflict-search").fill("Armenia");
     await expect(page.getByText("CNF-AKASH-03", { exact: true })).toBeVisible();
@@ -301,7 +301,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // 8C. Slice 4 Views: Global Country Profiles & Safe Map, ResearchGap Heatmap, Dataset Checksums & Batch 04-05 Dossiers
     await page.goto("/countries");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Global Origin Countries & Safe Historical Context Map/i })
+      page.getByRole("heading", { level: 1, name: /^Countries$/ })
     ).toBeVisible();
     await page.getByRole("button", { name: /United States \(1\)/i }).click();
     await expect(page.getByRole("heading", { level: 3, name: "United States" })).toBeVisible();
@@ -323,7 +323,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     await page.goto("/research-gaps");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Research Gap Heatmap & Batch Planning Register/i })
+      page.getByRole("heading", { level: 1, name: /^Research gaps$/ })
     ).toBeVisible();
     await page.getByRole("tab", { name: /Category × Decade Heatmap/i }).click();
     await expect(
@@ -538,7 +538,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     await page.goto("/compare");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Qualified Specification & Provenance Comparison/i })
+      page.getByRole("heading", { level: 1, name: /^Compare systems$/ })
     ).toBeVisible();
     await expect(page.getByRole("note")).toContainText("Not publicly verified");
     await expect(page.getByText("5,870 mm", { exact: true }).first()).toBeVisible();

@@ -117,7 +117,7 @@ export function LineageExplorerClient({
               <p className="font-semibold text-ink">
                 Strict Non-Inference Lineage Standard
               </p>
-              <p className="text-xs leading-relaxed">
+              <p className="text-[13px] leading-relaxed">
                 Every directed edge represents an explicitly source-cited engineering, variant,
                 naval-adaptation, expertise-transfer, or procurement replacement link. Verified
                 A to B and B to C relationships never auto-infer an undocumented A to C derivation.
@@ -125,7 +125,7 @@ export function LineageExplorerClient({
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-xs text-ink">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-[13px] text-ink">
             <input
               type="checkbox"
               checked={includeDisputed}
@@ -144,7 +144,7 @@ export function LineageExplorerClient({
         <div className="space-y-1.5 lg:col-span-4">
           <label
             htmlFor="lineage-entity-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-[13px] text-ink-3"
           >
             Filter by System / Variant Entity
           </label>
@@ -166,7 +166,7 @@ export function LineageExplorerClient({
         <div className="space-y-1.5 lg:col-span-4">
           <label
             htmlFor="lineage-relation-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-[13px] text-ink-3"
           >
             Relationship Type
           </label>
@@ -199,11 +199,7 @@ export function LineageExplorerClient({
               role="tab"
               aria-selected={viewMode === mode.id}
               onClick={() => setViewMode(mode.id)}
-              className={`rounded-[4px] border px-3 py-2 font-mono text-xs ${
-                viewMode === mode.id
-                  ? "border-accent-edge bg-accent font-semibold text-on-accent"
-                  : "border-line bg-canvas text-ink-2 hover:border-line-strong"
-              }`}
+              className={`rounded-[4px] border px-3 py-2 font-mono text-[13px] ${ viewMode === mode.id ? "border-accent-edge bg-accent font-semibold text-on-accent" : "border-line bg-canvas text-ink-2 hover:border-line-strong" }`}
             >
               {mode.label}
             </button>
@@ -221,7 +217,7 @@ export function LineageExplorerClient({
             </div>
           ) : viewMode === "diagram" ? (
             <div className="rounded-[4px] border border-line bg-surface p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-3">
                 <span className="font-mono">
                   Showing {filteredEdges.length} explicit directed edge(s) (WebGL-free SVG map)
                 </span>
@@ -303,7 +299,7 @@ export function LineageExplorerClient({
                           x="28"
                           y={y + 26}
                           fill="#F1F5F9"
-                          fontSize="11.5"
+                          fontSize="13"
                           fontFamily="sans-serif"
                         >
                           <title>{edge.from_label}</title>
@@ -335,7 +331,7 @@ export function LineageExplorerClient({
                           y={y + 17}
                           textAnchor="middle"
                           fill={!verified ? "#FCA5A5" : "#F3AE5C"}
-                          fontSize="10.5"
+                          fontSize="12"
                           fontFamily="monospace"
                         >
                           {relationText}
@@ -345,7 +341,7 @@ export function LineageExplorerClient({
                           y={y + 39}
                           textAnchor="middle"
                           fill="#8FA1B3"
-                          fontSize="10"
+                          fontSize="12"
                           fontFamily="monospace"
                         >
                           {edge.valid_from ?? "Date unverified"} · {edge.confidence_label.toUpperCase()}
@@ -388,23 +384,15 @@ export function LineageExplorerClient({
                     key={edge.relationship_id}
                     type="button"
                     onClick={() => setSelectedEdgeId(edge.relationship_id)}
-                    className={`w-full rounded-[4px] border p-4 text-left transition ${
-                      selected
-                        ? "border-accent-edge bg-surface-2"
-                        : "border-line bg-surface hover:border-line-strong"
-                    }`}
+                    className={`w-full rounded-[4px] border p-4 text-left transition ${ selected ? "border-accent-edge bg-surface-2" : "border-line bg-surface hover:border-line-strong" }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[13px]">
                       <span className="text-accent-ink">
                         {edge.valid_from ?? "Date unverified"} ·{" "}
                         {formatLineageRelationLabel(edge.relation_type)}
                       </span>
                       <span
-                        className={`rounded-[4px] px-2 py-0.5 ${
-                          verified
-                            ? "bg-ok-tint text-ok-ink"
-                            : "bg-danger-tint text-danger-ink"
-                        }`}
+                        className={`rounded-[4px] px-2 py-0.5 ${ verified ? "bg-ok-tint text-ok-ink" : "bg-danger-tint text-danger-ink" }`}
                       >
                         {verified ? "Verified Approved Edge" : "Disputed / Under Review"}
                       </span>
@@ -412,7 +400,7 @@ export function LineageExplorerClient({
                     <p className="mt-1.5 font-display text-base font-semibold text-ink">
                       {edge.from_label} -&gt; {edge.to_label}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
                       {edge.relationship_note}
                     </p>
                   </button>
@@ -426,9 +414,9 @@ export function LineageExplorerClient({
               aria-label="Verified missile lineage provenance table"
               className="overflow-x-auto rounded-[4px] border border-line bg-surface focus:outline-2 focus:outline-accent-line"
             >
-              <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+              <table className="w-full min-w-[740px] border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-line font-mono text-[11px] uppercase text-ink-3">
+                  <tr className="border-b border-line font-mono text-[13px] uppercase text-ink-3">
                     <th className="p-3">From Entity</th>
                     <th className="p-3">Relationship</th>
                     <th className="p-3">To Entity</th>
@@ -452,11 +440,7 @@ export function LineageExplorerClient({
                         </td>
                         <td className="p-3">
                           <span
-                            className={`rounded-[4px] px-2 py-0.5 font-mono text-[11px] ${
-                              verified
-                                ? "bg-ok-tint text-ok-ink"
-                                : "bg-danger-tint text-danger-ink"
-                            }`}
+                            className={`rounded-[4px] px-2 py-0.5 font-mono text-[13px] ${ verified ? "bg-ok-tint text-ok-ink" : "bg-danger-tint text-danger-ink" }`}
                           >
                             {formatEvidenceStatusLabel(edge.evidence_status)}
                           </span>
@@ -465,7 +449,7 @@ export function LineageExplorerClient({
                           <button
                             type="button"
                             onClick={() => setSelectedEdgeId(edge.relationship_id)}
-                            className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink hover:border-accent-line"
+                            className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[13px] text-accent-ink hover:border-accent-line"
                           >
                             Inspect
                           </button>
@@ -484,11 +468,11 @@ export function LineageExplorerClient({
           {activeEdge ? (
             <div className="space-y-4 rounded-[4px] border border-line bg-surface p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-accent-ink">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[13px] uppercase text-accent-ink">
                   <GitBranch size={15} weight="bold" aria-hidden="true" />
                   <span>{formatLineageRelationLabel(activeEdge.relation_type)}</span>
                 </span>
-                <span className="font-mono text-[11px] text-ink-3">
+                <span className="font-mono text-[13px] text-ink-3">
                   Confidence: {activeEdge.confidence_label}
                 </span>
               </div>
@@ -497,7 +481,7 @@ export function LineageExplorerClient({
                 {activeEdge.from_label} -&gt; {activeEdge.to_label}
               </h2>
 
-              <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+              <div className="flex flex-wrap gap-2 font-mono text-[13px]">
                 <span className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2">
                   {isVerifiedLineageEdge(activeEdge) ? (
                     <CheckCircle size={13} weight="bold" className="text-ok-ink" aria-hidden="true" />
@@ -526,7 +510,7 @@ export function LineageExplorerClient({
                     return (
                       <span
                         key={node.id}
-                        className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-3"
+                        className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[13px] text-ink-3"
                       >
                         {node.label} (Candidate Register)
                       </span>
@@ -536,7 +520,7 @@ export function LineageExplorerClient({
                     <Link
                       key={node.id}
                       href={`/systems/${slug}`}
-                      className="inline-flex items-center gap-1 rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink hover:border-accent-line"
+                      className="inline-flex items-center gap-1 rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[13px] text-accent-ink hover:border-accent-line"
                     >
                       <span>Open {slug} dossier</span>
                       <ArrowSquareOut size={12} aria-hidden="true" />
@@ -547,7 +531,7 @@ export function LineageExplorerClient({
 
               {/* Supporting Sources */}
               <div className="space-y-2 border-t border-line pt-3">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                <p className="font-mono text-[13px] text-ink-3">
                   Grounded Claims ({activeEdge.claim_ids.join(", ")})
                 </p>
                 {activeEdge.source_ids.map((sid) => {
@@ -555,7 +539,7 @@ export function LineageExplorerClient({
                   return (
                     <div
                       key={sid}
-                      className="rounded-[4px] border border-line bg-canvas p-2.5 text-xs"
+                      className="rounded-[4px] border border-line bg-canvas p-2.5 text-[13px]"
                     >
                       <Link
                         href={`/sources/${sid}`}
@@ -564,7 +548,7 @@ export function LineageExplorerClient({
                         {src ? `[Tier ${src.tier}] ${src.title}` : sid}
                       </Link>
                       {src?.publication_date && (
-                        <p className="mt-0.5 font-mono text-[11px] text-ink-3">
+                        <p className="mt-0.5 font-mono text-[13px] text-ink-3">
                           Published: {src.publication_date}
                         </p>
                       )}
@@ -582,7 +566,7 @@ export function LineageExplorerClient({
                     return (
                       <div
                         key={cid}
-                        className="rounded-[4px] border border-accent-edge/40 bg-accent-tint/40 p-3 text-xs"
+                        className="rounded-[4px] border border-accent-edge/40 bg-accent-tint/40 p-3 text-[13px]"
                       >
                         <p className="font-mono font-semibold text-accent-ink">
                           {conf.conflictId}: {conf.title}

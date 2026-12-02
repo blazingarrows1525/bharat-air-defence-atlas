@@ -5,10 +5,14 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { SilhouetteType } from "@/domain/types";
+import { layoutAirframe, type AirframeDims } from "@/domain/exhibit-airframe";
+import { FinRing, useFinGeometry, useNozzleBell, useOgiveNose } from "./procedural-parts";
 
 interface System3DSceneProps {
   systemId: string;
   silhouetteType: SilhouetteType;
+  /** Documented (or class-typical) length, diameter and stages (Slice F10). */
+  dims: AirframeDims;
   selectedZone: string;
   onSelectZone: (zoneId: string) => void;
   reducedMotion: boolean;
@@ -16,195 +20,108 @@ interface System3DSceneProps {
   resetSignal: number;
 }
 
+const ACTIVE = "#e08e36";
+const SKIN = "#d6d3c8";
+const SKIN_AFT = "#a9a79b";
+const BOOSTER = "#6b705c";
+const FIN = "#8f8d82";
+const RADOME = "#3b3f42";
+const NOZZLE = "#1e2326";
+
+/**
+ * Slice F10: the procedural exterior built from the system's documented length and diameter
+ * (exhibit-airframe.ts): tangent-ogive nose, sustainer body, booster for two-stage rounds, swept
+ * fin planforms and a nozzle bell. Generic outline, true slenderness; labelled as procedural.
+ */
 function SystemProceduralMesh({
   systemId,
   silhouetteType,
+  dims,
   selectedZone,
   onSelectZone,
   reducedMotion,
   explodedExterior,
 }: Omit<System3DSceneProps, "resetSignal">) {
   const groupRef = useRef<THREE.Group>(null);
-  const explodeOffset = explodedExterior ? 0.52 : 0;
+  const a = useMemo(() => layoutAirframe(dims), [dims]);
+  const e = explodedExterior ? 0.45 : 0;
+  const canister = silhouetteType === "vertical_launch_naval" || systemId === "sys_9k33_osa";
 
-  const isCompactNaval = silhouetteType === "naval_short";
-  const isVlsNaval = silhouetteType === "vertical_launch_naval";
-  const isManpads = silhouetteType === "manpads_tube";
-  const isTwinStage = silhouetteType === "two_stage_command" || silhouetteType === "naval_twinstage";
-  const isAkash = systemId === "sys_akash";
-  const isLongS75 = systemId === "sys_s75_dvina";
-  const isOsaCanister = systemId === "sys_9k33_osa";
+  // Single-stage rounds: the aft 38% of the body is the motor section (propulsion zone).
+  const two = dims.stages === 2;
+  const aftLen = two ? 0 : a.bodyLen * 0.38;
+  const fwdLen = a.bodyLen - aftLen;
+  const fwdStart = a.bodyStart + aftLen;
 
-  // Clean GPU BufferGeometry synthesis per airframe layout with deterministic unmount cleanup
-  const geometries = useMemo(() => {
-    const noseRadius = isManpads ? 0.16 : isVlsNaval ? 0.19 : isCompactNaval ? 0.22 : isAkash ? 0.24 : 0.2;
-    const bodyRadius = noseRadius;
-    const aftRadius = isManpads ? 0.17 : isTwinStage && !isAkash ? bodyRadius * 1.18 : bodyRadius * 0.94;
-
-    const nose = new THREE.ConeGeometry(noseRadius, isCompactNaval || isManpads ? 0.85 : 1.12, 24);
-    const body = new THREE.CylinderGeometry(
-      bodyRadius,
-      bodyRadius,
-      isCompactNaval ? 1.45 : isManpads ? 2.1 : isLongS75 ? 2.8 : 2.25,
-      24
-    );
-    const aft = new THREE.CylinderGeometry(
-      aftRadius,
-      aftRadius,
-      isCompactNaval || isManpads ? 1.05 : isLongS75 ? 1.95 : 1.7,
-      24
-    );
-    const nozzle = new THREE.CylinderGeometry(aftRadius * 0.72, aftRadius * 0.9, 0.26, 20);
-    const wing = new THREE.BoxGeometry(
-      0.03,
-      isManpads ? 0.36 : isCompactNaval ? 1.08 : isVlsNaval ? 0.62 : 0.92,
-      isManpads ? 0.3 : isCompactNaval ? 0.65 : 0.7
-    );
-    const tail = new THREE.BoxGeometry(
-      0.03,
-      isManpads ? 0.36 : isTwinStage && !isAkash ? 0.98 : 0.72,
-      isManpads ? 0.28 : isCompactNaval ? 0.45 : 0.48
-    );
-    const canisterFrame = new THREE.CylinderGeometry(bodyRadius * 1.42, bodyRadius * 1.42, 2.2, 18, 1, true);
-    return { nose, body, aft, nozzle, wing, tail, canisterFrame };
-  }, [isCompactNaval, isVlsNaval, isManpads, isTwinStage, isAkash, isLongS75]);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geometries).forEach((g) => g.dispose());
-    };
-  }, [geometries]);
+  const nose = useOgiveNose(a.r, a.noseLen);
+  const bell = useNozzleBell(a.rBooster * 0.55, a.rBooster * 0.82, a.rBooster * 0.9);
+  const thick = Math.max(0.012, a.r * 0.12);
+  const wingGeo = useFinGeometry(a.wings.span, a.wings.root, a.wings.tip, a.wings.sweep, thick);
+  const tailGeo = useFinGeometry(a.tailFins.span, a.tailFins.root, a.tailFins.tip, a.tailFins.sweep, thick);
+  const bf = a.boosterFins;
+  const boosterFinGeo = useFinGeometry(bf?.span ?? 0.1, bf?.root ?? 0.1, bf?.tip ?? 0.05, bf?.sweep ?? 0, thick * 1.3);
 
   useFrame((_state, delta) => {
-    if (!reducedMotion && groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.16;
-    }
+    if (!reducedMotion && groupRef.current) groupRef.current.rotation.y += delta * 0.16;
   });
 
-  const activeColor = "#e08e36";
-  const hullColor = "#94a3b8";
-  const aftColor = "#64748b";
-  const finColor = "#475569";
-
-  const bodyLen = isCompactNaval ? 1.45 : isLongS75 ? 2.8 : 2.25;
-  const noseOffset = bodyLen * 0.5 + 0.55 + explodeOffset;
-  const midOffset = isCompactNaval ? 0.25 : 0.45;
-  const aftOffset = -(bodyLen * 0.5) - 0.5 - explodeOffset;
-  const tailOffset = aftOffset - 0.58 - explodeOffset * 0.35;
+  const pick = (zone: string) => (ev: { stopPropagation: () => void }) => {
+    ev.stopPropagation();
+    onSelectZone(zone);
+  };
+  const tint = (zone: string, base: string) => (selectedZone === zone ? ACTIVE : base);
 
   return (
     <group ref={groupRef} rotation={[0.14, -0.55, Math.PI / 2]}>
-      {/* 1. Outer Guidance / Nosecone Envelope (non-operational exterior) */}
-      <mesh
-        geometry={geometries.nose}
-        position={[0, noseOffset, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectZone("guidance");
-        }}
-      >
-        <meshStandardMaterial
-          color={selectedZone === "guidance" ? activeColor : "#cbd5e1"}
-          metalness={0.45}
-          roughness={0.35}
-        />
+      {/* Guidance: tangent-ogive nose */}
+      <mesh geometry={nose} position={[0, fwdStart + fwdLen + e, 0]} onClick={pick("guidance")}>
+        <meshStandardMaterial color={tint("guidance", RADOME)} metalness={0.3} roughness={0.35} />
       </mesh>
 
-      {/* 2. Mid-body Sustainer & Wing Envelope */}
-      <mesh
-        geometry={geometries.body}
-        position={[0, midOffset, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectZone("midbody");
-        }}
-      >
-        <meshStandardMaterial
-          color={selectedZone === "midbody" ? activeColor : hullColor}
-          metalness={0.5}
-          roughness={0.4}
-        />
+      {/* Mid-body: forward sustainer body and wings */}
+      <mesh position={[0, fwdStart + fwdLen / 2, 0]} onClick={pick("midbody")}>
+        <cylinderGeometry args={[a.r, a.r, fwdLen, 40]} />
+        <meshStandardMaterial color={tint("midbody", SKIN)} metalness={0.35} roughness={0.4} />
       </mesh>
+      <FinRing geometry={wingGeo} r={a.r} y={a.wings.y} onClick={pick("midbody")}>
+        <meshStandardMaterial color={tint("midbody", FIN)} metalness={0.3} roughness={0.5} />
+      </FinRing>
 
-      {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((angle, idx) => {
-        const wingPosY = silhouetteType === "two_stage_command" && !isAkash ? midOffset + 0.72 : midOffset - 0.15;
-        return (
-          <mesh
-            key={`wing-${idx}`}
-            geometry={geometries.wing}
-            position={[Math.cos(angle) * 0.35, wingPosY, Math.sin(angle) * 0.35]}
-            rotation={[0, -angle, Math.PI / 2]}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectZone("midbody");
-            }}
-          >
-            <meshStandardMaterial
-              color={selectedZone === "midbody" ? activeColor : finColor}
-              metalness={0.4}
-              roughness={0.5}
-            />
+      {/* Propulsion: motor section or booster, and the nozzle */}
+      <group position={[0, -e, 0]}>
+        {two ? (
+          <mesh position={[0, a.tail + a.boosterLen / 2, 0]} onClick={pick("propulsion")}>
+            <cylinderGeometry args={[a.r * 1.02, a.rBooster, a.boosterLen, 40]} />
+            <meshStandardMaterial color={tint("propulsion", BOOSTER)} metalness={0.3} roughness={0.55} />
           </mesh>
-        );
-      })}
-
-      {/* 3. Propulsion / Canister Interface Envelope */}
-      <mesh
-        geometry={geometries.aft}
-        position={[0, aftOffset, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectZone("propulsion");
-        }}
-      >
-        <meshStandardMaterial
-          color={selectedZone === "propulsion" ? activeColor : aftColor}
-          metalness={0.55}
-          roughness={0.42}
-        />
-      </mesh>
-
-      {(isVlsNaval || isOsaCanister) && (
-        <mesh
-          geometry={geometries.canisterFrame}
-          position={[0, aftOffset + 0.15, 0]}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectZone("propulsion");
-          }}
-        >
-          <meshStandardMaterial
-            color="#334155"
-            transparent
-            opacity={0.35}
-            wireframe
-          />
+        ) : (
+          <mesh position={[0, a.bodyStart + aftLen / 2, 0]} onClick={pick("propulsion")}>
+            <cylinderGeometry args={[a.r, a.r, aftLen, 40]} />
+            <meshStandardMaterial color={tint("propulsion", SKIN_AFT)} metalness={0.4} roughness={0.45} />
+          </mesh>
+        )}
+        <mesh geometry={bell} position={[0, a.tail, 0]}>
+          <meshStandardMaterial color={NOZZLE} metalness={0.7} roughness={0.35} side={THREE.DoubleSide} />
         </mesh>
-      )}
+        {canister && (
+          <mesh position={[0, a.tail + a.bodyLen * 0.35, 0]} onClick={pick("propulsion")}>
+            <cylinderGeometry args={[a.rBooster * 1.6, a.rBooster * 1.6, a.bodyLen * 0.9, 18, 1, true]} />
+            <meshStandardMaterial color="#334155" transparent opacity={0.35} wireframe />
+          </mesh>
+        )}
+      </group>
 
-      <mesh geometry={geometries.nozzle} position={[0, aftOffset - 0.92, 0]}>
-        <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.35} />
-      </mesh>
-
-      {/* 4. Aft Stabiliser & Control Fin Assembly */}
-      {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((angle, idx) => (
-        <mesh
-          key={`tail-${idx}`}
-          geometry={geometries.tail}
-          position={[Math.cos(angle) * 0.35, tailOffset, Math.sin(angle) * 0.35]}
-          rotation={[0, -angle, Math.PI / 2]}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectZone("fins");
-          }}
-        >
-          <meshStandardMaterial
-            color={selectedZone === "fins" ? activeColor : finColor}
-            metalness={0.45}
-            roughness={0.48}
-          />
-        </mesh>
-      ))}
+      {/* Fins: tail control fins (and booster fins on two-stage rounds) */}
+      <group position={[0, -e * 1.4, 0]}>
+        <FinRing geometry={tailGeo} r={a.r} y={a.tailFins.y} onClick={pick("fins")}>
+          <meshStandardMaterial color={tint("fins", FIN)} metalness={0.3} roughness={0.5} />
+        </FinRing>
+        {bf && (
+          <FinRing geometry={boosterFinGeo} r={bf.r} y={bf.y} roll={0} onClick={pick("fins")}>
+            <meshStandardMaterial color={tint("fins", BOOSTER)} metalness={0.25} roughness={0.6} />
+          </FinRing>
+        )}
+      </group>
     </group>
   );
 }
@@ -253,6 +170,7 @@ export default function System3DScene(props: System3DSceneProps) {
         <SystemProceduralMesh
           systemId={props.systemId}
           silhouetteType={props.silhouetteType}
+          dims={props.dims}
           selectedZone={props.selectedZone}
           onSelectZone={props.onSelectZone}
           reducedMotion={props.reducedMotion}
