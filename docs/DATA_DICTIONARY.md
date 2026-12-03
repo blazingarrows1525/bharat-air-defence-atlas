@@ -70,7 +70,7 @@
 - **`surfaces`:** every set of `nose_vane`, `canard`, `wing`, `fin` (fixed fins), `strake`, `tail` and `booster_fin` surfaces, with count, roll (0 for "+", 45 for "X"), root trailing-edge station, root chord, taper, exposed span in body diameters and leading-edge sweep. `rollAssumed` marks a roll no source or photograph shows.
 - **`intakes`, `raceways`, `nozzle`:** external features in the same units.
 - **`paint`:** names from a fixed palette, as photographed; notes say when a photograph shows a display or museum scheme.
-- **`launch`:** `method` (`rail`, `canister`, `tube`, `twin_arm`, `vls_cell`, `vertical`) and `ignition` (`hot`, `cold`, `eject`, or `unstated` when no source says), `folding` surfaces and an optional `container`.
+- **`launch`:** `method` (`rail`, `canister`, `tube`, `twin_arm`, `vls_cell`, `vertical`) and `ignition` (`hot`, `cold`, `eject`, or `unstated` when no source says), `folding` surfaces and an optional `container`. Since Slice F12, `rounds` (how many one launcher carries) and `smoke` (`standard` or `reduced`) may be set, each only with a `launch` basis.
 - **`basis`:** for each part, a registered source (`kind: "source"`) or the photograph it was read from (`kind: "photo"`: an approved image of the same system, or a registered Commons image source).
 - **`confidence`:** `documented` (a cited source describes the profile or surfaces) or `photo_read`. Missile types with no record get a class-typical shape, labelled as such.
 

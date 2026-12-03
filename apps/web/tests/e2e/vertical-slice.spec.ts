@@ -1,8 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Slice F12 (B-13): the same WCAG 2.2 AA sweep as the newer suites.
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
 test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A11y", () => {
-  test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.1 AA sweeps", async ({
+  test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.2 AA sweeps", async ({
     page,
   }, testInfo) => {
     test.setTimeout(150_000);
@@ -18,7 +21,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       );
       expect(noOverflow).toBe(true);
       const axe = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .withTags(AXE_TAGS)
         .analyze();
       expect(axe.violations).toEqual([]);
     };
@@ -277,7 +280,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     }
   });
 
-  test("covers Slice 4 countries, safe map, research-gaps heatmaps, dataset SHA-256 checksums, Batch 04-05 dossiers & assistant with full WCAG 2.1 AA sweeps", async ({
+  test("covers Slice 4 countries, safe map, research-gaps heatmaps, dataset SHA-256 checksums, Batch 04-05 dossiers & assistant with full WCAG 2.2 AA sweeps", async ({
     page,
   }, testInfo) => {
     test.setTimeout(150_000);
@@ -293,7 +296,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       );
       expect(noOverflow).toBe(true);
       const axe = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .withTags(AXE_TAGS)
         .analyze();
       expect(axe.violations).toEqual([]);
     };
@@ -391,7 +394,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     }
   });
 
-  test("covers Slice 5 multilingual EN/HI glossary, kiosk-safe museum trails, and RBAC editorial shell with full WCAG 2.1 AA sweeps", async ({
+  test("covers Slice 5 multilingual EN/HI glossary, kiosk-safe museum trails, and RBAC editorial shell with full WCAG 2.2 AA sweeps", async ({
     page,
   }, testInfo) => {
     test.setTimeout(150_000);
@@ -407,7 +410,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       );
       expect(noOverflow).toBe(true);
       const axe = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .withTags(AXE_TAGS)
         .analyze();
       expect(axe.violations).toEqual([]);
     };
