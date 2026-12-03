@@ -104,6 +104,10 @@ export interface AirframeSpec {
     folding?: boolean;
     /** Canister or tube length ÷ missile length, and diameter ÷ body diameter; `documented` when a source gives them. */
     container?: { length: number; diameter: number; documented?: boolean };
+    /** Slice F12: how many rounds one launcher carries (rails, canisters or arms), when documented. */
+    rounds?: number;
+    /** Slice F12: "reduced" where a source describes reduced-smoke or smokeless propulsion. */
+    smoke?: "standard" | "reduced";
   };
   /** Length and diameter come from the round's cited facts (missiles.json), never from here. */
   basis: AirframeBasis[];
@@ -412,6 +416,7 @@ const SURFACE_NAME: Record<SurfaceKind, [string, string]> = {
 
 function planformName(s: SurfaceSet): string {
   if (s.kind === "strake") return "";
+  if (s.taper > 1.05) return "butterfly ";
   if (s.taper <= 0.05) return "delta ";
   if (s.sweepDeg < 12) return s.taper > 0.85 ? "rectangular " : "trapezoidal ";
   if (s.taper < 0.5 && s.sweepDeg >= 35) return "cropped-delta ";
@@ -489,6 +494,9 @@ export function describeAirframe(spec: AirframeSpec): AirframeFeature[] {
   if (spec.raceways?.length) {
     out.push({ part: "profile", text: `${spec.raceways.length === 1 ? "An external cable raceway" : `${spec.raceways.length} external raceways`} along the body`, basis: basisFor(spec, "profile") });
   }
-  out.push({ part: "launch", text: `${LAUNCH_TEXT[spec.launch.method]}; ${IGNITION_TEXT[spec.launch.ignition]}${spec.launch.folding ? ". Its surfaces fold for stowage and open after launch" : ""}`, basis: basisFor(spec, "launch") });
+  const fold = spec.launch.folding ? ". Its surfaces fold for stowage and open after launch" : "";
+  const load = spec.launch.rounds && spec.launch.rounds > 1 ? `. One launcher carries ${spec.launch.rounds} rounds` : "";
+  const smoke = spec.launch.smoke === "reduced" ? ". Its propellant is described as reduced-smoke" : "";
+  out.push({ part: "launch", text: `${LAUNCH_TEXT[spec.launch.method]}; ${IGNITION_TEXT[spec.launch.ignition]}${fold}${load}${smoke}`, basis: basisFor(spec, "launch") });
   return out;
 }
