@@ -173,16 +173,64 @@ function Ship() {
 }
 
 /**
+ * Slice F12: an inclined launcher carrying `rounds` rails or canisters, laid out across the
+ * launcher with the firing position on the flight line (z = 0). Rails carry static copies of the
+ * round; canisters hide theirs. Coordinates are in the rotated launcher frame (x along the rail).
+ */
+function InclinedLauncher({ air, elevationRad, rise, rounds, color, railScale = 1 }: { air: ResolvedAirframe; elevationRad: number; rise: number; rounds: number; color: string; railScale?: number }) {
+  const extent = Math.max(air.maxRadius, ...air.surfaces.map((s) => s.r + s.span));
+  const canister = air.spec.launch.method === "canister" || air.spec.launch.method === "tube";
+  const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
+  const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
+  const pitch = Math.max(canister ? canR * 2.3 : extent * 2.4, 0.6);
+  const fire = Math.floor(rounds / 2);
+  const railLen = Math.max(2, air.L * 0.95 + 0.5) * railScale;
+  // Where the firing round's tail sits before launch, in this frame (launch point less 15% of its length).
+  const tailX = rise * Math.sin(elevationRad) - air.L * 0.15;
+  const axisY = rise * Math.cos(elevationRad);
+  return (
+    <>
+      {Array.from({ length: rounds }).map((_, i) => {
+        const z = (i - fire) * pitch;
+        return (
+          <group key={i} position={[0, 0, z]}>
+            {canister ? (
+              <mesh position={[tailX - air.nozzle.len + (air.L * container.length) / 2, axisY, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow>
+                <cylinderGeometry args={[canR, canR, air.L * container.length, 24]} />
+                <meshStandardMaterial color={color} roughness={0.72} metalness={0.28} />
+              </mesh>
+            ) : (
+              <>
+                <mesh position={[railLen / 2 - 0.25, axisY - air.maxRadius - 0.1, 0]} castShadow>
+                  <boxGeometry args={[railLen, 0.16, 0.22]} />
+                  <meshStandardMaterial color={color} roughness={0.6} metalness={0.45} />
+                </mesh>
+                {i !== fire && (
+                  <group position={[tailX, axisY, 0]} rotation={[0, 0, -Math.PI / 2]}>
+                    <AirframeModel a={air} segments={20} />
+                  </group>
+                )}
+              </>
+            )}
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
+/**
  * Slice F11: rails, canisters and tubes are sized to the round (its length, diameter and
  * container from the airframe spec) instead of one fixed size for every missile.
  */
 function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe }) {
-  const railLen = Math.max(2, air.L * 0.95 + 0.5);
   const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
   const canLen = air.L * container.length;
   const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
   // Vertical canisters hold the round with its tail at the launch point less 15% of its length.
   const canBase = LAUNCH_HEIGHT.vertical_land - air.L * 0.15 - air.nozzle.len - 0.1;
+  // Rounds per launcher where a source documents it; otherwise one pair (two rails or canisters).
+  const rounds = air.spec.launch.rounds ?? 2;
   switch (platform) {
     case "inclined_land":
       return (
@@ -193,12 +241,7 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
             <meshStandardMaterial color={OLIVE} roughness={0.7} metalness={0.3} />
           </mesh>
           <group position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
-            {[-0.55, 0.55].map((z) => (
-              <mesh key={z} position={[railLen / 2 - 0.25, 0.2, z * Math.max(0.5, air.d * 1.6)]} castShadow>
-                <boxGeometry args={[railLen, 0.2, 0.28]} />
-                <meshStandardMaterial color="#3e4433" roughness={0.6} metalness={0.45} />
-              </mesh>
-            ))}
+            <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_land - 2.2} rounds={rounds} color={air.spec.launch.method === "canister" ? OLIVE : "#3e4433"} />
           </group>
         </group>
       );
@@ -206,24 +249,28 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
       return (
         <group position={[4, 0, 0]}>
           <Truck length={12} />
-          {/* A pair of raised transport-launch canisters at the rear; the round fires from the near one. */}
-          {[-1, 1].map((k) => (
-            <group key={k} position={[-4, canBase, k * (canR * 1.08)]}>
-              <mesh position={[0, canLen / 2, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[canR, canR, canLen, 28]} />
-                <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
-              </mesh>
-              {k === 1 && (
-                <mesh position={[0, canLen + 0.02, 0]}>
-                  <cylinderGeometry args={[canR * 0.98, canR * 0.98, 0.05, 28]} />
-                  <meshStandardMaterial color="#2c3024" roughness={0.85} />
+          {/* Raised transport-launch canisters at the rear, two abreast; the round fires from the one on
+              the flight line (x = -4 here, z = 0), whose cover pops at launch. */}
+          {Array.from({ length: rounds }).map((_, k) => {
+            const pitch = canR * 2.25;
+            return (
+              <group key={k} position={[-4 + Math.floor(k / 2) * pitch, canBase, (k % 2) * pitch]}>
+                <mesh position={[0, canLen / 2, 0]} castShadow receiveShadow>
+                  <cylinderGeometry args={[canR, canR, canLen, 28]} />
+                  <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
                 </mesh>
-              )}
-            </group>
-          ))}
+                {k !== 0 && (
+                  <mesh position={[0, canLen + 0.03, 0]}>
+                    <cylinderGeometry args={[canR * 1.02, canR * 1.02, 0.06, 28]} />
+                    <meshStandardMaterial color="#2c3024" roughness={0.85} />
+                  </mesh>
+                )}
+              </group>
+            );
+          })}
           {canBase > 1.7 && (
-            <mesh position={[-4, (1.7 + canBase) / 2, 0]} castShadow>
-              <boxGeometry args={[canR * 1.6, canBase - 1.7, canR * 3.6]} />
+            <mesh position={[-4 + (Math.ceil(rounds / 2) - 1) * canR * 1.125, (1.7 + canBase) / 2, canR * 1.125]} castShadow>
+              <boxGeometry args={[canR * 2.25 * Math.ceil(rounds / 2), canBase - 1.7, canR * 4.4]} />
               <meshStandardMaterial color={DARK} roughness={0.8} metalness={0.3} />
             </mesh>
           )}
@@ -238,12 +285,7 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
             <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.4} />
           </mesh>
           <group position={[0, 9.3, 0]} rotation={[0, 0, elevationRad]}>
-            {[-0.6, 0.6].map((z) => (
-              <mesh key={z} position={[railLen * 0.6 / 2 - 0.2, 0.15, z * Math.max(1, air.d * 2.4)]} castShadow>
-                <boxGeometry args={[railLen * 0.6, 0.24, 0.26]} />
-                <meshStandardMaterial color="#59636a" roughness={0.55} metalness={0.45} />
-              </mesh>
-            ))}
+            <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_naval - 9.3} rounds={rounds} color="#59636a" railScale={0.6} />
           </group>
         </group>
       );
@@ -449,6 +491,7 @@ const ribbonVertex = /* glsl */ `
 const ribbonFragment = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform vec3 uSmoke;
+  uniform float uDensity;
   varying float vAlpha;
   varying float vHeat;
   varying float vSide;
@@ -458,7 +501,7 @@ const ribbonFragment = /* glsl */ `
     #include <logdepthbuf_fragment>
     float edge = 1.0 - smoothstep(0.45, 1.0, abs(vSide));
     vec3 col = mix(uSmoke * (0.86 + 0.55 * vLit), vec3(1.0, 0.66, 0.32), vHeat);
-    gl_FragColor = vec4(col, vAlpha * 0.66 * edge * vPuff);
+    gl_FragColor = vec4(col, vAlpha * 0.66 * edge * vPuff * uDensity);
   }
 `;
 
@@ -493,6 +536,7 @@ const cloudVertex = /* glsl */ `
 const cloudFragment = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform vec3 uSmoke;
+  uniform float uDensity;
   varying float vAlpha;
   varying float vHeat;
   void main() {
@@ -501,7 +545,7 @@ const cloudFragment = /* glsl */ `
     float d = length(c) + 0.05 * sin(atan(c.y, c.x) * 5.0 + vHeat * 3.0);
     float soft = smoothstep(0.5, 0.05, d);
     vec3 col = mix(uSmoke, vec3(1.0, 0.68, 0.35), vHeat * 0.8);
-    gl_FragColor = vec4(col, soft * vAlpha);
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity);
   }
 `;
 
@@ -900,6 +944,17 @@ function SceneContent(props: SceneProps) {
     const usable = own && (dims.stages === 2) === Boolean(own.booster) ? [own] : [];
     return resolveAirframe(specFor(own?.missile_id ?? "flight", fallbackSilhouette(platform, dims.stages), usable), dims.L, dims.d);
   }, [props.airframe, dims, platform]);
+  // Slice F12: a cover pops off the firing canister (canister launches from land launchers).
+  const coverRef = useRef<THREE.Mesh>(null);
+  const cover = useMemo(() => {
+    const show = air.spec.launch.method === "canister" && (platform === "vertical_land" || platform === "inclined_land");
+    const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
+    const r = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15) * 1.02;
+    const el = (flight.controls.vertical ? 90 : flight.controls.elevationDeg) * (Math.PI / 180);
+    const reach = air.L * container.length - air.nozzle.len - air.L * 0.15;
+    const mouth = new THREE.Vector3(Math.cos(el) * reach, PLATFORM_LAUNCH_HEIGHT_M[platform] + Math.sin(el) * reach, 0);
+    return { show, r, mouth };
+  }, [air, platform, flight]);
   useEffect(
     () => () => {
       prepared.ribbon.dispose();
@@ -934,7 +989,7 @@ function SceneContent(props: SceneProps) {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uW0: { value: 1 }, uSmoke: { value: new THREE.Color() }, uHead: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) } },
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uW0: { value: 1 }, uSmoke: { value: new THREE.Color() }, uHead: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDensity: { value: 1 } },
       }),
     []
   );
@@ -945,7 +1000,7 @@ function SceneContent(props: SceneProps) {
         fragmentShader: cloudFragment,
         transparent: true,
         depthWrite: false,
-        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() } },
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 } },
       }),
     []
   );
@@ -999,7 +1054,8 @@ function SceneContent(props: SceneProps) {
       m.position.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.15);
       tmp.q.setFromUnitVectors(tmp.up, tmp.dir);
       m.quaternion.copy(tmp.q);
-      const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land");
+      // Inside a vertical cell or a closed canister until launch.
+      const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land" || air.spec.launch.method === "canister");
       m.visible = !hiddenInCell && t < dur;
     }
 
@@ -1061,6 +1117,28 @@ function SceneContent(props: SceneProps) {
     ribbonMat.uniforms.uW0!.value = Math.max(0.6, dims.d * 2.2);
     if (m) (ribbonMat.uniforms.uHead!.value as THREE.Vector3).copy(m.position);
     (ribbonMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+    // Slice F12: a source describing reduced-smoke propellant thins the trail and launch cloud.
+    const density = air.spec.launch.smoke === "reduced" ? 0.35 : 1;
+    ribbonMat.uniforms.uDensity!.value = density;
+    cloudMat.uniforms.uDensity!.value = density;
+
+    // Slice F12: the firing canister's cover sits on its mouth, then flies clear at launch.
+    if (coverRef.current) {
+      const c = coverRef.current;
+      const tau = launched ? t : 0;
+      c.visible = tau < 2.6;
+      if (c.visible) {
+        const vx = Math.cos(elevationRad);
+        const vy = Math.sin(elevationRad);
+        const spd = 11 * Math.min(1, tau * 8);
+        c.position.set(
+          cover.mouth.x + vx * spd * tau + 1.4 * tau,
+          Math.max(0.05, cover.mouth.y + vy * spd * tau - 4.9 * tau * tau),
+          cover.mouth.z + 2.2 * tau,
+        );
+        c.rotation.set(tau * 7, 0, elevationRad - Math.PI / 2 + tau * 4);
+      }
+    }
     (ribbonMat.uniforms.uSunDir!.value as THREE.Vector3).copy(sunDir);
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
     cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
@@ -1082,7 +1160,8 @@ function SceneContent(props: SceneProps) {
         tmp.cam.set(-Math.max(28, L * 6), prepared.launchH + 6, Math.max(26, L * 5));
         tmp.target.copy(launched ? tmp.pos : new THREE.Vector3(0, prepared.launchH, 0));
         const dist = tmp.cam.distanceTo(tmp.target);
-        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 9 + 20) / (2 * dist)) * 180) / Math.PI, 4, 55);
+        // Slice F12: framed on the launcher and its load, not the surrounding ground.
+        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 4.5 + 12) / (2 * dist)) * 180) / Math.PI, 4, 55);
       } else if (mode === "tracking") {
         tmp.cam.set(-1500, 4, 2600);
         tmp.target.copy(tmp.pos);
@@ -1215,6 +1294,12 @@ function SceneContent(props: SceneProps) {
           <pointLight ref={lightRef} position={[0, -nozzleR * 4, 0]} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
         </group>
       </group>
+      {cover.show && (
+        <mesh ref={coverRef} position={cover.mouth} castShadow>
+          <cylinderGeometry args={[cover.r, cover.r, 0.06, 24]} />
+          <meshStandardMaterial color="#2c3024" roughness={0.85} metalness={0.2} />
+        </mesh>
+      )}
       {air.boosterEnd !== null && (
         <group ref={spentRef} visible={false}>
           <AirframeModel a={air} part="booster" segments={24} />

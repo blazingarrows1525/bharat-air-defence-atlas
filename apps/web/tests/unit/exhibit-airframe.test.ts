@@ -131,6 +131,15 @@ describe("Slice F11: seed airframes", () => {
     }
   });
 
+  it("states documented launcher loads and reduced-smoke propellant (Slice F12)", () => {
+    const akash = (missiles.get("sys_akash") ?? []).find((m) => m.missile_id === "msl_akash_mk1")!;
+    expect(describeAirframe(akash.airframe!).find((f) => f.part === "launch")!.text).toContain("One launcher carries 3 rounds");
+    const vl = (missiles.get("sys_vlsrsam") ?? [])[0]!;
+    expect(vl.airframe!.launch.smoke).toBe("reduced");
+    // Every SAMAR round now has a researched exterior read from the atlas's own photographs.
+    expect((missiles.get("sys_samar") ?? []).every((m) => m.airframe?.confidence === "photo_read")).toBe(true);
+  });
+
   it("uses a cited length wherever the simulator does", () => {
     const withLength = catalog.systems.filter((s) =>
       airframeDims(

@@ -15,8 +15,8 @@ msl_qrsam,sys_qrsam,QRSAM,QRSAM,indian_trials,short,,var_qrsam,4,,,5
 msl_vshorads,sys_vshorads,VSHORADS,VSHORADS,indian_trials,manpads,,var_vshorads,4,,,4
 msl_python5,sys_spyder,Python-5 (surface-launched),Python-5,reported_indian_service,short,1,var_spyder_iaf,3,,,2
 msl_derby,sys_spyder,Derby (surface-launched),Derby,reported_indian_service,short,1,var_spyder_iaf,3,,,1
-msl_r73_samar,sys_samar,R-73E (SAMAR-1),R-73,in_indian_service,short,1,var_samar_1,2,12,,2
-msl_r27_samar,sys_samar,R-27 (SAMAR-2),R-27,planned,medium,1,var_samar_1,1,,,1
+msl_r73_samar,sys_samar,R-73E (SAMAR-1),R-73,in_indian_service,short,1,var_samar_1,4,12,,2
+msl_r27_samar,sys_samar,R-27 (SAMAR-2),R-27,planned,medium,1,var_samar_1,3,,,1
 msl_barak8,sys_barak_8,Barak-8 (MRSAM / LR-SAM),Barak-8,in_indian_service,medium,,var_barak8_lrsam; var_barak8_mrsam,4,70,,6
 msl_48n6,sys_s400,48N6 series,48N6,family_round_unconfirmed,long,1,var_s400_iaf,4,250,,0
 msl_40n6,sys_s400,40N6,40N6,family_round_unconfirmed,long,1,var_s400_iaf,2,400,,0
@@ -35,6 +35,6 @@ msl_pac3_cri,sys_patriot_cmp,PAC-3 CRI,PAC-3 CRI,global_comparator,medium,1,var_
 msl_pac3_mse,sys_patriot_cmp,PAC-3 MSE,PAC-3 MSE,global_comparator,medium,1,var_patriot_pac3_cmp,2,,,1
 msl_aster30,sys_sampt_aster_cmp,Aster 30,Aster 30,global_comparator,long,2,var_aster_30_sampt_cmp,7,120,20,6
 msl_aster15,sys_sampt_aster_cmp,Aster 15,Aster 15,global_comparator,short,2,var_aster_15_cmp,4,30,,0
-msl_hq9,sys_hq9_cmp,HQ-9,HQ-9,global_comparator,long,,var_hq9_base_cmp,1,200,,3
+msl_hq9,sys_hq9_cmp,HQ-9,HQ-9,global_comparator,long,,var_hq9_base_cmp,2,200,,3
 msl_hq9b,sys_hq9_cmp,HQ-9B,HQ-9B,global_comparator,long,,var_hq9b_cmp,1,,,1
 msl_9m33_naval,sys_osa_m,9M33 / 9M33M (Osa-M),9M33M,retired_from_indian_service,short,1,var_osam_durg; var_osam_godavari,8,15,3.048,3
