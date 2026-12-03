@@ -2,6 +2,16 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F12: realistic launchers, SAMAR exteriors, register repair, WCAG 2.2, page speed (2026-12-03)
+
+- **Changed (simulator launchers):** each launcher carries its documented number of rounds (for example three on Akash's rails, four canisters on the S-400 vehicle, six Osa containers, two on the SAMAR and Volna launchers), with static rounds beside the firing one. Inclined canister launchers draw closed canisters, the firing canister's cover flies clear at launch, and the launcher camera frames the launcher. The vertical canister cluster now fires from the canister on the flight line.
+- **Changed (exhaust):** a source describing reduced-smoke propellant thins the trail and launch cloud (VL-SRSAM: BDL "smokeless propulsion").
+- **Added (exteriors):** the two SAMAR rounds (R-73E and R-27) are read from the atlas's own museum photographs; the HQ-9 gains a cited length (6.8 m). 40N6, HQ-9B, Trishul and the HQ-9's shape stay class-typical.
+- **Fixed (3D asset register):** ten rows of `docs/3D_ASSET_REGISTER.csv` had two extra columns from unquoted commas, so the "Model Provenance" panel showed the wrong text for those systems. Every system row is regenerated from the airframe data by `scripts/sync_3d_asset_register.py`, and the validator now rejects rows of the wrong width.
+- **Changed (accessibility, B-13):** the main end-to-end axe sweeps run WCAG 2.2 AA, like the newer suites.
+- **Measured (performance):** production page speed re-measured (`docs/qa/F12_WEB_VITALS.json`); bytes are at or below the F8 baseline, and the homepage's largest element (its headline) paints in 1.9–2.1 s on a phone across three runs.
+- **Data:** release `rel_2026_12_v13_f12` (v1.5.0) cut and frozen; v1.4.0 reports its changed `sources` export.
+
 ## [Unreleased] - Frontend Slice F11: researched missile exteriors in 3D, accurate launch simulation airframes (2026-12-02)
 
 - **Added (research):** the outside of every catalogued missile type researched from public sources and openly licensed photographs (notes in `research_notes/SAM missile exterior configurations/`). No museum 3D scan or Commons model of these missiles exists, and the openly licensed Sketchfab models are game assets of unchecked accuracy, so the exhibits stay procedural and cited.

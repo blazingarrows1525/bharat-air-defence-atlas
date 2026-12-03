@@ -561,6 +561,9 @@ for (const a of airframes) {
   for (const p of paints) if (!AIRFRAME_PAINTS.has(p)) throw new Error(`${where} has non-canonical paint ${p}`);
   if (!AIRFRAME_METHODS.has(a.launch?.method) || !AIRFRAME_IGNITION.has(a.launch?.ignition)) throw new Error(`${where} has a non-canonical launch method or ignition`);
   if (a.launch.container && !(a.launch.container.length >= 1 && a.launch.container.diameter >= 1)) throw new Error(`${where} container must enclose the round`);
+  if (a.launch.rounds !== undefined && !(Number.isInteger(a.launch.rounds) && a.launch.rounds >= 1 && a.launch.rounds <= 16)) throw new Error(`${where} launcher rounds must be 1–16`);
+  if (a.launch.smoke !== undefined && !['standard', 'reduced'].includes(a.launch.smoke)) throw new Error(`${where} smoke must be standard or reduced`);
+  if ((a.launch.rounds || a.launch.smoke) && !a.basis.some((x) => x.part === 'launch')) throw new Error(`${where} states a launcher load or smoke without a launch basis`);
   if (!Array.isArray(a.basis) || a.basis.length === 0) throw new Error(`${where} states no basis`);
   for (const b of a.basis) {
     if (!AIRFRAME_PARTS.has(b.part)) throw new Error(`${where} basis has non-canonical part ${b.part}`);
@@ -584,6 +587,29 @@ for (const a of airframes) {
   if (a.confidence === 'documented' ? !sourced : a.confidence !== 'photo_read') {
     throw new Error(`${where} confidence must be documented (with a cited source for its profile or surfaces) or photo_read`);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// 3D asset register (docs/3D_ASSET_REGISTER.csv, Slice F12): every row has exactly the header's
+// columns (an unquoted comma once shifted ten rows' provenance text into the wrong fields).
+// ---------------------------------------------------------------------------------------------
+{
+  const csvFields = (line) => {
+    let n = 1;
+    let quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') {
+        if (quoted && line[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (line[i] === ',' && !quoted) n++;
+    }
+    return n;
+  };
+  const register = fs.readFileSync(path.join(docsDir, '3D_ASSET_REGISTER.csv'), 'utf8').trim().split(/\r?\n/);
+  const width = csvFields(register[0]);
+  register.slice(1).forEach((line, i) => {
+    if (csvFields(line) !== width) throw new Error(`3D_ASSET_REGISTER.csv row ${i + 2} has ${csvFields(line)} columns; the header has ${width}`);
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
