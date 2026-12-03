@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_reviewed_at": "2026-12-02",
+  "last_reviewed_at": "2026-12-03",
   "notes": "Slice F11 exterior configurations. Stations are fractions of overall length from the tail; spans are in body diameters. Basis entries cite a source or the photograph the configuration was read from.",
   "airframes": [
     {
@@ -59,7 +59,8 @@
       },
       "launch": {
         "method": "rail",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 3
       },
       "basis": [
         {
@@ -96,6 +97,12 @@
           "part": "launch",
           "kind": "photo",
           "ref": "med_akash_seeker_2017_photo"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "src_wm_akash_aero2011",
+          "note": "Three missiles side by side on the launcher"
         }
       ],
       "confidence": "photo_read",
@@ -157,7 +164,8 @@
       },
       "launch": {
         "method": "rail",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 3
       },
       "basis": [
         {
@@ -179,6 +187,12 @@
           "part": "launch",
           "kind": "photo",
           "ref": "med_akash_prime_pib_photo"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "src_wm_akash_aero2011",
+          "note": "Three-round launcher of the Akash family"
         }
       ],
       "confidence": "photo_read",
@@ -427,7 +441,8 @@
       },
       "launch": {
         "method": "canister",
-        "ignition": "unstated"
+        "ignition": "unstated",
+        "smoke": "reduced"
       },
       "basis": [
         {
@@ -455,6 +470,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_vlsrsam_vls"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_bdl_vlsrsam",
+          "note": "Smokeless propulsion"
         }
       ],
       "confidence": "photo_read",
@@ -1116,7 +1137,8 @@
       },
       "launch": {
         "method": "canister",
-        "ignition": "cold"
+        "ignition": "cold",
+        "rounds": 4
       },
       "basis": [
         {
@@ -1145,6 +1167,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_48n6e3"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_fas_s300pmu",
+          "note": "Four sealed container-launchers per vehicle"
         }
       ],
       "confidence": "documented",
@@ -1381,7 +1409,8 @@
           "length": 1.15,
           "diameter": 2.4,
           "documented": true
-        }
+        },
+        "rounds": 4
       },
       "basis": [
         {
@@ -1414,6 +1443,12 @@
           "part": "launch",
           "kind": "photo",
           "ref": "med_patriot_launch_pd"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_designation_mim104",
+          "note": "Four canisters per M901 launching station"
         }
       ],
       "confidence": "photo_read",
@@ -1859,7 +1894,8 @@
       "launch": {
         "method": "canister",
         "ignition": "hot",
-        "folding": true
+        "folding": true,
+        "rounds": 6
       },
       "basis": [
         {
@@ -1882,6 +1918,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_osa_9m33m3"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_osa",
+          "note": "Six transport-launch containers on the Osa-AK/AKM vehicle"
         },
         {
           "part": "launch",
@@ -1942,7 +1984,8 @@
       "launch": {
         "method": "canister",
         "ignition": "hot",
-        "folding": true
+        "folding": true,
+        "rounds": 6
       },
       "basis": [
         {
@@ -1960,6 +2003,12 @@
           "part": "profile",
           "kind": "photo",
           "ref": "src_wm_osa_9m33m3"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_osa",
+          "note": "Six transport-launch containers on the Osa-AK/AKM vehicle"
         }
       ],
       "confidence": "documented",
@@ -2013,7 +2062,8 @@
       },
       "launch": {
         "method": "twin_arm",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 2
       },
       "basis": [
         {
@@ -2037,6 +2087,12 @@
           "kind": "source",
           "ref": "src_missilery_osa_m",
           "note": "ZIF-122 pop-up launcher with two launch beams"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_osa_m",
+          "note": "ZIF-122 launcher with two launch beams"
         }
       ],
       "confidence": "documented",
@@ -2169,7 +2225,8 @@
       },
       "launch": {
         "method": "canister",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 4
       },
       "basis": [
         {
@@ -2192,6 +2249,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "med_strela10_9m37"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_9m37m",
+          "note": "Four containers on the 9A35 turret"
         }
       ],
       "confidence": "documented",
@@ -2583,7 +2646,8 @@
       },
       "launch": {
         "method": "rail",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 1
       },
       "basis": [
         {
@@ -2618,6 +2682,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_v750_sm63"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_apa_s75",
+          "note": "SM-63 single-rail launcher"
         }
       ],
       "confidence": "documented",
@@ -2707,7 +2777,8 @@
       },
       "launch": {
         "method": "rail",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 4
       },
       "basis": [
         {
@@ -2737,6 +2808,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_s125_5p73_perm"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "src_wm_s125_5p73_perm",
+          "note": "Four missiles on the 5P73 launcher"
         }
       ],
       "confidence": "documented",
@@ -2826,7 +2903,8 @@
       },
       "launch": {
         "method": "twin_arm",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 2
       },
       "basis": [
         {
@@ -2854,6 +2932,12 @@
           "part": "paint",
           "kind": "photo",
           "ref": "src_wm_4k90_vladivostok"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_m1",
+          "note": "ZIF-101 twin-arm launcher"
         }
       ],
       "confidence": "photo_read",
@@ -2943,7 +3027,8 @@
       },
       "launch": {
         "method": "twin_arm",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 2
       },
       "basis": [
         {
@@ -2968,6 +3053,12 @@
           "kind": "photo",
           "ref": "src_wm_4k90_vladivostok",
           "note": "Same family layout as the 4K90"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_m1",
+          "note": "ZIF-101 twin-arm launcher"
         }
       ],
       "confidence": "documented",
@@ -3031,7 +3122,8 @@
       },
       "launch": {
         "method": "rail",
-        "ignition": "hot"
+        "ignition": "hot",
+        "rounds": 3
       },
       "basis": [
         {
@@ -3066,10 +3158,224 @@
           "part": "paint",
           "kind": "photo",
           "ref": "med_kub_2p25_3m9_museum"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_missilery_kub",
+          "note": "Three rounds on the tracked 2P25"
         }
       ],
       "confidence": "documented",
       "note": "An integral rocket-ramjet: nothing separates. The intakes' position along the body is not documented and is approximate."
+    },
+    {
+      "missile_id": "msl_r73_samar",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.94,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "dome",
+        "bluntness": 0.6
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.0,
+          "root": 0.12,
+          "taper": 0.45,
+          "span": 1.05,
+          "sweepDeg": 40
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.8,
+          "root": 0.08,
+          "taper": 0.35,
+          "span": 0.85,
+          "sweepDeg": 45
+        },
+        {
+          "kind": "nose_vane",
+          "count": 4,
+          "rollDeg": 0,
+          "at": 0.9,
+          "root": 0.025,
+          "taper": 0.2,
+          "span": 0.35,
+          "sweepDeg": 60
+        }
+      ],
+      "raceways": [
+        {
+          "rollDeg": 0,
+          "from": 0.35,
+          "to": 0.75
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "white",
+        "nose": "dark_grey",
+        "surfaces": "white",
+        "bands": [
+          {
+            "at": 0.4,
+            "width": 0.035,
+            "paint": "black"
+          },
+          {
+            "at": 0.57,
+            "width": 0.035,
+            "paint": "black"
+          },
+          {
+            "at": 0.73,
+            "width": 0.03,
+            "paint": "black"
+          }
+        ]
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot",
+        "rounds": 2
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_r73"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_samar",
+          "note": "Twin rail launcher on a truck, single or salvo firing"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "med_r73_park_patriot"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_r73_park_patriot"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_r73_park_patriot"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_samar",
+          "note": "Twin rail launch platform"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "SAMAR-1 fires the R-73E airframe unmodified; this is read from an R-73 display round. Its black bands mark an inert round; service rounds may differ."
+    },
+    {
+      "missile_id": "msl_r27_samar",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.82,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.14,
+          "taper": 0.3,
+          "span": 1.18,
+          "sweepDeg": 50,
+          "rollAssumed": true
+        },
+        {
+          "kind": "canard",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.48,
+          "root": 0.1,
+          "taper": 1.35,
+          "span": 1.0,
+          "sweepDeg": 5,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.2
+      },
+      "paint": {
+        "body": "white",
+        "nose": "white",
+        "surfaces": "white"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "hot",
+        "rounds": 2
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_r27"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_samar",
+          "note": "Twin rail launcher on a truck"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_r27_kyiv"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_r27_kyiv"
+        },
+        {
+          "part": "launch",
+          "kind": "source",
+          "ref": "src_wp_samar",
+          "note": "Twin rail launch platform"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Drawn as an R-27R: the R-27 variant SAMAR-2 fires is not settled. Read from an oblique exhibition photograph, so surface positions are approximate; the mid-body control fins widen towards their tips."
     }
   ]
 }

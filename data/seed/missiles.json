@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_reviewed_at": "2026-12-02",
+  "last_reviewed_at": "2026-12-03",
   "missiles": [
     {
       "missile_id": "msl_akash_mk1",
@@ -1011,6 +1011,26 @@
           "claim_id": null,
           "source_id": "src_wp_samar",
           "locator": "Design section"
+        },
+        {
+          "key": "length_mm",
+          "value": 2930,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_r73",
+          "locator": "Infobox: length 2.93 m (uncited)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 165,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_r73",
+          "locator": "Infobox: diameter 165 mm (Deagel gives 170 mm)"
         }
       ],
       "media_ids": [
@@ -1040,6 +1060,26 @@
           "claim_id": null,
           "source_id": "src_wp_samar",
           "locator": "Introduction and Design sections"
+        },
+        {
+          "key": "length_mm",
+          "value": 4080,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_r27",
+          "locator": "Infobox: R-27R length 4.08 m (R-27ET about 4.5 m)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 230,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_r27",
+          "locator": "Infobox: R-27R diameter 230 mm (R-27ET 260 mm)"
         }
       ],
       "media_ids": [
@@ -2034,6 +2074,16 @@
           "claim_id": "clm_hq9_001",
           "source_id": null,
           "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 6800,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_armytech_hq9",
+          "locator": "Missile: length 6.8 m (stage diameters 700 / 560 mm are contested)"
         }
       ],
       "media_ids": [
