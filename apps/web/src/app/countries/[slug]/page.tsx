@@ -1,11 +1,42 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import { formatResearchGapTypeLabel } from "@/domain/invariants";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  countrySummaryForSeo,
+  creativeWorkJsonLd,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = getAtlasService().getCountryDetail(slug);
+  if (!detail) {
+    return buildMetadata({
+      path: `/countries/${slug}`,
+      title: "Country Profile Not Found",
+      description: "The requested country profile does not exist in the CoverageUniverse.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/countries/${detail.country.slug}`,
+    title: `${detail.country.name} (${detail.country.iso_alpha3})`,
+    description: countrySummaryForSeo(detail.country),
+  });
+}
 
 export default async function CountryDetailPage({
   params,
@@ -20,8 +51,25 @@ export default async function CountryDetailPage({
 
   const { country, verifiedSystems, researchGaps, relatedOrganisations, coverageUniverse } = detail;
 
+  const pageUrl = canonicalUrl(`/countries/${country.slug}`);
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          creativeWorkJsonLd({
+            url: pageUrl,
+            name: `${country.name} (${country.iso_alpha3})`,
+            description: countrySummaryForSeo(country),
+            dateModified: country.last_reviewed_at,
+          }),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Country Profiles", url: canonicalUrl("/countries") },
+            { name: country.name, url: pageUrl },
+          ]),
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/countries"

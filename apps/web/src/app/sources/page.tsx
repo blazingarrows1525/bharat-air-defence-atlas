@@ -1,9 +1,13 @@
 import React from "react";
+import type { Metadata } from "next";
 import { getAtlasService } from "@/application/atlas-service";
 import { SourcesClient } from "@/components/SourcesClient";
 import { ResearchPageHeader } from "@/components/ResearchPageHeader";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.sources);
 
 export default function SourcesPage() {
   const atlas = getAtlasService();

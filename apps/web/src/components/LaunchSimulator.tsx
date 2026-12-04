@@ -16,8 +16,13 @@ import type { CameraMode, GraphicsQuality, HudRefs, SimState, TimeOfDay, WindSet
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
   ssr: false,
   loading: () => (
-    <div role="status" className="flex h-full w-full items-center justify-center text-sm text-ink-3">
-      Loading the 3D launch stage…
+    <div
+      role="status"
+      aria-busy="true"
+      className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-sm text-ink-3"
+    >
+      <div className="h-14 w-60 animate-pulse rounded-[4px] border border-dashed border-line-strong bg-surface/60 motion-reduce:animate-none" />
+      <span>Loading the 3D launch stage…</span>
     </div>
   ),
 });

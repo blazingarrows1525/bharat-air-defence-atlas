@@ -1,9 +1,13 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
 import { OperationalHistoryClient } from "@/components/OperationalHistoryClient";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.operationalHistory);
 
 export default function OperationalHistoryPage() {
   const atlas = getAtlasService();

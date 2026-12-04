@@ -70,7 +70,7 @@ export function MediaArchiveClient({
             <span>Official &amp; Broadcast Videos</span>
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{videoCount}</p>
-          <p className="mt-0.5 text-xs text-ink-2">
+          <p className="mt-1 text-sm text-ink-2">
             Privacy-enhanced youtube-nocookie embeds (0 frames auto-loaded)
           </p>
         </div>
@@ -80,7 +80,7 @@ export function MediaArchiveClient({
             <span>Reviewed Still Photographs</span>
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{imageCount}</p>
-          <p className="mt-0.5 text-xs text-ink-2">
+          <p className="mt-1 text-sm text-ink-2">
             {linkOnlyCount} heavy original(s) flagged link-only for mobile bandwidth efficiency
           </p>
         </div>
@@ -92,7 +92,7 @@ export function MediaArchiveClient({
           <p className="mt-1 font-display text-lg font-bold text-ink">
             Attribution &amp; Non-Inflation
           </p>
-          <p className="mt-0.5 text-xs text-ink-2">
+          <p className="mt-1 text-sm text-ink-2">
             No cropped attribution marks, stock photos, or unreviewed web scrapes
           </p>
         </div>
