@@ -1,11 +1,41 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import type { DatasetReleaseRecord } from "@/domain/types";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  datasetReleaseJsonLd,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ releaseId: string }>;
+}): Promise<Metadata> {
+  const { releaseId } = await params;
+  const release = getAtlasService().getDatasetReleaseDetail(releaseId);
+  if (!release) {
+    return buildMetadata({
+      path: `/datasets/${releaseId}`,
+      title: "Dataset Release Not Found",
+      description: "The requested dataset release manifest was not found.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/datasets/${release.release_id}`,
+    title: `Dataset Release ${release.version} (${release.release_id})`,
+    description: release.summary,
+  });
+}
 
 /** Says where the digests below come from (Slice F9, B-08). */
 function FreezeNotice({ release }: { release: DatasetReleaseRecord }) {
@@ -50,8 +80,20 @@ export default async function DatasetReleaseDetailPage({
     notFound();
   }
 
+  const pageUrl = canonicalUrl(`/datasets/${release.release_id}`);
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          datasetReleaseJsonLd(release, pageUrl),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Open Datasets", url: canonicalUrl("/datasets") },
+            { name: release.version, url: pageUrl },
+          ]),
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/datasets"

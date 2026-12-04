@@ -92,11 +92,11 @@ export function EvidenceCoverageClient({
             Reference cut-off: {rubric.data_cutoff} · {rubric.dimensions.length} Dimensions
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-ink-2">
+        <p className="text-sm leading-relaxed text-ink-2">
           <strong className="text-ink">Formula: </strong>
           {rubric.formula_description}
         </p>
-        <p className="rounded-[4px] border border-accent-line/30 bg-accent-tint-2 p-3 text-xs leading-relaxed text-ink">
+        <p className="rounded-[4px] border border-accent-line/30 bg-accent-tint-2 p-3 text-sm leading-relaxed text-ink">
           <strong className="text-accent-ink">Rubric Limitations &amp; Anti-Reductionism Rule: </strong>
           {rubric.limitations_note}
         </p>
@@ -278,7 +278,7 @@ export function EvidenceCoverageClient({
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-ink-2">{snap.explanation}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{snap.explanation}</p>
 
               {/* Explicit Hard-Stops */}
               {snap.hard_stops.length > 0 && (
@@ -290,7 +290,7 @@ export function EvidenceCoverageClient({
                     <ShieldWarning size={15} weight="bold" aria-hidden="true" />
                     <span>Hard-Stop Audit Warnings ({snap.hard_stops.length})</span>
                   </p>
-                  <ul className="list-disc space-y-1 pl-5 text-xs text-ink">
+                  <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink">
                     {snap.hard_stops.map((hs, idx) => (
                       <li key={idx}>{hs}</li>
                     ))}
@@ -314,7 +314,7 @@ export function EvidenceCoverageClient({
                   aria-label={`${snap.subject_name} 14-dimension coverage matrix`}
                   className="overflow-x-auto rounded-[4px] border border-line bg-canvas"
                 >
-                  <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                  <table className="w-full min-w-[780px] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
                         <th className="px-3 py-2.5">Dimension</th>

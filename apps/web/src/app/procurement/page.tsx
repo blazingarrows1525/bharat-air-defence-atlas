@@ -1,10 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
 import { ProcurementTrackerClient } from "@/components/ProcurementTrackerClient";
 import { ResearchPageHeader, HeaderDownload } from "@/components/ResearchPageHeader";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.procurement);
 
 export default async function ProcurementPage({
   searchParams,

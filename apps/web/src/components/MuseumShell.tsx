@@ -333,21 +333,21 @@ export function MuseumShell({
               <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
                 {currentStep.title}
               </h2>
-              <p className="rounded-[4px] border border-accent-edge/40 bg-accent-tint-2 p-3 text-xs font-medium text-accent-ink">
+              <p className="rounded-[4px] border border-accent-edge/40 bg-accent-tint-2 p-3.5 text-sm font-medium leading-relaxed text-accent-ink">
                 Key Takeaway: {currentStep.learning_takeaway}
               </p>
             </div>
 
-            <p className="text-sm leading-relaxed text-ink">{currentStep.narrative}</p>
+            <p className="text-base leading-relaxed text-ink">{currentStep.narrative}</p>
 
             {/* Caption + Evidence Caveat (Always visible regardless of bandwidth/reduced motion) */}
-            <div className="space-y-2 rounded-[4px] border border-line bg-canvas p-4 text-xs">
+            <div className="space-y-2 rounded-[4px] border border-line bg-canvas p-4 text-sm leading-relaxed">
               <p className="text-ink">
-                <strong className="font-mono text-accent-ink">Exhibit Caption: </strong>
+                <strong className="font-mono text-xs text-accent-ink">Exhibit Caption: </strong>
                 {currentStep.caption_text}
               </p>
               <p className="text-ink-2">
-                <strong className="font-mono text-accent-ink">Evidence Caveat: </strong>
+                <strong className="font-mono text-xs text-accent-ink">Evidence Caveat: </strong>
                 {currentStep.evidence_caveat}
               </p>
             </div>
@@ -370,8 +370,8 @@ export function MuseumShell({
 
             {/* Documentary Media Step with Zero Autoplay */}
             {stepMedia && (
-              <div className="space-y-3 rounded-[4px] border border-line bg-canvas p-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-3 rounded-[4px] border border-line bg-canvas p-4 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-mono font-semibold text-accent-ink">
                     Documentary Footage: {stepMedia.title}
                   </span>
@@ -379,11 +379,11 @@ export function MuseumShell({
                     {stepMedia.publisher} ({stepMedia.publication_date ?? "undated"})
                   </span>
                 </div>
-                <p className="text-ink-2">
+                <p className="leading-relaxed text-ink-2">
                   <strong className="text-ink">What it shows: </strong>
                   {stepMedia.what_it_shows}
                 </p>
-                <p className="text-ink-2">
+                <p className="leading-relaxed text-ink-2">
                   <strong className="text-ink">What it does not prove: </strong>
                   {stepMedia.what_it_does_not_prove}
                 </p>
@@ -465,27 +465,27 @@ export function MuseumShell({
               </div>
 
               {stepEvent && (
-                <div className="rounded-[4px] border border-line bg-canvas p-3 text-xs">
-                  <p className="font-mono text-[11px] text-accent-ink">
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-sm">
+                  <p className="font-mono text-xs text-accent-ink">
                     Anchor Event: {stepEvent.event_date} ({stepEvent.date_precision})
                   </p>
                   <p className="mt-1 font-semibold text-ink">{stepEvent.title}</p>
-                  <p className="mt-0.5 text-ink-2">{stepEvent.summary}</p>
+                  <p className="mt-0.5 leading-relaxed text-ink-2">{stepEvent.summary}</p>
                 </div>
               )}
 
-              <ul className="space-y-2.5 text-xs">
+              <ul className="space-y-2.5 text-sm">
                 {stepClaims.map((clm) => (
                   <li
                     key={clm.claim_id}
-                    className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3"
+                    className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3.5"
                   >
-                    <p className="font-mono text-[11px] text-accent-ink">
+                    <p className="font-mono text-xs text-accent-ink">
                       {clm.claim_id} · {clm.evidence_status.replace(/_/g, " ")}
                     </p>
-                    <p className="text-ink">{clm.object_value}</p>
+                    <p className="leading-relaxed text-ink">{clm.object_value}</p>
                     {clm.evidence[0] && (
-                      <p className="text-[11px] text-ink-3">
+                      <p className="text-xs text-ink-3">
                         Source: {clm.evidence[0].source_title ?? clm.evidence[0].source_id} (
                         {clm.evidence[0].locator})
                       </p>
@@ -495,13 +495,13 @@ export function MuseumShell({
               </ul>
 
               {stepConflict && (
-                <div className="rounded-[4px] border border-amber-400/40 bg-amber-950/30 p-3.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-amber-200">
+                <div className="rounded-[4px] border border-amber-400/40 bg-amber-950/30 p-3.5 text-sm">
+                  <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-200">
                     <ShieldWarning size={14} weight="bold" aria-hidden="true" />
                     <span>Preserved Discrepancy · {stepConflict.conflict_id}</span>
                   </div>
                   <p className="mt-1 font-semibold text-ink">{stepConflict.topic}</p>
-                  <p className="mt-1 text-ink-2">{stepConflict.editorial_disposition}</p>
+                  <p className="mt-1 leading-relaxed text-ink-2">{stepConflict.editorial_disposition}</p>
                 </div>
               )}
             </section>
@@ -520,7 +520,7 @@ export function MuseumShell({
                 )}
               </div>
 
-              <div className="space-y-2.5 text-xs">
+              <div className="space-y-2.5 text-sm">
                 {stepTerms.map((term) => {
                   const tr = getAuthoritativeTranslation(term, glossaryLang);
                   const displayTitle =
@@ -534,15 +534,15 @@ export function MuseumShell({
                   return (
                     <div
                       key={term.term_id}
-                      className="space-y-1 rounded-[4px] border border-line bg-canvas p-3"
+                      className="space-y-1 rounded-[4px] border border-line bg-canvas p-3.5"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-xs">
                         <span className="font-semibold text-accent-ink">{displayTitle}</span>
                         {glossaryLang === "hi" && !tr.translation && (
                           <span className="text-amber-300">Canonical EN Fallback</span>
                         )}
                       </div>
-                      <p className="text-ink-2">{displayDef}</p>
+                      <p className="leading-relaxed text-ink-2">{displayDef}</p>
                     </div>
                   );
                 })}

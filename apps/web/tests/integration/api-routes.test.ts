@@ -36,6 +36,8 @@ import { POST as postContribution } from "../../src/app/api/v1/contributions/rou
 import { GET as getEditorialContributions } from "../../src/app/api/v1/editorial/contributions/route";
 import { POST as postEditorialContributionDecision } from "../../src/app/api/v1/editorial/contributions/[id]/route";
 import { GET as getHealth } from "../../src/app/api/v1/health/route";
+import { GET as getFeedXml } from "../../src/app/feed.xml/route";
+import manifest from "../../src/app/manifest";
 import robots from "../../src/app/robots";
 import sitemap from "../../src/app/sitemap";
 import { EDITORIAL_SESSION_COOKIE, signEditorialSessionToken } from "../../src/infrastructure/security/rbac";
@@ -648,7 +650,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(postLabBody).not.toContain("Route Handler Donor PII");
   });
 
-  it("GET /api/v1/health, sitemap.xml, and robots.txt report 22/22 + 3 verified runtime metadata without exposing secrets", async () => {
+  it("GET /api/v1/health, sitemap.xml, robots.txt, manifest, and feed.xml report 22/22 + 3 verified runtime metadata without exposing secrets", async () => {
     const healthRes = await getHealth();
     expect(healthRes.status).toBe(200);
     const healthJson = await healthRes.json();
@@ -656,6 +658,11 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(healthJson.indiaSystemsVerified).toBe(22);
     expect(healthJson.globalComparators).toBe(3);
     expect(healthJson.totalPublishedDossiers).toBe(25);
+    expect(healthJson.latestApprovedRelease).toMatchObject({
+      releaseId: "rel_2026_12_v13_f12",
+      version: "1.5.0",
+      freezeStatus: "frozen",
+    });
     expect(healthJson.storageBackend.mode).toBe("sqlite");
 
     const robotsMeta = robots();
@@ -669,8 +676,22 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(urls.some((u) => u.endsWith("/systems/osa-m"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/conflicts/CNF-OSAM-01"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/glossary/gls_sam"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/sources/src_ddp_akash"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/datasets/rel_2026_11_v9_slice9"))).toBe(true);
     expect(urls.some((u) => u.includes("/editorial"))).toBe(false);
+
+    const appManifest = manifest();
+    expect(appManifest.name).toBe("Bharat Air Defence Atlas");
+    expect(appManifest.start_url).toBe("/");
+    expect(appManifest.display).toBe("standalone");
+
+    const feedRes = getFeedXml();
+    expect(feedRes.status).toBe(200);
+    expect(feedRes.headers.get("content-type")).toContain("application/rss+xml");
+    const feedXml = await feedRes.text();
+    expect(feedXml).toContain("<rss version=\"2.0\"");
+    expect(feedXml).toContain("rel_2026_12_v13_f12");
+    expect(feedXml).toContain("1.5.0");
   });
 });
 

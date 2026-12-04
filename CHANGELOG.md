@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Frontend Slice F13: modular SEO architecture, 3D GPU performance, dense research typography, status sync (2026-12-04)
+
+- **Added (SEO & syndication):** centralized SEO identity (`apps/web/src/constants/seo.ts`, `apps/web/src/types/seo.ts`, `apps/web/src/services/seo/*`) with per-route metadata, canonical URLs, OpenGraph/Twitter tags, and schema.org JSON-LD across all 32 App Router pages (`WebSite`, `Organization`, `TechArticle`, `Dataset`, `DefinedTerm`, `CreativeWork`, `BreadcrumbList`). Added `/manifest.webmanifest`, `/feed.xml` RSS 2.0 release feed, `/sources/[sourceId]` sitemap entries, and `indexable: false` handling for `/editorial` and filtered `/search?q=` views.
+- **Changed (3D GPU & fallbacks):** baked `System3DScene` `<ContactShadows frames={1}>` per missile/explode/container/scale state, capped `dpr={[1, 1.5]}`, gated dynamic shadows in `LaunchSimulatorScene` to `cinematic` quality, explicitly released WebGL probe contexts via `WEBGL_lose_context`, and added animated reduced-motion-safe 3D loading skeletons.
+- **Changed (research typography):** raised dense explanatory prose, caveats, table cells, and empty-state notices from `text-xs` (`12px`) to `text-sm` (`14px`, `leading-relaxed`) across dossier, coverage rubric, glossary, citation drawer, assistant, media, research lab, technology, and museum views while keeping monospace technical badges and IDs crisp.
+- **Changed (health & status sync):** added non-secret `latestApprovedRelease` (`rel_2026_12_v13_f12`, `v1.5.0`, frozen) to `GET /api/v1/health` and `docs/API_CONTRACTS/openapi.yaml`, synced `PROJECT_STATUS.md` across Slices F1–F13, and recorded explicit owner confirmation of release `v1.5.0`.
+- **Tests:** added `apps/web/tests/unit/seo.test.ts` (6 tests) and extended `apps/web/tests/integration/api-routes.test.ts` for `/api/v1/health`, `/feed.xml`, `/manifest.webmanifest`, and `/sources/[sourceId]` sitemap coverage; 192 / 192 Vitest tests and 57 Playwright E2E/WCAG 2.2 AA checks pass.
+
 ## [Unreleased] - Frontend Slice F12: realistic launchers, SAMAR exteriors, register repair, WCAG 2.2, page speed (2026-12-03)
 
 - **Changed (simulator launchers):** each launcher carries its documented number of rounds (for example three on Akash's rails, four canisters on the S-400 vehicle, six Osa containers, two on the SAMAR and Volna launchers), with static rounds beside the firing one. Inclined canister launchers draw closed canisters, the firing canister's cover flies clear at launch, and the launcher camera frames the launcher. The vertical canister cluster now fires from the canister on the flight line.

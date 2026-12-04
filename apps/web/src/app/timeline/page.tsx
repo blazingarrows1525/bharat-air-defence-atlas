@@ -1,9 +1,13 @@
 import React from "react";
+import type { Metadata } from "next";
 import { getAtlasService } from "@/application/atlas-service";
 import { TimelineClient } from "@/components/TimelineClient";
 import { ResearchPageHeader } from "@/components/ResearchPageHeader";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.timeline);
 
 export default async function TimelinePage({
   searchParams,

@@ -1,10 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Certificate, Database, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { buildReleaseChangelogDiffs } from "@/domain/research-lab";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.datasets);
 
 export default function DatasetsPage() {
   const service = getAtlasService();

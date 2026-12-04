@@ -918,6 +918,14 @@ components:
         indiaSystemsVerified: { type: integer }
         globalComparators: { type: integer }
         totalPublishedDossiers: { type: integer }
+        latestApprovedRelease:
+          type: [object, "null"]
+          properties:
+            releaseId: { type: string }
+            version: { type: string }
+            dataCutoff: { type: string }
+            freezeStatus: { type: string, enum: [frozen, provisional, not_recorded] }
+            frozenAt: { type: [string, "null"] }
         storageBackend:
           type: object
           required: [mode, configuredDatabaseUrl, postgresSchemaReady, postgresReachable]

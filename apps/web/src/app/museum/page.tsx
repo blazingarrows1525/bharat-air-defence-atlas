@@ -1,10 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ListBullets } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService, getSharedAtlasRepository } from "@/application/atlas-service";
 import { MuseumShell, type MuseumResolvedBundle } from "@/components/MuseumShell";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.museum);
 
 export default async function MuseumPage({
   searchParams,
