@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import {
   SEARCH_KIND_LABELS,
   SEARCH_KIND_ORDER,
@@ -10,6 +11,7 @@ import {
   type SearchHit,
   type SearchKind,
 } from "@/domain/atlas-search";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +19,13 @@ type Params = Promise<{ q?: string; kind?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: Params }): Promise<Metadata> {
   const { q } = await searchParams;
-  return {
-    title: q ? `Search: ${q.slice(0, 60)}` : "Search the atlas",
-    description: "Search systems, missile types, claims, sources, photos, timeline events and glossary terms.",
+  return buildMetadata({
+    ...STATIC_ROUTE_METADATA.search,
+    title: q ? `Search: ${q.slice(0, 60)}` : STATIC_ROUTE_METADATA.search.title,
     // Result pages are not indexed; the empty search page is.
-    robots: q ? { index: false, follow: true } : undefined,
-  };
+    indexable: !q,
+    followLinks: true,
+  });
 }
 
 const EXAMPLES = ["Akash", "S-400", "cold launch", "Barak", "GODL-India", "Pechora", "1983"];

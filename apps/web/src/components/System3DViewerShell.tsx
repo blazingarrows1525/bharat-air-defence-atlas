@@ -47,9 +47,9 @@ const LazySystem3DScene = dynamic(() => import("./System3DScene"), {
     <div
       role="status"
       aria-busy="true"
-      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-line bg-canvas p-6 font-mono text-xs text-ink-3 sm:h-[380px]"
+      className="atlas-grid-bg flex h-[340px] w-full flex-col items-center justify-center gap-3 rounded-[4px] border border-line bg-canvas p-6 font-mono text-sm text-ink-3 sm:h-[380px]"
     >
-      <div className="h-12 w-48 rounded-[4px] border border-dashed border-line-strong bg-surface/80" />
+      <div className="h-12 w-52 animate-pulse rounded-[4px] border border-dashed border-line-strong bg-surface/80 motion-reduce:animate-none" />
       <span>Initialising interactive 3D exterior silhouette...</span>
     </div>
   ),
@@ -62,9 +62,9 @@ function getWebglSupport(): boolean {
   if (cachedWebglSupport !== null) return cachedWebglSupport;
   try {
     const canvas = document.createElement("canvas");
-    cachedWebglSupport = Boolean(
-      canvas.getContext("webgl2") || canvas.getContext("webgl")
-    );
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    cachedWebglSupport = Boolean(gl);
+    (gl as WebGLRenderingContext | null)?.getExtension?.("WEBGL_lose_context")?.loseContext();
   } catch {
     cachedWebglSupport = false;
   }
@@ -269,7 +269,7 @@ export function System3DViewerShell({
         <div
           role="region"
           aria-label="3D Asset Provenance and Scope Limits"
-          className="mb-3 space-y-1.5 rounded-[4px] border border-line bg-canvas p-3.5 text-xs text-ink-2"
+          className="mb-3 space-y-1.5 rounded-[4px] border border-line bg-canvas p-3.5 text-sm leading-relaxed text-ink-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-accent-ink">
             <span>{primary3dAsset.asset_id} · {primary3dAsset.format} ({primary3dAsset.poly_budget})</span>
@@ -335,8 +335,8 @@ export function System3DViewerShell({
                 ))}
               </div>
               {activeZone && (
-                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
-                  <p className="font-mono font-semibold text-ink">{activeZone.label}</p>
+                <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-sm">
+                  <p className="font-mono text-xs font-semibold text-ink">{activeZone.label}</p>
                   <p className="mt-1 leading-relaxed text-ink-2">{activeZone.summary}</p>
                   <p className="mt-1 font-mono text-[11px] text-ink-3">
                     Ref: {activeZone.source_ref} · Internal seekers, warheads &amp; wiring omitted.

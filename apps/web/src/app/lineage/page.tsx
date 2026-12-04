@@ -1,11 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
 import { LineageExplorerClient } from "@/components/LineageExplorerClient";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import type { SourceRecord } from "@/domain/types";
 import { ResearchPageHeader, HeaderDownload } from "@/components/ResearchPageHeader";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.lineage);
 
 export default async function LineagePage({
   searchParams,
