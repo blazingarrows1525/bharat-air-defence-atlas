@@ -1,5 +1,10 @@
 import React from "react";
+import type { Metadata } from "next";
 import { AssistantClient } from "@/components/AssistantClient";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
+
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.assistant);
 
 export default function AssistantPage() {
   return (

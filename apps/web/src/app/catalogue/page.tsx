@@ -1,12 +1,16 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Camera, FilmSlate, MagnifyingGlass, Question, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { formatSpecValue, sanitizeExternalUrl } from "@/domain/invariants";
 import { formatMediaDateLine } from "@/domain/media-presentation";
 import { ArchiveImage } from "@/components/ArchiveImage";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.catalogue);
 
 export default async function CataloguePage({
   searchParams,
