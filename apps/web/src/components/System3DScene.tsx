@@ -189,7 +189,7 @@ export default function System3DScene(props: System3DSceneProps) {
     <div className="h-[380px] w-full rounded-[4px] border border-line bg-canvas sm:h-[460px]">
       <Canvas
         shadows
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ position: [0.4, 1.1, 7.2], fov: 36 }}
         gl={{ antialias: true, powerPreference: "default", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       >
@@ -215,7 +215,15 @@ export default function System3DScene(props: System3DSceneProps) {
           <meshStandardMaterial color="#151b22" roughness={0.92} metalness={0.05} />
         </mesh>
         <gridHelper args={[14, 28, "#263244", "#19222d"]} position={[0, FLOOR_Y + 0.002, 0]} />
-        <ContactShadows position={[0, FLOOR_Y + 0.004, 0]} opacity={0.55} scale={14} blur={2.4} far={4} />
+        <ContactShadows
+          key={`${exhibitKey}:${props.explodedExterior}:${props.showContainer}:${props.showScale}`}
+          position={[0, FLOOR_Y + 0.004, 0]}
+          frames={1}
+          opacity={0.55}
+          scale={14}
+          blur={2.4}
+          far={4}
+        />
         <Exhibit key={exhibitKey} {...props} />
         <CameraController reducedMotion={props.reducedMotion} resetSignal={props.resetSignal} />
       </Canvas>

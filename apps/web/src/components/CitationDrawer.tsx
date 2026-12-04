@@ -77,7 +77,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
             <p className="mt-3 text-sm leading-relaxed text-ink">
               {claim.object_value}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-2">
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">
               Rationale: {claim.confidence_rationale}
             </p>
           </div>
@@ -99,10 +99,10 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                     <h3 className="mt-1.5 text-sm font-semibold text-ink">
                       {cnf.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                    <p className="mt-1 text-sm leading-relaxed text-ink-2">
                       {cnf.summary}
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed text-ink">
+                    <p className="mt-2 text-sm leading-relaxed text-ink">
                       Reconciliation: {cnf.resolution}
                     </p>
                   </div>
@@ -140,7 +140,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                     <p className="mt-2 font-mono text-xs text-ink-3">
                       Locator: {ev.locator}
                     </p>
-                    <blockquote className="mt-2 border-l-2 border-accent-edge pl-3 text-xs italic leading-relaxed text-ink">
+                    <blockquote className="mt-2 border-l-2 border-accent-edge pl-3 text-sm italic leading-relaxed text-ink">
                       &ldquo;{ev.excerpt}&rdquo;
                     </blockquote>
                     {safeHref && (
@@ -187,7 +187,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                         </span>
                       </div>
                       <h4 className="mt-1.5 text-sm font-semibold text-ink">{med.title}</h4>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{med.rationale}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-2">{med.rationale}</p>
                       <p className="mt-1.5 font-mono text-[11px] text-ink-3">{med.attribution}</p>
                       {safeMediaUrl && (
                         <a

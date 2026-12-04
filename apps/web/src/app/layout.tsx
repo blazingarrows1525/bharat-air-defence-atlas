@@ -4,7 +4,21 @@ import { RouteBreadcrumbs } from "@/components/Breadcrumbs";
 import { MotionPreferenceProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getSiteUrl } from "@/domain/site-url";
+import {
+  AUTHOR_NAME,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_TITLE_DEFAULT,
+  SITE_TITLE_TEMPLATE,
+  SITE_URL,
+  THEME_COLOR,
+} from "@/constants/seo";
+import { canonicalUrl } from "@/services/seo";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -29,17 +43,57 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: "Bharat Air Defence Atlas | Independent Indian SAM Heritage Archive",
-  description:
-    "Independent, source-audited digital reference archive documenting India's surface-to-air missile history, industrial ecosystem, and primary official records.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE_DEFAULT,
+    template: SITE_TITLE_TEMPLATE,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: AUTHOR_NAME, url: SITE_URL }],
+  alternates: {
+    canonical: canonicalUrl("/"),
+    types: {
+      "application/rss+xml": canonicalUrl("/feed.xml"),
+    },
+  },
   openGraph: {
     type: "website",
-    siteName: "Bharat Air Defence Atlas",
-    title: "Bharat Air Defence Atlas | Independent Indian SAM Heritage Archive",
-    description:
-      "Independent, source-audited digital reference archive documenting India's surface-to-air missile history, industrial ecosystem, and primary official records.",
+    locale: SITE_LOCALE,
+    url: canonicalUrl("/"),
+    siteName: SITE_NAME,
+    title: SITE_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: canonicalUrl(OG_IMAGE_PATH),
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: `${SITE_NAME} social preview card`,
+      },
+    ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION,
+    images: [canonicalUrl(OG_IMAGE_PATH)],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  manifest: "/manifest.webmanifest",
+};
+
+export const viewport = {
+  themeColor: THEME_COLOR,
 };
 
 export default function RootLayout({
