@@ -1329,7 +1329,7 @@ function SceneContent(props: SceneProps) {
 export default function LaunchSimulatorScene(props: SceneProps) {
   return (
     <Canvas
-      shadows="percentage"
+      shadows={props.quality === "cinematic" ? "percentage" : false}
       dpr={props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
       camera={{ position: [-40, 12, 36], fov: 42, near: 0.3, far: 3_000_000 }}
       gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}

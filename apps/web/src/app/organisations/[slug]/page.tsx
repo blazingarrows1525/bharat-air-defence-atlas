@@ -1,15 +1,46 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAtlasService } from "@/application/atlas-service";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import {
   formatAgreementStatusLabel,
   formatOrgRoleLabel,
   isEarlyStagePartnershipStatus,
 } from "@/domain/invariants";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  creativeWorkJsonLd,
+  organisationSummaryForSeo,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = getAtlasService().getOrganisationDetail(slug);
+  if (!detail) {
+    return buildMetadata({
+      path: `/organisations/${slug}`,
+      title: "Organisation Not Found",
+      description: "The requested defence organisation profile was not found.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/organisations/${detail.organisation.slug}`,
+    title: detail.organisation.name,
+    description: organisationSummaryForSeo(detail.organisation),
+  });
+}
 
 export default async function OrganisationDetailPage({
   params,
@@ -24,8 +55,24 @@ export default async function OrganisationDetailPage({
 
   const { organisation, relationships, relatedClaims, relatedSystems } = detail;
 
+  const pageUrl = canonicalUrl(`/organisations/${organisation.slug}`);
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          creativeWorkJsonLd({
+            url: pageUrl,
+            name: organisation.name,
+            description: organisationSummaryForSeo(organisation),
+          }),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Defence Industry", url: canonicalUrl("/industry") },
+            { name: organisation.name, url: pageUrl },
+          ]),
+        ]}
+      />
       <header className="space-y-4 border-b border-line pb-6">
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
           <Link href="/industry" className="text-accent-ink hover:underline">

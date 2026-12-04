@@ -39,11 +39,11 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
       <div
         role="region"
         aria-label="Non-operational boundary disclaimer"
-        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-xs text-amber-100"
+        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-sm text-amber-100"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-mono font-semibold uppercase tracking-wider text-accent-ink">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
             Educational schematic only. Not a physical, aerodynamic, guidance, targeting or operational simulation.
           </p>
           <p className="leading-relaxed text-amber-100/90">
@@ -101,7 +101,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   Advisory Prototype · Human Review Required
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-ink-2">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 {mlLabReport.model_card.intended_use}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -136,7 +136,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
               </p>
             </div>
 
-            <div className="space-y-3 rounded-[4px] border border-line bg-surface p-5 text-xs">
+            <div className="space-y-3 rounded-[4px] border border-line bg-surface p-5 text-sm">
               <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
                 <Cpu size={16} weight="bold" aria-hidden="true" />
                 <span>Rights &amp; Red Lines</span>
@@ -149,7 +149,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   <li key={u}>{u}</li>
                 ))}
               </ul>
-              <p className="rounded-[4px] border border-line bg-canvas p-2.5 text-[11px] text-ink-3">
+              <p className="rounded-[4px] border border-line bg-canvas p-2.5 text-xs leading-relaxed text-ink-3">
                 <strong>Limitation:</strong> {mlLabReport.model_card.known_limitations[0]}
               </p>
             </div>
@@ -214,7 +214,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-ink-3">{cls.human_review_boundary}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">{cls.human_review_boundary}</p>
             </div>
           </div>
         </section>
@@ -227,7 +227,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
             <h2 id="layers-heading" className="font-display text-xl font-bold text-ink">
               Conceptual Non-Operational Air-Defence Taxonomy Diagram
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">
+            <p className="mt-1 text-sm leading-relaxed text-ink-2">
               Illustrative historical classification diagram explaining taxonomic tiers verified across
               the atlas catalogue. Zero radar detection envelopes, kill probabilities, trajectories, or active battery locations are modeled.
             </p>
@@ -270,7 +270,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   dHash Precision {Math.round(dedupe.precision * 100)}% · Recall {Math.round(dedupe.recall * 100)}%
                 </span>
               </div>
-              <p className="mt-1 text-xs text-ink-2">{dedupe.human_review_boundary}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{dedupe.human_review_boundary}</p>
 
               <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Perceptual dHash media deduplication pairs">
                 <table className="w-full min-w-[640px] text-left font-mono text-xs">
@@ -320,7 +320,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
             {timelineAnomalies.slice(0, 18).map((a) => (
               <article
                 key={a.anomaly_id}
-                className="space-y-1.5 rounded-[4px] border border-line bg-surface p-4 text-xs"
+                className="space-y-1.5 rounded-[4px] border border-line bg-surface p-4 text-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                   <span
@@ -360,8 +360,8 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 <span>Conservative Source Link-Health Report</span>
               </h3>
               {linkHealth ? (
-                <div className="mt-3 space-y-3 text-xs">
-                  <p className="text-ink-2">{linkHealth.policy}</p>
+                <div className="mt-3 space-y-3 text-sm">
+                  <p className="leading-relaxed text-ink-2">{linkHealth.policy}</p>
                   <div className="grid grid-cols-3 gap-2 font-mono">
                     <div className="rounded-[4px] border border-line bg-canvas p-3">
                       <p className="text-[10px] text-ink-3">Checked / OK</p>
@@ -387,7 +387,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   </p>
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-ink-3">No link health report snapshot present.</p>
+                <p className="mt-2 text-sm text-ink-3">No link health report snapshot present.</p>
               )}
             </div>
 
@@ -396,7 +396,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 <WarningCircle size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
                 <span>PII-Sanitized Public Correction Log</span>
               </h3>
-              <p className="mt-1 text-xs text-ink-2">
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">
                 Total: {correctionCounts.total} · Pending Review: {correctionCounts.pending} · Approved/Noted:{" "}
                 {correctionCounts.approved_noted} · Rejected: {correctionCounts.rejected} (personal notes and emails omitted).
               </p>
@@ -409,7 +409,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 </p>
               )}
               {publicCorrectionLog.length === 0 ? (
-                <p className="mt-3 rounded-[4px] border border-line bg-canvas p-3 text-xs text-ink-3">
+                <p className="mt-3 rounded-[4px] border border-line bg-canvas p-3 text-sm text-ink-3">
                   Zero correction tickets currently queued on this ephemeral instance.
                 </p>
               ) : (

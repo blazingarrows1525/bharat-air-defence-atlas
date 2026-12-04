@@ -492,7 +492,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                     {sub.kind.replace(/_/g, " ")}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{sub.notes}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{sub.notes}</p>
               </div>
             ))}
           </div>
@@ -520,8 +520,8 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                   </span>
                 </div>
                 {org.roles.map((r) => (
-                  <p key={`${org.org_id}-${r.claim_id}-${r.edge_type}`} className="mt-1 text-xs text-ink-2">
-                    <span className="font-mono text-accent-ink">{r.edge_type}:</span> {r.notes}
+                  <p key={`${org.org_id}-${r.claim_id}-${r.edge_type}`} className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                    <span className="font-mono text-xs text-accent-ink">{r.edge_type}:</span> {r.notes}
                   </p>
                 ))}
               </div>
@@ -613,7 +613,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
               </div>
 
               <p className="mt-3 text-sm leading-relaxed text-ink">{claim.object_value}</p>
-              <p className="mt-1.5 text-xs text-ink-3">{claim.confidence_rationale}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{claim.confidence_rationale}</p>
             </article>
           ))}
         </div>
@@ -645,13 +645,13 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                     {formatConflictStatusLabel(cnf.status)}
                   </span>
                 </div>
-                <p className="font-display text-sm font-semibold text-ink">
+                <p className="font-display text-base font-semibold text-ink">
                   <Link href={`/conflicts/${cnf.conflict_id}`} className="hover:text-accent-ink">
                     {cnf.topic}
                   </Link>
                 </p>
-                <p className="text-xs leading-relaxed text-ink-2">{cnf.summary}</p>
-                <p className="text-xs leading-relaxed text-ink">
+                <p className="text-sm leading-relaxed text-ink-2">{cnf.summary}</p>
+                <p className="text-sm leading-relaxed text-ink">
                   <span className="font-semibold text-accent-ink">Editorial Disposition:</span>{" "}
                   {cnf.editorial_disposition}
                 </p>

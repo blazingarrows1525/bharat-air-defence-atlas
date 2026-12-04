@@ -1,10 +1,41 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { JsonLdScript } from "@/components/JsonLdScript";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  glossaryTermJsonLd,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ termId: string }>;
+}): Promise<Metadata> {
+  const { termId } = await params;
+  const term = getAtlasService().getGlossaryTerm(termId);
+  if (!term) {
+    return buildMetadata({
+      path: `/glossary/${termId}`,
+      title: "Glossary Term Not Found",
+      description: "The requested terminology record was not found.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/glossary/${term.term_id}`,
+    title: term.acronym ? `${term.canonical_term} (${term.acronym})` : term.canonical_term,
+    description: term.definition,
+    ogType: "article",
+  });
+}
 
 export default async function GlossaryTermDetailPage({
   params,
@@ -32,8 +63,20 @@ export default async function GlossaryTermDetailPage({
   );
   const pendingDrafts = term.translations.filter((tr) => tr.status === "machine_draft");
 
+  const pageUrl = canonicalUrl(`/glossary/${term.term_id}`);
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          glossaryTermJsonLd(term, pageUrl),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Multilingual Glossary", url: canonicalUrl("/glossary") },
+            { name: term.canonical_term, url: pageUrl },
+          ]),
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/glossary"
