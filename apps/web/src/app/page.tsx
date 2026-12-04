@@ -1,17 +1,22 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ArchiveImage } from "@/components/ArchiveImage";
 import Link from "next/link";
 import { ArrowRight, FilmSlate } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import { System3DViewerShell } from "@/components/System3DViewerShell";
 import { DocumentaryFigure } from "@/components/DocumentaryFigure";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { LaunchSimulator } from "@/components/LaunchSimulator";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { selectDecadeHighlights, selectEraExhibits } from "@/domain/homepage-curation";
 import { formatMediaDuration, formatMediaRoleLabel, sanitizeExternalUrl } from "@/domain/invariants";
 import { formatMediaDateLine, selectHeroStill } from "@/domain/media-presentation";
+import { buildMetadata, publisherJsonLd, websiteJsonLd } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.home);
 
 /**
  * Public museum landing page (Frontend Slice F4). Every figure, exhibit, event and clip shown here
@@ -48,6 +53,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-canvas text-ink">
+      <JsonLdScript data={[publisherJsonLd(), websiteJsonLd()]} />
       {/* 1. Editorial hero led by a credited canonical documentary still */}
       <section className="border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-20">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">

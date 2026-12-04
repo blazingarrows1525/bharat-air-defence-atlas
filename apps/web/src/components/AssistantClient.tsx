@@ -186,7 +186,7 @@ export function AssistantClient() {
           </p>
 
           {result.missingEvidenceNote && (
-            <div className="rounded-[4px] border border-accent-line/40 bg-accent-tint/60 p-4 text-xs leading-relaxed text-accent-ink">
+            <div className="rounded-[4px] border border-accent-line/40 bg-accent-tint/60 p-4 text-sm leading-relaxed text-accent-ink">
               <strong>Abstention / Missing Evidence Note:</strong> {result.missingEvidenceNote}
             </div>
           )}
@@ -212,7 +212,7 @@ export function AssistantClient() {
                       </div>
                       <h3 className="text-sm font-semibold text-ink">{cit.sourceTitle}</h3>
                       <p className="font-mono text-[11px] text-ink-3">Locator: {cit.locator}</p>
-                      <blockquote className="border-l-2 border-accent-edge pl-3 text-xs italic text-ink-2">
+                      <blockquote className="border-l-2 border-accent-edge pl-3 text-sm italic leading-relaxed text-ink-2">
                         &ldquo;{cit.excerpt}&rdquo;
                       </blockquote>
                       {safeHref && (
@@ -233,7 +233,7 @@ export function AssistantClient() {
             </div>
           )}
 
-          <div className="border-t border-line pt-3 text-xs text-ink-3">
+          <div className="border-t border-line pt-3 text-sm text-ink-3">
             Spot a missing passage or citation issue?{" "}
             <Link
               href="/systems/akash#correction-heading"

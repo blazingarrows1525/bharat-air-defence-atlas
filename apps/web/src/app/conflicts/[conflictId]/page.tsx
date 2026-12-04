@@ -1,17 +1,49 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowSquareOut, Scales, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import {
   formatConflictStatusLabel,
   formatConflictTypeLabel,
   formatEvidenceStatusLabel,
 } from "@/domain/invariants";
 import type { EvidenceStatus, SourceConflictStatus } from "@/domain/types";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  conflictSummaryForSeo,
+  creativeWorkJsonLd,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ conflictId: string }>;
+}): Promise<Metadata> {
+  const { conflictId } = await params;
+  const detail = getAtlasService().getConflictDetail(conflictId);
+  if (!detail) {
+    return buildMetadata({
+      path: `/conflicts/${conflictId}`,
+      title: "Conflict Record Not Found",
+      description: "The requested source conflict record does not exist.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/conflicts/${detail.conflict.conflict_id}`,
+    title: `${detail.conflict.conflict_id}: ${detail.conflict.topic}`,
+    description: conflictSummaryForSeo(detail.conflict),
+    ogType: "article",
+  });
+}
 
 function getStatusClasses(status: SourceConflictStatus): string {
   switch (status) {
@@ -43,9 +75,24 @@ export default async function ConflictDetailPage({
   }
 
   const { conflict, competingClaims, sources, relatedEvents } = detail;
+  const pageUrl = canonicalUrl(`/conflicts/${conflict.conflict_id}`);
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          creativeWorkJsonLd({
+            url: pageUrl,
+            name: `${conflict.conflict_id}: ${conflict.topic}`,
+            description: conflictSummaryForSeo(conflict),
+          }),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Source Conflicts", url: canonicalUrl("/conflicts") },
+            { name: conflict.conflict_id, url: pageUrl },
+          ]),
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/conflicts"

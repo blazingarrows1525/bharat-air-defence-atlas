@@ -1,11 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { ResearchGapsClient } from "@/components/ResearchGapsClient";
 import { ResearchPageHeader, HeaderDownload } from "@/components/ResearchPageHeader";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.researchGaps);
 
 export default function ResearchGapsPage() {
   const service = getAtlasService();

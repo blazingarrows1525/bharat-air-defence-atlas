@@ -1,12 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { EditorialConsoleClient } from "@/components/EditorialConsoleClient";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { getStorageBackendStatus } from "@/infrastructure/postgres/postgres-repository";
 import {
   EDITORIAL_SESSION_COOKIE,
   isEditorialAuthConfigured,
   verifyEditorialSessionToken,
 } from "@/infrastructure/security/rbac";
+import { buildMetadata } from "@/services/seo";
+
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.editorial);
 
 export const dynamic = "force-dynamic";
 

@@ -6,7 +6,15 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { JsonLdScript } from "@/components/JsonLdScript";
 import { NOT_PUBLICLY_VERIFIED, sanitizeExternalUrl } from "@/domain/invariants";
+import {
+  breadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  creativeWorkJsonLd,
+  sourceSummaryForSeo,
+} from "@/services/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +23,20 @@ type Params = { params: Promise<{ sourceId: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { sourceId } = await params;
   const detail = getAtlasService().getSourceDetail(sourceId);
-  return {
-    title: detail
-      ? `${detail.source.title} | Source Record | Bharat Air Defence Atlas`
-      : "Source not found | Bharat Air Defence Atlas",
-  };
+  if (!detail) {
+    return buildMetadata({
+      path: `/sources/${sourceId}`,
+      title: "Source Record Not Found",
+      description: "The requested audited source record was not found.",
+      indexable: false,
+    });
+  }
+  return buildMetadata({
+    path: `/sources/${detail.source.source_id}`,
+    title: `${detail.source.title} (${detail.source.source_id})`,
+    description: sourceSummaryForSeo(detail.source),
+    ogType: "article",
+  });
 }
 
 /**
@@ -49,8 +66,25 @@ export default async function SourceRecordPage({ params }: Params) {
     { label: "Syndication group", value: source.syndication_group },
   ];
 
+  const pageUrl = canonicalUrl(`/sources/${source.source_id}`);
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-10 sm:px-6">
+      <JsonLdScript
+        data={[
+          creativeWorkJsonLd({
+            url: pageUrl,
+            name: source.title,
+            description: sourceSummaryForSeo(source),
+            dateModified: source.publication_date ?? source.accessed_date,
+          }),
+          breadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Source Library", url: canonicalUrl("/sources") },
+            { name: source.source_id, url: pageUrl },
+          ]),
+        ]}
+      />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

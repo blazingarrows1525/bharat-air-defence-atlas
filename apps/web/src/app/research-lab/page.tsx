@@ -1,10 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAtlasService, mergeResearchLabGovernance } from "@/application/atlas-service";
 import { ResearchLabClient } from "@/components/ResearchLabClient";
+import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { getSharedPostgresRepositoryIfConfigured } from "@/infrastructure/postgres/postgres-repository";
+import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.researchLab);
 
 export default async function ResearchLabPage() {
   const service = getAtlasService();
