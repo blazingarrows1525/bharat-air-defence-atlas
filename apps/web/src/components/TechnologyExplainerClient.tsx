@@ -157,11 +157,11 @@ export function TechnologyExplainerClient({
       <div
         role="region"
         aria-label="Conceptual technology disclaimer"
-        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-xs text-amber-100"
+        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-sm text-amber-100"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong className="font-mono uppercase tracking-wider text-accent-ink">
+          <strong className="font-mono text-xs uppercase tracking-wider text-accent-ink">
             Educational schematic only. Not a physical, aerodynamic, guidance, targeting or operational simulation.
           </strong>{" "}
           This visual explainer abstracts sensor, command, launcher, and guidance taxonomy purely for
@@ -317,8 +317,8 @@ export function TechnologyExplainerClient({
               {currentPhase.step}
             </span>
             <h3 className="font-display text-lg font-bold text-ink">{currentPhase.title}</h3>
-            <p className="text-xs leading-relaxed text-ink-2">{currentPhase.summary}</p>
-            <p className="rounded-[4px] border border-line bg-surface p-2.5 font-mono text-[11px] text-ink-3">
+            <p className="text-sm leading-relaxed text-ink-2">{currentPhase.summary}</p>
+            <p className="rounded-[4px] border border-line bg-surface p-2.5 font-mono text-xs text-ink-3">
               Boundary: {currentPhase.archNote}
             </p>
           </div>
@@ -335,9 +335,9 @@ export function TechnologyExplainerClient({
           {GUIDANCE_TAXONOMY.map((g) => (
             <article key={g.family} className="space-y-2.5 rounded-[4px] border border-line bg-surface p-5">
               <h3 className="font-display text-lg font-semibold text-ink">{g.family}</h3>
-              <p className="text-xs leading-relaxed text-ink-2">{g.howItWorks}</p>
-              <p className="font-mono text-[11px] text-accent-ink">Exemplars: {g.exampleLabels}</p>
-              <p className="text-[11px] text-ink-3">Sensor Coupling: {g.c2Role}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{g.howItWorks}</p>
+              <p className="font-mono text-xs text-accent-ink">Exemplars: {g.exampleLabels}</p>
+              <p className="text-xs leading-relaxed text-ink-3">Sensor Coupling: {g.c2Role}</p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {g.examples
                   .filter((slug) => slugSet.has(slug))
@@ -368,7 +368,7 @@ export function TechnologyExplainerClient({
           </h2>
           <span className="font-mono text-xs text-ink-3">Entity Disambiguation Rule</span>
         </div>
-        <p className="max-w-3xl text-xs leading-relaxed text-ink-2">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
           Modern Indian air-defence releases cite control fabrics like{" "}
           <strong className="text-ink">IACCS</strong>,{" "}
           <strong className="text-ink">Akashteer</strong>, and the August 2025{" "}
@@ -385,9 +385,9 @@ export function TechnologyExplainerClient({
               <h3 className="font-display text-base font-semibold text-ink">
                 {term.canonical_term}
               </h3>
-              <p className="text-xs leading-relaxed text-ink-2">{term.definition}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{term.definition}</p>
               {term.context_note && (
-                <p className="text-[11px] text-ink-3">{term.context_note}</p>
+                <p className="text-xs leading-relaxed text-ink-3">{term.context_note}</p>
               )}
             </article>
           ))}
@@ -404,8 +404,8 @@ export function TechnologyExplainerClient({
           {LAUNCH_MODES.map((m) => (
             <article key={m.mode} className="space-y-2 rounded-[4px] border border-line bg-surface p-4">
               <h3 className="font-display text-base font-semibold text-ink">{m.mode}</h3>
-              <p className="text-xs leading-relaxed text-ink-2">{m.mechanism}</p>
-              <p className="font-mono text-[11px] text-accent-ink">{m.systems}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{m.mechanism}</p>
+              <p className="font-mono text-xs text-accent-ink">{m.systems}</p>
             </article>
           ))}
         </div>
@@ -418,7 +418,7 @@ export function TechnologyExplainerClient({
             <Broadcast size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
             <span>Adjacent &amp; Excluded Air-Defence Categories</span>
           </h2>
-          <p className="mt-1 text-xs text-ink-2">
+          <p className="mt-1 text-sm leading-relaxed text-ink-2">
             Clear taxonomic scope prevents conflating SAM interceptors with ballistic BMD shields,
             RF drone jammers, artillery guns, or C2 software fabrics.
           </p>
@@ -430,8 +430,8 @@ export function TechnologyExplainerClient({
           aria-label="Adjacent and excluded air defence categories table"
           className="overflow-x-auto rounded-[4px] border border-line bg-surface focus:outline-none focus:ring-2 focus:ring-accent-edge"
         >
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-line bg-canvas font-mono uppercase tracking-wider text-ink-3">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-line bg-canvas font-mono text-xs uppercase tracking-wider text-ink-3">
               <tr>
                 <th className="px-4 py-3">Adjacent Category</th>
                 <th className="px-4 py-3">Representative Examples</th>

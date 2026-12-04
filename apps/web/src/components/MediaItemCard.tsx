@@ -299,11 +299,11 @@ export function MediaItemCard({
             {item.title}
           </h3>
           <p className="font-mono text-[11px] text-ink-3">Publisher: {item.publisher}</p>
-          <p className="text-xs leading-relaxed text-ink-2">{item.caption}</p>
+          <p className="text-sm leading-relaxed text-ink-2">{item.caption}</p>
         </div>
 
         {/* Evidentiary Boundary Box */}
-        <div className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3 text-xs">
+        <div className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3 text-sm">
           <p className="leading-relaxed text-ink">
             <span className="font-mono font-semibold text-emerald-300">What this shows:</span>{" "}
             {item.what_it_shows}

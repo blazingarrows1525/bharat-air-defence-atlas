@@ -44,6 +44,12 @@ export async function GET() {
         ? "anthropic"
         : "extractive_deterministic";
 
+  const approvedReleases = service
+    .listDatasetReleases()
+    .filter((rel) => rel.approval_status === "approved")
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const latestRelease = approvedReleases[0] ?? null;
+
   const healthy = storage.mode !== "postgres" || postgresReachable === true;
 
   return NextResponse.json(
@@ -55,6 +61,15 @@ export async function GET() {
       globalComparators: comparators.pagination.totalItems,
       totalPublishedDossiers:
         indiaSystems.pagination.totalItems + comparators.pagination.totalItems,
+      latestApprovedRelease: latestRelease
+        ? {
+            releaseId: latestRelease.release_id,
+            version: latestRelease.version,
+            dataCutoff: latestRelease.data_cutoff,
+            freezeStatus: latestRelease.freeze_status ?? "not_recorded",
+            frozenAt: latestRelease.frozen_at ?? null,
+          }
+        : null,
       storageBackend: {
         mode: storage.mode,
         configuredDatabaseUrl: storage.configuredDatabaseUrl,

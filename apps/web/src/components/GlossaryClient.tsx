@@ -37,11 +37,11 @@ export function GlossaryClient({
       {/* Scope & Machine-Draft Separation Banner */}
       <div
         role="note"
-        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs text-ink"
+        className="flex flex-wrap items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-sm text-ink"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-mono font-semibold text-accent-ink">
+          <p className="font-mono text-xs font-semibold text-accent-ink">
             Authoritative Source Terminology vs Human-Reviewed Hindi Pilot
           </p>
           <p className="leading-relaxed text-ink-2">
@@ -195,17 +195,17 @@ export function GlossaryClient({
                       </p>
                     )}
 
-                    <p className="text-xs leading-relaxed text-ink-2">{primaryBody}</p>
+                    <p className="text-sm leading-relaxed text-ink-2">{primaryBody}</p>
 
                     {term.context_note && (
-                      <p className="rounded-[4px] border border-line bg-canvas p-2.5 text-[11px] leading-relaxed text-ink-3">
+                      <p className="rounded-[4px] border border-line bg-canvas p-2.5 text-xs leading-relaxed text-ink-2">
                         <strong className="text-ink">Source Caveat: </strong>
                         {term.context_note}
                       </p>
                     )}
 
                     {showMachineDraftNotice && draftEntries.length > 0 && (
-                      <div className="rounded-[4px] border border-amber-500/40 bg-amber-950/40 p-2.5 text-[11px] text-amber-200">
+                      <div className="rounded-[4px] border border-amber-500/40 bg-amber-950/40 p-2.5 text-xs leading-relaxed text-amber-200">
                         <strong className="font-mono uppercase">
                           Unreviewed Machine Draft Candidate (Excluded from Authoritative Copy):
                         </strong>
