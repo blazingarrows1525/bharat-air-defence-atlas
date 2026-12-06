@@ -40,10 +40,13 @@ export async function generateMetadata({
 
 export default async function SystemDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string }>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const dossier = getAtlasService().getSystemDossier(slug);
 
   if (!dossier) {
@@ -64,7 +67,7 @@ export default async function SystemDetailPage({
           ]),
         ]}
       />
-      <SystemDossierClient dossier={dossier} />
+      <SystemDossierClient dossier={dossier} initialVariantId={sp.variant} />
     </div>
   );
 }

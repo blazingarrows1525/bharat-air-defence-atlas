@@ -16,26 +16,26 @@ function getRoleBadge(role: CountryProfileRecord["atlas_role"]) {
     case "verified_origin_partner":
       return {
         label: "Verified Origin / Partner",
-        classes: "border-emerald-500/40 bg-emerald-950/60 text-emerald-300",
+        classes: "border-ok-line/50 bg-ok-tint text-ok-ink",
         pinFill: "#34D399",
       };
     case "export_recipient":
       return {
         label: "Export Partner",
-        classes: "border-sky-400/40 bg-sky-950/60 text-sky-300",
+        classes: "border-info-line/50 bg-info-tint text-info-ink",
         pinFill: "#38BDF8",
       };
     case "global_comparator":
       return {
         label: "Global Comparator Baseline",
-        classes: "border-amber-400/50 bg-accent-tint-3 text-accent-ink",
+        classes: "border-accent-line/50 bg-accent-tint-2 text-accent-ink",
         pinFill: "#FBBF24",
       };
     case "universe_queued":
     default:
       return {
         label: "Universe Queued (0 Verified)",
-        classes: "border-slate-500/40 bg-slate-900 text-slate-300",
+        classes: "border-line-strong bg-surface-2 text-ink-3",
         pinFill: "#94A3B8",
       };
   }

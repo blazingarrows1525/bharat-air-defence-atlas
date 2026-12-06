@@ -118,7 +118,7 @@ export default async function DatasetReleaseDetailPage({
           <span className="rounded-[4px] border border-line bg-surface px-2.5 py-0.5 text-ink">
             Version {release.version} · Schema {release.schema_version}
           </span>
-          <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 text-emerald-300">
+          <span className="rounded-[4px] border border-ok-line/40 bg-ok-tint px-2 py-0.5 text-ok-ink">
             Status: {release.approval_status}
           </span>
           <span className="text-ink-3">Data Cut-Off: {release.data_cutoff}</span>
@@ -144,10 +144,10 @@ export default async function DatasetReleaseDetailPage({
           <h2 className="font-display text-base font-semibold text-ink">
             Citation &amp; Sample Included Identifiers
           </h2>
-          <p className="font-mono text-[11px] leading-relaxed text-accent-ink">
+          <p className="font-mono text-xs leading-relaxed text-accent-ink">
             {release.citation_text}
           </p>
-          <p className="font-mono text-[11px] text-ink-3">
+          <p className="font-mono text-xs text-ink-3">
             Sample IDs: {release.included_record_ids_sample.join(", ")}
           </p>
         </div>
@@ -168,7 +168,7 @@ export default async function DatasetReleaseDetailPage({
           >
             <table className="w-full min-w-[780px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
+                <tr className="border-b border-line bg-surface-3 font-mono text-xs uppercase tracking-wider text-ink-2">
                   <th className="px-4 py-3">Dataset</th>
                   <th className="px-4 py-3">Format</th>
                   <th className="px-4 py-3">Records</th>
@@ -187,11 +187,11 @@ export default async function DatasetReleaseDetailPage({
                     </td>
                     <td className="px-4 py-2.5 font-mono uppercase text-accent-ink">{f.format}</td>
                     <td className="px-4 py-2.5 font-mono text-ink-2">{f.record_count}</td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-ink-3">
+                    <td className="px-4 py-2.5 font-mono text-xs text-ink-3">
                       {f.sha256}
                     </td>
                     {release.freeze_status === "frozen" && (
-                      <td className="px-4 py-2.5 font-mono text-[11px]">
+                      <td className="px-4 py-2.5 font-mono text-xs">
                         {f.matches_release ? (
                           <span className="text-ink-2">Identical to the release</span>
                         ) : (

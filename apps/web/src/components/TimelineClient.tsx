@@ -106,17 +106,31 @@ export function TimelineClient({
           : `${visibleEvents.length} of ${events.length} events match the filters`}
       </p>
 
+      {decades.length > 1 && (
+        <nav aria-label="Jump to decade" className="flex flex-wrap gap-2">
+          {decades.map(({ decade, events: list }) => (
+            <a
+              key={decade}
+              href={`#era-${decade}`}
+              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
+            >
+              {decade} ({list.length})
+            </a>
+          ))}
+        </nav>
+      )}
+
       {visibleEvents.length === 0 ? (
         <p className="max-w-[65ch] text-[15px] leading-relaxed text-ink-2">
           No event matches both filters. Choose &ldquo;All services&rdquo; or &ldquo;All event types&rdquo; to see the
           full chronology.
         </p>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-9">
           {decades.map(({ decade, events: list }) => (
-            <section key={decade} aria-labelledby={`decade-${decade}`}>
+            <section key={decade} aria-labelledby={`era-${decade}`}>
               <h2
-                id={`decade-${decade}`}
+                id={`era-${decade}`}
                 className="flex items-baseline gap-3 border-b-2 border-ink pb-2 font-display text-2xl font-bold text-ink"
               >
                 {decade}
@@ -132,7 +146,7 @@ export function TimelineClient({
                     <li
                       key={ev.event_id}
                       id={ev.event_id}
-                      className={`grid scroll-mt-28 grid-cols-1 gap-x-8 gap-y-2 py-6 sm:grid-cols-[10rem_minmax(0,1fr)] ${
+                      className={`grid scroll-mt-28 grid-cols-1 gap-x-8 gap-y-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] ${
                         highlighted ? "bg-accent-tint px-4" : ""
                       }`}
                     >

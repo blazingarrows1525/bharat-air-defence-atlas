@@ -35,10 +35,25 @@ function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPay
 
 const NO_RECORDINGS: LaunchRecordingView[] = [];
 
-export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[] } }) {
+export function SystemDossierClient({
+  dossier,
+  initialVariantId,
+}: {
+  dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[] };
+  initialVariantId?: string;
+}) {
   const missiles = dossier.missiles ?? [];
   const recordings = dossier.recordings ?? NO_RECORDINGS;
-  const audioByMedia = useMemo(() => new Map(recordings.map((r) => [r.media_id, { audio: r.audio, launch_at_s: r.launch_at_s }])), [recordings]);
+  const audioByMedia = useMemo(
+    () =>
+      new Map(
+        recordings.map((r) => [
+          r.media_id,
+          { audio: r.audio, launch_at_s: r.launch_at_s, system_level: r.missile_ids.length === 0 },
+        ])
+      ),
+    [recordings]
+  );
   const [selectedMissileId, setSelectedMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
   const flyMissile = (id: string) => {
     setSelectedMissileId(id);
@@ -46,11 +61,22 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
-  const [selectedVariantId, setSelectedVariantId] = useState<string>(
-    dossier.variants[0]?.variant_id ?? ""
-  );
+  const validInitialVariant =
+    initialVariantId && dossier.variants.some((v) => v.variant_id === initialVariantId)
+      ? initialVariantId
+      : dossier.variants[0]?.variant_id ?? "";
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(validInitialVariant);
+  const selectVariant = (variantId: string) => {
+    setSelectedVariantId(variantId);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", variantId);
+      window.history.replaceState(null, "", url.toString());
+    }
+  };
   const [serviceFilter, setServiceFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [showAllClaims, setShowAllClaims] = useState<boolean>(false);
   const [activeClaim, setActiveClaim] = useState<AtomicClaimRecord | null>(null);
 
   const selectedVariant =
@@ -84,7 +110,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
     e.preventDefault();
     const nextId = ids[next];
     if (!nextId) return;
-    setSelectedVariantId(nextId);
+    selectVariant(nextId);
     document.getElementById(`variant-tab-${nextId}`)?.focus();
   };
 
@@ -132,24 +158,24 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
         ]}
       />
 
-      {/* Exhibit opening: identity and summary beside the object photograph */}
+      {/* Exhibit opening: object and story first, secondary metadata progressively disclosed */}
       <header className="mt-6 border-b border-line pb-10">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-5 lg:col-span-6">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
               {dossier.system.taxonomy_category.replace(/_/g, " ")}
               <span aria-hidden="true"> · </span>
               {dossier.system.programme_status.replace(/_/g, " ")}
             </p>
-            <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl xl:text-7xl">
+            <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl xl:text-[4.25rem]">
               {dossier.system.name}
             </h1>
-            <p className="max-w-[62ch] text-lg leading-relaxed text-ink-2">{dossier.system.summary}</p>
+            <p className="max-w-[58ch] text-lg leading-relaxed text-ink-2">{dossier.system.summary}</p>
 
             {dossier.system.atlas_scope === "global_comparator" && (
               <p
                 role="note"
-                className="max-w-[62ch] border-l-2 border-amber-500 pl-4 text-sm leading-relaxed text-ink-2"
+                className="max-w-[58ch] border-l-2 border-accent-edge pl-4 text-sm leading-relaxed text-ink-2"
               >
                 <strong className="font-semibold text-ink">Global Comparative Benchmark Only (NOT in Indian Service):</strong>{" "}
                 Profiled from origin-country references ({dossier.system.country_of_origin ?? "Global"}) for
@@ -157,20 +183,50 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
               </p>
             )}
 
-            {dossier.system.aliases.length > 0 && (
-              <p className="text-sm leading-relaxed text-ink-2">
-                <span className="font-semibold text-ink">Also known as: </span>
-                {dossier.system.aliases.join(", ")}
-              </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href="#visual-heading"
+                className="inline-flex items-center rounded-[4px] border border-accent-edge bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+              >
+                Explore 3D &amp; Scaled Exterior
+              </a>
+              <a
+                href="#launch-simulation"
+                className="inline-flex items-center rounded-[4px] border border-line-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:border-accent-line"
+              >
+                Educational Launch Simulator
+              </a>
+              <Link
+                href={`/compare?systems=${dossier.system.slug}`}
+                className="inline-flex items-center rounded-[4px] border border-line-strong bg-canvas px-4 py-2.5 text-sm font-medium text-ink-2 hover:border-accent-line hover:text-ink"
+              >
+                Compare System
+              </Link>
+            </div>
+
+            {(dossier.system.aliases.length > 0 || dossier.system.system_id) && (
+              <details className="border-t border-line pt-3 text-sm text-ink-2">
+                <summary className="cursor-pointer font-mono text-xs text-ink-3 hover:text-accent-ink">
+                  Designations, alternate names &amp; review stamp ({dossier.system.last_reviewed_at})
+                </summary>
+                <div className="mt-2 space-y-1 text-sm">
+                  {dossier.system.aliases.length > 0 && (
+                    <p>
+                      <span className="font-semibold text-ink">Also known as: </span>
+                      {dossier.system.aliases.join(", ")}
+                    </p>
+                  )}
+                  <p className="font-mono text-xs text-ink-3">
+                    Record {dossier.system.system_id} · Last reviewed {dossier.system.last_reviewed_at}
+                  </p>
+                </div>
+              </details>
             )}
-            <p className="font-mono text-xs text-ink-3">
-              Dossier {dossier.system.system_id} · Last reviewed {dossier.system.last_reviewed_at}
-            </p>
           </div>
 
-          <div id="dossier-hero" className="lg:col-span-5">
+          <div id="dossier-hero" className="lg:col-span-6">
             {heroStill ? (
-              <DocumentaryFigure item={heroStill} priority />
+              <DocumentaryFigure item={heroStill} priority sizes="(max-width: 1024px) 100vw, 48vw" />
             ) : (
               <div
                 role="note"
@@ -365,7 +421,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
                 aria-selected={active}
                 aria-controls="variant-panel"
                 tabIndex={active ? 0 : -1}
-                onClick={() => setSelectedVariantId(v.variant_id)}
+                onClick={() => selectVariant(v.variant_id)}
                 onKeyDown={onVariantKeyDown}
                 className={`rounded-[4px] border px-4 py-2 font-mono text-xs font-medium ${
                   active
@@ -434,7 +490,7 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
       <section id="evidence-boundary" aria-label="What is known and what is not publicly established" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-[4px] border border-line bg-surface p-5">
           <div className="flex items-center gap-2">
-            <Info size={18} weight="bold" className="text-emerald-400" aria-hidden="true" />
+            <Info size={18} weight="bold" className="text-ok-ink" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-ink">
               Verified &amp; Documented Baseline
             </h2>
@@ -583,40 +639,61 @@ export function SystemDossierClient({ dossier }: { dossier: SystemDetailPayload 
           </div>
         </div>
 
-        <div className="space-y-3">
-          {filteredClaims.map((claim) => (
-            <article
-              key={claim.claim_id}
-              className="rounded-[4px] border border-line bg-surface p-4 sm:p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="font-semibold text-accent-ink">{claim.claim_id}</span>
-                  <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
-                    {claim.category}
-                  </span>
-                  {claim.event_date && (
-                    <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2">
-                      {claim.event_date}
-                    </span>
-                  )}
-                  <EvidenceBadge status={claim.evidence_status as EvidenceStatus} />
-                </div>
+        {(() => {
+          const isFiltered = serviceFilter !== "all" || statusFilter !== "all";
+          const visibleClaims =
+            showAllClaims || isFiltered || filteredClaims.length <= 8
+              ? filteredClaims
+              : filteredClaims.slice(0, 8);
+          return (
+            <>
+              <div className="divide-y divide-line rounded-[4px] border border-line bg-surface">
+                {visibleClaims.map((claim) => (
+                  <article key={claim.claim_id} className="px-4 py-3.5 sm:px-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <span className="font-semibold text-accent-ink">{claim.claim_id}</span>
+                        <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
+                          {claim.category}
+                        </span>
+                        {claim.event_date && (
+                          <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-2">
+                            {claim.event_date}
+                          </span>
+                        )}
+                        <EvidenceBadge status={claim.evidence_status as EvidenceStatus} />
+                      </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveClaim(claim)}
-                  className="rounded-[4px] border border-accent-edge bg-transparent px-3 py-1.5 font-mono text-xs font-medium text-accent-ink transition hover:bg-accent hover:text-on-accent"
-                >
-                  Inspect Evidence ({claim.evidence.length})
-                </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveClaim(claim)}
+                        className="rounded-[4px] border border-accent-edge bg-transparent px-3 py-1 font-mono text-xs font-medium text-accent-ink transition hover:bg-accent hover:text-on-accent"
+                      >
+                        Inspect Evidence ({claim.evidence.length})
+                      </button>
+                    </div>
+
+                    <p className="mt-2 text-sm leading-relaxed text-ink">{claim.object_value}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-2">{claim.confidence_rationale}</p>
+                  </article>
+                ))}
               </div>
-
-              <p className="mt-3 text-sm leading-relaxed text-ink">{claim.object_value}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{claim.confidence_rationale}</p>
-            </article>
-          ))}
-        </div>
+              {!isFiltered && filteredClaims.length > 8 && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllClaims((prev) => !prev)}
+                    className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-accent-ink transition hover:border-accent-line"
+                  >
+                    {showAllClaims
+                      ? "Collapse claim ledger to first 8"
+                      : `Show all ${filteredClaims.length} verified claims (+${filteredClaims.length - 8} more)`}
+                  </button>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </section>
 
       {/* Conflict Reconciliation Log */}

@@ -20,6 +20,7 @@ interface System3DSceneProps {
   showScale: boolean;
   showContainer: boolean;
   resetSignal: number;
+  expandedStage?: boolean;
 }
 
 /** The exhibit fits the longest thing on stage (missile or scale figure) into this many units. */
@@ -58,25 +59,195 @@ function TextLabel({ text, position, tone = "ink" }: { text: string; position: [
   );
 }
 
-/** A plain 1.8 m human figure for scale (museum convention), standing on the floor. */
+/** Circular numbered WebGL callout marker matching the 2D schematic zone pins (1–4). */
+function PinBadge3D({
+  num,
+  position,
+  active,
+  onSelect,
+}: {
+  num: string;
+  position: [number, number, number];
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 96;
+    canvas.height = 96;
+    const ctx = canvas.getContext("2d")!;
+    ctx.beginPath();
+    ctx.arc(48, 48, 40, 0, Math.PI * 2);
+    ctx.fillStyle = active ? "#e08e36" : "#0b1016";
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#f3ae5c";
+    ctx.stroke();
+    ctx.fillStyle = active ? "#0b1016" : "#f3ae5c";
+    ctx.font = "bold 44px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(num, 48, 51);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [num, active]);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return (
+    <sprite
+      position={position}
+      scale={[0.042, 0.042, 1]}
+      renderOrder={12}
+      onClick={(ev) => {
+        ev.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={() => {
+        if (typeof document !== "undefined") document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        if (typeof document !== "undefined") document.body.style.cursor = "auto";
+      }}
+    >
+      <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} />
+    </sprite>
+  );
+}
+
+/** Anchored exterior zone markers mirroring the 2D profile pins (guidance=1, midbody=2, propulsion=3, fins=4). */
+function ZonePins3D({
+  a,
+  scale,
+  cy,
+  explode,
+  selectedZone,
+  onSelectZone,
+}: {
+  a: ResolvedAirframe;
+  scale: number;
+  cy: number;
+  explode: number;
+  selectedZone: string;
+  onSelectZone: (zone: ExteriorZone) => void;
+}) {
+  const half = (a.L * scale) / 2;
+  const rScaled = a.maxRadius * scale;
+  const toWorldX = (station: number) => half - station * scale;
+
+  const gStation = (a.zones.guidance[0] + a.zones.guidance[1]) / 2 + explode;
+  const mStation = a.zones.midbody[0] * 0.35 + a.zones.midbody[1] * 0.65;
+  const pStation = (a.zones.propulsion[0] + a.zones.propulsion[1]) / 2 - explode * 0.5;
+  const tailSurface = a.surfaces.find((sf) => sf.kind === "tail" || sf.kind === "booster_fin") ?? a.surfaces[a.surfaces.length - 1];
+
+  const pins: Array<{ id: ExteriorZone; num: string; pos: [number, number, number] }> = [
+    { id: "guidance", num: "1", pos: [toWorldX(gStation), cy + rScaled + 0.16, 0.18] },
+    { id: "midbody", num: "2", pos: [toWorldX(mStation), cy + rScaled + 0.16, 0.18] },
+    { id: "propulsion", num: "3", pos: [toWorldX(pStation), cy - rScaled - 0.14, 0.18] },
+  ];
+
+  if (tailSurface) {
+    const finSpan = Math.max(...tailSurface.planform.map(([, r]) => r));
+    pins.push({
+      id: "fins",
+      num: "4",
+      pos: [toWorldX(tailSurface.x + tailSurface.planform[0]![0] * 0.4) - explode * scale * 0.3, cy + Math.min(finSpan * scale * 0.72, 0.85), 0.2],
+    });
+  }
+
+  return (
+    <group>
+      {pins.map((p) => (
+        <PinBadge3D
+          key={p.id}
+          num={p.num}
+          position={p.pos}
+          active={selectedZone === p.id}
+          onSelect={() => onSelectZone(p.id)}
+        />
+      ))}
+    </group>
+  );
+}
+
+/** Articulated 1.8 m human figure for scale (museum architectural convention), standing on a base disc. */
 function ScaleFigure({ scale, x }: { scale: number; x: number }) {
   const h = FIGURE_HEIGHT_M * scale;
   const u = h / 1.8;
+  const tone = "#64748b";
+  const darkSlate = "#334155";
   return (
     <group position={[x, FLOOR_Y, 0.9]}>
-      <mesh position={[0, 0.47 * u, 0]} castShadow>
-        <capsuleGeometry args={[0.12 * u, 0.62 * u, 4, 12]} />
-        <meshStandardMaterial color="#5b6670" roughness={0.85} />
+      {/* Base plinth */}
+      <mesh position={[0, 0.015 * u, 0]} receiveShadow>
+        <cylinderGeometry args={[0.26 * u, 0.28 * u, 0.03 * u, 24]} />
+        <meshStandardMaterial color={darkSlate} roughness={0.85} metalness={0.18} />
       </mesh>
-      <mesh position={[0, 1.2 * u, 0]} castShadow>
-        <capsuleGeometry args={[0.17 * u, 0.42 * u, 4, 12]} />
-        <meshStandardMaterial color="#5b6670" roughness={0.85} />
+      {/* Parted legs */}
+      {[-0.085 * u, 0.085 * u].map((lx, idx) => (
+        <mesh key={idx} position={[lx, 0.45 * u, 0]} castShadow>
+          <cylinderGeometry args={[0.068 * u, 0.052 * u, 0.84 * u, 14]} />
+          <meshStandardMaterial color={tone} roughness={0.82} metalness={0.08} />
+        </mesh>
+      ))}
+      {/* Torso jacket */}
+      <mesh position={[0, 1.13 * u, 0]} castShadow>
+        <cylinderGeometry args={[0.16 * u, 0.125 * u, 0.56 * u, 18]} />
+        <meshStandardMaterial color={tone} roughness={0.78} metalness={0.08} />
       </mesh>
-      <mesh position={[0, 1.65 * u, 0]} castShadow>
-        <sphereGeometry args={[0.11 * u, 16, 12]} />
-        <meshStandardMaterial color="#5b6670" roughness={0.85} />
+      {/* Shoulder yoke */}
+      <mesh position={[0, 1.39 * u, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <capsuleGeometry args={[0.065 * u, 0.3 * u, 6, 12]} />
+        <meshStandardMaterial color={tone} roughness={0.78} metalness={0.08} />
+      </mesh>
+      {/* Relaxed arms */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.215 * u, 1.12 * u, 0]} rotation={[0, 0, side * 0.08]} castShadow>
+          <capsuleGeometry args={[0.044 * u, 0.46 * u, 6, 10]} />
+          <meshStandardMaterial color={tone} roughness={0.82} metalness={0.08} />
+        </mesh>
+      ))}
+      {/* Neck & proportioned head */}
+      <mesh position={[0, 1.48 * u, 0]} castShadow>
+        <cylinderGeometry args={[0.046 * u, 0.054 * u, 0.1 * u, 12]} />
+        <meshStandardMaterial color={tone} roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 1.63 * u, 0]} scale={[0.92, 1.14, 0.96]} castShadow>
+        <sphereGeometry args={[0.105 * u, 18, 14]} />
+        <meshStandardMaterial color={tone} roughness={0.78} />
       </mesh>
       <TextLabel text="1.8 m figure" position={[0, h + 0.18, 0]} tone="muted" />
+    </group>
+  );
+}
+
+/** Sculpted museum V-cradle stanchion resting on the floor turntable. */
+function MuseumCradle({ x, cy, rScaled }: { x: number; cy: number; rScaled: number }) {
+  const heightToAxis = cy - FLOOR_Y;
+  const saddleY = Math.max(FLOOR_Y + 0.05, cy - rScaled * 0.92);
+  const stemHeight = Math.max(0.06, saddleY - FLOOR_Y - 0.04);
+  return (
+    <group position={[x, 0, 0]}>
+      <mesh position={[0, FLOOR_Y + 0.02, 0]} receiveShadow>
+        <boxGeometry args={[0.14, 0.04, 0.56]} />
+        <meshStandardMaterial color="#1f2937" roughness={0.55} metalness={0.45} />
+      </mesh>
+      <mesh position={[0, FLOOR_Y + 0.04 + stemHeight / 2, 0]} castShadow>
+        <cylinderGeometry args={[0.036, 0.05, stemHeight, 16]} />
+        <meshStandardMaterial color="#27313d" roughness={0.5} metalness={0.55} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          position={[0, saddleY + Math.min(0.06, rScaled * 0.25), side * Math.max(0.06, Math.min(0.24, heightToAxis * 0.18))]}
+          rotation={[side * 0.52, 0, 0]}
+          castShadow
+        >
+          <boxGeometry args={[0.065, 0.025, Math.max(0.14, Math.min(0.32, rScaled * 1.15))]} />
+          <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.6} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -87,7 +258,6 @@ function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel }: { a: Resol
   const y = FLOOR_Y + 0.04;
   const z = a.maxRadius * scale + 0.55;
   const dr = (a.d / 2) * scale;
-  // The round lies nose-left: station s (m from the tail) sits at world x = half - s × scale.
   const dx = half - ((a.zones.midbody[0] + a.zones.midbody[1]) / 2) * scale;
   const dz = -(a.maxRadius * scale) - 0.3;
   return (
@@ -107,44 +277,43 @@ function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel }: { a: Resol
 function Exhibit(props: System3DSceneProps) {
   const { airframe: a, reducedMotion, explodedExterior, showScale, showContainer } = props;
   const turntable = useRef<THREE.Group>(null);
-  // Fit the missile, or the scale figure when the missile is shorter than a person.
   const scale = STAGE_LENGTH / Math.max(a.L, FIGURE_HEIGHT_M * 2.4);
   const lift = Math.max(a.maxRadius * scale, 0.25) + 0.15;
   const explode = explodedExterior ? 0.09 * a.L : 0;
 
-  // A slow sway keeps the side view (and its dimension lines) readable; orbit for any other angle.
   useFrame((state) => {
     if (!reducedMotion && turntable.current) turntable.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.22) * 0.42;
   });
 
   return (
-    <>
-      {/* The round lies along X (nose to the left), raised on the turntable with its scale references. */}
-      <group ref={turntable}>
-        <group position={[0, FLOOR_Y + lift, 0]} rotation={[0, 0, Math.PI / 2]} scale={scale}>
-          <group position={[0, -a.L / 2, 0]}>
-            <AirframeModel
-              a={a}
-              finish="exhibit"
-              selectedZone={props.selectedZone}
-              onPick={(z: ExteriorZone) => props.onSelectZone(z)}
-              explode={explode}
-              segments={48}
-            />
-            {showContainer && <ContainerModel a={a} opacity={0.28} color="#64748b" />}
-          </group>
+    <group ref={turntable}>
+      <group position={[0, FLOOR_Y + lift, 0]} rotation={[0, 0, Math.PI / 2]} scale={scale}>
+        <group position={[0, -a.L / 2, 0]}>
+          <AirframeModel
+            a={a}
+            finish="exhibit"
+            selectedZone={props.selectedZone}
+            onPick={(z: ExteriorZone) => props.onSelectZone(z)}
+            explode={explode}
+            segments={64}
+          />
+          {showContainer && <ContainerModel a={a} opacity={0.28} color="#64748b" />}
         </group>
-        {/* Cradle stands */}
-        {[-0.3, 0.3].map((f) => (
-          <mesh key={f} position={[f * a.L * scale, FLOOR_Y + (lift - a.maxRadius * scale) / 2, 0]} castShadow>
-            <boxGeometry args={[0.08, Math.max(lift - a.maxRadius * scale, 0.04), 0.5]} />
-            <meshStandardMaterial color="#2a3138" roughness={0.6} metalness={0.4} />
-          </mesh>
-        ))}
-        <DimensionLines a={a} scale={scale} cy={FLOOR_Y + lift} lengthLabel={props.lengthLabel} diameterLabel={props.diameterLabel} />
-        {showScale && <ScaleFigure scale={scale} x={(a.L * scale) / 2 + 0.7} />}
       </group>
-    </>
+      {[-0.28, 0.28].map((f) => (
+        <MuseumCradle key={f} x={f * a.L * scale} cy={FLOOR_Y + lift} rScaled={(a.d / 2) * scale} />
+      ))}
+      <DimensionLines a={a} scale={scale} cy={FLOOR_Y + lift} lengthLabel={props.lengthLabel} diameterLabel={props.diameterLabel} />
+      <ZonePins3D
+        a={a}
+        scale={scale}
+        cy={FLOOR_Y + lift}
+        explode={explode}
+        selectedZone={props.selectedZone}
+        onSelectZone={(z) => props.onSelectZone(z)}
+      />
+      {showScale && <ScaleFigure scale={scale} x={(a.L * scale) / 2 + 0.7} />}
+    </group>
   );
 }
 
@@ -171,34 +340,36 @@ function CameraController({ reducedMotion, resetSignal }: { reducedMotion: boole
   );
 }
 
-/** Studio lighting from emissive light panels (no image files are fetched). */
+/** Studio key / fill / cool-rim light rig from procedural emissive light panels (no remote HDR fetch). */
 function StudioEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
-      <Lightformer form="rect" intensity={2.4} position={[0, 5, -2]} scale={[10, 2, 1]} rotation-x={Math.PI / 2} />
-      <Lightformer form="rect" intensity={1.4} position={[-6, 1, 1]} scale={[2, 6, 1]} rotation-y={Math.PI / 2} />
-      <Lightformer form="rect" intensity={1.1} position={[6, 1, -1]} scale={[2, 6, 1]} rotation-y={-Math.PI / 2} color="#ffd9b0" />
-      <Lightformer form="ring" intensity={0.8} position={[0, 1, 6]} scale={3} />
+      <Lightformer form="rect" intensity={2.6} position={[0, 5.5, -1.5]} scale={[11, 2.4, 1]} rotation-x={Math.PI / 2} color="#f8fafc" />
+      <Lightformer form="rect" intensity={1.55} position={[-6.5, 1.4, 1.8]} scale={[2.4, 6, 1]} rotation-y={Math.PI / 2} color="#fff2e0" />
+      <Lightformer form="rect" intensity={1.25} position={[6.5, 1.4, -1.8]} scale={[2.4, 6, 1]} rotation-y={-Math.PI / 2} color="#93c5fd" />
+      <Lightformer form="ring" intensity={0.95} position={[0, 1.2, 6.2]} scale={3.2} color="#ffffff" />
     </Environment>
   );
 }
 
 export default function System3DScene(props: System3DSceneProps) {
   const exhibitKey = useMemo(() => props.airframe.spec.missile_id, [props.airframe]);
+  const heightClass = props.expandedStage ? "h-[560px] sm:h-[640px]" : "h-[380px] sm:h-[460px]";
+
   return (
-    <div className="h-[380px] w-full rounded-[4px] border border-line bg-canvas sm:h-[460px]">
+    <div className={`${heightClass} w-full rounded-[4px] border border-line bg-canvas transition-[height] duration-300`}>
       <Canvas
         shadows
         dpr={[1, 1.5]}
         camera={{ position: [0.4, 1.1, 7.2], fov: 36 }}
-        gl={{ antialias: true, powerPreference: "default", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{ antialias: true, powerPreference: "default", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.06 }}
       >
         <color attach="background" args={["#0d1218"]} />
-        <fog attach="fog" args={["#0d1218", 11, 22]} />
-        <hemisphereLight args={["#dfe7ee", "#20262c", 0.55]} />
+        <fog attach="fog" args={["#0d1218", 11.5, 23]} />
+        <hemisphereLight args={["#dfe7ee", "#1a222c", 0.58]} />
         <directionalLight
           position={[4, 7, 5]}
-          intensity={1.6}
+          intensity={1.65}
           color="#fff6ea"
           castShadow
           shadow-mapSize-width={1024}
@@ -208,20 +379,26 @@ export default function System3DScene(props: System3DSceneProps) {
           shadow-camera-top={4}
           shadow-camera-bottom={-4}
         />
-        <directionalLight position={[-6, 2, -4]} intensity={0.7} color="#e08e36" />
+        <directionalLight position={[-6, 2.5, -4]} intensity={0.8} color="#e08e36" />
+        <directionalLight position={[1, 3, -6]} intensity={0.55} color="#7dd3fc" />
         <StudioEnvironment />
         <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR_Y, 0]} receiveShadow>
           <circleGeometry args={[9, 64]} />
-          <meshStandardMaterial color="#151b22" roughness={0.92} metalness={0.05} />
+          <meshStandardMaterial color="#151b22" roughness={0.9} metalness={0.08} />
+        </mesh>
+        {/* Subtle turntable perimeter ring */}
+        <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR_Y + 0.001, 0]}>
+          <ringGeometry args={[3.4, 3.45, 72]} />
+          <meshBasicMaterial color="#334155" />
         </mesh>
         <gridHelper args={[14, 28, "#263244", "#19222d"]} position={[0, FLOOR_Y + 0.002, 0]} />
         <ContactShadows
           key={`${exhibitKey}:${props.explodedExterior}:${props.showContainer}:${props.showScale}`}
           position={[0, FLOOR_Y + 0.004, 0]}
           frames={1}
-          opacity={0.55}
+          opacity={0.58}
           scale={14}
-          blur={2.4}
+          blur={2.2}
           far={4}
         />
         <Exhibit key={exhibitKey} {...props} />

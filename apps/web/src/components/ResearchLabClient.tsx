@@ -39,14 +39,14 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
       <div
         role="region"
         aria-label="Non-operational boundary disclaimer"
-        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-sm text-amber-100"
+        className="flex items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-sm text-ink"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <div className="space-y-1">
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
             Educational schematic only. Not a physical, aerodynamic, guidance, targeting or operational simulation.
           </p>
-          <p className="leading-relaxed text-amber-100/90">
+          <p className="leading-relaxed text-ink-2">
             All ML prototypes operate offline on synthetic procedural geometry and curated scholarly metadata.
             Outputs serve strictly as advisory research aids and never auto-approve claims or infer operational parameters.
           </p>
@@ -97,7 +97,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   <Flask size={20} weight="bold" className="text-accent-ink" aria-hidden="true" />
                   <span>{mlLabReport.model_card.model_id}</span>
                 </h2>
-                <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-0.5 font-mono text-[11px] text-emerald-200">
+                <span className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-2.5 py-0.5 font-mono text-xs text-ok-ink">
                   Advisory Prototype · Human Review Required
                 </span>
               </div>
@@ -185,7 +185,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                         <td
                           key={`${rIdx}-${cIdx}`}
                           className={`px-2 py-2 ${
-                            rIdx === cIdx && val > 0 ? "font-bold text-emerald-300" : "text-ink-3"
+                            rIdx === cIdx && val > 0 ? "font-bold text-ok-ink" : "text-ink-3"
                           }`}
                         >
                           {val}
@@ -288,7 +288,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                       <tr key={r.anchor_id} className="border-b border-line-soft">
                         <td className="py-2 pr-3 text-accent-ink">{r.anchor_id}</td>
                         <td className="py-2 pr-3 text-ink">{r.documentary_class}</td>
-                        <td className="py-2 pr-3 text-emerald-300">{r.near_duplicate_dhash_distance} bits</td>
+                        <td className="py-2 pr-3 text-ok-ink">{r.near_duplicate_dhash_distance} bits</td>
                         <td className="py-2 pr-3 text-ink-2">{r.distinct_class_dhash_distance} bits</td>
                         <td className="py-2 pr-3 text-ink-2">{r.triage_status}</td>
                       </tr>
@@ -326,7 +326,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   <span
                     className={`rounded-[4px] border px-2 py-0.5 ${
                       a.severity === "warning"
-                        ? "border-amber-400/50 bg-amber-950/60 text-amber-200"
+                        ? "border-accent-line/50 bg-accent-tint text-accent-ink"
                         : "border-line-strong bg-canvas text-ink-2"
                     }`}
                   >
@@ -364,8 +364,8 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   <p className="leading-relaxed text-ink-2">{linkHealth.policy}</p>
                   <div className="grid grid-cols-3 gap-2 font-mono">
                     <div className="rounded-[4px] border border-line bg-canvas p-3">
-                      <p className="text-[10px] text-ink-3">Checked / OK</p>
-                      <p className="mt-1 text-base font-bold text-emerald-300">
+                      <p className="text-xs text-ink-3">Checked / OK</p>
+                      <p className="mt-1 text-base font-bold text-ok-ink">
                         {linkHealth.counts.ok} / {linkHealth.counts.total_checked}
                       </p>
                     </div>

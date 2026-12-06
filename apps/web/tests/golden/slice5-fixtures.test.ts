@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -205,12 +206,16 @@ describe("Slice 5 Golden Fixtures & Security Gates (Sections 13.3, 17.2B, 23.7, 
       declaredMime: "application/pdf",
       bytes: validPdf,
     });
-    expect(validScan.result.ok).toBe(true);
-    expect(validScan.result.scan_status).toBe("quarantined_extracted");
-    expect(validScan.result.detected_kind).toBe("application/pdf");
-    expect(validScan.result.page_count).toBe(1);
-    expect(validScan.result.extracted_text_preview).toContain("DRDO Akash");
-    expect(validScan.result.sha256).toBe(createHash("sha256").update(validPdf).digest("hex"));
+    try {
+      expect(validScan.result.ok).toBe(true);
+      expect(validScan.result.scan_status).toBe("quarantined_extracted");
+      expect(validScan.result.detected_kind).toBe("application/pdf");
+      expect(validScan.result.page_count).toBe(1);
+      expect(validScan.result.extracted_text_preview).toContain("DRDO Akash");
+      expect(validScan.result.sha256).toBe(createHash("sha256").update(validPdf).digest("hex"));
+    } finally {
+      if (fs.existsSync(validScan.stagedPath)) fs.unlinkSync(validScan.stagedPath);
+    }
 
     const mzSpoof = await runIsolatedQuarantineScan({
       repoRoot,

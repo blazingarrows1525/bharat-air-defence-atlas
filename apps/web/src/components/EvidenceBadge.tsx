@@ -19,27 +19,27 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
     { classes: string; icon: React.ReactNode }
   > = {
     officially_documented: {
-      classes: "border-emerald-500/40 bg-emerald-950/50 text-emerald-300",
+      classes: "border-ok-line/60 bg-ok-tint text-ok-ink",
       icon: <ShieldCheck size={14} weight="bold" aria-hidden="true" />,
     },
     corroborated: {
-      classes: "border-sky-400/40 bg-sky-950/50 text-sky-300",
+      classes: "border-info-line/60 bg-info-tint text-info-ink",
       icon: <GitMerge size={14} weight="bold" aria-hidden="true" />,
     },
     reported: {
-      classes: "border-accent-line/40 bg-accent-tint text-accent-ink",
+      classes: "border-accent-line/50 bg-accent-tint text-accent-ink",
       icon: <Newspaper size={14} weight="bold" aria-hidden="true" />,
     },
     claimed_disputed: {
-      classes: "border-rose-400/40 bg-rose-950/50 text-rose-300",
+      classes: "border-danger-line/60 bg-danger-tint text-danger-ink",
       icon: <WarningCircle size={14} weight="bold" aria-hidden="true" />,
     },
     inferred: {
-      classes: "border-slate-400/40 bg-slate-900 text-slate-200",
+      classes: "border-line-strong bg-surface-2 text-ink-2",
       icon: <Question size={14} weight="bold" aria-hidden="true" />,
     },
     superseded: {
-      classes: "border-slate-500/40 bg-slate-900 text-slate-300",
+      classes: "border-line-strong bg-surface-4 text-ink-3",
       icon: <WarningCircle size={14} weight="bold" aria-hidden="true" />,
     },
     unknown: {

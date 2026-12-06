@@ -157,7 +157,7 @@ export function TechnologyExplainerClient({
       <div
         role="region"
         aria-label="Conceptual technology disclaimer"
-        className="flex items-start gap-3 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 p-4 text-sm text-amber-100"
+        className="flex items-start gap-3 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-sm text-ink"
       >
         <ShieldWarning size={18} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
         <p className="leading-relaxed">

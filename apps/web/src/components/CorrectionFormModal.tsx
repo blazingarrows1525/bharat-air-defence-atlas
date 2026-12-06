@@ -158,7 +158,7 @@ export function CorrectionForm({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-[4px] border border-rose-400/40 bg-rose-950/50 p-3 text-xs text-rose-200"
+          className="flex items-start gap-2 rounded-[4px] border border-danger-line/50 bg-danger-tint p-3 text-xs text-danger-ink"
         >
           <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -168,7 +168,7 @@ export function CorrectionForm({
       {successInfo && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 p-3 text-xs text-emerald-200"
+          className="flex items-start gap-2 rounded-[4px] border border-ok-line/50 bg-ok-tint p-3 text-xs text-ok-ink"
         >
           <CheckCircle size={16} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>

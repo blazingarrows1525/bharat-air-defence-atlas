@@ -10,6 +10,7 @@ import {
   directivityDb,
   eventArrivalTime,
   firstLaunchEventTime,
+  isRoundSpecificRecording,
   machWaveArrivals,
   motorNoise,
   pathSoundSpeed,
@@ -241,5 +242,34 @@ describe("original launch recordings", () => {
     // Music and unverified soundtracks are never offered as launch sound.
     expect(recordingsForMissile(of("sys_akash"), null)).toEqual([]);
     expect(recordingsForMissile(of("sys_2k12_kub"), "msl_3m9")).toEqual([]);
+  });
+
+  it("distinguishes exact-round recordings from system-level recordings and ranks exact-round clips first", () => {
+    const view = (r: LaunchAudioRecord): LaunchRecordingView => ({
+      ...r,
+      title: "t",
+      publisher: "p",
+      rights_status: "cc_by",
+      licence_label: "CC BY 4.0",
+      attribution: "a",
+      canonical_url: "https://commons.wikimedia.org/",
+      video_file_url: "https://upload.wikimedia.org/x.webm",
+      thumbnail_url: null,
+      event_date: null,
+    });
+    const sysLevel = view(audio.recordings.find((r) => r.recording_id === "rec_patriot_crete_2017")!);
+    const exactRound = view(audio.recordings.find((r) => r.recording_id === "rec_igla_northern_fleet_2017")!);
+    expect(isRoundSpecificRecording(exactRound, "msl_9m39")).toBe(true);
+    expect(isRoundSpecificRecording(exactRound, "msl_igla_s")).toBe(false);
+    expect(isRoundSpecificRecording(sysLevel, "msl_pac3_mse")).toBe(false);
+
+    const mixed: LaunchRecordingView[] = [
+      sysLevel,
+      { ...exactRound, missile_ids: ["msl_pac3_mse"] },
+    ];
+    expect(recordingsForMissile(mixed, "msl_pac3_mse").map((r) => r.recording_id)).toEqual([
+      "rec_igla_northern_fleet_2017",
+      "rec_patriot_crete_2017",
+    ]);
   });
 });
