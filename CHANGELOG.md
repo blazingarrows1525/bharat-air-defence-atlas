@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S7: more photographic evidence (2026-12-07)
+
+- **Added (data):** seven rights-cleared Wikimedia Commons photographs (VSHORADS 2, M-1 Volna 2, S-400 1, Strela-10 2) with their sources; 23 of 25 systems now have three or more photographs.
+- **Added (research):** `docs/research/PHOTO_EVIDENCE_REGISTER.csv` with every system's photograph count; Trishul (0) and Project Kusha (1) are recorded as none further located.
+- **Docs:** `docs/qa/S7_PHOTO_EVIDENCE_REPORT.md`.
+
 ## [Unreleased] - Realism slice S6: original launch sound sourcing (2026-12-06)
 
 - **Added (research):** `docs/research/LAUNCH_AUDIO_SOURCING_REGISTER.csv` for all 39 missiles. No openly licensed launch audio exists on Commons for any Indian system.
