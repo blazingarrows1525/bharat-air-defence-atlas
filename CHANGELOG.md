@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S4: launch-site scenery (2026-12-06)
+
+- **Added (simulator):** a rolling near-field ground patch around land launchers (flat at the pad, seamless with the far ground), seeded instanced bushes, trees, tufts and rocks per biome, and generic support structures (shelters, generator, lighting mast, berm).
+- **Fixed:** every biome and ship hull rendered pale blue-grey because the sky environment light outweighed the sun (measured); daytime environment light 0.35 to 0.1, with dawn, dusk and night kept at their previous brightness. Ship launches now default to the naval deck and are offered only sea or coast scenery (R-13); land launches are no longer offered the naval deck.
+- **Docs:** `docs/qa/S4_LAUNCH_SCENERY_REPORT.md`; evidence in `reports/scenery-s4/`.
+
 ## [Unreleased] - Realism slice S3: a launcher per system (2026-12-06)
 
 - **Added (data):** `data/seed/launchers.json` with the land-launcher chassis of 14 systems, read from approved photographs (13) or the system's own variant launcher text (S-75, QRSAM), with validator rules and a loader.
