@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S5: smoke, exhaust and blow-out (2026-12-06)
+
+- **Added (simulator):** a ground-hugging exhaust cloud for land launches whose motor lights within 30 m of the ground (not for cold launches that light higher, ships or shoulder tubes); launch-cloud puffs shaded as lit spheres; per-particle life, lift and size. The scenery note says the smoke is modelled, not footage.
+- **Unchanged by design:** no canister fragments, because none are documented.
+- **Docs:** `docs/qa/S5_SMOKE_AND_BLOWOUT_REPORT.md`; evidence in `reports/smoke-s5/`.
+
 ## [Unreleased] - Realism slice S4: launch-site scenery (2026-12-06)
 
 - **Added (simulator):** a rolling near-field ground patch around land launchers (flat at the pad, seamless with the far ground), seeded instanced bushes, trees, tufts and rocks per biome, and generic support structures (shelters, generator, lighting mast, berm).
