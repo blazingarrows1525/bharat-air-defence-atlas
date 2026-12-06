@@ -30,7 +30,8 @@ test.describe("Slice F11: per-type exterior exhibits", () => {
     await page.goto("/systems/hq-9");
     await page.getByRole("button", { name: /Launch 3D View/i }).click();
     const viewer = page.locator('section[aria-label$="exterior visualiser"]');
-    await expect(viewer.getByText(/Its shape is class-typical: no researched configuration is recorded/)).toBeVisible();
+    // Slice S2: the reason replaces the generic line (every HQ-9 photograph shows sealed canisters).
+    await expect(viewer.getByText(/Its shape is class-typical, not this round's: Every openly licensed HQ-9 photograph found shows sealed canisters/)).toBeVisible();
     await expect(viewer.getByText("class-typical", { exact: true }).first()).toBeVisible();
   });
 

@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S2: the four rounds without an airframe (2026-12-06)
+
+- **Changed (data):** Trishul, 40N6, HQ-9 and HQ-9B are recorded as `not_published` in `airframes.json` with the reason and what was searched: no openly licensed photograph shows any of these rounds (only canisters or a user drawing). No shape was invented.
+- **Changed (exhibit, simulator):** where their class-typical stand-in shape is drawn, the note now states why. The validator requires every missile type to have an airframe or a stated reason.
+- **Docs:** `docs/qa/S2_MISSING_AIRFRAMES_REPORT.md`; new defect R-14 (two HQ-9 photos titled as missiles show canisters).
+
 ## [Unreleased] - Realism slice S1: service finishes from cited photographs (2026-12-06)
 
 - **Added:** `data/seed/service_finishes.json` with 4 finishes read from approved photographs (Akash and Tigercat, Indian Army; Shtil-1 and Barak-8, Indian Navy), a loader, domain helpers and validator rules (no photograph, no finish).
