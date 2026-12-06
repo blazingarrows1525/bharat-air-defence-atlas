@@ -46,6 +46,9 @@ test.describe("Slice F8: launch sound, original recordings and graphics controls
 
   test("the Akash clip is labelled as music and never offered as launch sound", async ({ page }) => {
     await page.goto("/systems/akash");
+    // NP-13: on phones the clip list opens with "Show all".
+    const showAllClips = page.getByRole("button", { name: /^Show all \d+ clips$/ });
+    if (await showAllClips.isVisible()) await showAllClips.click();
     await expect(page.getByText("Sound: music soundtrack, not the launch sound")).toBeVisible();
     const sim = page.locator('section[aria-labelledby="launch-simulation"]');
     await expect(sim.getByRole("group", { name: "Sound" }).getByRole("button", { name: "Original recording" })).toBeDisabled();
