@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAtlasService } from "@/application/atlas-service";
+import { getAtlasService, getSharedAtlasRepository } from "@/application/atlas-service";
 import { LineageExplorerClient } from "@/components/LineageExplorerClient";
 import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import type { SourceRecord } from "@/domain/types";
@@ -20,6 +20,7 @@ export default async function LineagePage({
   const service = getAtlasService();
   const { edges } = service.listLineage({ includeDisputed: true });
   const { systems } = service.listSystemsCatalog({ page: 1, pageSize: 50 });
+  const variants = getSharedAtlasRepository().listAllVariants();
   const { sources } = service.listSources({});
 
   const sourcesById: Record<string, SourceRecord> = {};
@@ -37,6 +38,7 @@ export default async function LineagePage({
       <LineageExplorerClient
         allEdges={edges}
         systems={systems}
+        variants={variants}
         sourcesById={sourcesById}
         initialEntity={sp.entity ?? ""}
         initialIncludeDisputed={sp.includeDisputed === "true"}

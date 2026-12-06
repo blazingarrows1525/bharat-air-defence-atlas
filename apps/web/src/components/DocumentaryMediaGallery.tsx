@@ -14,7 +14,7 @@ interface DocumentaryMediaGalleryProps {
   /** Media shown as the dossier hero; its card keeps provenance but does not repeat the image. */
   heroMediaId?: string | null;
   /** Measured soundtrack verdicts for launch clips, by media id. */
-  audioByMedia?: Map<string, { audio: LaunchAudioKind; launch_at_s: number | null }>;
+  audioByMedia?: Map<string, { audio: LaunchAudioKind; launch_at_s: number | null; system_level?: boolean }>;
 }
 
 export function DocumentaryMediaGallery({
@@ -25,9 +25,11 @@ export function DocumentaryMediaGallery({
   heroMediaId = null,
   audioByMedia,
 }: DocumentaryMediaGalleryProps) {
+  const [showAllStills, setShowAllStills] = React.useState(false);
   const claimMap = new Map(claims.map((c) => [c.claim_id, c]));
   const videos = media.filter((m) => m.media_type === "video");
   const stills = media.filter((m) => m.media_type !== "video");
+  const visibleStills = showAllStills || stills.length <= 3 ? stills : stills.slice(0, 3);
 
   if (media.length === 0) {
     return (
@@ -129,18 +131,33 @@ export function DocumentaryMediaGallery({
       )}
 
       {stills.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {stills.map((item) => (
-            <MediaItemCard
-              key={item.media_id}
-              item={item}
-              claimMap={claimMap}
-              onInspectClaim={onInspectClaim}
-              showFullProvenance
-              suppressPreview={item.media_id === heroMediaId}
-              audio={audioByMedia?.get(item.media_id) ?? null}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {visibleStills.map((item) => (
+              <MediaItemCard
+                key={item.media_id}
+                item={item}
+                claimMap={claimMap}
+                onInspectClaim={onInspectClaim}
+                showFullProvenance={item.media_id === heroMediaId}
+                suppressPreview={item.media_id === heroMediaId}
+                audio={audioByMedia?.get(item.media_id) ?? null}
+              />
+            ))}
+          </div>
+          {stills.length > 3 && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowAllStills((prev) => !prev)}
+                className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-accent-ink transition hover:border-accent-line"
+              >
+                {showAllStills
+                  ? "Show fewer archival photographs"
+                  : `Show all ${stills.length} archival photographs (+${stills.length - 3} more)`}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>
