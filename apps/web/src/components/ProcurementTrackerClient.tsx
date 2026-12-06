@@ -294,7 +294,7 @@ export function ProcurementTrackerClient({
                     <article
                       key={m.event_id}
                       {...phoneExtra(index, PHONE_FIRST_SET)}
-                      className="space-y-3 rounded-[4px] border border-line bg-surface p-4"
+                      className="atlas-hover-card space-y-3 rounded-[4px] border border-line bg-surface p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[13px]">
                         <span className={`rounded-[4px] border px-2 py-0.5 ${statusToneClasses(m.milestone_status)}`}>
