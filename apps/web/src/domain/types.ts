@@ -1181,6 +1181,8 @@ export interface MissileTypeView extends Omit<MissileTypeRecord, "facts"> {
   facts: ResolvedMissileFact[];
   /** Slice F11: researched exterior configuration (data/seed/airframes.json), when one exists. */
   airframe?: AirframeSpec | null;
+  /** Slice S2: why no researched exterior is published for this round, and what was searched. */
+  airframe_unpublished?: { reason: string; searched: string[]; checked_on: string } | null;
 }
 
 /**
