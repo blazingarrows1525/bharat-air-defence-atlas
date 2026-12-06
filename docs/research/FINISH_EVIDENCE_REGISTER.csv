@@ -1,0 +1,11 @@
+media_id,system_id,service,used,what_the_photograph_shows,reason_if_not_used,checked_on
+med_akash_rday2017_launcher,sys_akash,svc_army,yes (fin_akash_army_2017),"Two Army Akash launchers, 2017 Republic Day: disruptive green, brown and near-black vehicles; bright green launcher frame; white missiles with dark green noses",,2026-12-06
+med_tigercat_rday2022,sys_sea_cat,svc_army,yes (fin_tigercat_army_2022),"Land-based Tigercat, 2022 Republic Day: solid olive-drab truck and mount; white missiles with red noses and a thin red body stripe",,2026-12-06
+med_shtil_ins_satpura,sys_shtil,svc_navy,yes (fin_shtil_navy_2017),Shtil-1 single-rail launcher on INS Satpura in light naval grey,Missile not visible,2026-12-06
+med_shtil_3s90m_tabar,sys_shtil,svc_navy,yes (fin_shtil_navy_2017),3S90M launcher on INS Tabar in light naval grey (distant),Missile not visible,2026-12-06
+med_mrsam_ins_kochi_2019,sys_barak_8,svc_navy,yes (fin_barak8_navy_2019),INS Kochi in light naval grey firing a Barak-8 family missile,Missile too far away to read,2026-12-06
+med_barak8_wm_kolkata_photo,sys_barak_8,svc_navy,yes (fin_barak8_navy_2019),Kolkata-class destroyer in light naval grey firing a Barak-8,Missile too far away to read,2026-12-06
+med_mrsam_army_mar2022,sys_barak_8,svc_army,no,Army MRSAM trial round in flight at ITR Chandipur,Trial round seen from afar; test finishes are not the in-service scheme,2026-12-06
+med_samar_pib_2023_photo,sys_samar,svc_iaf,no,People in an IAF hangar,SAMAR hardware not visible,2026-12-06
+med_osa_akm_india_firing,sys_9k33_osa,unattributed,no,Osa-AKM firing at Pokhran (2013),Vehicle is a dark silhouette in smoke; the event was an IAF demonstration but the operator is not stated,2026-12-06
+med_pechora_sindoor_2025,sys_s125_pechora,unattributed,no,Pechora launchers with olive missiles beside Army Akash launchers at Suratgarh (2025),Low resolution and mixed-service group; operator of the Pechora launchers not stated,2026-12-06

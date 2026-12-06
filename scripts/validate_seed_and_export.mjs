@@ -590,6 +590,55 @@ for (const a of airframes) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Service finishes (data/seed/service_finishes.json, Slice S1): how a service paints a system's
+// launcher and, where visible, its missile, read from approved photographs of the same system.
+// No photograph, no finish; missile paint applies only to missile types of the same system.
+// ---------------------------------------------------------------------------------------------
+{
+  const finishFile = path.join(seedDir, 'service_finishes.json');
+  const finishes = fs.existsSync(finishFile) ? JSON.parse(fs.readFileSync(finishFile, 'utf8')).finishes : [];
+  const SERVICES = new Set(['svc_army', 'svc_iaf', 'svc_navy']);
+  const LAUNCHER_COLOURS = new Set(['olive_drab', 'field_green', 'earth_brown', 'black', 'bright_green', 'naval_grey']);
+  const systemIdSet = systemIds;
+  const finishIds = new Set();
+  for (const f of finishes) {
+    const where = `Service finish ${f.finish_id}`;
+    if (!/^fin_[a-z0-9_]+$/.test(f.finish_id || '')) throw new Error(`${where} needs an id of the form fin_*`);
+    if (finishIds.has(f.finish_id)) throw new Error(`${where} is listed twice`);
+    finishIds.add(f.finish_id);
+    if (!systemIdSet.has(f.system_id)) throw new Error(`${where} references unknown system ${f.system_id}`);
+    if (!SERVICES.has(f.service_id)) throw new Error(`${where} has non-canonical service ${f.service_id}`);
+    if (!Array.isArray(f.missile_ids)) throw new Error(`${where} needs missile_ids (empty when no round is visible)`);
+    for (const id of f.missile_ids) {
+      const msl = missileById.get(id);
+      if (!msl || msl.system_id !== f.system_id) throw new Error(`${where} missile ${id} is not a missile type of ${f.system_id}`);
+    }
+    if (f.missile) {
+      if (f.missile_ids.length === 0) throw new Error(`${where} states missile paint without naming the missile types seen`);
+      for (const p of Object.values(f.missile)) if (!AIRFRAME_PAINTS.has(p)) throw new Error(`${where} has non-canonical missile paint ${p}`);
+    } else if (f.missile_ids.length > 0) {
+      throw new Error(`${where} names missile types but records no missile paint`);
+    }
+    const l = f.launcher;
+    if (!l || !['solid', 'disruptive'].includes(l.pattern)) throw new Error(`${where} launcher pattern must be solid or disruptive`);
+    if (!Array.isArray(l.colours) || l.colours.length === 0 || l.colours.some((c) => !LAUNCHER_COLOURS.has(c))) throw new Error(`${where} has non-canonical launcher colours`);
+    if (l.pattern === 'solid' && l.colours.length !== 1) throw new Error(`${where} a solid finish has exactly one colour`);
+    if (l.pattern === 'disruptive' && l.colours.length < 2) throw new Error(`${where} a disruptive finish needs at least two colours`);
+    if (l.frame !== undefined && !LAUNCHER_COLOURS.has(l.frame)) throw new Error(`${where} has a non-canonical frame colour`);
+    if (!Array.isArray(f.basis) || f.basis.length === 0) throw new Error(`${where} cites no photograph`);
+    for (const b of f.basis) {
+      const med = mediaMap.get(b.ref);
+      if (b.kind !== 'photo' || !med) throw new Error(`${where} basis must name an approved photograph (${b.ref})`);
+      if (med.system_id !== f.system_id) throw new Error(`${where} basis photograph ${b.ref} belongs to another system`);
+      if (med.review_status !== 'approved' || med.media_type !== 'image') throw new Error(`${where} basis ${b.ref} is not an approved photograph`);
+    }
+    if (f.confidence !== 'photo_read') throw new Error(`${where} confidence must be photo_read`);
+    if (!f.seen || !f.not_shown || !/^\d{4}-\d{2}-\d{2}$/.test(f.read_at || '')) throw new Error(`${where} must state what is seen, what is not shown, and read_at`);
+  }
+  console.log(`Service finishes: ${finishes.length} validated`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // 3D asset register (docs/3D_ASSET_REGISTER.csv, Slice F12): every row has exactly the header's
 // columns (an unquoted comma once shifted ten rows' provenance text into the wrong fields).
 // ---------------------------------------------------------------------------------------------
