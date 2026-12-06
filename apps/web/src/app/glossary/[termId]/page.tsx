@@ -123,11 +123,11 @@ export default async function GlossaryTermDetailPage({
             Aliases &amp; Transliteration Index
           </h2>
           <div className="space-y-2 text-xs">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+            <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
               Searchable Transliterations
             </p>
             <p className="text-ink-2">{term.transliterations.join(" · ") || "None recorded"}</p>
-            <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+            <p className="pt-2 font-mono text-xs uppercase tracking-wider text-accent-ink">
               Recognised Aliases
             </p>
             <p className="text-ink-2">{term.aliases.join(" · ") || "None recorded"}</p>
@@ -196,7 +196,7 @@ export default async function GlossaryTermDetailPage({
           </div>
           {relatedTerms.length > 0 && (
             <div className="pt-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+              <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                 Related Glossary Concepts
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -224,7 +224,7 @@ export default async function GlossaryTermDetailPage({
                 key={src.source_id}
                 className="rounded-[4px] border border-line bg-canvas p-3"
               >
-                <p className="font-mono text-[11px] text-accent-ink">
+                <p className="font-mono text-xs text-accent-ink">
                   {src.source_id} · Tier {src.tier} · {src.publisher}
                 </p>
                 {(() => {

@@ -13,6 +13,7 @@ import {
   countrySummaryForSeo,
   creativeWorkJsonLd,
 } from "@/services/seo";
+import { formatProgrammeStatus } from "@/domain/system-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -129,7 +130,7 @@ export default async function CountryDetailPage({
               >
                 <div>
                   <p className="font-mono text-xs text-accent-ink">
-                    {sys.programme_status.replace(/_/g, " ")}
+                    {formatProgrammeStatus(sys.programme_status)}
                   </p>
                   <h3 className="mt-1 font-display text-base font-semibold text-ink">
                     {sys.name}
@@ -156,7 +157,7 @@ export default async function CountryDetailPage({
                 href={`/organisations/${org.slug}`}
                 className="rounded-[4px] border border-line bg-surface p-4 hover:border-accent-line"
               >
-                <p className="font-mono text-[11px] uppercase text-accent-ink">
+                <p className="font-mono text-xs uppercase text-accent-ink">
                   {org.org_type.replace(/_/g, " ")}
                 </p>
                 <p className="mt-1 font-display text-sm font-semibold text-ink">{org.name}</p>
