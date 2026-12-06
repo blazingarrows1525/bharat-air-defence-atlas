@@ -15,6 +15,7 @@ import { FlightTelemetry } from "./FlightTelemetry";
 import { LaunchRecordingPlayer } from "./LaunchRecordingPlayer";
 import { useLaunchSound, type SoundMode } from "./useLaunchSound";
 import type { CameraMode, GraphicsQuality, HudRefs, LaunchEnvironment, SimState, TimeOfDay, WindSetting } from "./LaunchSimulatorScene";
+import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
   ssr: false,
@@ -73,6 +74,7 @@ function defaultEnvironmentFor(platform: string, systemName: string): LaunchEnvi
 const PHASE_LABEL: Record<string, string> = { pad: "On launcher", eject: "Ejection", boost: "Boost", sustain: "Sustain", coast: "Coast", glide: "Programmed glide" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NO_RECORDINGS: LaunchRecordingView[] = [];
+const NO_FINISHES: ServiceFinishView[] = [];
 const AUDIO_VERDICT: Record<LaunchAudioKind, string> = {
   natural: "Natural sound of the launch",
   music: "Music soundtrack, not the launch sound",
@@ -124,6 +126,8 @@ export interface LaunchSimulatorProps {
   missiles?: MissileTypeView[];
   /** Launch clips of the system with their measured audio verdicts (data/seed/launch_audio.json). */
   recordings?: LaunchRecordingView[];
+  /** Slice S1: service finishes read from cited photographs of this system (data/seed/service_finishes.json). */
+  finishes?: ServiceFinishView[];
   /** Controlled selection (e.g. from the missile-type exhibit). */
   selectedMissileId?: string | null;
   onSelectMissile?: (missileId: string) => void;
@@ -135,7 +139,7 @@ export interface LaunchSimulatorProps {
  * standard atmosphere, Mach-dependent drag, burning mass, staging, round-Earth gravity, calibrated
  * to documented figures. No target, guidance or intercept is modelled.
  */
-export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
+export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, finishes = NO_FINISHES, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
   const { reducedMotion } = useMotionPreference();
   const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => true);
   const [ownMissileId, setOwnMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
@@ -156,6 +160,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const [wind, setWind] = useState<WindSetting>("light");
   const [envPick, setEnvPick] = useState<LaunchEnvironment | null>(null);
   const [recordingPick, setRecordingPick] = useState<string | null>(null);
+  // Slice S1: "neutral" or a finish_id; null follows the default (the first cited finish).
+  const [finishPick, setFinishPick] = useState<string | null>(null);
   const [expandedStage, setExpandedStage] = useState(false);
   const [time, setTime] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
@@ -180,6 +186,18 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const recording = missileRecordings.find((r) => r.recording_id === recordingPick) ?? missileRecordings[0] ?? null;
   const recordingIsRoundSpecific = recording ? isRoundSpecificRecording(recording, missile?.missile_id ?? null) : false;
   const hasPaintBasis = Boolean(missile?.airframe?.basis.some((b) => b.part === "paint"));
+  // Finishes that fit this round and launcher: launcher-only finishes of the system, or ones whose
+  // photograph shows this round, photographed on the same kind of platform (ship or land).
+  const finishPlatform = inputs?.platform ?? null;
+  const finishChoices = useMemo(
+    () =>
+      finishes.filter(
+        (f) => (!f.missile || (missile !== null && f.missile_ids.includes(missile.missile_id))) && finishFitsPlatform(f, finishPlatform)
+      ),
+    [finishes, missile, finishPlatform]
+  );
+  const finish = finishPick === "neutral" ? null : (finishChoices.find((f) => f.finish_id === finishPick) ?? finishChoices[0] ?? null);
+  const finishedAirframe = useMemo(() => (missile?.airframe ? applyMissileFinish(missile.airframe, finish) : null), [missile, finish]);
   // Sound shares the app-wide playback slot with documentary videos: starting a video elsewhere
   // silences the simulator, and choosing a simulator sound stops any playing video.
   const soundFocus = useExclusivePlayback("simulator-sound");
@@ -554,7 +572,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             listener={listenerRef}
             quality={quality}
             onPerformanceDrop={onPerformanceDrop}
-            airframe={missile?.airframe ?? null}
+            airframe={finishedAirframe}
+            finish={finish}
             />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
@@ -705,9 +724,45 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
               </button>
             ))}
           </div>
+          {finishChoices.length > 0 && (
+            <div role="group" aria-label="Service finish" className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-xs text-ink-3">Finish</span>
+              {finishChoices.map((f) => (
+                <button key={f.finish_id} type="button" aria-pressed={finish?.finish_id === f.finish_id} disabled={!use3d} onClick={() => setFinishPick(f.finish_id)} className={ctlBtn}>
+                  {SERVICE_LABEL[f.service_id]}
+                </button>
+              ))}
+              <button type="button" aria-pressed={finish === null} disabled={!use3d} onClick={() => setFinishPick("neutral")} className={ctlBtn}>
+                Neutral museum finish
+              </button>
+            </div>
+          )}
           <p className="text-xs leading-relaxed text-ink-3">
             Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site).{" "}
-            {hasPaintBasis ? "Exterior finish references documented photography." : "Neutral exhibition finish (missile paint scheme not individually cited)."}
+            {finish ? (
+              <>
+                {describeFinish(finish)}, read from{" "}
+                {finish.photos.map((p, i) => (
+                  <React.Fragment key={p.media_id}>
+                    {i > 0 ? " and " : ""}
+                    {p.canonical_url ? (
+                      <a href={p.canonical_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{p.title}</a>
+                    ) : (
+                      p.title
+                    )}{" "}
+                    ({p.licence_label})
+                  </React.Fragment>
+                ))}
+                .{finish.launcher.pattern === "disruptive" ? " Pattern shapes are representative; the colours are read from the photograph." : ""}{" "}
+                {finish.missile ? "Missile paint as seen in the photograph." : hasPaintBasis ? "Missile paint from its own cited photograph." : "Missile in a neutral exhibition finish."}{" "}
+                {finish.not_shown}
+              </>
+            ) : (
+              <>
+                {hasPaintBasis ? "Exterior finish references documented photography." : "Neutral exhibition finish (missile paint scheme not individually cited)."}{" "}
+                {finishChoices.length > 0 ? "Launcher in the neutral museum finish (the cited service finish is switched off)." : NEUTRAL_FINISH_NOTE}
+              </>
+            )}
             {missile?.airframe?.launch.method === "canister" && (inputs?.platform === "vertical_land" || inputs?.platform === "inclined_land")
               ? " The canister cover and its dust are a representative illustration: the cover is shown settling beside the launcher, not a documented fragment pattern."
               : ""}

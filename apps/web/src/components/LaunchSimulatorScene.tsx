@@ -22,6 +22,7 @@ import type { ListenerState } from "@/domain/launch-acoustics";
 import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } from "@/domain/airframe-spec";
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
+import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -83,6 +84,8 @@ export interface SceneProps {
   onPerformanceDrop?: () => void;
   /** Slice F11: the round's researched exterior; without one a class-typical airframe flies. */
   airframe?: AirframeSpec | null;
+  /** Slice S1: a service finish read from a cited photograph; null keeps the neutral museum finish. */
+  finish?: ServiceFinishRecord | null;
 }
 
 const PHASE_LABEL: Record<string, string> = {
@@ -124,17 +127,82 @@ function hash(n: number) {
 const OLIVE = "#5a6145";
 const DARK = "#23261f";
 
-function Truck({ length = 10 }: { length?: number }) {
+/** Slice S1: how a platform is painted. `map` carries a disruptive pattern; `color` a solid finish. */
+interface PlatformPaint {
+  body: string;
+  map: THREE.Texture | null;
+  frame: string;
+  naval: string | null;
+}
+
+const NEUTRAL_PAINT: PlatformPaint = { body: OLIVE, map: null, frame: OLIVE, naval: null };
+
+/**
+ * A disruptive pattern from the finish's colours: the first colour is the ground, the others are
+ * blotches. Deterministic (seeded by the finish id) so every visit draws the same vehicle; the
+ * blotch shapes are representative, the colours come from the photograph.
+ */
+function makeDisruptiveTexture(colours: string[], seedKey: string): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = colours[0] ?? OLIVE;
+  g.fillRect(0, 0, size, size);
+  let seed = 0;
+  for (let i = 0; i < seedKey.length; i++) seed = (seed * 31 + seedKey.charCodeAt(i)) >>> 0;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let k = 0; k < 34; k++) {
+    g.fillStyle = colours[1 + (k % (colours.length - 1))] ?? colours[0] ?? OLIVE;
+    const cx = rnd() * size;
+    const cy = rnd() * size;
+    const r = 14 + rnd() * 30;
+    g.beginPath();
+    for (let a = 0; a < 9; a++) {
+      const ang = (a / 9) * Math.PI * 2;
+      const rr = r * (0.55 + rnd() * 0.7);
+      const x = cx + Math.cos(ang) * rr * 1.5;
+      const y = cy + Math.sin(ang) * rr;
+      if (a === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function usePlatformPaint(finish: ServiceFinishRecord | null | undefined): PlatformPaint {
+  const map = useMemo(() => {
+    if (!finish || finish.launcher.pattern !== "disruptive") return null;
+    return makeDisruptiveTexture(finish.launcher.colours.map((c) => LAUNCHER_COLOUR_HEX[c]), finish.finish_id);
+  }, [finish]);
+  useEffect(() => () => map?.dispose(), [map]);
+  if (!finish) return NEUTRAL_PAINT;
+  const base = LAUNCHER_COLOUR_HEX[finish.launcher.colours[0] ?? "olive_drab"];
+  const frame = finish.launcher.frame ? LAUNCHER_COLOUR_HEX[finish.launcher.frame] : base;
+  const naval = finish.launcher.colours.includes("naval_grey") ? LAUNCHER_COLOUR_HEX.naval_grey : null;
+  return { body: map ? "#ffffff" : base, map, frame, naval };
+}
+
+function Truck({ length = 10, paint = NEUTRAL_PAINT }: { length?: number; paint?: PlatformPaint }) {
   const wheels = [-length * 0.36, -length * 0.16, length * 0.06, length * 0.32];
   return (
     <group>
       <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
         <boxGeometry args={[length, 0.7, 2.5]} />
-        <meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.2} />
+        <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.8} metalness={0.2} />
       </mesh>
       <mesh position={[length * 0.42, 2.3, 0]} castShadow>
         <boxGeometry args={[length * 0.17, 1.9, 2.45]} />
-        <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.2} />
+        <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.75} metalness={0.2} />
       </mesh>
       <mesh position={[length * 0.505, 2.6, 0]}>
         <boxGeometry args={[0.05, 0.8, 2.0]} />
@@ -152,21 +220,21 @@ function Truck({ length = 10 }: { length?: number }) {
   );
 }
 
-function Ship() {
+function Ship({ hull = "#6d7880", upper = "#7c868d" }: { hull?: string; upper?: string }) {
   return (
     <group>
       {/* Hull: about 125 m, launcher on the foredeck at the origin. */}
       <mesh position={[-48, 3.6, 0]} castShadow receiveShadow>
         <boxGeometry args={[110, 8.4, 14.5]} />
-        <meshStandardMaterial color="#6d7880" roughness={0.6} metalness={0.35} />
+        <meshStandardMaterial color={hull} roughness={0.6} metalness={0.35} />
       </mesh>
       <mesh position={[11, 3.2, 0]} rotation={[0, 0, -0.12]} castShadow>
         <boxGeometry args={[16, 7, 10]} />
-        <meshStandardMaterial color="#6d7880" roughness={0.6} metalness={0.35} />
+        <meshStandardMaterial color={hull} roughness={0.6} metalness={0.35} />
       </mesh>
       <mesh position={[-34, 13, 0]} castShadow>
         <boxGeometry args={[34, 10, 12]} />
-        <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.3} />
+        <meshStandardMaterial color={upper} roughness={0.55} metalness={0.3} />
       </mesh>
       <mesh position={[-30, 26, 0]} castShadow>
         <cylinderGeometry args={[0.5, 1.1, 16, 10]} />
@@ -174,7 +242,7 @@ function Ship() {
       </mesh>
       <mesh position={[-60, 11, 0]} castShadow>
         <boxGeometry args={[14, 6, 10]} />
-        <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.3} />
+        <meshStandardMaterial color={upper} roughness={0.55} metalness={0.3} />
       </mesh>
     </group>
   );
@@ -231,7 +299,7 @@ function InclinedLauncher({ air, elevationRad, rise, rounds, color, railScale = 
  * Slice F11: rails, canisters and tubes are sized to the round (its length, diameter and
  * container from the airframe spec) instead of one fixed size for every missile.
  */
-function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe }) {
+function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint }) {
   const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
   const canLen = air.L * container.length;
   const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
@@ -243,20 +311,20 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
     case "inclined_land":
       return (
         <group position={[2.5, 0, 0]}>
-          <Truck />
+          <Truck paint={paint} />
           <mesh position={[-2.5, 1.9, 0]} castShadow>
             <cylinderGeometry args={[1.1, 1.25, 0.5, 24]} />
-            <meshStandardMaterial color={OLIVE} roughness={0.7} metalness={0.3} />
+            <meshStandardMaterial color={paint.frame} roughness={0.7} metalness={0.3} />
           </mesh>
           <group position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
-            <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_land - 2.2} rounds={rounds} color={air.spec.launch.method === "canister" ? OLIVE : "#3e4433"} />
+            <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_land - 2.2} rounds={rounds} color={paint !== NEUTRAL_PAINT ? paint.frame : air.spec.launch.method === "canister" ? OLIVE : "#3e4433"} />
           </group>
         </group>
       );
     case "vertical_land":
       return (
         <group position={[4, 0, 0]}>
-          <Truck length={12} />
+          <Truck length={12} paint={paint} />
           {/* Raised transport-launch canisters at the rear, two abreast; the round fires from the one on
               the flight line (x = -4 here, z = 0), whose cover pops at launch. */}
           {Array.from({ length: rounds }).map((_, k) => {
@@ -265,7 +333,7 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
               <group key={k} position={[-4 + Math.floor(k / 2) * pitch, canBase, (k % 2) * pitch]}>
                 <mesh position={[0, canLen / 2, 0]} castShadow receiveShadow>
                   <cylinderGeometry args={[canR, canR, canLen, 28]} />
-                  <meshStandardMaterial color={OLIVE} roughness={0.75} metalness={0.25} />
+                  <meshStandardMaterial color={paint.frame} roughness={0.75} metalness={0.25} />
                 </mesh>
                 {k !== 0 && (
                   <mesh position={[0, canLen + 0.03, 0]}>
@@ -287,7 +355,7 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
     case "inclined_naval":
       return (
         <group>
-          <Ship />
+          <Ship hull={paint.naval ?? undefined} upper={paint.naval ?? undefined} />
           <mesh position={[0, 8.6, 0]} castShadow>
             <cylinderGeometry args={[1.4, 1.7, 1.2, 24]} />
             <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.4} />
@@ -300,7 +368,7 @@ function Platform({ platform, elevationRad, air }: { platform: LaunchPlatform; e
     case "vertical_naval":
       return (
         <group>
-          <Ship />
+          <Ship hull={paint.naval ?? undefined} upper={paint.naval ?? undefined} />
           {Array.from({ length: 16 }).map((_, i) => (
             <mesh key={i} position={[-2.2 + (i % 4) * 1.35, 8.41, -2 + Math.floor(i / 4) * 1.35]}>
               <boxGeometry args={[1.15, 0.05, 1.15]} />
@@ -1020,6 +1088,8 @@ function SceneContent(props: SceneProps) {
     const usable = own && (dims.stages === 2) === Boolean(own.booster) ? [own] : [];
     return resolveAirframe(specFor(own?.missile_id ?? "flight", fallbackSilhouette(platform, dims.stages), usable), dims.L, dims.d);
   }, [props.airframe, dims, platform]);
+  // Slice S1: the launcher painted in the selected service finish (neutral without one).
+  const platformPaint = usePlatformPaint(props.finish);
   // Slice F12: a cover pops off the firing canister (canister launches from land launchers).
   const coverRef = useRef<THREE.Mesh>(null);
   // Illustrative dust where the cover lands: a short, deterministic puff driven by simulation time.
@@ -1394,7 +1464,7 @@ function SceneContent(props: SceneProps) {
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} air={air} />
+      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} />
 
       <group ref={missileRef}>
         <AirframeModel a={air} part="upper" segments={28} />
