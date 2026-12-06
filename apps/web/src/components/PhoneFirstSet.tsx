@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { mediaPlayback } from "@/application/media-playback";
 
 type ContainerTag = "div" | "ul" | "ol";
 
@@ -61,6 +62,11 @@ export function PhoneFirstSet({
   }, [openForHash]);
 
   const toggle = () => {
+    // Collapsing hides the extras on phones: a clip playing in one of them must not keep playing unseen.
+    if (open && window.matchMedia("(width < 64rem)").matches) {
+      const container = document.getElementById(id);
+      if (container?.querySelector('[data-phone-extra] [data-playback-state="active"]')) mediaPlayback.releaseAll();
+    }
     setOpen((prev) => !prev);
     // Closing removes content above the button; keep the button where the reader can see it.
     if (open) requestAnimationFrame(() => buttonRef.current?.scrollIntoView({ block: "nearest" }));

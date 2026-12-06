@@ -26,6 +26,13 @@ import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { System3DViewerShell } from "./System3DViewerShell";
 import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labels";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
+
+/** Subsystems and organisations shown on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 3;
+/** Conflicts shown on phones before "Show all" (NP-13). */
+const PHONE_FIRST_CONFLICTS = 2;
 
 function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPayload["services"]) {
   const relevant = new Set(system.lead_services);
@@ -555,10 +562,16 @@ export function SystemDossierClient({
               Subsystems &amp; Sensor Separation
             </h2>
           </div>
-          <div className="space-y-3">
-            {dossier.subsystems.map((sub) => (
+          <PhoneFirstSet
+            className="space-y-3"
+            total={dossier.subsystems.length}
+            firstSet={PHONE_FIRST_SET}
+            noun="subsystems"
+          >
+            {dossier.subsystems.map((sub, index) => (
               <div
                 key={sub.subsystem_id}
+                {...phoneExtra(index, PHONE_FIRST_SET)}
                 className="rounded-[4px] border border-line bg-canvas p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -570,17 +583,23 @@ export function SystemDossierClient({
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{sub.notes}</p>
               </div>
             ))}
-          </div>
+          </PhoneFirstSet>
         </div>
 
         <div className="rounded-[4px] border border-line bg-surface p-5 space-y-4">
           <h2 className="font-display text-lg font-bold text-ink">
             Verified Institutional &amp; Industrial Contributions
           </h2>
-          <div className="space-y-3">
-            {dossier.organisations.map((org) => (
+          <PhoneFirstSet
+            className="space-y-3"
+            total={dossier.organisations.length}
+            firstSet={PHONE_FIRST_SET}
+            noun="organisations"
+          >
+            {dossier.organisations.map((org, index) => (
               <div
                 key={org.org_id}
+                {...phoneExtra(index, PHONE_FIRST_SET)}
                 className="rounded-[4px] border border-line bg-canvas p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -601,7 +620,7 @@ export function SystemDossierClient({
                 ))}
               </div>
             ))}
-          </div>
+          </PhoneFirstSet>
         </div>
       </section>
 
@@ -729,10 +748,16 @@ export function SystemDossierClient({
               Open Full Conflict Explorer →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {referencedConflicts.map((cnf) => (
+          <PhoneFirstSet
+            className="grid grid-cols-1 gap-4 md:grid-cols-2"
+            total={referencedConflicts.length}
+            firstSet={PHONE_FIRST_CONFLICTS}
+            noun="recorded conflicts"
+          >
+            {referencedConflicts.map((cnf, index) => (
               <div
                 key={cnf.conflict_id}
+                {...phoneExtra(index, PHONE_FIRST_CONFLICTS)}
                 className="space-y-2 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
@@ -759,7 +784,7 @@ export function SystemDossierClient({
                 </Link>
               </div>
             ))}
-          </div>
+          </PhoneFirstSet>
         </section>
       )}
 

@@ -61,6 +61,9 @@ export function MediaItemCard({
   const [imgBroken, setImgBroken] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  // NP-13: on phones the evidence limits, provenance rows and claim links fold behind one button.
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = `media-${item.media_id}-details`;
 
   const safeWatchUrl = sanitizeExternalUrl(item.canonical_url);
   const isVideo = item.media_type === "video";
@@ -100,6 +103,7 @@ export function MediaItemCard({
     <article
       id={`media-${item.media_id}`}
       data-playback-state={isLoaded ? "active" : "idle"}
+      data-phone-folded={detailsOpen ? undefined : "true"}
       className="flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
       <div className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
@@ -326,8 +330,18 @@ export function MediaItemCard({
           <p className="text-sm leading-relaxed text-ink-2">{item.caption}</p>
         </div>
 
+        <button
+          type="button"
+          aria-expanded={detailsOpen}
+          aria-controls={detailsId}
+          onClick={() => setDetailsOpen((prev) => !prev)}
+          className="w-full rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-left text-sm font-medium text-accent-ink hover:border-accent-line lg:hidden"
+        >
+          {detailsOpen ? "Hide evidence limits and provenance" : "Show evidence limits and provenance"}
+        </button>
+
         {/* Evidentiary Boundary Box */}
-        <div className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3 text-sm">
+        <div id={detailsId} data-phone-fold="" className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3 text-sm">
           <p className="leading-relaxed text-ink">
             <span className="font-mono font-semibold text-ok-ink">What this shows:</span>{" "}
             {item.what_it_shows}
@@ -345,15 +359,15 @@ export function MediaItemCard({
               <dt className="text-ink-2">Attribution:</dt>
               <dd className="text-right text-ink">{item.attribution}</dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-2">
+            <div data-phone-fold="" className="flex flex-wrap justify-between gap-2">
               <dt className="text-ink-2">Availability:</dt>
               <dd className="text-right text-accent-ink">{item.availability_status}</dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-2">
+            <div data-phone-fold="" className="flex flex-wrap justify-between gap-2">
               <dt className="text-ink-2">Source:</dt>
               <dd className="text-right text-ink">{item.source_id}</dd>
             </div>
-            <div className="sm:col-span-2 flex flex-wrap justify-between gap-2">
+            <div data-phone-fold="" className="sm:col-span-2 flex flex-wrap justify-between gap-2">
               <dt className="text-ink-2">Last Checked:</dt>
               <dd className="text-right text-ink">{item.last_checked_at}</dd>
             </div>
@@ -362,7 +376,7 @@ export function MediaItemCard({
 
         {/* Reviewed MediaClaimLink References */}
         {item.claim_links.length > 0 && (
-          <div className="space-y-1.5">
+          <div data-phone-fold="" className="space-y-1.5">
             <p className="font-mono text-xs uppercase tracking-wider text-ink-3">
               Reviewed Claim Links ({item.claim_links.length})
             </p>
