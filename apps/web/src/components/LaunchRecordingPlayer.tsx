@@ -13,13 +13,15 @@ export interface LaunchRecordingPlayerProps {
   /** Simulation time of the first launch sound; the recording's launch is lined up with it. */
   alignAt: number;
   showPicture: boolean;
+  /** False when the source names only the parent system rather than this specific missile round. */
+  roundSpecific?: boolean;
 }
 
 /**
  * Plays an openly licensed launch clip with its own sound, lined up so the recorded launch is
  * heard when the simulated launch happens. Follows play, pause, scrubbing and speed (up to 4×).
  */
-export function LaunchRecordingPlayer({ recording, time, playing, speed, volume, alignAt, showPicture }: LaunchRecordingPlayerProps) {
+export function LaunchRecordingPlayer({ recording, time, playing, speed, volume, alignAt, showPicture, roundSpecific = true }: LaunchRecordingPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const launchAt = recording.launch_at_s ?? 0;
@@ -61,8 +63,12 @@ export function LaunchRecordingPlayer({ recording, time, playing, speed, volume,
         aria-label={`Original recording with sound: ${recording.title}`}
         className={showPicture ? "block aspect-video w-full bg-ink object-cover" : "sr-only"}
       />
-      <figcaption className="space-y-0.5 px-2 py-1.5 text-[11px] leading-snug">
-        <span className="block font-semibold">Original recording, natural sound</span>
+      <figcaption className="space-y-0.5 px-2 py-1.5 text-xs leading-snug">
+        <span className="block font-semibold">
+          {roundSpecific
+            ? "Original recording, natural sound · Exact round named"
+            : "Original recording, natural sound · System-level clip"}
+        </span>
         <span className="block text-ink-2">
           {recording.publisher} · {recording.licence_label}
         </span>
@@ -71,7 +77,11 @@ export function LaunchRecordingPlayer({ recording, time, playing, speed, volume,
         ) : tooFast ? (
           <span className="block text-ink-3">Paused above 4× playback.</span>
         ) : (
-          <span className="block text-ink-3">A different test, lined up with this launch.</span>
+          <span className="block text-ink-3">
+            {roundSpecific
+              ? "A different test of this round, lined up with this launch."
+              : "Source does not name the exact round; lined up with launch onset."}
+          </span>
         )}
       </figcaption>
     </figure>

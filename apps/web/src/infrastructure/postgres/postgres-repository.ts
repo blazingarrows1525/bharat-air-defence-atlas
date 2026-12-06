@@ -74,14 +74,12 @@ export function getStorageBackendStatus(
 ): StorageBackendStatus {
   const requested = (env.ATLAS_STORAGE_BACKEND ?? "sqlite").trim().toLowerCase();
   const hasDbUrl = Boolean(env.DATABASE_URL?.trim());
-  const schemaPath = path.resolve(
-    process.cwd(),
-    "src",
-    "infrastructure",
-    "postgres",
-    "001_initial_pgvector_schema.sql"
-  );
-  const schemaExists = fs.existsSync(schemaPath);
+  const candidatePaths = [
+    path.resolve(process.cwd(), "src", "infrastructure", "postgres", "001_initial_pgvector_schema.sql"),
+    path.resolve(process.cwd(), "apps", "web", "src", "infrastructure", "postgres", "001_initial_pgvector_schema.sql"),
+  ];
+  const schemaPath = candidatePaths.find((p) => fs.existsSync(/*turbopackIgnore: true*/ p)) ?? candidatePaths[0]!;
+  const schemaExists = fs.existsSync(/*turbopackIgnore: true*/ schemaPath);
 
   if (requested === "postgres" && hasDbUrl) {
     return {
@@ -304,7 +302,7 @@ export class PostgresAtlasRepository {
       if (filters?.status && s.programme_status !== filters.status) return false;
       if (filters?.category && s.taxonomy_category !== filters.category) return false;
       if (qLower) {
-        const hay = `${s.name} ${s.aliases.join(" ")} ${s.summary}`.toLowerCase();
+        const hay = `${s.name} ${s.slug} ${s.secondary_taxonomy ?? ""} ${s.country_of_origin ?? ""} ${s.aliases.join(" ")} ${s.summary}`.toLowerCase();
         if (!hay.includes(qLower)) return false;
       }
       return true;
@@ -534,12 +532,18 @@ export class PostgresAtlasRepository {
       competing_claim_ids: parseJsonCol<string[]>(r.competing_claim_ids_json, []),
       source_ids: parseJsonCol<string[]>(r.source_ids_json, []),
       resolution_evidence_ids: parseJsonCol<string[]>(r.resolution_evidence_ids_json, []),
-      competing_claims_side_a: {
+      competing_claims_side_a: parseJsonCol<{ label: string; source_ids: string[]; statement: string } | null>(
+        r.competing_claims_side_a_json,
+        null
+      ) ?? {
         label: "Side A",
         source_ids: parseJsonCol<string[]>(r.source_ids_json, []),
         statement: String(r.summary ?? ""),
       },
-      competing_claims_side_b: {
+      competing_claims_side_b: parseJsonCol<{ label: string; source_ids: string[]; statement: string } | null>(
+        r.competing_claims_side_b_json,
+        null
+      ) ?? {
         label: "Side B",
         source_ids: parseJsonCol<string[]>(r.resolution_evidence_ids_json, []),
         statement: String(r.editorial_disposition ?? ""),

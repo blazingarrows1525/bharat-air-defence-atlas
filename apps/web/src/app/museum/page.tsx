@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListBullets } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService, getSharedAtlasRepository } from "@/application/atlas-service";
+import { loadMissileCatalogue } from "@/infrastructure/seed/missile-catalogue";
 import { MuseumShell, type MuseumResolvedBundle } from "@/components/MuseumShell";
 import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { buildMetadata } from "@/services/seo";
@@ -39,11 +40,13 @@ export default async function MuseumPage({
   for (const s of systems) {
     threeDAssetsBySystemId[s.system_id] = repo.listThreeDAssets(s.system_id);
   }
+  const missilesBySystemId = Object.fromEntries(loadMissileCatalogue(repo.getRepoRoot()).entries());
 
   const bundle: MuseumResolvedBundle = {
     trails,
     systemsById: Object.fromEntries(systems.map((s) => [s.system_id, s])),
     variantsBySystemId,
+    missilesBySystemId,
     claimsById: Object.fromEntries(claims.map((c) => [c.claim_id, c])),
     eventsById: Object.fromEntries(events.map((e) => [e.event_id, e])),
     mediaById: Object.fromEntries(media.map((m) => [m.media_id, m])),
