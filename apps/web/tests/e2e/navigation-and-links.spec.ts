@@ -112,6 +112,25 @@ test.describe("Slice F2: grouped navigation, source deep links and internal link
     await expect(first).toHaveAttribute("aria-selected", "true");
   });
 
+  test("a chosen variant is in the URL and Back/Forward restore it", async ({ page }) => {
+    await page.goto("/systems/akash");
+    const tabs = page.getByRole("tablist", { name: /Variants/ }).getByRole("tab");
+    const firstId = (await tabs.first().getAttribute("id"))?.replace("variant-tab-", "") ?? "";
+    const second = tabs.nth(1);
+    const secondId = (await second.getAttribute("id"))?.replace("variant-tab-", "") ?? "";
+    await second.click();
+    await expect(page).toHaveURL(new RegExp(`variant=${secondId}`));
+    await page.goBack();
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+    await expect(page).not.toHaveURL(new RegExp(`variant=${secondId}`));
+    await page.goForward();
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    // A shared link opens on the same variant.
+    await page.goto(`/systems/akash?variant=${secondId}`);
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    expect(firstId).not.toBe(secondId);
+  });
+
   test("Museum Light home and dossier pass axe at WCAG 2.2 AA", async ({ page }) => {
     for (const route of ["/", "/systems/akash", "/systems/sea-cat"]) {
       await page.goto(route);

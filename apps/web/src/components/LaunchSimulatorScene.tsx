@@ -1022,6 +1022,8 @@ function SceneContent(props: SceneProps) {
   }, [props.airframe, dims, platform]);
   // Slice F12: a cover pops off the firing canister (canister launches from land launchers).
   const coverRef = useRef<THREE.Mesh>(null);
+  // Illustrative dust where the cover lands: a short, deterministic puff driven by simulation time.
+  const coverDustRef = useRef<THREE.Mesh>(null);
   const cover = useMemo(() => {
     const show = air.spec.launch.method === "canister" && (platform === "vertical_land" || platform === "inclined_land");
     const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
@@ -1231,6 +1233,21 @@ function SceneContent(props: SceneProps) {
       } else {
         c.rotation.set(tau * 7, 0, elevationRad - Math.PI / 2 + tau * 4);
       }
+      // A low dust puff grows and fades over 2.2 s of simulation time after impact, so pause,
+      // scrub and replay show the same frame for the same time.
+      const dust = coverDustRef.current;
+      if (dust) {
+        const since = tau - tImpact;
+        const on = cover.show && launched && since >= 0 && since < 2.2;
+        dust.visible = on;
+        if (on) {
+          const k = since / 2.2;
+          const s = Math.max(0.6, cover.r * 2.2) * (1 + 3.2 * (1 - (1 - k) * (1 - k)));
+          dust.position.set(c.position.x, restY * 0.5, c.position.z);
+          dust.scale.set(s, s * 0.36, s);
+          (dust.material as THREE.MeshBasicMaterial).opacity = 0.58 * Math.pow(1 - k, 1.4);
+        }
+      }
     }
     (ribbonMat.uniforms.uSunDir!.value as THREE.Vector3).copy(sunDir);
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
@@ -1405,6 +1422,12 @@ function SceneContent(props: SceneProps) {
         <mesh ref={coverRef} position={cover.mouth} castShadow>
           <cylinderGeometry args={[cover.r, cover.r, 0.06, 24]} />
           <meshStandardMaterial color="#2c3024" roughness={0.85} metalness={0.2} />
+        </mesh>
+      )}
+      {cover.show && (
+        <mesh ref={coverDustRef} visible={false} renderOrder={4}>
+          <sphereGeometry args={[1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshBasicMaterial color="#8f8063" transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
       {air.boosterEnd !== null && (

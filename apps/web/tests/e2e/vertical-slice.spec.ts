@@ -215,7 +215,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(
       page.getByRole("heading", { level: 1, name: /Trishul/i })
     ).toBeVisible();
-    await expect(page.getByText("cancelled closed", { exact: false })).toBeVisible();
+    await expect(page.getByText("Cancelled or closed", { exact: false })).toBeVisible();
     await expect(page.getByText("3,000 mm", { exact: true })).toBeVisible();
     await assertRouteClean();
     if (testInfo.project.name === "desktop-chrome") {

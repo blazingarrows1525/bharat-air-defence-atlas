@@ -211,7 +211,7 @@ export function AssistantClient() {
                         <EvidenceBadge status={cit.evidenceStatus} />
                       </div>
                       <h3 className="text-sm font-semibold text-ink">{cit.sourceTitle}</h3>
-                      <p className="font-mono text-[11px] text-ink-3">Locator: {cit.locator}</p>
+                      <p className="font-mono text-xs text-ink-3">Locator: {cit.locator}</p>
                       <blockquote className="border-l-2 border-accent-edge pl-3 text-sm italic leading-relaxed text-ink-2">
                         &ldquo;{cit.excerpt}&rdquo;
                       </blockquote>

@@ -88,7 +88,7 @@ export default function MuseumTrailsIndexPage() {
               </div>
 
               <div className="space-y-1.5 border-t border-line-soft pt-3">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                   Learning Outcomes
                 </p>
                 <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-2">

@@ -51,3 +51,24 @@ Per [`research_notes/SAM missile exterior configurations/open_3d_models.md`](../
 - `node scripts/validate_seed_and_export.mjs`: Pass (`236` sources, `107` claims, `82` events, `25` verified systems, `39` variants, `103` media assets, `39` missile types, `11` launch recordings, `13` releases with `4` frozen).
 - `vitest run` (`26` files): **`200 / 200` tests passed** (including `tests/unit/launch-acoustics.test.ts` [`13` tests], `tests/unit/launch-simulation.test.ts` [`12` tests], `tests/unit/exhibit-airframe.test.ts` [`11` tests]).
 - WebGL Visual Captures (`scratch/phase_d_3d/` & `scratch/phase_ef/`): Verified `akash_3d.png`, `samar_3d.png`, `trishul_3d.png`, `akash_highland_launch.png`, `vlsrsam_coastal_launch.png`, and `s400_canister_recording.png` under SwiftShader WebGL with zero console errors, zero page errors, and zero pre-click third-party requests.
+
+---
+
+## 6. Next-phase review (6 December 2026, branch `feat/next-phase-audit-f15`)
+
+Checked against the current code rather than the F14 text:
+
+| Item | Finding | Action |
+|---|---|---|
+| Truth labels | `System3DViewerShell` maps `spec.confidence` to *Class-Typical Illustration (Procedural)*, *Documented Exterior Reconstruction* or *Photo-Referenced Procedural Exterior*; the notes say "a procedural model, not a scan or CAD drawing; nothing inside the airframe is shown". No asset is described as a scan, photogrammetry or manufacturer CAD. | None |
+| Airframe coverage | 35 airframe records for 39 missile types. `msl_trishul`, `msl_40n6`, `msl_hq9`, `msl_hq9b` have none and render class-typical shapes, labelled as such. | Recorded as NP-17 (needs research + data release) |
+| Finish evidence | 24 of 35 airframes cite a photograph for `paint`; the rest use the neutral exhibition finish and say so. There is no finish-level record (finish id, period, operator, source per finish) as the brief describes. | Recorded as NP-16; no camouflage invented |
+| Render loop | The exhibit turntable rendered continuously, also when scrolled away or in a background tab. | Fixed: `frameloop` switches to `never` off screen / tab hidden (NP-09) |
+| Context loss | Exhibit fell back to 2D with no way back except reload. | Fixed: "Try 3D again" remounts a fresh canvas; e2e test extended (NP-10) |
+| `dpr` | Exhibit `[1, 1.5]`; simulator `[1, 1.25]` standard, `[1, 2]` cinematic. | None |
+| Canister cover | F14 settles the cover deterministically. It now raises a 2.2 s dust puff at impact, computed from simulation time (same frame on pause/scrub/replay), and the scenery note says the cover and dust are a representative illustration, not a documented fragment pattern. | NP-12 |
+| Simulator off-screen | Not paused: its clock drives the synchronised original recording, and pausing rendering would desynchronise the audio. | Deliberately unchanged |
+| Default scenery | Chosen from substrings of the system name (`defaultEnvironmentFor`). Works, but is not data-driven. | Recorded as NP-15 |
+| New third-party 3D assets | No new search this phase; the F14 negative result in `docs/3d/3D_ASSET_ACQUISITION_REGISTER.csv` stands. No GLB was downloaded or added. | None |
+| Audio | Seed re-read: 4 exact-round natural (VSHORADS, QRSAM, VL-Shtil 9M317M, Igla 9M39), 4 system-level natural (S-400 ×2, Patriot ×2), 1 music (Akash), 2 unverified (IADWS, Kub) — matches the register. A recording that fails to load now frees the playback slot and returns Sound to Off. | NP-03 |
+

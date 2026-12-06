@@ -1,0 +1,3173 @@
+{
+  "base": "http://127.0.0.1:3010",
+  "at": "2026-12-06T07:30:57.938Z",
+  "rows": [
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1198,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "Indian SAM history, verified claim by claim."
+      ],
+      "height": 15731,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 327,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 8,
+      "images": 9
+    },
+    {
+      "route": "/catalogue",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 955,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Verified SAM Dossiers & Candidate Pipeline"
+      ],
+      "height": 26705,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 393,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 24
+    },
+    {
+      "route": "/search?q=akash",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 846,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Search the atlas"
+      ],
+      "height": 10216,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 276,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/systems/akash",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1346,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "Akash Weapon System"
+      ],
+      "height": 26337,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 655,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 6
+    },
+    {
+      "route": "/systems/s400-triumf",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1062,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "S-400 Triumf"
+      ],
+      "height": 18728,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 489,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 4
+    },
+    {
+      "route": "/systems/vshorads",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 910,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "VSHORADS (Very Short-Range Air Defence System)"
+      ],
+      "height": 18329,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 475,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 6
+    },
+    {
+      "route": "/systems/samar",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 912,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "SAMAR (Surface to Air Missile with Assured Retaliation)"
+      ],
+      "height": 17963,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 448,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 5
+    },
+    {
+      "route": "/systems/trishul",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1010,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Trishul (IGMDP Technology Demonstrator)"
+      ],
+      "height": 16615,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 412,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/systems/mim-104-patriot",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 939,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "MIM-104 Patriot (US Comparative Benchmark)"
+      ],
+      "height": 19116,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 487,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 7,
+      "images": 6
+    },
+    {
+      "route": "/media",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 802,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Official Launch Videos, Trial Stills & Rights Registry"
+      ],
+      "height": 20532,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 503,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 18,
+      "images": 11
+    },
+    {
+      "route": "/museum",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 826,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Interactive Museum & Classroom Mode"
+      ],
+      "height": 8868,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 164,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/museum/trails",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 673,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Curated Museum Trails Directory"
+      ],
+      "height": 3447,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 93,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/timeline",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 804,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Chronology"
+      ],
+      "height": 26442,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 648,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/operational-history",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 756,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Six Decades of Exercises, Crises & Disputed Claims"
+      ],
+      "height": 7419,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 142,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/technology",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 724,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How SAM Guidance, Sensors, Launchers & C2 Networks Differ"
+      ],
+      "height": 7649,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 156,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 12,
+      "images": 0
+    },
+    {
+      "route": "/lineage",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 753,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Lineage"
+      ],
+      "height": 4300,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 76,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/industry",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 760,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence R&D, DPSU Production & Industry Graph"
+      ],
+      "height": 13377,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 292,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/organisations/drdo",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 764,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence Research and Development Organisation (DRDO)"
+      ],
+      "height": 7175,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 164,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/procurement",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 776,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Procurement and service life"
+      ],
+      "height": 31790,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 619,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 73,
+      "images": 0
+    },
+    {
+      "route": "/countries",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 707,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Countries"
+      ],
+      "height": 4351,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 135,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/countries/india",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 735,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "India"
+      ],
+      "height": 8978,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 194,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 14,
+      "images": 0
+    },
+    {
+      "route": "/compare",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 770,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Compare systems"
+      ],
+      "height": 5382,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 176,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/sources",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 813,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Sources"
+      ],
+      "height": 26769,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 1716,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/sources/src_ddp_akash",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 701,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Akash Weapon System | DDPMoD"
+      ],
+      "height": 2590,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 81,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/conflicts",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 762,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Where sources disagree"
+      ],
+      "height": 18584,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 309,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/conflicts/CNF-AKASH-01",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 723,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "IAF Induction Timing: 2014 Commissioning vs 10 July 2015 For"
+      ],
+      "height": 4282,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 107,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 0
+    },
+    {
+      "route": "/evidence/coverage",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 790,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Evidence Coverage & Completeness Dashboard"
+      ],
+      "height": 28315,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 707,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/research-gaps",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 739,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Research gaps"
+      ],
+      "height": 8403,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 243,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/datasets",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1262,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Versioned Public Dataset Releases & Manifests"
+      ],
+      "height": 14282,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 230,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 13,
+      "images": 0
+    },
+    {
+      "route": "/datasets/rel_2026_12_v13_f12",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 1773,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Release Manifest · 1.5.0"
+      ],
+      "height": 5172,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 288,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/glossary",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 753,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Multilingual Air-Defence Glossary (EN / HI Pilot)"
+      ],
+      "height": 10080,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 222,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/glossary/gls_sam",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 715,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Surface-to-Air Missile (SAM)"
+      ],
+      "height": 3027,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 81,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/assistant",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 687,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Citation-Grounded Research Assistant"
+      ],
+      "height": 1751,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 60,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/research-lab",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 833,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "ML Research Lab, Model Cards & Release Diffs"
+      ],
+      "height": 3884,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 128,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/methodology",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 677,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How Every Claim Is Verified and Published"
+      ],
+      "height": 12803,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 241,
+      "smallCount": 4,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive",
+          "Independent Archive"
+        ],
+        "11px": [
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/contribute",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 700,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Contribute Oral Histories or Archival Leads (Quarantined Rev"
+      ],
+      "height": 3206,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 71,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/editorial",
+      "viewport": "mobile",
+      "width": 375,
+      "status": 200,
+      "ms": 681,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Editorial Governance & Quarantine Workspace"
+      ],
+      "height": 2192,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 69,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 890,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "Indian SAM history, verified claim by claim."
+      ],
+      "height": 12073,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 328,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 8,
+      "images": 9
+    },
+    {
+      "route": "/catalogue",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 1507,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Verified SAM Dossiers & Candidate Pipeline"
+      ],
+      "height": 15098,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 394,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 24
+    },
+    {
+      "route": "/search?q=akash",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 815,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Search the atlas"
+      ],
+      "height": 7244,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 277,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/systems/akash",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 1238,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "Akash Weapon System"
+      ],
+      "height": 20045,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 656,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 6
+    },
+    {
+      "route": "/systems/s400-triumf",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 1047,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "S-400 Triumf"
+      ],
+      "height": 14189,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 490,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 4
+    },
+    {
+      "route": "/systems/vshorads",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 924,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "VSHORADS (Very Short-Range Air Defence System)"
+      ],
+      "height": 14500,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 476,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 6
+    },
+    {
+      "route": "/systems/samar",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 908,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "SAMAR (Surface to Air Missile with Assured Retaliation)"
+      ],
+      "height": 13731,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 449,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 5
+    },
+    {
+      "route": "/systems/trishul",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 941,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Trishul (IGMDP Technology Demonstrator)"
+      ],
+      "height": 12446,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 413,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/systems/mim-104-patriot",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 909,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "MIM-104 Patriot (US Comparative Benchmark)"
+      ],
+      "height": 14987,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 488,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 7,
+      "images": 6
+    },
+    {
+      "route": "/media",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 819,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Official Launch Videos, Trial Stills & Rights Registry"
+      ],
+      "height": 11380,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 504,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 18,
+      "images": 11
+    },
+    {
+      "route": "/museum",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 787,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Interactive Museum & Classroom Mode"
+      ],
+      "height": 6064,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 165,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/museum/trails",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 683,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Curated Museum Trails Directory"
+      ],
+      "height": 2597,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 94,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/timeline",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 733,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Chronology"
+      ],
+      "height": 16000,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 649,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/operational-history",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 808,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Six Decades of Exercises, Crises & Disputed Claims"
+      ],
+      "height": 4947,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 143,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/technology",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 793,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How SAM Guidance, Sensors, Launchers & C2 Networks Differ"
+      ],
+      "height": 5219,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 157,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 12,
+      "images": 0
+    },
+    {
+      "route": "/lineage",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 781,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Lineage"
+      ],
+      "height": 3596,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 77,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/industry",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 730,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence R&D, DPSU Production & Industry Graph"
+      ],
+      "height": 8359,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 293,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/organisations/drdo",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 785,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence Research and Development Organisation (DRDO)"
+      ],
+      "height": 4954,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 165,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/procurement",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 762,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Procurement and service life"
+      ],
+      "height": 21562,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 620,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 73,
+      "images": 0
+    },
+    {
+      "route": "/countries",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 660,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Countries"
+      ],
+      "height": 3685,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 136,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/countries/india",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 737,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "India"
+      ],
+      "height": 5424,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 195,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 14,
+      "images": 0
+    },
+    {
+      "route": "/compare",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 708,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Compare systems"
+      ],
+      "height": 3826,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 177,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/sources",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 772,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Sources"
+      ],
+      "height": 21129,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 1717,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/sources/src_ddp_akash",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 672,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Akash Weapon System | DDPMoD"
+      ],
+      "height": 1964,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 82,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/conflicts",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 785,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Where sources disagree"
+      ],
+      "height": 10781,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 310,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/conflicts/CNF-AKASH-01",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 717,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "IAF Induction Timing: 2014 Commissioning vs 10 July 2015 For"
+      ],
+      "height": 3045,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 108,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 0
+    },
+    {
+      "route": "/evidence/coverage",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 795,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Evidence Coverage & Completeness Dashboard"
+      ],
+      "height": 16565,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 708,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/research-gaps",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 731,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Research gaps"
+      ],
+      "height": 4998,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 244,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/datasets",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 1703,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Versioned Public Dataset Releases & Manifests"
+      ],
+      "height": 8465,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 231,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 13,
+      "images": 0
+    },
+    {
+      "route": "/datasets/rel_2026_12_v13_f12",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 1649,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Release Manifest · 1.5.0"
+      ],
+      "height": 4324,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 289,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/glossary",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 865,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Multilingual Air-Defence Glossary (EN / HI Pilot)"
+      ],
+      "height": 5698,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 223,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/glossary/gls_sam",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 823,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Surface-to-Air Missile (SAM)"
+      ],
+      "height": 2332,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 82,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/assistant",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 829,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Citation-Grounded Research Assistant"
+      ],
+      "height": 1401,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 61,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/research-lab",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 750,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "ML Research Lab, Model Cards & Release Diffs"
+      ],
+      "height": 2825,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 129,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/methodology",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 729,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How Every Claim Is Verified and Published"
+      ],
+      "height": 7425,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 242,
+      "smallCount": 4,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive",
+          "Independent Archive"
+        ],
+        "11px": [
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/contribute",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 695,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Contribute Oral Histories or Archival Leads (Quarantined Rev"
+      ],
+      "height": 2289,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 72,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/editorial",
+      "viewport": "tablet",
+      "width": 768,
+      "status": 200,
+      "ms": 686,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Editorial Governance & Quarantine Workspace"
+      ],
+      "height": 1726,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 70,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 1475,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in",
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Indian SAM history, verified claim by claim."
+      ],
+      "height": 7447,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 333,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 8,
+      "images": 9
+    },
+    {
+      "route": "/catalogue",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 991,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Verified SAM Dossiers & Candidate Pipeline"
+      ],
+      "height": 13958,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 399,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 24
+    },
+    {
+      "route": "/search?q=akash",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 919,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Search the atlas"
+      ],
+      "height": 6676,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 282,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/systems/akash",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 1221,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "Akash Weapon System"
+      ],
+      "height": 13452,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 661,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 6
+    },
+    {
+      "route": "/systems/s400-triumf",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 1020,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "S-400 Triumf"
+      ],
+      "height": 10355,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 495,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 4
+    },
+    {
+      "route": "/systems/vshorads",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 925,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "VSHORADS (Very Short-Range Air Defence System)"
+      ],
+      "height": 10175,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 481,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 6
+    },
+    {
+      "route": "/systems/samar",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 947,
+      "errors": [],
+      "thirdParty": [
+        "static.pib.gov.in"
+      ],
+      "h1": [
+        "SAMAR (Surface to Air Missile with Assured Retaliation)"
+      ],
+      "height": 9746,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 454,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 5
+    },
+    {
+      "route": "/systems/trishul",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 908,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Trishul (IGMDP Technology Demonstrator)"
+      ],
+      "height": 9221,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 418,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/systems/mim-104-patriot",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 992,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "MIM-104 Patriot (US Comparative Benchmark)"
+      ],
+      "height": 9926,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 493,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 7,
+      "images": 6
+    },
+    {
+      "route": "/media",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 865,
+      "errors": [],
+      "thirdParty": [
+        "upload.wikimedia.org"
+      ],
+      "h1": [
+        "Official Launch Videos, Trial Stills & Rights Registry"
+      ],
+      "height": 7427,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 509,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 18,
+      "images": 11
+    },
+    {
+      "route": "/museum",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 815,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Interactive Museum & Classroom Mode"
+      ],
+      "height": 3805,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 170,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 5,
+      "images": 0
+    },
+    {
+      "route": "/museum/trails",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 708,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Curated Museum Trails Directory"
+      ],
+      "height": 1427,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 99,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/timeline",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 763,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Chronology"
+      ],
+      "height": 13985,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 654,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/operational-history",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 764,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Six Decades of Exercises, Crises & Disputed Claims"
+      ],
+      "height": 3079,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 148,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/technology",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 690,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How SAM Guidance, Sensors, Launchers & C2 Networks Differ"
+      ],
+      "height": 3409,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 162,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 12,
+      "images": 0
+    },
+    {
+      "route": "/lineage",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 797,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Lineage"
+      ],
+      "height": 2781,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 82,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/industry",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 873,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence R&D, DPSU Production & Industry Graph"
+      ],
+      "height": 4749,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 298,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/organisations/drdo",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 897,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Defence Research and Development Organisation (DRDO)"
+      ],
+      "height": 3543,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 170,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/procurement",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 856,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Procurement and service life"
+      ],
+      "height": 12108,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 625,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 73,
+      "images": 0
+    },
+    {
+      "route": "/countries",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 704,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Countries"
+      ],
+      "height": 2276,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 141,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/countries/india",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 854,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "India"
+      ],
+      "height": 4014,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 200,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 14,
+      "images": 0
+    },
+    {
+      "route": "/compare",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 790,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Compare systems"
+      ],
+      "height": 2546,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 182,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 3,
+      "images": 0
+    },
+    {
+      "route": "/sources",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 826,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Sources"
+      ],
+      "height": 14013,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 1722,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/sources/src_ddp_akash",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 733,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Akash Weapon System | DDPMoD"
+      ],
+      "height": 1469,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 87,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/conflicts",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 805,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Where sources disagree"
+      ],
+      "height": 7460,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 315,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/conflicts/CNF-AKASH-01",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 705,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "IAF Induction Timing: 2014 Commissioning vs 10 July 2015 For"
+      ],
+      "height": 2169,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 113,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 6,
+      "images": 0
+    },
+    {
+      "route": "/evidence/coverage",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 809,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Evidence Coverage & Completeness Dashboard"
+      ],
+      "height": 11355,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 713,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 25,
+      "images": 0
+    },
+    {
+      "route": "/research-gaps",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 757,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Research gaps"
+      ],
+      "height": 3206,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 249,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/datasets",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 2336,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Versioned Public Dataset Releases & Manifests"
+      ],
+      "height": 5537,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 236,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 13,
+      "images": 0
+    },
+    {
+      "route": "/datasets/rel_2026_12_v13_f12",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 1814,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Release Manifest · 1.5.0"
+      ],
+      "height": 2737,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 294,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/glossary",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 874,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Multilingual Air-Defence Glossary (EN / HI Pilot)"
+      ],
+      "height": 3975,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 228,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 16,
+      "images": 0
+    },
+    {
+      "route": "/glossary/gls_sam",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 805,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Surface-to-Air Missile (SAM)"
+      ],
+      "height": 1467,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 87,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/assistant",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 855,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Citation-Grounded Research Assistant"
+      ],
+      "height": 952,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 66,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/research-lab",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 742,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "ML Research Lab, Model Cards & Release Diffs"
+      ],
+      "height": 1742,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 134,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/methodology",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 768,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "How Every Claim Is Verified and Published"
+      ],
+      "height": 5238,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 247,
+      "smallCount": 4,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive",
+          "Independent Archive"
+        ],
+        "11px": [
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 15,
+      "images": 0
+    },
+    {
+      "route": "/contribute",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 687,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Contribute Oral Histories or Archival Leads (Quarantined Rev"
+      ],
+      "height": 1520,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 77,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    },
+    {
+      "route": "/editorial",
+      "viewport": "desktop",
+      "width": 1440,
+      "status": 200,
+      "ms": 811,
+      "errors": [],
+      "thirdParty": [],
+      "h1": [
+        "Editorial Governance & Quarantine Workspace"
+      ],
+      "height": 1259,
+      "overflowX": false,
+      "broken": 0,
+      "textCount": 75,
+      "smallCount": 2,
+      "smallSamples": {
+        "10px": [
+          "Independent Archive",
+          "Independent Archive"
+        ]
+      },
+      "overlays": [],
+      "unnamedButtons": 0,
+      "hashLinks": 0,
+      "articles": 0,
+      "images": 0
+    }
+  ]
+}

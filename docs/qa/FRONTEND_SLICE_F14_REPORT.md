@@ -2,7 +2,12 @@
 
 - **Date:** 6 December 2026
 - **Branch:** `feat/frontend-slice-f14-playback-audit-launch`
-- **Owner Approval Status:** Local code, automated tests, accessibility sweeps, WebGL renders, and build complete; **not committed, pushed, merged, or deployed** awaiting owner sign-off.
+- **Owner Approval Status (corrected 6 December 2026, next-phase audit):** Committed as `a62f96d`, merged to `main` as PR #10 (`8129390`, 2026-12-06 05:32 UTC), and deployed to Vercel production. Verified separately:
+  - merged to `main`: yes (`git log`, merge `8129390`);
+  - Vercel production deployment built from `8129390`: yes (`dpl_Dgj8ckp79SF48s5iYs6H2P6ZX964`, state `READY`);
+  - production alias `bharat-air-defence-atlas.vercel.app` points at that deployment: yes (Vercel API alias list, checked 2026-12-06 07:01 UTC);
+  - live site serves F14 features: yes (live HTML contains the Film Room section).
+  The original wording ("not committed, pushed, merged, or deployed") described the local branch before the owner merged it; see [BASELINE_NEXT_PHASE_REPORT.md](./BASELINE_NEXT_PHASE_REPORT.md).
 
 ---
 
@@ -33,7 +38,7 @@ Slice F14 executes Phases A through G of the comprehensive upgrade & audit progr
 | 8. Synced 3D / audio registers | `done` | [`docs/3d/3D_ASSET_ACQUISITION_REGISTER.csv`](../3d/3D_ASSET_ACQUISITION_REGISTER.csv), [`docs/3D_ASSET_REGISTER.csv`](../3D_ASSET_REGISTER.csv), [`docs/LAUNCH_AUDIO_REGISTER.csv`](../LAUNCH_AUDIO_REGISTER.csv) | Fixed shifted CSV columns across rows `12–21`; validator green |
 | 9. Screenshot contact sheets | `done` | [`docs/qa/F14_CONTACT_SHEET.jpg`](./F14_CONTACT_SHEET.jpg) | Desktop `1440px`, tablet `768px`, mobile `390px`, 3D & simulator scenes reviewed |
 | 10. Final implementation report | `done` | [`docs/qa/FRONTEND_SLICE_F14_REPORT.md`](./FRONTEND_SLICE_F14_REPORT.md) | Before/after metrics, checks, and owner sign-off boundaries |
-| Production deploy & git push | `blocked` | Held for explicit owner approval | Local branch verified; awaiting commit/push/deploy sign-off |
+| Production deploy & git push | `done` (owner) | PR #10 merged as `8129390`; Vercel production deployment `dpl_Dgj8ckp79SF48s5iYs6H2P6ZX964` | Corrected 6 Dec 2026 after checking Git and the Vercel API |
 | Firefox & WebKit browser runs | `partial` | Chromium desktop & mobile tested | Firefox and WebKit engines not executed in local harness |
 
 ---
@@ -77,7 +82,7 @@ Measured on production `next start` (`docs/qa/F14_WEB_VITALS.json` vs `phase_a_w
 
 ## 5. Known Limitations & Owner Sign-Off Items
 
-- **Git Commit / PR / Production Deployment:** Branch `feat/frontend-slice-f14-playback-audit-launch` holds tested uncommitted changes pending owner review, commit, push, PR merge, and `vercel --prod` deployment.
+- **Git Commit / PR / Production Deployment:** Resolved — the owner merged PR #10 (`8129390`) and Vercel deployed it to production (verified 6 Dec 2026; see the status note at the top).
 - **Third-Party Physical 3D Scans:** Zero open-license museum 3D scans exist; all 3D models remain honest procedural + photographic exterior reconstructions (`ADR-003`).
 - **Cloud Env Provisioning:** Managed Neon PostgreSQL (`DATABASE_URL`), `/editorial` RBAC secrets (`ATLAS_SESSION_SECRET`, `ATLAS_ADMIN_CREDENTIALS`), and optional cloud LLM keys remain owner-provisioned runtime settings (`HTTP 503` / `ExtractiveCitationAdapter` fail-closed active until configured).
 - **Non-Chromium Browsers:** Firefox and WebKit Playwright runs were not executed in this Windows environment.

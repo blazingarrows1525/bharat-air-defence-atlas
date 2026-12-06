@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Next phase after F14: audit, playback edge cases, object-first mobile, readable labels (2026-12-06)
+
+- **Fixed (playback):** a Commons clip that reaches its end releases the app-wide playback slot; a simulator original recording that fails to load releases the slot, returns Sound to Off and announces why; the simulator status line is always mounted so sound messages are announced in every mode.
+- **Fixed (dossiers):** a clicked variant is a history entry (`?variant=`), so Back/Forward restore it; arrow keys inside the tablist replace the entry.
+- **Changed (visual):** phones show the title, then the photograph, then the summary and actions on the homepage and every dossier; no visible text below 12 px outside the logo (guard test added); the gallery Photo/Video chip moved from the thumbnail into its caption; readable taxonomy and programme-status labels replace raw codes; homepage counts state the data cut-off; `/media` opens with 9 videos and 9 photographs, each with its own Show-all control; catalogue filters use two columns on phones.
+- **Changed (3D and simulator):** the exhibit stops rendering off screen and in hidden tabs; after a lost WebGL context a "Try 3D again" button restores 3D in place; the settling canister cover raises a deterministic, illustrative dust puff, disclosed in the scenery note.
+- **Docs:** corrected F14 merge/deployment status; added the next-phase audit, defect register, feature and route matrices, baseline report, direction, skill/MCP inventory; corrected two inaccuracies in the playback report. No data, release manifest or checksum changed.
+
 ## [Unreleased] - Frontend Slice F14: 7-phase brutal audit, single-player media exclusivity, visual pass, 3D/VFX & audio attribution (2026-12-06)
 
 - **Added (single-player playback exclusivity):** enforced app-wide active media focus via `mediaPlayback` and `useExclusivePlayback` across `MediaItemCard` (YouTube + native Commons `<video>`), `MuseumShell` guided trail embeds, and `LaunchSimulator` sound/recordings (`16 / 16` checks in `f14-media-playback.spec.ts`), plus homepage Film Room and zero pre-click YouTube/Commons requests.
