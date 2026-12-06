@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S3: a launcher per system (2026-12-06)
+
+- **Added (data):** `data/seed/launchers.json` with the land-launcher chassis of 14 systems, read from approved photographs (13) or the system's own variant launcher text (S-75, QRSAM), with validator rules and a loader.
+- **Changed (simulator):** the generic truck is replaced by a procedural wheeled, tracked, semi-trailer or fixed-pedestal launcher with the recorded axles or road wheels; the note names the chassis and its photograph, says when an axle count is not documented, and calls the rest "generic vehicle".
+- **Docs:** `docs/qa/S3_SYSTEM_LAUNCHERS_REPORT.md`.
+
 ## [Unreleased] - Realism slice S2: the four rounds without an airframe (2026-12-06)
 
 - **Changed (data):** Trishul, 40N6, HQ-9 and HQ-9B are recorded as `not_published` in `airframes.json` with the reason and what was searched: no openly licensed photograph shows any of these rounds (only canisters or a user drawing). No shape was invented.
