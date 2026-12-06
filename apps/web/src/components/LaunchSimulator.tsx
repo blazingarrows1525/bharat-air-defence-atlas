@@ -750,7 +750,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             </div>
           )}
           <p className="text-xs leading-relaxed text-ink-3">
-            Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site).{" "}
+            Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site). Exhaust smoke, the
+            launch cloud and any ground cloud are modelled from the launch type, not taken from footage.{" "}
             {finish ? (
               <>
                 {describeFinish(finish)}, read from{" "}
