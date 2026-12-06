@@ -159,7 +159,7 @@ export function TimelineClient({
                       key={ev.event_id}
                       id={ev.event_id}
                       {...phoneExtra(index, PHONE_FIRST_SET)}
-                      className={`grid scroll-mt-28 grid-cols-1 gap-x-8 gap-y-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] ${
+                      className={`atlas-hover-row grid scroll-mt-28 grid-cols-1 gap-x-8 gap-y-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] ${
                         highlighted ? "bg-accent-tint px-4" : ""
                       }`}
                     >

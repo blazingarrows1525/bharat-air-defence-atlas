@@ -217,7 +217,7 @@ export default async function CataloguePage({
                 <article
                   key={sys.system_id}
                   {...phoneExtra(index, PHONE_FIRST_SET)}
-                  className="grid grid-cols-1 overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+                  className="atlas-hover-card grid grid-cols-1 overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
                 >
                   <figure className="flex flex-col border-b border-line bg-canvas md:border-b-0 md:border-r">
                     <Link
