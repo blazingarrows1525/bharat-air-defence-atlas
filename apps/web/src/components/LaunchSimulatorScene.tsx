@@ -24,7 +24,7 @@ import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
-import { PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
+import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -665,6 +665,12 @@ function makePlumeMaterial(hot: string, mid: string, cool: string) {
 /* Smoke ribbon (billboarded strip along the powered path) and launch cloud (point sprites)       */
 /* -------------------------------------------------------------------------------------------- */
 
+/** Slice S5: particles in the ground-hugging cloud of a land launch whose motor lights near the ground. */
+const GROUND_CLOUD_COUNT = 360;
+
+/* -------------------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------------------------- */
+
 const ribbonVertex = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -733,6 +739,9 @@ const cloudVertex = /* glsl */ `
   attribute float aBirth;
   attribute float aSeed;
   attribute vec3 aVel;
+  attribute float aLife;
+  attribute float aBuoy;
+  attribute float aSize;
   uniform float uTime;
   uniform vec3 uWind;
   uniform float uScale;
@@ -740,14 +749,15 @@ const cloudVertex = /* glsl */ `
   varying float vHeat;
   void main() {
     float age = uTime - aBirth;
-    float life = 22.0 * (0.6 + 0.8 * aSeed);
+    float life = aLife;
     float alive = step(0.0, age) * step(age, life);
     float a = max(age, 0.0);
-    // Velocity decays (drag on the gas), buoyancy lifts, wind carries.
-    vec3 p = position + aVel * (1.0 - exp(-a * 0.9)) / 0.9 + vec3(0.0, 0.35 * a, 0.0) + uWind * a;
+    // Velocity decays (drag on the gas), buoyancy lifts, wind carries. Slice S5: per-particle life,
+    // buoyancy and size, so the ground cloud spreads low and lingers while the blast rises and thins.
+    vec3 p = position + aVel * (1.0 - exp(-a * 0.9)) / 0.9 + vec3(0.0, aBuoy * a, 0.0) + uWind * a;
     vec4 mv = viewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float size = (1.5 + 9.0 * sqrt(a / life)) * (0.7 + 0.6 * aSeed);
+    float size = (1.5 + 9.0 * sqrt(a / life)) * (0.7 + 0.6 * aSeed) * aSize;
     gl_PointSize = alive * size * uScale / max(0.5, -mv.z);
     vAlpha = alive * pow(1.0 - clamp(a / life, 0.0, 1.0), 1.4) * 0.5;
     vHeat = 1.0 - smoothstep(0.0, 0.5, a);
@@ -759,6 +769,8 @@ const cloudFragment = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform vec3 uSmoke;
   uniform float uDensity;
+  uniform vec3 uSunView;
+  uniform float uAmbient;
   varying float vAlpha;
   varying float vHeat;
   void main() {
@@ -766,7 +778,12 @@ const cloudFragment = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c) + 0.05 * sin(atan(c.y, c.x) * 5.0 + vHeat * 3.0);
     float soft = smoothstep(0.5, 0.05, d);
-    vec3 col = mix(uSmoke, vec3(1.0, 0.68, 0.35), vHeat * 0.8);
+    // Slice S5: light each puff as a soft sphere (point-sprite y runs down, so flip it): the sun
+    // side is bright, the far side falls to the sky's ambient level.
+    vec2 q = vec2(c.x, -c.y) * 2.0;
+    vec3 n = vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))));
+    float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.2, 1.0, dot(n, uSunView));
+    vec3 col = mix(uSmoke * lit, vec3(1.0, 0.68, 0.35), vHeat * 0.8);
     gl_FragColor = vec4(col, soft * vAlpha * uDensity);
   }
 `;
@@ -1292,12 +1309,19 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
   ribbon.setIndex(index);
   ribbon.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
 
-  // Launch cloud: ejection puff (cold/soft) and ignition blast, deterministic.
-  const N = 1100;
+  // Launch cloud: ejection puff (cold/soft), ignition blast, trailing puffs and (Slice S5) a
+  // ground-hugging cloud where the exhaust meets the ground. All deterministic in time.
+  const ignitionHeight = sampleFlight(flight, ignitionT).h + launchH;
+  // Exhaust reaches the ground when the motor lights within ~30 m of it (land launches only).
+  const groundCloud = groundCloudApplies(platform, ignitionHeight) ? GROUND_CLOUD_COUNT : 0;
+  const N = 1100 + groundCloud;
   const cp = new Float32Array(N * 3);
   const cb = new Float32Array(N);
   const cs = new Float32Array(N);
   const cv = new Float32Array(N * 3);
+  const cl = new Float32Array(N);
+  const cu = new Float32Array(N);
+  const cz = new Float32Array(N);
   const scale = Math.max(1, dims.L / 4);
   for (let i = 0; i < N; i++) {
     const r1 = hash(i);
@@ -1309,7 +1333,24 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
     let vx: number;
     let vy: number;
     let vz: number;
-    if (i < 260 && flight.vehicle.launchMode !== "hot") {
+    cl[i] = 22 * (0.6 + 0.8 * cs[i]!);
+    cu[i] = 0.35;
+    cz[i] = 1;
+    if (i >= 1100) {
+      // Ground cloud: born under the launcher as the motor lights, pushed outwards along the
+      // ground, little lift, and it lingers. Closer ignition throws a thicker cloud.
+      const near = 1 - Math.min(1, Math.max(0, ignitionHeight - 2) / 28);
+      t = ignitionT + r1 * 1.4;
+      const ang = r2 * Math.PI * 2;
+      base = new THREE.Vector3(Math.cos(ang) * 1.5, 0.7 + r3 * 0.8, Math.sin(ang) * 1.5);
+      const sp = (8 + 20 * r3) * scale * (0.5 + 0.5 * near);
+      vx = Math.cos(ang) * sp;
+      vy = 0.2 + 0.9 * r1;
+      vz = Math.sin(ang) * sp;
+      cl[i] = (30 + 25 * cs[i]!) * (0.6 + 0.4 * near);
+      cu[i] = 0.1;
+      cz[i] = 1.7;
+    } else if (i < 260 && flight.vehicle.launchMode !== "hot") {
       t = r1 * 0.35;
       base = new THREE.Vector3(0, launchH + 0.5, 0);
       const ang = r2 * Math.PI * 2;
@@ -1342,6 +1383,9 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
   cloud.setAttribute("aBirth", new THREE.BufferAttribute(cb, 1));
   cloud.setAttribute("aSeed", new THREE.BufferAttribute(cs, 1));
   cloud.setAttribute("aVel", new THREE.BufferAttribute(cv, 3));
+  cloud.setAttribute("aLife", new THREE.BufferAttribute(cl, 1));
+  cloud.setAttribute("aBuoy", new THREE.BufferAttribute(cu, 1));
+  cloud.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
   cloud.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
 
   const step = Math.max(1, Math.floor(samples.length / 600));
@@ -1506,7 +1550,7 @@ function SceneContent(props: SceneProps) {
         fragmentShader: cloudFragment,
         transparent: true,
         depthWrite: false,
-        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 }, uSunView: { value: new THREE.Vector3(0, 1, 0) }, uAmbient: { value: 0.6 } },
       }),
     []
   );
@@ -1679,6 +1723,10 @@ function SceneContent(props: SceneProps) {
     cloudMat.uniforms.uWind!.value.copy(windVec);
     cloudMat.uniforms.uScale!.value = size.height / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
     (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+    // Slice S5: the sun direction in view space lights each puff; at night the sun is below the
+    // horizon, so puffs are lit evenly by the sky.
+    (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(sunDir).transformDirection(camera.matrixWorldInverse);
+    cloudMat.uniforms.uAmbient!.value = sunDir.y > 0.02 ? 0.55 : 1.0;
 
     // Cameras.
     const cam = camera as THREE.PerspectiveCamera;
