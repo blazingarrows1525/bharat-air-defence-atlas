@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - NP-13: shorter long pages on phones (2026-12-06)
+
+- **Changed (mobile):** below 1024 px, long lists show a first set and a "Show all N ..." button: timeline decades (4 events each), procurement swimlanes (3 milestones each, plus swimlane jump links), source tiers (6 each), evidence-coverage systems (5) and catalogue dossiers (6). Every item stays in the page; a `#id` link or `?highlight=` to a hidden item opens its list. Desktop layout is unchanged apart from the procurement jump links.
+- **Measured (375 px route crawl):** `/procurement` 31,790 -> 9,150 px; `/evidence/coverage` 28,315 -> 8,646; `/sources` 26,769 -> 5,715; `/catalogue` 26,705 -> 8,453; `/timeline` 26,442 -> 10,052. Dossier pages are not yet shortened. Evidence: `reports/route-audit/np13/`.
+- **Tests:** `tests/e2e/np13-mobile-long-pages.spec.ts` (phone and desktop); the vertical-slice journey opens the phone lists before checking items behind them.
+
 ## [Unreleased] - Next phase after F14: audit, playback edge cases, object-first mobile, readable labels (2026-12-06)
 
 - **Fixed (playback):** a Commons clip that reaches its end releases the app-wide playback slot; a simulator original recording that fails to load releases the slot, returns Sound to Off and announces why; the simulator status line is always mounted so sound messages are announced in every mode.
