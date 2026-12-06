@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [1.6.0 data] - Data release rel_2026_12_v14_s7 (2026-12-07)
+
+- **Released (data):** v1.6.0 collects realism slices S1-S7: 9 new sources and media records (two measured launch recordings, seven photographs), 13 launch recordings, service finishes, launcher chassis and unpublished-airframe reasons. Frozen with `pnpm release:freeze` (36 files); earlier releases keep their published digests.
+- **Fixed (data, R-14):** two HQ-9 photographs titled as missiles now say what they show: launcher vehicles with sealed canisters raised.
+- **Docs:** `docs/qa/DATA_RELEASE_V1_6_0_REPORT.md`.
+
 ## [Unreleased] - Realism slice S10: media archive speed (2026-12-07)
 
 - **Measured:** `/media` reaches network idle in 1.0-1.2 s on desktop (2.9 s after scrolling the whole page; 0 eager images, 585 KB of images); the 6 s target was already met by earlier lazy-loading and first-set work.
