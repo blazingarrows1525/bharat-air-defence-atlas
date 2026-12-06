@@ -7,9 +7,14 @@ import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { formatSpecValue, sanitizeExternalUrl } from "@/domain/invariants";
 import { formatMediaDateLine } from "@/domain/media-presentation";
 import { ArchiveImage } from "@/components/ArchiveImage";
+import { PhoneFirstSet } from "@/components/PhoneFirstSet";
+import { phoneExtra } from "@/components/phone-first-set";
 import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
+
+/** Dossiers listed on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 6;
 export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.catalogue);
 
 export default async function CataloguePage({
@@ -197,7 +202,12 @@ export default async function CataloguePage({
             </Link>
           </div>
         ) : (
-          <div className="space-y-4">
+          <PhoneFirstSet
+            className="space-y-4"
+            total={catalog.systems.length}
+            firstSet={PHONE_FIRST_SET}
+            noun="verified dossiers"
+          >
             {catalog.systems.map((sys, index) => {
               const variants = catalog.variants.filter((v) => v.system_id === sys.system_id);
               const media = stills.get(sys.system_id) ?? { still: null, photos: 0, videos: 0 };
@@ -206,6 +216,7 @@ export default async function CataloguePage({
               return (
                 <article
                   key={sys.system_id}
+                  {...phoneExtra(index, PHONE_FIRST_SET)}
                   className="grid grid-cols-1 overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
                 >
                   <figure className="flex flex-col border-b border-line bg-canvas md:border-b-0 md:border-r">
@@ -317,7 +328,7 @@ export default async function CataloguePage({
                 </article>
               );
             })}
-          </div>
+          </PhoneFirstSet>
         )}
       </section>
 

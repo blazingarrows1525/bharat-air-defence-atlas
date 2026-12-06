@@ -10,6 +10,8 @@ import type {
   RubricDefinitionSummary,
 } from "@/domain/types";
 import { formatProgrammeStatus } from "@/domain/system-labels";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
 
 function getBandClasses(band: EvidenceCoverageSnapshot["completeness_band"]): string {
   switch (band) {
@@ -24,6 +26,9 @@ function getBandClasses(band: EvidenceCoverageSnapshot["completeness_band"]): st
       return "border-danger-line/50 bg-danger-tint text-danger-ink";
   }
 }
+
+/** Systems shown on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 5;
 
 function getDimensionStatusClasses(status: CoverageDimensionStatus): string {
   switch (status) {
@@ -170,14 +175,15 @@ export function EvidenceCoverageClient({
       </section>
 
       {/* Snapshots Grid */}
-      <div className="space-y-6">
-        {filtered.map((snap) => {
+      <PhoneFirstSet className="space-y-6" total={filtered.length} firstSet={PHONE_FIRST_SET} noun="systems">
+        {filtered.map((snap, index) => {
           const isExpanded = Boolean(expandedSystems[snap.subject_id] || filtered.length === 1);
           const pct = Math.round(snap.numeric_ratio * 100);
 
           return (
             <article
               key={snap.snapshot_id}
+              {...phoneExtra(index, PHONE_FIRST_SET)}
               className="space-y-4 rounded-[4px] border border-line bg-surface p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -374,7 +380,7 @@ export function EvidenceCoverageClient({
             </article>
           );
         })}
-      </div>
+      </PhoneFirstSet>
     </div>
   );
 }
