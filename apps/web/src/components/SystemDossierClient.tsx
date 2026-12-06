@@ -28,6 +28,7 @@ import { System3DViewerShell } from "./System3DViewerShell";
 import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labels";
 import { PhoneFirstSet } from "./PhoneFirstSet";
 import { phoneExtra } from "./phone-first-set";
+import type { ServiceFinishView } from "@/domain/service-finish";
 
 /** Subsystems and organisations shown on phones before "Show all" (NP-13). */
 const PHONE_FIRST_SET = 3;
@@ -42,16 +43,18 @@ function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPay
 }
 
 const NO_RECORDINGS: LaunchRecordingView[] = [];
+const NO_FINISHES: ServiceFinishView[] = [];
 
 export function SystemDossierClient({
   dossier,
   initialVariantId,
 }: {
-  dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[] };
+  dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[]; finishes?: ServiceFinishView[] };
   initialVariantId?: string;
 }) {
   const missiles = dossier.missiles ?? [];
   const recordings = dossier.recordings ?? NO_RECORDINGS;
+  const finishes = dossier.finishes ?? NO_FINISHES;
   const audioByMedia = useMemo(
     () =>
       new Map(
@@ -414,6 +417,7 @@ export function SystemDossierClient({
         variants={dossier.variants}
         missiles={missiles}
         recordings={recordings}
+        finishes={finishes}
         selectedMissileId={selectedMissileId}
         onSelectMissile={setSelectedMissileId}
       />
