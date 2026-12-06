@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S9: phone dossier length (2026-12-07)
+
+- **Changed (phones):** the exhibit, missile types, launch simulator, subsystems and industry, and the correction form fold behind one "Open …" card each below 1024 px; claims show 4 and photographs 2 before "Show all". Links into a fold and the "Fly" action open it; folding stops any sound inside. Desktop is unchanged.
+- **Measured:** dossiers at 375 px went from 16,046-22,130 px to 8,766-11,780 px (all 25 under 12,000).
+- **Docs:** `docs/qa/S9_PHONE_DOSSIER_LENGTH_REPORT.md`; measurements in `reports/dossier-length-s9/`.
+
 ## [Unreleased] - Realism slice S8: hover, press and focus states (2026-12-07)
 
 - **Added (interface):** system cards, media cards, gallery tiles, timeline rows and procurement swimlane cards show a 120 ms hover (darker edge and hard offset shadow, or a row tint), a 1 px press and a focus-coloured edge; hover is limited to pointer devices and reduced motion makes changes instant.

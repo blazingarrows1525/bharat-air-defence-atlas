@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openPhoneFolds } from "./helpers/phone-folds";
 
 // Slice F12 (B-13): the same WCAG 2.2 AA sweep as the newer suites.
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -53,6 +54,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // 2. Akash Dossier: variant isolation + 2D/3D toggle + click-to-load documentary media + CitationDrawer reverse media link
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await expect(
       page.getByRole("heading", { level: 1, name: /Akash Weapon System/i })
     ).toBeVisible();
@@ -110,6 +112,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // 3. Independently Verified VL-SRSAM Dossier + Official MoD Clip + Null Spec Isolation
     await page.goto("/systems/vlsrsam");
+    await openPhoneFolds(page);
     await expect(
       page.getByRole("heading", { level: 1, name: /VL-SRSAM/i })
     ).toBeVisible();
@@ -146,6 +149,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // 5. Batch 2 Dossiers: S-125 Pechora (Operation Sindoor archival photo) & Sea Cat (aligned pin + empty footage disclosure)
     await page.goto("/systems/s125-pechora");
+    await openPhoneFolds(page);
     await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
     await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
     // Slice F6 added the S-125 launcher (Vinnytsia) and SNR-125 fire-control radar stills.
@@ -153,6 +157,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await assertRouteClean();
 
     await page.goto("/systems/sea-cat");
+    await openPhoneFolds(page);
     await expect(page.getByRole("heading", { level: 1, name: /Sea Cat/i })).toBeVisible();
     await expect(page.getByText("1,490 mm", { exact: true })).toBeVisible();
     await expect(page.getByText("68 kg", { exact: true }).first()).toBeVisible();
@@ -236,6 +241,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     }
 
     await page.goto("/systems/trishul");
+    await openPhoneFolds(page);
     await expect(
       page.getByRole("heading", { level: 1, name: /Trishul/i })
     ).toBeVisible();
@@ -247,6 +253,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     }
 
     await page.goto("/systems/9k33-osa");
+    await openPhoneFolds(page);
     await expect(
       page.getByRole("heading", { level: 1, name: /9K33 Osa/i })
     ).toBeVisible();
@@ -386,12 +393,14 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     }
 
     await page.goto("/systems/barak-8");
+    await openPhoneFolds(page);
     await expect(page.getByRole("heading", { level: 1, name: /Barak-8/i })).toBeVisible();
     await page.getByRole("tab", { name: /MR-SAM/i }).click();
     await expect(page.getByText("70 km", { exact: true }).first()).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/systems/project-kusha");
+    await openPhoneFolds(page);
     await expect(page.getByRole("heading", { level: 1, name: /Project Kusha/i })).toBeVisible();
     await expect(page.getByText("Not publicly verified", { exact: true }).first()).toBeVisible();
     await assertRouteClean();
@@ -539,6 +548,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     for (const slug of ["vl-shtil", "barak-1", "2k22-tunguska", "strela-igla-manpads"]) {
       await page.goto(`/systems/${slug}`);
+      await openPhoneFolds(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await assertRouteClean();
     }
@@ -643,11 +653,13 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       "hq-9",
     ]) {
       await page.goto(`/systems/${slug}`);
+      await openPhoneFolds(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await assertRouteClean();
     }
 
     await page.goto("/systems/mim-104-patriot");
+    await openPhoneFolds(page);
     await expect(page.getByText(/Global Comparative Benchmark Only \(NOT in Indian Service\)/i)).toBeVisible();
 
     if (testInfo.project.name === "desktop-chrome") {

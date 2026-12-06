@@ -17,6 +17,7 @@ import type { SystemDetailPayload } from "@/infrastructure/sqlite/atlas-reposito
 import { Breadcrumbs } from "./Breadcrumbs";
 import { LaunchSimulator } from "./LaunchSimulator";
 import { MissileFamilyExhibit } from "./MissileFamilyExhibit";
+import { PhoneFold, revealInPhoneFold } from "./PhoneFold";
 import type { LaunchRecordingView, MissileTypeView } from "@/domain/types";
 import { CitationDrawer } from "./CitationDrawer";
 import { CorrectionForm } from "./CorrectionFormModal";
@@ -35,6 +36,8 @@ import type { LauncherView } from "@/domain/launcher-spec";
 const PHONE_FIRST_SET = 3;
 /** Conflicts shown on phones before "Show all" (NP-13). */
 const PHONE_FIRST_CONFLICTS = 2;
+/** Claims shown on phones before "Show all" (S9). */
+const PHONE_FIRST_CLAIMS = 4;
 
 function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPayload["services"]) {
   const relevant = new Set(system.lead_services);
@@ -69,9 +72,9 @@ export function SystemDossierClient({
   const [selectedMissileId, setSelectedMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
   const flyMissile = (id: string) => {
     setSelectedMissileId(id);
-    const target = document.getElementById("launch-simulation");
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    // On phones the simulator is folded (S9): open it, then scroll once it is laid out.
+    revealInPhoneFold("launch-simulation", { behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const validInitialVariant =
     initialVariantId && dossier.variants.some((v) => v.variant_id === initialVariantId)
@@ -364,6 +367,11 @@ export function SystemDossierClient({
       </section>
 
       {/* Primary Visual Showcase (Multi-System 2D Default + Interactive 3D Exterior + Provenance) */}
+      <PhoneFold
+        title="Exhibit"
+        summary="Illustrative 2D profile and 3D exterior of the system, with downloads of its verified claims."
+        openLabel="Open the exhibit"
+      >
       <section
         aria-labelledby="visual-heading"
         data-theme="stage"
@@ -400,9 +408,15 @@ export function SystemDossierClient({
           defaultMode="2d"
         />
       </section>
+      </PhoneFold>
 
       {/* Interactive launch fly-out (illustrative model, calibrated only to documented figures) */}
       {missiles.length > 0 && (
+        <PhoneFold
+          title="Missile types"
+          summary={`${missiles.length} missile type${missiles.length === 1 ? "" : "s"} with cited dimensions, airframe profiles and a fly-out.`}
+          openLabel="Open the missile types"
+        >
         <MissileFamilyExhibit
           systemName={dossier.system.name}
           missiles={missiles}
@@ -412,7 +426,13 @@ export function SystemDossierClient({
           onFly={flyMissile}
           recordings={recordings}
         />
+        </PhoneFold>
       )}
+      <PhoneFold
+        title="Launch simulation"
+        summary="An illustrative launch model with scenery, smoke and sound, calibrated only to documented figures."
+        openLabel="Open the launch simulator"
+      >
       <LaunchSimulator
         systemName={dossier.system.name}
         variants={dossier.variants}
@@ -423,6 +443,7 @@ export function SystemDossierClient({
         selectedMissileId={selectedMissileId}
         onSelectMissile={setSelectedMissileId}
       />
+      </PhoneFold>
 
       {/* Variant Selector & Non-Fabrication Matrix */}
       <section aria-labelledby="variants-heading" className="space-y-5">
@@ -560,6 +581,11 @@ export function SystemDossierClient({
       />
 
       {/* Subsystems & Industrial/Service Graph */}
+      <PhoneFold
+        title="Industry"
+        summary={`${dossier.subsystems.length} subsystems and ${dossier.organisations.length} organisations linked to this system.`}
+        openLabel="Open subsystems and industry"
+      >
       <section aria-labelledby="graph-heading" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-[4px] border border-line bg-surface p-5 space-y-4">
           <div className="flex items-center gap-2">
@@ -629,6 +655,7 @@ export function SystemDossierClient({
           </PhoneFirstSet>
         </div>
       </section>
+      </PhoneFold>
 
       {/* Atomic Claims Evidence Register */}
       <section aria-labelledby="claims-heading" className="space-y-5">
@@ -689,11 +716,20 @@ export function SystemDossierClient({
             showAllClaims || isFiltered || filteredClaims.length <= 8
               ? filteredClaims
               : filteredClaims.slice(0, 8);
+          // Phones show the first four claims (S9); the same button opens the rest.
+          const phoneCollapsed = !showAllClaims && !isFiltered && filteredClaims.length > PHONE_FIRST_CLAIMS;
           return (
             <>
-              <div className="divide-y divide-line rounded-[4px] border border-line bg-surface">
-                {visibleClaims.map((claim) => (
-                  <article key={claim.claim_id} className="px-4 py-3.5 sm:px-5">
+              <div
+                className="divide-y divide-line rounded-[4px] border border-line bg-surface"
+                data-phone-collapsed={phoneCollapsed ? "true" : undefined}
+              >
+                {visibleClaims.map((claim, index) => (
+                  <article
+                    key={claim.claim_id}
+                    {...(phoneCollapsed ? phoneExtra(index, PHONE_FIRST_CLAIMS) : {})}
+                    className="px-4 py-3.5 sm:px-5"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                         <span className="font-semibold text-accent-ink">{claim.claim_id}</span>
@@ -722,16 +758,16 @@ export function SystemDossierClient({
                   </article>
                 ))}
               </div>
-              {!isFiltered && filteredClaims.length > 8 && (
-                <div>
+              {!isFiltered && filteredClaims.length > PHONE_FIRST_CLAIMS && (
+                <div className={filteredClaims.length > 8 ? undefined : "lg:hidden"}>
                   <button
                     type="button"
                     onClick={() => setShowAllClaims((prev) => !prev)}
                     className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-accent-ink transition hover:border-accent-line"
                   >
                     {showAllClaims
-                      ? "Collapse claim ledger to first 8"
-                      : `Show all ${filteredClaims.length} verified claims (+${filteredClaims.length - 8} more)`}
+                      ? "Collapse claim ledger"
+                      : `Show all ${filteredClaims.length} verified claims`}
                   </button>
                 </div>
               )}
@@ -795,9 +831,15 @@ export function SystemDossierClient({
       )}
 
       {/* Public Correction Intake */}
+      <PhoneFold
+        title="Report an error"
+        summary="Send a correction with a source; an editor reviews every report before anything changes."
+        openLabel="Open the correction form"
+      >
       <section id="correction-heading" aria-label="Report an error in this dossier" className="space-y-3">
         <CorrectionForm defaultTargetType="system" defaultTargetId={dossier.system.system_id} />
       </section>
+      </PhoneFold>
 
       </div>
 
