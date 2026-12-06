@@ -54,3 +54,14 @@ export function terrainHeight(env: SceneryBiome, x: number, z: number): number {
     0.15 * valueNoise(x / (scale * 0.2), z / (scale * 0.2));
   return amp * n * flat * edge;
 }
+
+/**
+ * Slice S5: whether a launch throws a ground-hugging exhaust cloud. Only land launches whose motor
+ * lights within 30 m of the ground do: a cold-launched round that ignites higher up, a ship, and a
+ * shoulder-fired tube do not.
+ */
+export const GROUND_CLOUD_MAX_IGNITION_M = 30;
+export function groundCloudApplies(platform: string, ignitionHeightM: number): boolean {
+  const naval = platform === "vertical_naval" || platform === "inclined_naval";
+  return !naval && platform !== "shoulder" && ignitionHeightM < GROUND_CLOUD_MAX_IGNITION_M;
+}
