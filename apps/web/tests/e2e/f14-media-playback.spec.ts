@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openPhoneFolds } from "./helpers/phone-folds";
 
 /**
  * Slice F14: at most one documentary player is live anywhere in the app. Starting clip B stops
@@ -60,6 +61,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a native Commons video and a YouTube clip exclude each other, by mouse and keyboard", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await openClips(page);
     const native = page.getByRole("button", { name: "Play launch footage" }).first();
     await native.click();
@@ -95,6 +97,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("leaving the page stops playback", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     await expect(page.locator("article[data-playback-state] video")).toHaveCount(1);
@@ -106,6 +109,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a clip that fails to load clears the slot and offers a retry", async ({ page }) => {
     await stubPlayers(page, { failVideo: true });
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     await expect(page.getByRole("status").filter({ hasText: "The clip could not be loaded" })).toBeVisible();
@@ -117,6 +121,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("simulator sound and documentary clips share one playback slot (model & recording)", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/vshorads");
+    await openPhoneFolds(page);
     const sim = page.locator('section[aria-labelledby="launch-simulation"]');
     const sound = sim.getByRole("group", { name: "Sound" });
 
@@ -184,6 +189,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a native clip that reaches its end gives the slot back", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     const video = page.locator("article[data-playback-state] video");
@@ -196,6 +202,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a simulator recording that fails to load frees the slot and returns the control to Off", async ({ page }) => {
     await stubPlayers(page, { failVideo: true });
     await page.goto("/systems/vshorads");
+    await openPhoneFolds(page);
     const sim = page.locator('section[aria-labelledby="launch-simulation"]');
     const sound = sim.getByRole("group", { name: "Sound" });
     await sound.getByRole("button", { name: "Original recording" }).click();
@@ -214,6 +221,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
       if (/youtube-nocookie\.com|ytimg\.com/.test(url) || COMMONS_VIDEO.test(url)) hits.push(url);
     });
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await page.waitForLoadState("networkidle");
     expect(hits).toEqual([]);
   });
