@@ -1,0 +1,27 @@
+load 164 idle 998 scrolledIdle 4387 requests 89 imageBytes 1372098 height 16144
+4362ms fetch 1317B http://127.0.0.1:3005/methodology?_rsc=N5Ihdn6thO8g7Di0
+4362ms fetch 1241B http://127.0.0.1:3005/editorial?_rsc=N5Ihdn6thO8g7Di0
+4362ms script 14400B http://127.0.0.1:3005/_next/static/chunks/1zvf0g0e1sd2x.js
+4361ms fetch 1308B http://127.0.0.1:3005/contribute?_rsc=N5Ihdn6thO8g7Di0
+4350ms fetch 1334B http://127.0.0.1:3005/research-lab?_rsc=N5Ihdn6thO8g7Di0
+4350ms fetch 1312B http://127.0.0.1:3005/datasets?_rsc=N5Ihdn6thO8g7Di0
+4349ms fetch 1643B http://127.0.0.1:3005/assistant?_rsc=wDsDXdhQdDh8uKkG
+4345ms fetch 3241B http://127.0.0.1:3005/assistant?_rsc=ZTJSBmegCwVTTIL8
+4334ms fetch 1321B http://127.0.0.1:3005/research-gaps?_rsc=N5Ihdn6thO8g7Di0
+4334ms fetch 1302B http://127.0.0.1:3005/glossary?_rsc=N5Ihdn6thO8g7Di0
+4333ms fetch 1338B http://127.0.0.1:3005/evidence/coverage?_rsc=N5Ihdn6thO8g7Di0
+4331ms fetch 1326B http://127.0.0.1:3005/conflicts?_rsc=N5Ihdn6thO8g7Di0
+4316ms fetch 1329B http://127.0.0.1:3005/technology?_rsc=N5Ihdn6thO8g7Di0
+4316ms fetch 1318B http://127.0.0.1:3005/sources?_rsc=N5Ihdn6thO8g7Di0
+4315ms fetch 1330B http://127.0.0.1:3005/industry?_rsc=N5Ihdn6thO8g7Di0
+4313ms fetch 1318B http://127.0.0.1:3005/museum/trails?_rsc=N5Ihdn6thO8g7Di0
+4297ms fetch 1323B http://127.0.0.1:3005/procurement?_rsc=N5Ihdn6thO8g7Di0
+4297ms fetch 1336B http://127.0.0.1:3005/operational-history?_rsc=N5Ihdn6thO8g7Di0
+4296ms fetch 1309B http://127.0.0.1:3005/lineage?_rsc=N5Ihdn6thO8g7Di0
+4292ms fetch 205B http://127.0.0.1:3005/museum/trails?_rsc=prZMPqhnfd3eFqce
+4278ms fetch 1306B http://127.0.0.1:3005/countries?_rsc=N5Ihdn6thO8g7Di0
+4278ms fetch 1304B http://127.0.0.1:3005/museum?_rsc=N5Ihdn6thO8g7Di0
+4277ms fetch 1317B http://127.0.0.1:3005/compare?_rsc=N5Ihdn6thO8g7Di0
+4275ms fetch 351B http://127.0.0.1:3005/assistant?_rsc=prZMPqhnfd3eFqce
+4262ms fetch 198B http://127.0.0.1:3005/methodology?_rsc=prZMPqhnfd3eFqce
+imgs 11 eager 0 inView 11
