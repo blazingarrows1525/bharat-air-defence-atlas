@@ -85,7 +85,7 @@ function ProfileChart({ flight, time, onSeek, documentedAltitudeKm, documentedRa
     <figure className="bg-canvas p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <figcaption className="text-sm font-semibold text-ink">Flight profile: altitude against ground distance</figcaption>
-        <button type="button" aria-pressed={trueScale} onClick={() => setTrueScale((v) => !v)} className="border border-line-strong bg-surface px-2.5 py-1 font-mono text-[11px] text-ink hover:bg-ink hover:text-canvas aria-pressed:border-accent-edge aria-pressed:bg-accent aria-pressed:text-on-accent">
+        <button type="button" aria-pressed={trueScale} onClick={() => setTrueScale((v) => !v)} className="border border-line-strong bg-surface px-2.5 py-1 font-mono text-xs text-ink hover:bg-ink hover:text-canvas aria-pressed:border-accent-edge aria-pressed:bg-accent aria-pressed:text-on-accent">
           True scale
         </button>
       </div>
@@ -261,7 +261,7 @@ export function FlightTelemetry({ flight, time, onSeek, documentedAltitudeKm, do
           </p>
         )}
         <div className="bg-canvas p-3">
-          <button type="button" onClick={download} className="w-full border border-line-strong bg-surface px-3 py-2 font-mono text-[11px] text-ink hover:bg-ink hover:text-canvas">
+          <button type="button" onClick={download} className="w-full border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink hover:bg-ink hover:text-canvas">
             Download flight data (CSV)
           </button>
         </div>

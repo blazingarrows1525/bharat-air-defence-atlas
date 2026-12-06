@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -355,10 +355,27 @@ function StudioEnvironment() {
 export default function System3DScene(props: System3DSceneProps) {
   const exhibitKey = useMemo(() => props.airframe.spec.missile_id, [props.airframe]);
   const heightClass = props.expandedStage ? "h-[560px] sm:h-[640px]" : "h-[380px] sm:h-[460px]";
+  // Render only while the stage is on screen and the tab is visible; otherwise the GPU idles.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(Boolean(entry?.isIntersecting)), { rootMargin: "120px" });
+    io.observe(el);
+    const onVis = () => setTabVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   return (
-    <div className={`${heightClass} w-full rounded-[4px] border border-line bg-canvas transition-[height] duration-300`}>
+    <div ref={stageRef} className={`${heightClass} w-full rounded-[4px] border border-line bg-canvas transition-[height] duration-300`}>
       <Canvas
+        frameloop={onScreen && tabVisible ? "always" : "never"}
         shadows
         dpr={[1, 1.5]}
         camera={{ position: [0.4, 1.1, 7.2], fov: 36 }}

@@ -15,13 +15,15 @@ export interface LaunchRecordingPlayerProps {
   showPicture: boolean;
   /** False when the source names only the parent system rather than this specific missile round. */
   roundSpecific?: boolean;
+  /** Called once when the clip cannot be loaded, so the simulator can give up the playback slot. */
+  onFailed?: () => void;
 }
 
 /**
  * Plays an openly licensed launch clip with its own sound, lined up so the recorded launch is
  * heard when the simulated launch happens. Follows play, pause, scrubbing and speed (up to 4×).
  */
-export function LaunchRecordingPlayer({ recording, time, playing, speed, volume, alignAt, showPicture, roundSpecific = true }: LaunchRecordingPlayerProps) {
+export function LaunchRecordingPlayer({ recording, time, playing, speed, volume, alignAt, showPicture, roundSpecific = true, onFailed }: LaunchRecordingPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const launchAt = recording.launch_at_s ?? 0;
@@ -59,7 +61,10 @@ export function LaunchRecordingPlayer({ recording, time, playing, speed, volume,
         preload="auto"
         playsInline
         poster={recording.thumbnail_url ?? undefined}
-        onError={() => setFailed(true)}
+        onError={() => {
+          setFailed(true);
+          onFailed?.();
+        }}
         aria-label={`Original recording with sound: ${recording.title}`}
         className={showPicture ? "block aspect-video w-full bg-ink object-cover" : "sr-only"}
       />

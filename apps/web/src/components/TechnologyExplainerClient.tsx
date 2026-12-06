@@ -181,7 +181,7 @@ export function TechnologyExplainerClient({
               Interactive Four-Layer SAM Chain (Sensor → C2 → Launcher → Interceptor)
             </h2>
           </div>
-          <span className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-2">
+          <span className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2">
             No Live Coordinates · Abstract Educational Diagram
           </span>
         </div>
@@ -202,7 +202,7 @@ export function TechnologyExplainerClient({
                     : "border-line bg-canvas text-ink-2 hover:border-line-strong hover:text-ink"
                 }`}
               >
-                <p className={`font-mono text-[10px] font-semibold uppercase ${active ? "text-on-accent" : "text-accent-ink"}`}>
+                <p className={`font-mono text-xs font-semibold uppercase ${active ? "text-on-accent" : "text-accent-ink"}`}>
                   {stage.step}
                 </p>
                 <p className="mt-0.5 font-display text-xs font-semibold sm:text-sm">
@@ -313,7 +313,7 @@ export function TechnologyExplainerClient({
           </div>
 
           <div className="space-y-3 lg:col-span-5">
-            <span className="inline-block rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-mono text-[11px] text-accent-ink">
+            <span className="inline-block rounded-[4px] border border-accent-line/40 bg-accent-tint px-2.5 py-0.5 font-mono text-xs text-accent-ink">
               {currentPhase.step}
             </span>
             <h3 className="font-display text-lg font-bold text-ink">{currentPhase.title}</h3>
@@ -347,7 +347,7 @@ export function TechnologyExplainerClient({
                       <Link
                         key={slug}
                         href={`/systems/${slug}`}
-                        className="rounded-[4px] border border-line-strong bg-canvas px-2 py-1 font-mono text-[11px] text-accent-ink hover:border-accent-line"
+                        className="rounded-[4px] border border-line-strong bg-canvas px-2 py-1 font-mono text-xs text-accent-ink hover:border-accent-line"
                       >
                         {sys?.name.split(" (")[0] ?? slug}
                       </Link>
@@ -379,7 +379,7 @@ export function TechnologyExplainerClient({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {c2Terms.map((term) => (
             <article key={term.term_id} className="space-y-2 rounded-[4px] border border-line bg-canvas p-4">
-              <p className="font-mono text-[11px] text-accent-ink">
+              <p className="font-mono text-xs text-accent-ink">
                 {term.acronym ?? term.term_id} · Non-Missile Architecture
               </p>
               <h3 className="font-display text-base font-semibold text-ink">
@@ -442,7 +442,7 @@ export function TechnologyExplainerClient({
               {ADJACENT_OUT_OF_SCOPE.map((row) => (
                 <tr key={row.category}>
                   <td className="px-4 py-3 font-semibold text-ink">{row.category}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-accent-ink">{row.examples}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-accent-ink">{row.examples}</td>
                   <td className="px-4 py-3 leading-relaxed text-ink-2">{row.reason}</td>
                 </tr>
               ))}

@@ -106,31 +106,31 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="rounded-[4px] border border-line bg-canvas p-3">
-                  <p className="font-mono text-[10px] uppercase text-ink-3">Device Detected</p>
+                  <p className="font-mono text-xs uppercase text-ink-3">Device Detected</p>
                   <p className="mt-1 font-mono text-xs font-semibold text-accent-ink">
                     {cls.runtime.cuda_available ? "CUDA GPU" : "CPU Fallback"}
                   </p>
                 </div>
                 <div className="rounded-[4px] border border-line bg-canvas p-3">
-                  <p className="font-mono text-[10px] uppercase text-ink-3">Eval Accuracy</p>
+                  <p className="font-mono text-xs uppercase text-ink-3">Eval Accuracy</p>
                   <p className="mt-1 font-mono text-sm font-bold text-ink">
                     {Math.round(cls.eval_accuracy * 100)}% ({cls.eval_samples} split)
                   </p>
                 </div>
                 <div className="rounded-[4px] border border-line bg-canvas p-3">
-                  <p className="font-mono text-[10px] uppercase text-ink-3">Deterministic Seed</p>
+                  <p className="font-mono text-xs uppercase text-ink-3">Deterministic Seed</p>
                   <p className="mt-1 font-mono text-sm font-bold text-ink">
                     seed={cls.random_seed}
                   </p>
                 </div>
                 <div className="rounded-[4px] border border-line bg-canvas p-3">
-                  <p className="font-mono text-[10px] uppercase text-ink-3">Revision Hash</p>
+                  <p className="font-mono text-xs uppercase text-ink-3">Revision Hash</p>
                   <p className="mt-1 font-mono text-xs font-semibold text-ink">
                     {mlLabReport.model_card.revision_hash}
                   </p>
                 </div>
               </div>
-              <p className="mt-3 font-mono text-[11px] text-ink-3">
+              <p className="mt-3 font-mono text-xs text-ink-3">
                 Environment: {cls.runtime.device_label} · Python {cls.runtime.python_version} · PyTorch{" "}
                 {cls.runtime.torch_version} · NumPy {cls.runtime.numpy_version} · Generated {mlLabReport.generated_at}
               </p>
@@ -168,7 +168,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
               </h3>
               <table className="mt-3 w-full border-collapse text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-line text-[10px] uppercase text-ink-3">
+                  <tr className="border-b border-line text-xs uppercase text-ink-3">
                     <th className="py-2 pr-3">Actual \ Pred</th>
                     {cls.classes.map((c) => (
                       <th key={c} className="px-2 py-2">
@@ -256,7 +256,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   TIER 4 · Long-Range Area Shield (e.g., S-400 Triumf, Project Kusha LRSAM)
                 </text>
               </svg>
-              <figcaption className="mt-2 font-mono text-[11px] text-ink-3">
+              <figcaption className="mt-2 font-mono text-xs text-ink-3">
                 Educational schematic only. Conceptual layers represent archival catalogue taxonomy rather than physical radar/missile geometry.
               </figcaption>
             </figure>
@@ -275,7 +275,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
               <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Perceptual dHash media deduplication pairs">
                 <table className="w-full min-w-[640px] text-left font-mono text-xs">
                   <thead>
-                    <tr className="border-b border-line text-[10px] uppercase text-ink-3">
+                    <tr className="border-b border-line text-xs uppercase text-ink-3">
                       <th className="py-2 pr-3">Procedural Anchor</th>
                       <th className="py-2 pr-3">Class</th>
                       <th className="py-2 pr-3">Near-Dup dHash (bits)</th>
@@ -322,7 +322,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 key={a.anomaly_id}
                 className="space-y-1.5 rounded-[4px] border border-line bg-surface p-4 text-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                   <span
                     className={`rounded-[4px] border px-2 py-0.5 ${
                       a.severity === "warning"
@@ -337,7 +337,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 <p className="font-semibold text-ink">{a.title}</p>
                 <p className="leading-relaxed text-ink-2">{a.explanation}</p>
                 {a.source_conflict_id && (
-                  <Link href={`/conflicts/${a.source_conflict_id}`} className="inline-block font-mono text-[11px] text-accent-ink hover:underline">
+                  <Link href={`/conflicts/${a.source_conflict_id}`} className="inline-block font-mono text-xs text-accent-ink hover:underline">
                     Inspect {a.source_conflict_id} →
                   </Link>
                 )}
@@ -370,19 +370,19 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                       </p>
                     </div>
                     <div className="rounded-[4px] border border-line bg-canvas p-3">
-                      <p className="text-[10px] text-ink-3">Blocked / 429</p>
+                      <p className="text-xs text-ink-3">Blocked / 429</p>
                       <p className="mt-1 text-base font-bold text-ink">
                         {linkHealth.counts.rate_limited_or_blocked}
                       </p>
                     </div>
                     <div className="rounded-[4px] border border-line bg-canvas p-3">
-                      <p className="text-[10px] text-ink-3">404/410 Review</p>
+                      <p className="text-xs text-ink-3">404/410 Review</p>
                       <p className="mt-1 text-base font-bold text-accent-ink">
                         {linkHealth.counts.broken_404_410}
                       </p>
                     </div>
                   </div>
-                  <p className="font-mono text-[11px] text-ink-3">
+                  <p className="font-mono text-xs text-ink-3">
                     Snapshot: {linkHealth.generated_at} · Mode: {linkHealth.mode}
                   </p>
                 </div>
@@ -401,7 +401,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                 {correctionCounts.approved_noted} · Rejected: {correctionCounts.rejected} (personal notes and emails omitted).
               </p>
               {contributionSummary && (
-                <p className="mt-2 rounded-[4px] border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-ink-2">
+                <p className="mt-2 rounded-[4px] border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink-2">
                   Quarantined Oral-History / Archive Leads: {contributionSummary.total} total (
                   {contributionSummary.quarantined_pending} pending,{" "}
                   {contributionSummary.approved_for_research} research-approved,{" "}
@@ -417,7 +417,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   {publicCorrectionLog.slice(0, 6).map((c) => (
                     <li
                       key={c.correction_id}
-                      className="flex items-center justify-between rounded-[4px] border border-line bg-canvas px-3 py-2 font-mono text-[11px]"
+                      className="flex items-center justify-between rounded-[4px] border border-line bg-canvas px-3 py-2 font-mono text-xs"
                     >
                       <span className="text-ink">
                         {c.correction_id} ({c.target_type}:{c.target_id})
@@ -444,7 +444,7 @@ export function ResearchLabClient({ payload }: ResearchLabClientProps) {
                   <p className="font-mono font-semibold text-accent-ink">
                     v{diff.from_version} → v{diff.to_version} ({diff.to_release_id})
                   </p>
-                  <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink-2">
+                  <p className="mt-1 font-mono text-xs leading-relaxed text-ink-2">
                     {diff.deltas.map((d) => `${d.metric}: ${d.before} → ${d.after} (+${d.delta})`).join(" · ")}
                   </p>
                 </div>
