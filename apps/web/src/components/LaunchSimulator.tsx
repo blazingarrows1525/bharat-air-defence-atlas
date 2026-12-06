@@ -15,6 +15,7 @@ import { FlightTelemetry } from "./FlightTelemetry";
 import { LaunchRecordingPlayer } from "./LaunchRecordingPlayer";
 import { useLaunchSound, type SoundMode } from "./useLaunchSound";
 import type { CameraMode, GraphicsQuality, HudRefs, LaunchEnvironment, SimState, TimeOfDay, WindSetting } from "./LaunchSimulatorScene";
+import { describeLauncher, type LauncherView } from "@/domain/launcher-spec";
 import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
@@ -128,6 +129,8 @@ export interface LaunchSimulatorProps {
   recordings?: LaunchRecordingView[];
   /** Slice S1: service finishes read from cited photographs of this system (data/seed/service_finishes.json). */
   finishes?: ServiceFinishView[];
+  /** Realism slice S3: the system's land-launcher chassis (data/seed/launchers.json), if recorded. */
+  launcher?: LauncherView | null;
   /** Controlled selection (e.g. from the missile-type exhibit). */
   selectedMissileId?: string | null;
   onSelectMissile?: (missileId: string) => void;
@@ -139,7 +142,7 @@ export interface LaunchSimulatorProps {
  * standard atmosphere, Mach-dependent drag, burning mass, staging, round-Earth gravity, calibrated
  * to documented figures. No target, guidance or intercept is modelled.
  */
-export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, finishes = NO_FINISHES, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
+export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, finishes = NO_FINISHES, launcher = null, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
   const { reducedMotion } = useMotionPreference();
   const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => true);
   const [ownMissileId, setOwnMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
@@ -189,6 +192,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   // Finishes that fit this round and launcher: launcher-only finishes of the system, or ones whose
   // photograph shows this round, photographed on the same kind of platform (ship or land).
   const finishPlatform = inputs?.platform ?? null;
+  const landLaunch = finishPlatform === "inclined_land" || finishPlatform === "vertical_land";
   const finishChoices = useMemo(
     () =>
       finishes.filter(
@@ -574,6 +578,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             onPerformanceDrop={onPerformanceDrop}
             airframe={finishedAirframe}
             finish={finish}
+            launcher={launcher}
             />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
@@ -763,6 +768,35 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
                 {finishChoices.length > 0 ? "Launcher in the neutral museum finish (the cited service finish is switched off)." : NEUTRAL_FINISH_NOTE}
               </>
             )}
+            {landLaunch ? (
+              launcher ? (
+                <>
+                  {" "}Launcher: {describeLauncher(launcher)},{" "}
+                  {launcher.photos.length > 0 && finish && launcher.photos.every((p) => finish.photos.some((fp) => fp.media_id === p.media_id)) ? (
+                    <>read from the same photograph{launcher.axles_documented === false ? " (axle count not documented)" : ""}; procedural shape.</>
+                  ) : launcher.photos.length > 0 ? (
+                    <>
+                      read from{" "}
+                      {launcher.photos.map((p, i) => (
+                        <React.Fragment key={p.media_id}>
+                          {i > 0 ? " and " : ""}
+                          {p.canonical_url ? (
+                            <a href={p.canonical_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{p.title}</a>
+                          ) : (
+                            p.title
+                          )}
+                        </React.Fragment>
+                      ))}
+                      {launcher.axles_documented === false ? " (axle count not documented)" : ""}; procedural shape.
+                    </>
+                  ) : (
+                    <>as named by the launcher record{launcher.axles_documented === false ? " (axle count not documented)" : ""}; procedural shape.</>
+                  )}
+                </>
+              ) : (
+                " Launcher: generic vehicle (no photographed chassis recorded for this system)."
+              )
+            ) : null}
             {missile?.airframe_unpublished ? ` The flying shape is class-typical, not the ${missile.name}'s: ${missile.airframe_unpublished.reason}` : ""}
             {missile?.airframe?.launch.method === "canister" && (inputs?.platform === "vertical_land" || inputs?.platform === "inclined_land")
               ? " The canister cover and its dust are a representative illustration: the cover is shown settling beside the launcher, not a documented fragment pattern."
