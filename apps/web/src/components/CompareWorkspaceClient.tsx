@@ -55,17 +55,17 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
         <p>{payload.editorialNotice}</p>
       </div>
 
-      {/* Multi-System Picker */}
+      {/* Multi-System Picker: horizontal touch strip on mobile, wrapped compact pills on desktop */}
       <section aria-labelledby="compare-picker-heading" className="space-y-3 rounded-[4px] border border-line bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="compare-picker-heading" className="font-mono text-[13px] text-accent-ink">
+          <h2 id="compare-picker-heading" className="font-mono text-xs uppercase tracking-[0.14em] text-accent-ink">
             Select Systems to Compare (1–4 · Currently {selectedSlugs.length})
           </h2>
-          <span className="font-mono text-[13px] text-ink-3">
+          <span className="font-mono text-xs text-ink-3">
             Dataset: {payload.datasetVersion}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {payload.availableSystems.map((sys) => {
             const active = selectedSlugs.includes(sys.slug);
             return (
@@ -74,7 +74,11 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleSlug(sys.slug)}
-                className={`rounded-[4px] border px-3 py-1.5 font-mono text-[13px] transition ${ active ? "border-accent-edge bg-accent font-semibold text-on-accent" : "border-line-strong bg-canvas text-ink-2 hover:border-accent-line hover:text-ink" }`}
+                className={`shrink-0 rounded-[4px] border px-2.5 py-1 font-mono text-xs transition ${
+                  active
+                    ? "border-accent-edge bg-accent font-semibold text-on-accent"
+                    : "border-line-strong bg-canvas text-ink-2 hover:border-accent-line hover:text-ink"
+                }`}
               >
                 {sys.name}
                 {sys.atlas_scope === "global_comparator" ? " [Comparator]" : ""}
@@ -119,8 +123,8 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
                 {/* Archival Completeness & Conflict Summary */}
                 <div className="grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
                   <div className="rounded-[4px] border border-line bg-canvas p-2.5">
-                    <p className="font-mono text-[13px] text-ink-3">Coverage Band</p>
-                    <p className="mt-1 font-mono font-semibold text-emerald-300">
+                    <p className="font-mono text-xs text-ink-3">Coverage Band</p>
+                    <p className="mt-1 font-mono font-semibold text-ok-ink">
                       {formatCompletenessBandLabel(entry.completenessBand)}
                     </p>
                   </div>

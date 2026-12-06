@@ -4,6 +4,8 @@ import React, { Component, useEffect, useMemo, useRef, useState, useSyncExternal
 import dynamic from "next/dynamic";
 import {
   ArrowsCounterClockwise,
+  ArrowsIn,
+  ArrowsOut,
   ArrowsOutLineHorizontal,
   Blueprint,
   Cube,
@@ -14,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import type { MissileTypeView, SamSystemRecord, ThreeDAssetMetadata, VariantRecord } from "@/domain/types";
 import { describeAirframe, resolveAirframe, specFor, type FeatureBasis } from "@/domain/airframe-spec";
+import { sanitizeExternalUrl } from "@/domain/invariants";
 import { roundDims } from "@/domain/exhibit-airframe";
 import { useMotionPreference } from "./MotionProvider";
 import { System2DSchematic } from "./System2DSchematic";
@@ -103,6 +106,7 @@ export function System3DViewerShell({
   const [mode, setMode] = useState<"3d" | "2d">(defaultMode);
   const [webglFailed, setWebglFailed] = useState(false);
   const [explodedExterior, setExplodedExterior] = useState(false);
+  const [expandedStage, setExpandedStage] = useState(false);
   const [provenanceOpen, setProvenanceOpen] = useState(false);
   const viewerContainerRef = useRef<HTMLDivElement>(null);
   const webglAvailable = useSyncExternalStore(emptySubscribe, getWebglSupport, () => false);
@@ -119,6 +123,12 @@ export function System3DViewerShell({
   const zones = system.schematic_profile?.zones ?? [];
   const activeZone = zones.find((z) => z.id === selectedZone) ?? zones[0];
   const primary3dAsset = threeDAssets.find((a) => a.asset_id.includes("_3d_")) ?? threeDAssets[0];
+  const roundTruthLabel =
+    exhibit.spec.confidence === "class_typical"
+      ? "Class-Typical Illustration (Procedural)"
+      : exhibit.spec.confidence === "documented"
+        ? "Documented Exterior Reconstruction"
+        : "Photo-Referenced Procedural Exterior";
 
   useEffect(() => {
     const el = viewerContainerRef.current;
@@ -139,10 +149,16 @@ export function System3DViewerShell({
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2 py-0.5 font-mono text-[11px] font-medium text-accent-ink">
-            {primary3dAsset?.accuracy_label ?? "Illustrative Exterior Reconstruction"}
+          <span
+            className={`rounded-[4px] border px-2 py-0.5 font-mono text-xs font-medium ${
+              exhibit.spec.confidence === "class_typical"
+                ? "border-dashed border-line-strong bg-canvas text-ink-2"
+                : "border-accent-line/40 bg-accent-tint text-accent-ink"
+            }`}
+          >
+            {roundTruthLabel}
           </span>
-          <span className="font-mono text-[11px] text-ink-3">
+          <span className="font-mono text-xs text-ink-3">
             {primary3dAsset?.licence ?? "CC-BY-4.0"} · Non-Operational
           </span>
         </div>
@@ -221,6 +237,21 @@ export function System3DViewerShell({
               )}
               <button
                 type="button"
+                aria-pressed={expandedStage}
+                onClick={() => setExpandedStage((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 font-mono text-xs ${
+                  expandedStage ? "border-accent-edge bg-accent-tint text-accent-ink" : "border-line bg-canvas text-ink-2 hover:border-line-strong"
+                }`}
+              >
+                {expandedStage ? (
+                  <ArrowsIn size={14} weight="bold" aria-hidden="true" />
+                ) : (
+                  <ArrowsOut size={14} weight="bold" aria-hidden="true" />
+                )}
+                <span>{expandedStage ? "Compact Stage" : "Expand Stage"}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setResetSignal((n) => n + 1)}
                 className="inline-flex items-center gap-1 rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
@@ -271,10 +302,14 @@ export function System3DViewerShell({
           aria-label="3D Asset Provenance and Scope Limits"
           className="mb-3 space-y-1.5 rounded-[4px] border border-line bg-canvas p-3.5 text-sm leading-relaxed text-ink-2"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-accent-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-accent-ink">
             <span>{primary3dAsset.asset_id} · {primary3dAsset.format} ({primary3dAsset.poly_budget})</span>
             <span>Reviewed: {primary3dAsset.last_reviewed_at}</span>
           </div>
+          <p>
+            <strong className="text-ink">Truth classification: </strong>
+            {primary3dAsset.accuracy_label}
+          </p>
           <p>
             <strong className="text-ink">Documented exterior features: </strong>
             {primary3dAsset.documented_features}
@@ -283,7 +318,7 @@ export function System3DViewerShell({
             <strong className="text-ink">Excluded / approximated by policy: </strong>
             {primary3dAsset.approximated_features}
           </p>
-          <p className="font-mono text-[11px] text-ink-3">
+          <p className="font-mono text-xs text-ink-3">
             References: {primary3dAsset.modelling_references}
           </p>
         </div>
@@ -313,6 +348,7 @@ export function System3DViewerShell({
               showScale={showScale}
               showContainer={showContainer && Boolean(exhibit.spec.launch.container)}
               resetSignal={resetSignal}
+              expandedStage={expandedStage}
             />
           </ViewerErrorBoundary>
           <ExhibitNotes exhibit={exhibit} />
@@ -338,7 +374,7 @@ export function System3DViewerShell({
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-sm">
                   <p className="font-mono text-xs font-semibold text-ink">{activeZone.label}</p>
                   <p className="mt-1 leading-relaxed text-ink-2">{activeZone.summary}</p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-3">
+                  <p className="mt-1 font-mono text-xs text-ink-3">
                     Ref: {activeZone.source_ref} · Internal seekers, warheads &amp; wiring omitted.
                   </p>
                 </div>
@@ -408,8 +444,8 @@ function ExhibitNotes({ exhibit }: { exhibit: Exhibit }) {
           {refs.map((b, i) => (
             <React.Fragment key={b.ref}>
               {i > 0 && "; "}
-              {b.url ? (
-                <a href={b.url} className="underline decoration-line-strong underline-offset-2 hover:text-accent-ink" rel="noopener noreferrer" target="_blank">
+              {b.url && sanitizeExternalUrl(b.url) ? (
+                <a href={sanitizeExternalUrl(b.url)!} className="underline decoration-line-strong underline-offset-2 hover:text-accent-ink" rel="noopener noreferrer" target="_blank">
                   {b.title ?? b.ref}
                 </a>
               ) : (

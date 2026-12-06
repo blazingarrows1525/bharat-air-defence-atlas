@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ArchiveImage } from "@/components/ArchiveImage";
+import { useExclusivePlayback } from "@/components/useExclusivePlayback";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -32,7 +33,7 @@ function formatTimeRange(start: number | null, end: number | null): string | nul
 export interface MediaItemCardProps {
   item: MediaAssetWithLinks;
   /** Measured soundtrack verdict for a launch clip (data/seed/launch_audio.json). */
-  audio?: { audio: LaunchAudioKind; launch_at_s: number | null } | null;
+  audio?: { audio: LaunchAudioKind; launch_at_s: number | null; system_level?: boolean } | null;
   systemLink?: { name: string; slug: string } | null;
   claimMap?: Map<string, AtomicClaimRecord>;
   onInspectClaim?: (claim: AtomicClaimRecord) => void;
@@ -57,9 +58,9 @@ export function MediaItemCard({
   suppressPreview = false,
   audio = null,
 }: MediaItemCardProps) {
-  const [isEmbedLoaded, setIsEmbedLoaded] = useState(false);
   const [imgBroken, setImgBroken] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const safeWatchUrl = sanitizeExternalUrl(item.canonical_url);
   const isVideo = item.media_type === "video";
@@ -77,7 +78,14 @@ export function MediaItemCard({
       ? item.video_file_url
       : null;
   const canPlay = canEmbed || Boolean(nativeFile);
-  const isLoaded = isEmbedLoaded && canPlay;
+  // App-wide single-player rule: this card shows a live player only while it holds the playback
+  // slot. Starting any other clip (or simulator sound) takes the slot and unmounts this player.
+  const playback = useExclusivePlayback(nativeFile ? "native-video" : "youtube-iframe");
+  const isLoaded = playback.isActive && canPlay;
+  const startPlayback = () => {
+    setLoadFailed(false);
+    playback.request();
+  };
   const durationLabel = formatMediaDuration(item.video_duration_seconds);
   const subjectLabel = formatMediaSubjectLabel(item.depicts);
   // Only archive photo hosts load with the page; a YouTube thumbnail (i.ytimg.com) never does.
@@ -89,7 +97,10 @@ export function MediaItemCard({
     !imgBroken;
 
   return (
-    <article id={`media-${item.media_id}`} className="flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
+    <article
+      id={`media-${item.media_id}`}
+      data-playback-state={isLoaded ? "active" : "idle"}
+      className="flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
       <div className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -138,6 +149,10 @@ export function MediaItemCard({
                 preload="metadata"
                 className="h-full w-full bg-canvas object-contain"
                 aria-label={item.title}
+                onError={() => {
+                  setLoadFailed(true);
+                  playback.release();
+                }}
               />
             ) : isLoaded && item.embed_url ? (
               <iframe
@@ -169,14 +184,14 @@ export function MediaItemCard({
                   {canPlay && (
                     <button
                       type="button"
-                      onClick={() => setIsEmbedLoaded(true)}
+                      onClick={startPlayback}
                       className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent shadow-lg transition hover:bg-accent-hover"
                     >
                       <PlayCircle size={18} weight="bold" aria-hidden="true" />
                       <span>{nativeFile ? "Play launch footage" : "Load Official Clip (Click to Play)"}</span>
                     </button>
                   )}
-                  <p className="mt-2 font-mono text-[11px] text-ink">
+                  <p className="mt-2 font-mono text-xs text-ink">
                     {nativeFile
                       ? "Plays from Wikimedia Commons only after you click"
                       : "Privacy-enhanced YouTube embed loads only after click"}
@@ -190,19 +205,19 @@ export function MediaItemCard({
               >
                 <FilmSlate size={26} weight="bold" className="text-accent-ink" aria-hidden="true" />
                 <p className="max-w-[36ch] font-display text-sm font-semibold text-ink">{item.title}</p>
-                <p className="font-mono text-[11px] text-ink-2">
+                <p className="font-mono text-xs text-ink-2">
                   {item.publisher}
                   {durationLabel ? ` · ${durationLabel}` : ""}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setIsEmbedLoaded(true)}
+                  onClick={startPlayback}
                   className="mt-1 inline-flex items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs font-semibold text-on-accent shadow-lg transition hover:bg-accent-hover"
                 >
                   <PlayCircle size={18} weight="bold" aria-hidden="true" />
                   <span>Play on YouTube</span>
                 </button>
-                <p className="font-mono text-[11px] text-ink-3">
+                <p className="font-mono text-xs text-ink-3">
                   Nothing loads from YouTube or Google until you click
                 </p>
               </div>
@@ -217,7 +232,7 @@ export function MediaItemCard({
                 {canPlay && (
                   <button
                     type="button"
-                    onClick={() => setIsEmbedLoaded(true)}
+                    onClick={startPlayback}
                     className="mt-3 inline-flex items-center gap-2 rounded-[4px] bg-accent px-3.5 py-1.5 font-mono text-xs font-semibold text-on-accent hover:bg-accent-hover"
                   >
                     <PlayCircle size={16} weight="bold" aria-hidden="true" />
@@ -227,11 +242,16 @@ export function MediaItemCard({
               </div>
             )}
           </div>
+          {loadFailed && !isLoaded && (
+            <p role="status" className="font-mono text-xs leading-relaxed text-accent-ink">
+              The clip could not be loaded. Press play to try again, or open the publisher page below.
+            </p>
+          )}
           {audio && (
-            <p className="font-mono text-[11px] leading-relaxed text-ink-2">
+            <p className="font-mono text-xs leading-relaxed text-ink-2">
               <span className="text-ink-3">Sound: </span>
               {audio.audio === "natural"
-                ? `natural sound of the launch${audio.launch_at_s !== null ? `, heard at ${formatClock(audio.launch_at_s)}` : ""}`
+                ? `natural sound of the launch${audio.launch_at_s !== null ? `, heard at ${formatClock(audio.launch_at_s)}` : ""}${audio.system_level ? " (system-level clip; exact round not named in source)" : ""}`
                 : audio.audio === "music"
                   ? "music soundtrack, not the launch sound"
                   : "not verified as launch sound"}
@@ -265,7 +285,7 @@ export function MediaItemCard({
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-4 text-center">
                 <WarningCircle size={22} weight="bold" className="text-accent-ink" aria-hidden="true" />
-                <p className="mt-2 font-mono text-[11px] text-ink-2">
+                <p className="mt-2 font-mono text-xs text-ink-2">
                   {item.availability_status === "link_only"
                     ? "Full archival image linked externally to preserve mobile bandwidth"
                     : "Image preview unavailable; use verified publisher link below"}
@@ -279,15 +299,18 @@ export function MediaItemCard({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setIsEmbedLoaded(false)}
-              className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-2 hover:border-accent-line"
+              onClick={playback.release}
+              className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-accent-line"
             >
               Unload Embed
             </button>
             <button
               type="button"
-              onClick={() => setEmbedBlocked(true)}
-              className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-2 hover:border-accent-line"
+              onClick={() => {
+                setEmbedBlocked(true);
+                playback.release();
+              }}
+              className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 hover:border-accent-line"
             >
               Report Embed Blocked
             </button>
@@ -298,14 +321,14 @@ export function MediaItemCard({
           <h3 className="font-display text-base font-semibold text-ink sm:text-lg">
             {item.title}
           </h3>
-          <p className="font-mono text-[11px] text-ink-3">Publisher: {item.publisher}</p>
+          <p className="font-mono text-xs text-ink-3">Publisher: {item.publisher}</p>
           <p className="text-sm leading-relaxed text-ink-2">{item.caption}</p>
         </div>
 
         {/* Evidentiary Boundary Box */}
         <div className="space-y-1.5 rounded-[4px] border border-line bg-canvas p-3 text-sm">
           <p className="leading-relaxed text-ink">
-            <span className="font-mono font-semibold text-emerald-300">What this shows:</span>{" "}
+            <span className="font-mono font-semibold text-ok-ink">What this shows:</span>{" "}
             {item.what_it_shows}
           </p>
           <p className="leading-relaxed text-ink-2">
@@ -316,20 +339,20 @@ export function MediaItemCard({
 
         {/* Section 23.12 #8 Photographic & Video Provenance Metadata */}
         {showFullProvenance && (
-          <dl className="grid grid-cols-1 gap-1.5 rounded-[4px] border border-line bg-canvas/70 p-3 font-mono text-[11px] text-ink-3">
-            <div className="flex flex-wrap justify-between gap-2">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-[4px] border border-line bg-canvas/70 px-3 py-2 font-mono text-xs text-ink-3 sm:grid-cols-2">
+            <div className="min-w-0 sm:col-span-2 flex flex-wrap justify-between gap-2">
               <dt className="text-ink-2">Attribution:</dt>
               <dd className="text-right text-ink">{item.attribution}</dd>
             </div>
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-ink-2">Availability / Bandwidth:</dt>
+              <dt className="text-ink-2">Availability:</dt>
               <dd className="text-right text-accent-ink">{item.availability_status}</dd>
             </div>
             <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-ink-2">Source Record:</dt>
+              <dt className="text-ink-2">Source:</dt>
               <dd className="text-right text-ink">{item.source_id}</dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-2">
+            <div className="sm:col-span-2 flex flex-wrap justify-between gap-2">
               <dt className="text-ink-2">Last Checked:</dt>
               <dd className="text-right text-ink">{item.last_checked_at}</dd>
             </div>
@@ -339,7 +362,7 @@ export function MediaItemCard({
         {/* Reviewed MediaClaimLink References */}
         {item.claim_links.length > 0 && (
           <div className="space-y-1.5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+            <p className="font-mono text-xs uppercase tracking-wider text-ink-3">
               Reviewed Claim Links ({item.claim_links.length})
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -353,7 +376,7 @@ export function MediaItemCard({
                       key={link.link_id}
                       type="button"
                       onClick={() => onInspectClaim(targetClaim)}
-                      className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink transition hover:border-accent-line"
+                      className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-accent-ink transition hover:border-accent-line"
                     >
                       {label}
                     </button>
@@ -363,14 +386,14 @@ export function MediaItemCard({
                   <Link
                     key={link.link_id}
                     href={`/systems/${systemLink.slug}#claims`}
-                    className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink transition hover:border-accent-line"
+                    className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-accent-ink transition hover:border-accent-line"
                   >
                     {label}
                   </Link>
                 ) : (
                   <span
                     key={link.link_id}
-                    className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-2"
+                    className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2"
                   >
                     {label}
                   </span>
@@ -381,8 +404,8 @@ export function MediaItemCard({
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[11px] text-ink-3">
-        <span className="inline-flex items-center gap-1 text-emerald-300">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-xs text-ink-3">
+        <span className="inline-flex items-center gap-1 text-ok-ink">
           <ShieldCheck size={13} weight="bold" aria-hidden="true" />
           <span>{item.licence_label}</span>
         </span>

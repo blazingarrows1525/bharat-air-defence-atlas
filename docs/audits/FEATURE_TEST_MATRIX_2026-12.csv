@@ -1,0 +1,46 @@
+area,id,target_or_route,check_performed,viewport_or_env,phase_a_status,measured_metric_or_detail,target_phase_fix
+Route,R-01,/,SSR HTTP 200 + H1 + overflow + images + vitals,Desktop 1440 / Mobile 390,PASS_WITH_UX_ISSUES,h=11671px smallText=9.0% phoneLCP=2276ms CLS=0; hero overcrowded & missing Development Story / Film Room,Phase C
+Route,R-02,/catalogue,SSR HTTP 200 + overflow + visual sheet,All 9 viewports,PASS_WITH_UX_ISSUES,h=13821px smallText=29.6% (<12px card labels),Phase C
+Route,R-03,/search?q=akash,Word-prefix & de-hyphenated search,All 9 viewports,PASS,h=6676px smallText=0.6% desktopLCP=216ms,Phase C
+Route,R-04,/systems/akash,Dossier hero + 3D/2D + simulator + playback,All 9 viewports,PASS_WITH_UX_ISSUES,h=17286px smallText=26.0%; photo badge overlay & ?variant= URL missing,Phase C/D/E
+Route,R-05,/systems/s400-triumf,Comparator dossier + canister cluster,All 9 viewports,PASS_WITH_UX_ISSUES,h=10223px smallText=24.4%; system audio attribution needs clarity,Phase C/E/F
+Route,R-06,/systems/samar,SAMAR R-73E/R-27 exterior & twin rails,All 9 viewports,PASS_WITH_UX_ISSUES,h=9628px smallText=21.4%; corner badge over museum photo,Phase C/D
+Route,R-07,/compare,Multi-system comparison matrix,All 9 viewports,PASS_WITH_UX_ISSUES,Mobile 390 buried under 25-pill system selector wall,Phase C
+Route,R-08,/timeline,Chronology across 1960s-2020s,All 9 viewports,PASS_WITH_UX_ISSUES,h=15303px long vertical scroll,Phase C
+Route,R-09,/operational-history,Chaptered engagements & disputes,All 9 viewports,PASS_WITH_UX_ISSUES,smallText=18.9% dense amber callouts & unsanitized href risk,Phase B/C
+Route,R-10,/technology,Conceptual non-operational C2/guidance flow,All 9 viewports,PASS_WITH_UX_ISSUES,smallText=15.8% jarring inline dark block framing,Phase C
+Route,R-11,/lineage,Directional graph + Accessible Table tab,All 9 viewports,PASS_WITH_DEFECT,Hardcodes 8 var_* system prefixes in LineageExplorerClient.tsx:30-39,Phase B/C
+Route,R-12,/industry,Organisation relationship graph,All 9 viewports,PASS_WITH_UX_ISSUES,smallText=39.0% (<12px dense pills),Phase C
+Route,R-13,/organisations/drdo,Dynamic org dossier + 404 check,Desktop 1440 / 9 viewports,PASS_WITH_DEFECT,smallText=19.8% external URLs omit sanitizeExternalUrl(); 404 is generic,Phase B/C
+Route,R-14,/procurement,Milestone swimlanes & rupee ledger,All 9 viewports,PASS_WITH_UX_ISSUES,h=12108px high scroll depth,Phase C
+Route,R-15,/countries,Non-operational country map & table,All 9 viewports,PASS,h=2276px smallText=1.1%; API route lacks Zod query schema,Phase B/C
+Route,R-16,/countries/india,Dynamic country dossier + 404 check,All 9 viewports,PASS_WITH_DEFECT,External URLs unguarded; dynamic 404 generic,Phase B/C
+Route,R-17,/media,Documentary photo & video archive,All 9 viewports,PASS_WITH_DEFECT,h=50401px smallText=53.6% phoneScroll=13764KB; omits launch_audio verdicts on cards,Phase B/C
+Route,R-18,/sources,Tier 1-6 bibliography (236 sources),All 9 viewports,PASS_WITH_UX_ISSUES,h=35753px extreme vertical length,Phase C
+Route,R-19,/sources/src_ddp_akash,Dynamic source dossier + 404 check,All 9 viewports,PASS_WITH_DEFECT,Dynamic 404 generic,Phase C
+Route,R-20,/conflicts,Source conflict registry (15 records),All 9 viewports,PASS_WITH_UX_ISSUES,h=7460px dense card stacking,Phase C
+Route,R-21,/conflicts/cnf_akash_01,Dynamic conflict detail + 404 check,All 9 viewports,PASS_WITH_DEFECT,External links unguarded; Postgres ignores side_a/b JSON cols; dynamic 404 generic,Phase B/C
+Route,R-22,/evidence/coverage,14-dimension coverage matrix,All 9 viewports,PASS_WITH_UX_ISSUES,h=11410px smallText=34.3%,Phase C
+Route,R-23,/research-gaps,Heatmap (unknown != zero),All 9 viewports,PASS,h=3206px smallText=0.9%,Phase C
+Route,R-24,/datasets,Release archive & manifest links,All 9 viewports,FAIL_E2E_TIMEOUT,vertical-slice.spec.ts:353 timed out 5000ms (cold click measured 2462ms from 36 live SHA-256 export hashes); raw snake_case counts & dark badge hack,Phase B/C
+Route,R-25,/datasets/rel_2026_12_v13_f12,Release manifest & SHA-256 table + 404,All 9 viewports,PASS_WITH_DEFECT,Expensive uncached SHA-256 computation per request; dynamic 404 generic,Phase B/C
+Route,R-26,/glossary,EN/HI glossary & search,All 9 viewports,PASS_WITH_UX_ISSUES,smallText=29.9%; SSR bypasses Postgres repo & draft filter parity,Phase B/C
+Route,R-27,/glossary/gls_sam,Dynamic term detail + 404 check,All 9 viewports,PASS_WITH_DEFECT,External URLs unguarded; dynamic 404 generic,Phase B/C
+Route,R-28,/museum,Guided trails + 3D/2D + step video,All 9 viewports,PASS_WITH_DEFECT,MuseumShell.tsx:370 omits missiles prop to System3DViewerShell; museum-embed lacks F14 e2e check,Phase B/C
+Route,R-29,/museum/trails,Curated trails directory,All 9 viewports,PASS,h=1426px clean trail listing,Phase C
+Route,R-30,/assistant,Fail-closed RAG assistant,All 9 viewports,PASS_WITH_UX_ISSUES,6 prompt chips crowd mobile header; abstains properly on operational prompts,Phase C
+Route,R-31,/research-lab,Offline ML model card & link health,All 9 viewports,PASS,h=1742px clean card layout,Phase C
+Route,R-32,/methodology,Verification rules & hosts policy,All 9 viewports,PASS_WITH_UX_ISSUES,Needs Open Folio brand specification & colour/clear-space visual section,Phase C
+Route,R-33,/contribute,Consent-gated archive submission form,All 9 viewports,PASS_WITH_DEFECT,quarantine-worker.ts:146 unguarded JSON.parse; leftover upl_* files in apps/web/.data/quarantine,Phase B
+Route,R-34,/editorial,Fail-closed RBAC workbench,All 9 viewports,PASS_WITH_DEFECT,Missing SSR initial load & correction/quarantine/glossary UI controls,Phase B/C
+API,A-01,GET /api/v1/countries,Query param validation,Unit / API,FAIL_MISSING_ZOD,Unvalidated sp.get role & q in route.ts:6-13,Phase B
+API,A-02,PostgresAtlasRepository,Conflicts side_a/b & system q parity,Code audit,FAIL_PARITY,Ignores competing_claims_side_a_json/side_b_json and variant names/secondary_taxonomy,Phase B
+Playback,P-01,MediaItemCard + LaunchRecordingPlayer,Global single active player,Desktop & Mobile Chrome,PASS_PARTIAL,7 F14 tests pass on draft; MuseumShell embed & Simulator model sound state/tests incomplete,Phase B
+Playback,P-02,Homepage Documentary Clips,Click-to-load exclusive inline Film Room,Desktop 1440 / Mobile 390,MISSING,Currently only renders outbound dossier links instead of inline coordinated Film Room,Phase C
+3D,D-01,docs/3d/3D_ASSET_ACQUISITION_REGISTER.csv,Register schema & survey sync,Repo file audit,FAIL_BROKEN_CSV,Rows 12-21 shifted columns; all 26 rows still marked not_started despite F11 open_3d_models survey,Phase B/D
+3D,D-02,System3DScene + airframe-model.tsx,Mesh bevels & material reuse & scale figure & hotspots,Local Chrome WebGL,PASS_WITH_LOW_CRAFT,Snowman 3-capsule scale figure; flat un-beveled extruded fins; recreated per-zone JSX materials; no exploded/annotated hotspots polish,Phase D
+Sim,S-01,LaunchSimulatorScene.tsx,Environment scenery packs & cover settling & nozzle VFX,Local Chrome WebGL,PASS_WITH_GENERIC_SCENE,Generic terrain/sea/sky only; cover pop exists but lacks rich representative environment packs & dust/remnant settling polish,Phase E
+Audio,AU-01,launch-acoustics.ts + launch_audio.json,Round vs system-level audio attribution,Local Chrome Web Audio,PASS_WITH_AMBIGUITY,recordingsForMissile merges missile_ids=[] system clips without crisp UI round-vs-system badge separation,Phase F
+Brand,B-01,Icon & PWA Manifest,PNG icons 16/32/192/512 + Apple icon,apps/web/src/app,MISSING,Only /icon.svg in manifest.ts; lacks PNG icon pack,Phase C
+Security,SEC-01,CSP & External Links & Audit,CSP + pnpm audit --audit-level=high + URL sanitization,Repo + Next config,PASS_WITH_DEFECTS,CSP & pnpm audit pass (0 high); 6 components omit sanitizeExternalUrl(); 146 quarantine JSON.parse unguarded,Phase B
+Gate,G-01,Seed validator / Vitest / Typecheck / Lint / Build,Baseline automated gates,Windows 11 Node 25.2.1,PASS,Seed 236/107/82/25/39/103/39/11 OK; tsc OK; lint OK; Vitest 197/197; build 31/31; Playwright 70/19skip/1fail,Phase B/G

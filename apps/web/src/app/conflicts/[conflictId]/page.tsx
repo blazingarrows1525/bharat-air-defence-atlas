@@ -10,6 +10,7 @@ import {
   formatConflictStatusLabel,
   formatConflictTypeLabel,
   formatEvidenceStatusLabel,
+  sanitizeExternalUrl,
 } from "@/domain/invariants";
 import type { EvidenceStatus, SourceConflictStatus } from "@/domain/types";
 import {
@@ -48,16 +49,16 @@ export async function generateMetadata({
 function getStatusClasses(status: SourceConflictStatus): string {
   switch (status) {
     case "editorially_resolved":
-      return "border-emerald-500/40 bg-emerald-950/60 text-emerald-300";
+      return "border-ok-line/40 bg-ok-tint text-ok-ink";
     case "partially_resolved":
-      return "border-sky-400/40 bg-sky-950/60 text-sky-300";
+      return "border-info-line/40 bg-info-tint text-info-ink";
     case "open":
       return "border-accent-line/50 bg-accent-tint text-accent-ink";
     case "unresolved":
-      return "border-rose-400/50 bg-rose-950/60 text-rose-300";
+      return "border-danger-line/50 bg-danger-tint text-danger-ink";
     case "superseded":
     default:
-      return "border-slate-500/40 bg-slate-900 text-slate-300";
+      return "border-line bg-surface-2 text-ink-2";
   }
 }
 
@@ -265,15 +266,20 @@ export default async function ConflictDetailPage({
                   </span>
                 </div>
                 <p className="mt-1.5 text-sm font-semibold text-ink">{src.title}</p>
-                <a
-                  href={src.canonical_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:underline"
-                >
-                  <span>Open Canonical Source</span>
-                  <ArrowSquareOut size={13} weight="bold" aria-hidden="true" />
-                </a>
+                {(() => {
+                  const safeUrl = sanitizeExternalUrl(src.canonical_url);
+                  return safeUrl ? (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-accent-ink hover:underline"
+                    >
+                      <span>Open Canonical Source</span>
+                      <ArrowSquareOut size={13} weight="bold" aria-hidden="true" />
+                    </a>
+                  ) : null;
+                })()}
               </article>
             ))}
           </div>
