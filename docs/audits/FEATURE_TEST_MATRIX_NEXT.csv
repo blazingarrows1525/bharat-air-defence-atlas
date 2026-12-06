@@ -1,0 +1,27 @@
+area,id,feature,check,how,environment,baseline_8129390,after_branch,defect_ref
+Data,FT-01,Seed + exports,Canonical counts and release checksums,node scripts/validate_seed_and_export.mjs,repo root,PASS (236/107/82/25/39/103/39/11/13 rel 4 frozen),PASS (no data files changed),
+Code,FT-02,Types,tsc --noEmit,pnpm typecheck,apps/web,PASS,PASS,
+Code,FT-03,Lint,eslint,pnpm lint,apps/web,PASS,PASS,
+Code,FT-04,Unit/integration/RAG,Vitest,pnpm test,apps/web,200/200,203/203 (28 files),
+Code,FT-05,Production build,next build,pnpm build,apps/web,PASS,PASS,
+Security,FT-06,Dependency audit,high/critical advisories,pnpm audit --audit-level=high,apps/web,0 high/critical (1 low),unchanged (no dependency changes),NP-18
+Security,FT-07,DAST,HawkScan,not run,—,not performed,not performed,NP-19
+Routes,FT-08,All page routes,HTTP 200 + one H1 + no overflow + no broken images + no console errors,scripts/audit-routes.mjs (37 routes x 375/768/1440),local build,111/111,111/111,
+Routes,FT-09,Photo overlays,No role badge drawn over a photograph,audit-routes.mjs overlay check + code read,local build,0 detected; 1 chip found in code,0 detected; chip moved to caption,NP-07
+Typography,FT-10,Readable text,Visible text nodes < 12 px,audit-routes.mjs + small-text-guard.test.ts,local build,39-44 per dossier (463 total),2 per page from logo only (76 total),NP-06
+Privacy,FT-11,No pre-click third-party media,Only image hosts before click,audit-routes.mjs third-party list + f14 spec,local build,static.pib.gov.in + upload.wikimedia.org images only,same,
+Playback,FT-12,Clip B stops clip A; rapid A/B/C,One active card and one iframe,f14-media-playback.spec.ts,desktop+mobile Chrome,PASS,PASS,
+Playback,FT-13,Commons video vs YouTube (mouse + Enter),Mutual exclusion,f14-media-playback.spec.ts,desktop+mobile Chrome,PASS,PASS,
+Playback,FT-14,Unload / route exit / failed load,Slot released,f14-media-playback.spec.ts,desktop+mobile Chrome,PASS,PASS,
+Playback,FT-15,Simulator model sound + original recording vs clips,UI returns to Off,f14-media-playback.spec.ts,desktop+mobile Chrome,PASS,PASS,
+Playback,FT-16,Museum trail clip,Unloads on step change and route exit,f14-media-playback.spec.ts,desktop+mobile Chrome,PASS,PASS,
+Playback,FT-17,Homepage Film Room + Space key,Same slot,f14-media-playback.spec.ts (new),desktop+mobile Chrome,not covered,PASS (81 passed / 19 skipped / 0 failed full run),
+Playback,FT-18,Native clip ends,Slot released,f14-media-playback.spec.ts (new),desktop+mobile Chrome,not covered (defect),PASS (81 passed / 19 skipped / 0 failed full run),NP-02
+Playback,FT-19,Simulator recording fails,Slot released; Off; announced,f14-media-playback.spec.ts (new),desktop+mobile Chrome,not covered (defect),PASS (81 passed / 19 skipped / 0 failed full run),NP-03
+Dossier,FT-20,Variant URL + Back/Forward,?variant= and history,navigation-and-links.spec.ts (new),desktop+mobile Chrome,not covered (defect),PASS (81 passed / 19 skipped / 0 failed full run),NP-04
+Dossier,FT-21,Variant tablist keyboard,Arrow/Home keys,navigation-and-links.spec.ts,desktop+mobile Chrome,PASS,PASS,
+3D,FT-22,WebGL context loss,Falls back to 2D and can retry in place,f10-qa-hardening.spec.ts (extended),desktop Chrome,PASS (fallback only),PASS (81 passed / 19 skipped / 0 failed full run),NP-10
+3D,FT-23,Off-screen render pause,frameloop never when hidden,manual / code review,—,continuous render (defect),fixed; not automated,NP-09
+Simulator,FT-24,Canister cover settle + dust,Deterministic for the same simulation time,code review + manual render,—,settle only,settle + dust + disclosure,NP-12
+A11y,FT-25,WCAG 2.2 AA axe sweeps,No violations on every route family,navigation-and-links + vertical-slice + f10 specs,desktop+mobile Chrome,PASS,PASS (81 passed / 19 skipped / 0 failed full run),
+Labels,FT-26,Readable taxonomy/status,Every seed code has a written label,tests/unit/system-labels.test.ts (new),node,raw codes shown (defect),PASS,NP-08

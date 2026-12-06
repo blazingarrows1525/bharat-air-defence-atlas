@@ -121,7 +121,7 @@ export default async function SourceRecordPage({ params }: Params) {
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 self-start rounded-[4px] border border-line bg-surface p-5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           {facts.map((f) => (
             <div key={f.label}>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">{f.label}</dt>
+              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">{f.label}</dt>
               <dd className="mt-0.5 text-sm text-ink">{f.value}</dd>
             </div>
           ))}
