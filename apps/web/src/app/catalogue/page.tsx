@@ -91,9 +91,9 @@ export default async function CataloguePage({
       <form
         method="GET"
         action="/catalogue"
-        className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-4 sm:grid-cols-12 sm:items-end"
+        className="grid grid-cols-2 items-end gap-3 rounded-[4px] border border-line bg-surface p-4 sm:grid-cols-12 sm:gap-4"
       >
-        <div className="flex flex-col gap-2 sm:col-span-4">
+        <div className="col-span-2 flex flex-col gap-2 sm:col-span-4">
           <label htmlFor="cat-search" className="text-xs font-medium text-ink">
             Search verified systems or variant aliases
           </label>
@@ -147,7 +147,7 @@ export default async function CataloguePage({
           </select>
         </div>
 
-        <div className="flex gap-2 sm:col-span-3">
+        <div className="col-span-2 flex gap-2 sm:col-span-3">
           <button
             type="submit"
             className="flex-1 rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
