@@ -200,7 +200,7 @@ export function EditorialConsoleClient({
     <div className="space-y-8">
       <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-line bg-surface p-5 md:grid-cols-3">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+          <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
             RBAC Boundary Status
           </p>
           <p className="mt-1 font-mono text-xs text-ink">
@@ -208,13 +208,13 @@ export function EditorialConsoleClient({
           </p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+          <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
             Storage Backend Mode
           </p>
           <p className="mt-1 font-mono text-xs text-ink">{storageMode}</p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+          <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
             Quarantine Worker Policy
           </p>
           <p className="mt-1 font-mono text-xs text-ink-2">
@@ -404,7 +404,7 @@ export function EditorialConsoleClient({
                       <span className="text-ink-3">Donor: {c.contributor_name}</span>
                     </div>
                     <p className="text-ink-2">{c.narrative_summary}</p>
-                    <p className="font-mono text-[11px] text-ink-3">
+                    <p className="font-mono text-xs text-ink-3">
                       Rights: {c.rights_declaration}
                     </p>
                     {c.status === "quarantined_pending" && (

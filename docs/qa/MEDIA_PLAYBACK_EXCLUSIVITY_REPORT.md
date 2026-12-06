@@ -11,8 +11,8 @@ All documentary media players and simulator sound engines share the singleton fo
 
 | Consumer Component | Playback Kind | Behaviour When Stolen by Newer Request | Cleanup on Route Leave / Unmount |
 |---|---|---|---|
-| `MediaItemCard` (YouTube) | `youtube-embed` | React unmounts `<iframe src="...youtube-nocookie.com/...">`, terminating third-party audio/video immediately and resetting to privacy-safe poster state | Automatic `mediaPlayback.release(id)` via unmount effect |
-| `MediaItemCard` (Commons `<video>`) | `native-video` | Pauses active HTML5 `<video>`, releases focus, and returns card to click-to-load poster state | Unmount cleanup + slot release |
+| `MediaItemCard` (YouTube) | `youtube-iframe` | React unmounts `<iframe src="...youtube-nocookie.com/...">`, terminating third-party audio/video immediately and resetting to privacy-safe poster state | Automatic `mediaPlayback.release(id)` via unmount effect |
+| `MediaItemCard` (Commons `<video>`) | `native-video` | Unmounts the `<video>` element (playback ends with it) and returns the card to its click-to-load poster; a load error or the clip reaching its end also releases the slot (end-of-clip release added in the next phase) | Unmount cleanup + slot release |
 | `MuseumShell` (Trail clip step) | `museum-embed` | Subscribed to `mediaPlayback` -> clears `mountedMediaStepId(null)`, immediately unmounting step `<iframe>`; stepping Previous/Next also calls `unloadStepMedia()` | Unmount cleanup + route-change cleanup |
 | `LaunchSimulator` (`Model sound` & `Original recording`) | `simulator-sound` | Derived `sound` mutes immediately (`"off"`) AND subscription resets `soundMode` state cleanly to `"off"` so state and focus never drift; `LaunchRecordingPlayer` `<video>` unmounts | Unmount closes audio/video playback cleanly |
 
@@ -39,3 +39,20 @@ All documentary media players and simulator sound engines share the singleton fo
 - `vitest run` (`26` files): **PASS (`200 / 200`)** (includes `media-playback.test.ts`, `launch-acoustics.test.ts` [`13`], `colour-literal-guard.test.ts` [`2`], and `CountriesQuerySchema` 400 validation)
 - `next build`: **PASS (`32/32` static/pre-rendered pages generated cleanly)**
 - `playwright test` (`desktop-chrome` + `mobile-chrome`, WCAG 2.2 AA): **PASS (`73 passed, 19 skipped, 0 failed`)** — includes all `16 / 16` `tests/e2e/f14-media-playback.spec.ts` checks verifying YouTube+YouTube exclusion, rapid C-over-B-over-A clicks, native Commons+YouTube mouse & keyboard exclusion, Unload button, navigation stop, failed media load clearing slot + retry, Simulator Original + Model sound exclusion, Museum trail Step 3 embed & step/route exit cleanup, and zero pre-click YouTube/Commons requests.
+
+---
+
+## 4. Next-phase re-verification (6 December 2026, branch `feat/next-phase-audit-f15`)
+
+Re-ran on `main` `8129390` before any change: `f14-media-playback.spec.ts` 8 tests × 2 projects pass (part of the 73 passed / 19 skipped / 0 failed full run). Reading the code against the twelve required behaviours found three gaps, now fixed:
+
+| Gap | Behaviour required | Fix | Test |
+|---|---|---|---|
+| A Commons clip that played to the end kept the slot and its card stayed "active" | 12. media end releases ownership | `onEnded={playback.release}` on the native `<video>` in `MediaItemCard` | `a native clip that reaches its end gives the slot back` |
+| The simulator's original recording that failed to load kept the slot; the Sound control still read "Original recording" | 9. a failed load releases focus | `LaunchRecordingPlayer` takes `onFailed`; `LaunchSimulator` releases the slot, sets Sound to Off and announces "The original recording could not be loaded. Choose it again to retry." | `a simulator recording that fails to load frees the slot and returns the control to Off` |
+| Homepage Film Room and Space-key activation were not covered by a test (the code already used the shared coordinator) | 10. keyboard; Film Room uses the same coordinator | none needed | `homepage Film Room clips share the same slot, started with the Space key` |
+
+Not changed, with reasons:
+- **Page visibility:** documentary video keeps playing when the tab is hidden, as browsers do by default; stopping a visitor's video because they switched tabs would be surprising. The simulator's model sound already suspends on `visibilitychange` (`useLaunchSound.ts`).
+- **YouTube end-of-clip:** the privacy-mode iframe is loaded without the IFrame Player API, so the page cannot observe the end of a YouTube clip; the slot is held until the visitor unloads it, starts another clip or leaves the page.
+- No second coordinator was created; `media-playback.ts` is unchanged.

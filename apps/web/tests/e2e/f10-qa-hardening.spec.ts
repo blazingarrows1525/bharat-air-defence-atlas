@@ -133,8 +133,12 @@ test.describe("Slice F10: WebGL context loss", () => {
       const gl = (c.getContext("webgl2") ?? c.getContext("webgl")) as WebGLRenderingContext | null;
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
     });
-    await expect(page.getByText(/3D WebGL context interrupted; cleanly fell back to accessible 2D schematic/)).toBeVisible();
+    await expect(page.getByText(/The 3D view stopped \(the browser lost its WebGL context\), so the 2D schematic is shown/)).toBeVisible();
     await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
+    // Next phase: recovery in place, without reloading the page.
+    await page.getByRole("button", { name: "Try 3D again" }).click();
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Try 3D again" })).toHaveCount(0);
   });
 
   test("the launch simulator keeps flying on its charts and offers to retry 3D", async ({ page }) => {

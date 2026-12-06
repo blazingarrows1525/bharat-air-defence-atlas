@@ -9,6 +9,7 @@ import type {
   EvidenceCoverageSnapshot,
   RubricDefinitionSummary,
 } from "@/domain/types";
+import { formatProgrammeStatus } from "@/domain/system-labels";
 
 function getBandClasses(band: EvidenceCoverageSnapshot["completeness_band"]): string {
   switch (band) {
@@ -188,7 +189,7 @@ export function EvidenceCoverageClient({
                       {formatCompletenessBandLabel(snap.completeness_band)} ({pct}%)
                     </span>
                     <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
-                      {snap.programme_status.replace(/_/g, " ")}
+                      {formatProgrammeStatus(snap.programme_status)}
                     </span>
                     <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 text-ink-3">
                       {snap.snapshot_id}

@@ -153,6 +153,7 @@ export function MediaItemCard({
                   setLoadFailed(true);
                   playback.release();
                 }}
+                onEnded={playback.release}
               />
             ) : isLoaded && item.embed_url ? (
               <iframe

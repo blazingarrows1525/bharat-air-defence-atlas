@@ -330,7 +330,14 @@ export function System3DViewerShell({
           className="mb-3 flex items-center gap-2 rounded-[4px] border border-accent-line/40 bg-accent-tint px-3 py-2 font-mono text-xs text-accent-ink"
         >
           <WarningCircle size={15} weight="bold" aria-hidden="true" />
-          <span>3D WebGL context interrupted; cleanly fell back to accessible 2D schematic.</span>
+          <span>The 3D view stopped (the browser lost its WebGL context), so the 2D schematic is shown.</span>
+          <button
+            type="button"
+            onClick={() => setWebglFailed(false)}
+            className="ml-auto rounded-[4px] border border-accent-edge bg-surface px-2.5 py-1 font-sans text-xs font-semibold text-accent-ink hover:bg-accent hover:text-on-accent"
+          >
+            Try 3D again
+          </button>
         </div>
       )}
 

@@ -125,10 +125,10 @@ export function System2DSchematic({
   return (
     <div data-theme="stage" className="atlas-grid-bg flex h-full w-full flex-col justify-between rounded-[4px] border border-line bg-canvas p-4 text-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+        <span className="font-mono text-xs uppercase tracking-wider text-accent-ink">
           2D Exterior Technical Profile · {profile ? profile.name : meta.dimensionCallout}
         </span>
-        <span className="font-mono text-[11px] text-ink-3">
+        <span className="font-mono text-xs text-ink-3">
           {profile ? "Drawn to scale from documented proportions" : "Illustrative Silhouette Only"} · Non-Operational · CC BY 4.0
         </span>
       </div>
@@ -508,7 +508,7 @@ export function System2DSchematic({
           <span className="font-mono text-xs font-semibold text-ink">
             {currentZone.label}
           </span>
-          <span className="font-mono text-[11px] text-ink-3">Ref: {currentZone.sourceRef}</span>
+          <span className="font-mono text-xs text-ink-3">Ref: {currentZone.sourceRef}</span>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{currentZone.summary}</p>
       </div>

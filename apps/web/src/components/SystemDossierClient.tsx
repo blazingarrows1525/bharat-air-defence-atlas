@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DownloadSimple, GitBranch, Info, WarningCircle } from "@phosphor-icons/react";
 import {
@@ -25,6 +25,7 @@ import { DocumentaryFigure } from "./DocumentaryFigure";
 import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { System3DViewerShell } from "./System3DViewerShell";
+import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labels";
 
 function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPayload["services"]) {
   const relevant = new Set(system.lead_services);
@@ -66,14 +67,27 @@ export function SystemDossierClient({
       ? initialVariantId
       : dossier.variants[0]?.variant_id ?? "";
   const [selectedVariantId, setSelectedVariantId] = useState<string>(validInitialVariant);
-  const selectVariant = (variantId: string) => {
+  // A clicked variant is its own history entry (?variant=…), so Back/Forward step through them.
+  // Arrow-key moves inside the tablist replace the entry instead of filling history.
+  const selectVariant = (variantId: string, history: "push" | "replace" = "push") => {
     setSelectedVariantId(variantId);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
+      if (url.searchParams.get("variant") === variantId) return;
       url.searchParams.set("variant", variantId);
-      window.history.replaceState(null, "", url.toString());
+      if (history === "push") window.history.pushState(window.history.state, "", url.toString());
+      else window.history.replaceState(window.history.state, "", url.toString());
     }
   };
+  useEffect(() => {
+    const onPop = () => {
+      const fromUrl = new URL(window.location.href).searchParams.get("variant");
+      const known = fromUrl && dossier.variants.some((v) => v.variant_id === fromUrl);
+      setSelectedVariantId(known ? fromUrl : dossier.variants[0]?.variant_id ?? "");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [dossier.variants]);
   const [serviceFilter, setServiceFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [showAllClaims, setShowAllClaims] = useState<boolean>(false);
@@ -110,7 +124,7 @@ export function SystemDossierClient({
     e.preventDefault();
     const nextId = ids[next];
     if (!nextId) return;
-    selectVariant(nextId);
+    selectVariant(nextId, "replace");
     document.getElementById(`variant-tab-${nextId}`)?.focus();
   };
 
@@ -160,16 +174,48 @@ export function SystemDossierClient({
 
       {/* Exhibit opening: object and story first, secondary metadata progressively disclosed */}
       <header className="mt-6 border-b border-line pb-10">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-5 lg:col-span-6">
+        {/* Phones: title, then the photograph, then the summary and actions, so the object is in the
+            first screen. Desktop keeps text left and the photograph right (rows: auto, then 1fr). */}
+        <div className="grid grid-cols-1 items-start gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-5">
+          <div className="space-y-5 lg:col-span-6 lg:row-start-1">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
-              {dossier.system.taxonomy_category.replace(/_/g, " ")}
+              {formatTaxonomyLabel(dossier.system.taxonomy_category)}
               <span aria-hidden="true"> · </span>
-              {dossier.system.programme_status.replace(/_/g, " ")}
+              {formatProgrammeStatus(dossier.system.programme_status)}
             </p>
             <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl xl:text-[4.25rem]">
               {dossier.system.name}
             </h1>
+          </div>
+
+          <div id="dossier-hero" className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+            {heroStill ? (
+              <DocumentaryFigure item={heroStill} priority sizes="(max-width: 1024px) 100vw, 48vw" />
+            ) : (
+              <div
+                role="note"
+                aria-label="No verified documentary photograph"
+                className="atlas-grid-bg flex aspect-[4/3] w-full flex-col justify-end gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas p-6"
+              >
+                <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
+                  No verified photograph in this release
+                </p>
+                <p className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
+                  No rights-cleared documentary still of {dossier.system.name} has passed provenance
+                  review yet. The exterior profile below is an illustrative schematic, not a
+                  photograph.
+                </p>
+                <a
+                  href="#visual-heading"
+                  className="font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
+                >
+                  View illustrative exterior profile
+                </a>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-5 self-start lg:col-span-6 lg:row-start-2">
             <p className="max-w-[58ch] text-lg leading-relaxed text-ink-2">{dossier.system.summary}</p>
 
             {dossier.system.atlas_scope === "global_comparator" && (
@@ -223,33 +269,6 @@ export function SystemDossierClient({
               </details>
             )}
           </div>
-
-          <div id="dossier-hero" className="lg:col-span-6">
-            {heroStill ? (
-              <DocumentaryFigure item={heroStill} priority sizes="(max-width: 1024px) 100vw, 48vw" />
-            ) : (
-              <div
-                role="note"
-                aria-label="No verified documentary photograph"
-                className="atlas-grid-bg flex aspect-[4/3] w-full flex-col justify-end gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas p-6"
-              >
-                <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
-                  No verified photograph in this release
-                </p>
-                <p className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
-                  No rights-cleared documentary still of {dossier.system.name} has passed provenance
-                  review yet. The exterior profile below is an illustrative schematic, not a
-                  photograph.
-                </p>
-                <a
-                  href="#visual-heading"
-                  className="font-mono text-xs text-accent-ink underline-offset-4 hover:underline"
-                >
-                  View illustrative exterior profile
-                </a>
-              </div>
-            )}
-          </div>
         </div>
       </header>
 
@@ -278,7 +297,7 @@ export function SystemDossierClient({
           </h2>
           <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">
                 Evidence completeness ({coverage.rubric_version})
               </dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
@@ -286,19 +305,19 @@ export function SystemDossierClient({
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Tier-1 primary share</dt>
+              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Tier-1 primary share</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
                 {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} Tier-1 sources)
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Approved claims</dt>
+              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Approved claims</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
                 {coverage.evidence_confidence.total_dedup_claims} ({coverage.evidence_confidence.officially_documented} officially documented)
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Coverage warnings</dt>
+              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Coverage warnings</dt>
               <dd className="mt-1">
                 <Link
                   href={`/evidence/coverage?system=${dossier.system.system_id}`}
@@ -466,7 +485,7 @@ export function SystemDossierClient({
                     key={row.key}
                     className="rounded-[4px] border border-line bg-canvas p-3.5"
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                    <p className="font-mono text-xs uppercase tracking-wider text-ink-3">
                       {row.label}
                     </p>
                     <p
@@ -476,7 +495,7 @@ export function SystemDossierClient({
                       {formatted.display}
                     </p>
                     {formatted.note && (
-                      <p className="mt-1 text-[11px] text-ink-3">{formatted.note}</p>
+                      <p className="mt-1 text-xs text-ink-3">{formatted.note}</p>
                     )}
                   </div>
                 );
@@ -544,7 +563,7 @@ export function SystemDossierClient({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-sm text-ink">{sub.name}</span>
-                  <span className="font-mono text-[11px] uppercase text-accent-ink">
+                  <span className="font-mono text-xs uppercase text-accent-ink">
                     {sub.kind.replace(/_/g, " ")}
                   </span>
                 </div>
@@ -571,7 +590,7 @@ export function SystemDossierClient({
                   >
                     {org.name}
                   </Link>
-                  <span className="font-mono text-[11px] uppercase text-ink-3">
+                  <span className="font-mono text-xs uppercase text-ink-3">
                     {org.org_type.replace(/_/g, " ")} · {org.country}
                   </span>
                 </div>
