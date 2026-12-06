@@ -61,8 +61,12 @@ const ENVIRONMENT_SUMMARY: Record<LaunchEnvironment, string> = {
   exhibition_apron: "exhibition tarmac",
 };
 
+/** Realism slice S4: ships launch at sea or off the coast, never from an inland biome (R-13). */
+const NAVAL_ENVIRONMENTS: LaunchEnvironment[] = ["naval_deck", "coastal_range"];
+const isNavalPlatform = (platform: string) => platform === "inclined_naval" || platform === "vertical_naval";
+
 function defaultEnvironmentFor(platform: string, systemName: string): LaunchEnvironment {
-  if (platform === "ship") return "naval_deck";
+  if (isNavalPlatform(platform)) return "naval_deck";
   const lower = systemName.toLowerCase();
   if (lower.includes("vl-srsam") || lower.includes("vshorads") || lower.includes("qrsam") || lower.includes("mrsam") || lower.includes("barak")) {
     return "coastal_range";
@@ -184,7 +188,10 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const inputs = useMemo(() => (variant ? flightInputsFor(variant, missile) : null), [variant, missile]);
   const flight = useMemo(() => (inputs ? buildFlight(inputs) : null), [inputs]);
   const launchHeightM = inputs ? PLATFORM_LAUNCH_HEIGHT_M[inputs.platform] : 3;
-  const environment = envPick ?? defaultEnvironmentFor(inputs?.platform ?? "fixed_land", systemName);
+  const navalLaunch = isNavalPlatform(inputs?.platform ?? "");
+  const envChoices = navalLaunch ? ENVIRONMENTS.filter((e) => NAVAL_ENVIRONMENTS.includes(e.id)) : ENVIRONMENTS.filter((e) => e.id !== "naval_deck");
+  const environment =
+    envPick && envChoices.some((e) => e.id === envPick) ? envPick : defaultEnvironmentFor(inputs?.platform ?? "fixed_land", systemName);
   const missileRecordings = useMemo(() => recordingsForMissile(recordings, missile?.missile_id ?? null), [recordings, missile]);
   const recording = missileRecordings.find((r) => r.recording_id === recordingPick) ?? missileRecordings[0] ?? null;
   const recordingIsRoundSpecific = recording ? isRoundSpecificRecording(recording, missile?.missile_id ?? null) : false;
@@ -723,7 +730,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           </div>
           <div role="group" aria-label="Representative launch scenery" className="flex flex-wrap items-center gap-1">
             <span className="mr-1 text-xs text-ink-3">Scenery</span>
-            {ENVIRONMENTS.map((env) => (
+            {envChoices.map((env) => (
               <button key={env.id} type="button" aria-pressed={environment === env.id} disabled={!use3d} onClick={() => setEnvPick(env.id)} className={ctlBtn}>
                 {env.label}
               </button>
