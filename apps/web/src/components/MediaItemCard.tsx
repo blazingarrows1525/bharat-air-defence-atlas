@@ -104,7 +104,7 @@ export function MediaItemCard({
       id={`media-${item.media_id}`}
       data-playback-state={isLoaded ? "active" : "idle"}
       data-phone-folded={detailsOpen ? undefined : "true"}
-      className="flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
+      className="atlas-hover-card flex scroll-mt-32 flex-col justify-between rounded-[4px] border border-line bg-surface p-4 sm:p-5">
       <div className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <div className="flex flex-wrap items-center gap-1.5">

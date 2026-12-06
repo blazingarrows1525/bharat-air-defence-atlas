@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S8: hover, press and focus states (2026-12-07)
+
+- **Added (interface):** system cards, media cards, gallery tiles, timeline rows and procurement swimlane cards show a 120 ms hover (darker edge and hard offset shadow, or a row tint), a 1 px press and a focus-coloured edge; hover is limited to pointer devices and reduced motion makes changes instant.
+- **Docs:** `docs/qa/S8_INTERACTION_STATES_REPORT.md`; evidence in `reports/interaction-s8/`.
+
 ## [Unreleased] - Realism slice S7: more photographic evidence (2026-12-07)
 
 - **Added (data):** seven rights-cleared Wikimedia Commons photographs (VSHORADS 2, M-1 Volna 2, S-400 1, Strela-10 2) with their sources; 23 of 25 systems now have three or more photographs.

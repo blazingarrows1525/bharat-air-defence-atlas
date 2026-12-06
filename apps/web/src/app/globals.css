@@ -209,6 +209,52 @@ body {
   }
 }
 
+/*
+ * Slice S8: hover, press and focus for cards, gallery tiles, timeline rows and swimlane cards.
+ * Unlayered on purpose so they beat the Tailwind border/background utilities on the same element.
+ * Hover darkens the edge and adds the same hard offset shadow as primary actions (120 ms);
+ * pressing a link or button inside settles the card 1px; keyboard focus inside marks the edge.
+ * Pointer hover only applies on devices that can hover, so taps on phones leave no stuck state.
+ */
+.atlas-hover-card {
+  transition-property: border-color, box-shadow, translate;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+.atlas-hover-row {
+  transition-property: background-color;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+@media (hover: hover) {
+  .atlas-hover-card:hover {
+    border-color: var(--t-line-strong);
+    box-shadow: 3px 3px 0 var(--t-line-strong);
+    translate: -1px -1px;
+  }
+  .atlas-hover-tile:hover > .atlas-tile-frame {
+    border-color: var(--t-line-strong);
+    box-shadow: 3px 3px 0 var(--t-line-strong);
+    translate: -1px -1px;
+  }
+  .atlas-hover-row:hover {
+    background-color: var(--t-surface-3);
+  }
+}
+.atlas-hover-card:has(:is(a, button):active),
+.atlas-hover-tile:has(:is(a, button):active) > .atlas-tile-frame {
+  box-shadow: none;
+  translate: 0 1px;
+}
+.atlas-hover-card:has(:focus-visible),
+.atlas-hover-tile:has(:focus-visible) > .atlas-tile-frame,
+.atlas-hover-row:has(:focus-visible) {
+  border-color: var(--t-focus);
+}
+.atlas-hover-row:has(:focus-visible) {
+  background-color: var(--t-surface-3);
+}
+
 /* Visible accessible keyboard focus treatment across all interactive elements */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--t-focus);
