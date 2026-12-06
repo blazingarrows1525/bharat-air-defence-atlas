@@ -176,8 +176,8 @@ export function ClassroomExercisesPanel() {
                         className={`w-full min-h-[44px] rounded-[4px] border px-3 py-2 text-left text-xs transition ${
                           isPicked
                             ? opt.correct
-                              ? "border-emerald-500/60 bg-emerald-950/50 text-emerald-100"
-                              : "border-red-400/60 bg-red-950/40 text-red-100"
+                              ? "border-ok-line/60 bg-ok-tint text-ok-ink"
+                              : "border-danger-line/60 bg-danger-tint text-danger-ink"
                             : "border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink"
                         }`}
                       >
@@ -193,13 +193,13 @@ export function ClassroomExercisesPanel() {
                   role="status"
                   className={`flex items-start justify-between gap-2 rounded-[4px] border p-3 text-xs ${
                     pickedOption.correct
-                      ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                      : "border-amber-400/40 bg-amber-950/30 text-amber-100"
+                      ? "border-ok-line/40 bg-ok-tint text-ok-ink"
+                      : "border-accent-line/40 bg-accent-tint-2 text-accent-ink"
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     {pickedOption.correct ? (
-                      <CheckCircle size={15} weight="bold" className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                      <CheckCircle size={15} weight="bold" className="mt-0.5 shrink-0 text-ok-ink" aria-hidden="true" />
                     ) : (
                       <ShieldWarning size={15} weight="bold" className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
                     )}

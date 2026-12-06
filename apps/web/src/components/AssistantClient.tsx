@@ -86,7 +86,7 @@ export function AssistantClient() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {SAMPLE_PROMPTS.map((sp) => (
           <button
             key={sp.label}
@@ -95,7 +95,7 @@ export function AssistantClient() {
               setQuestion(sp.question);
               void askQuestion(sp.question);
             }}
-            className="rounded-[4px] border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
+            className="shrink-0 rounded-[4px] border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
           >
             {sp.label}
           </button>
@@ -136,7 +136,7 @@ export function AssistantClient() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-[4px] border border-rose-400/40 bg-rose-950/50 p-4 text-xs text-rose-200"
+          className="flex items-start gap-2 rounded-[4px] border border-danger-line/50 bg-danger-tint p-4 text-xs text-danger-ink"
         >
           <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -151,7 +151,7 @@ export function AssistantClient() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div className="flex items-center gap-2">
               {result.status === "answered" ? (
-                <Sparkle size={18} weight="bold" className="text-emerald-300" aria-hidden="true" />
+                <Sparkle size={18} weight="bold" className="text-ok-ink" aria-hidden="true" />
               ) : (
                 <ShieldWarning
                   size={18}

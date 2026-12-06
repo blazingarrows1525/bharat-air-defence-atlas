@@ -4,23 +4,26 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Camera, FilmSlate, ShieldCheck } from "@phosphor-icons/react";
 import { formatMediaRoleLabel } from "@/domain/invariants";
-import type { MediaAssetWithLinks, SamSystemRecord } from "@/domain/types";
+import type { LaunchAudioKind, MediaAssetWithLinks, SamSystemRecord } from "@/domain/types";
 import { MediaItemCard } from "./MediaItemCard";
 
 interface MediaArchiveClientProps {
   datasetVersion: string;
   media: MediaAssetWithLinks[];
   systems: SamSystemRecord[];
+  audioByMedia?: Record<string, { audio: LaunchAudioKind; launch_at_s: number | null; system_level?: boolean }>;
 }
 
 export function MediaArchiveClient({
   datasetVersion,
   media,
   systems,
+  audioByMedia = {},
 }: MediaArchiveClientProps) {
   const [selectedSystem, setSelectedSystem] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedRole, setSelectedRole] = useState<string>("all");
+  const [showAllUnfiltered, setShowAllUnfiltered] = useState<boolean>(false);
 
   const systemMap = useMemo(
     () => new Map(systems.map((s) => [s.system_id, { name: s.name, slug: s.slug }])),
@@ -85,7 +88,7 @@ export function MediaArchiveClient({
           </p>
         </div>
         <div className="rounded-[4px] border border-line bg-surface p-4">
-          <p className="flex items-center gap-1.5 font-mono text-xs text-emerald-300">
+          <p className="flex items-center gap-1.5 font-mono text-xs text-ok-ink">
             <ShieldCheck size={15} weight="bold" aria-hidden="true" />
             <span>Photographic Rights Policy</span>
           </p>
@@ -176,18 +179,47 @@ export function MediaArchiveClient({
             Reset Filters
           </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {filtered.map((item) => (
-            <MediaItemCard
-              key={item.media_id}
-              item={item}
-              systemLink={systemMap.get(item.system_id) ?? null}
-              showFullProvenance
-            />
-          ))}
-        </div>
-      )}
+      ) : (() => {
+        const isFiltered =
+          selectedSystem !== "all" || selectedType !== "all" || selectedRole !== "all";
+        const videos = filtered.filter((m) => m.media_type === "video");
+        const stills = filtered.filter((m) => m.media_type !== "video");
+        const visibleItems =
+          isFiltered || showAllUnfiltered || stills.length <= 12
+            ? filtered
+            : [...videos, ...stills.slice(0, 12)];
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {visibleItems.map((item) => (
+                <MediaItemCard
+                  key={item.media_id}
+                  item={item}
+                  audio={audioByMedia[item.media_id] ?? null}
+                  systemLink={systemMap.get(item.system_id) ?? null}
+                  showFullProvenance
+                />
+              ))}
+            </div>
+            {!isFiltered && stills.length > 12 && (
+              <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
+                <p className="font-mono text-xs text-ink-3">
+                  Showing all {videos.length} launch/trial video records and {showAllUnfiltered ? stills.length : 12} of {stills.length} archival stills.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAllUnfiltered((prev) => !prev)}
+                  className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-accent-ink transition hover:border-accent-line"
+                >
+                  {showAllUnfiltered
+                    ? "Collapse still photographs to first 12"
+                    : `Load all ${stills.length} archival photographs (+${stills.length - 12} more)`}
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-xs text-ink-3">
         <span>

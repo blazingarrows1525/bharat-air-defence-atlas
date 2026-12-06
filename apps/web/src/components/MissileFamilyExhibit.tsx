@@ -3,7 +3,7 @@
 import React from "react";
 import { ArrowSquareOut, FilmSlate, Camera, RocketLaunch, Waveform } from "@phosphor-icons/react";
 import { recordingsForMissile } from "@/domain/launch-acoustics";
-import { isPreClickImageUrl } from "@/domain/invariants";
+import { isPreClickImageUrl, sanitizeExternalUrl } from "@/domain/invariants";
 import { ArchiveImage } from "@/components/ArchiveImage";
 import type { LaunchRecordingView, MediaAssetWithLinks, MissileFactKey, MissileServiceStatus, MissileTypeView } from "@/domain/types";
 
@@ -211,11 +211,15 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                     {f.source ? (
                       <>
                         {" · "}
-                        <a href={f.source.canonical_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-accent-ink">
-                          {f.source.publisher}
-                          <ArrowSquareOut size={11} weight="bold" className="ml-0.5 inline" aria-hidden="true" />
-                          <span className="sr-only"> (opens a new tab): {f.source.title}</span>
-                        </a>
+                        {sanitizeExternalUrl(f.source.canonical_url) ? (
+                          <a href={sanitizeExternalUrl(f.source.canonical_url)!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-accent-ink">
+                            {f.source.publisher}
+                            <ArrowSquareOut size={11} weight="bold" className="ml-0.5 inline" aria-hidden="true" />
+                            <span className="sr-only"> (opens a new tab): {f.source.title}</span>
+                          </a>
+                        ) : (
+                          <span>{f.source.publisher}</span>
+                        )}
                       </>
                     ) : null}
                     {f.locator ? ` · ${f.locator}` : ""}

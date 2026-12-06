@@ -121,27 +121,48 @@ export function SourcesClient({
           : `${filtered.length} of ${sources.length} sources match`}
       </p>
 
+      {groups.length > 1 && (
+        <nav aria-label="Source evidence tiers" className="flex flex-wrap gap-2">
+          {groups.map(({ tier, list }) => (
+            <a
+              key={tier}
+              href={`#tier-${tier}`}
+              className="rounded-[4px] border border-line bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
+            >
+              Tier {tier} ({list.length})
+            </a>
+          ))}
+        </nav>
+      )}
+
       {groups.length === 0 ? (
         <p className="max-w-[65ch] text-[15px] leading-relaxed text-ink-2">
           No source matches. Try a publisher abbreviation such as PIB or CAG, or choose &ldquo;All tiers&rdquo;.
         </p>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-8">
           {groups.map(({ tier, list }) => (
-            <section key={tier} aria-labelledby={`tier-${tier}`}>
-              <div className="border-b-2 border-ink pb-2">
-                <h2 id={`tier-${tier}`} className="font-display text-2xl font-bold text-ink">
+            <details
+              key={tier}
+              open={tier <= 2 || Boolean(query.trim()) || tierFilter !== "all"}
+              className="group"
+            >
+              <summary className="cursor-pointer list-none border-b-2 border-ink pb-2">
+                <h2 id={`tier-${tier}`} className="inline font-display text-2xl font-bold text-ink">
                   Tier {tier}: {TIERS[tier]?.name ?? "Other"}{" "}
                   <span className="font-sans text-sm font-normal text-ink-3">({list.length})</span>
                 </h2>
+                <span className="ml-3 font-mono text-xs text-accent-ink group-open:hidden">
+                  Expand Tier {tier} →
+                </span>
                 {TIERS[tier] && <p className="mt-1 text-sm text-ink-2">{TIERS[tier].about}</p>}
-              </div>
+              </summary>
               <ul className="divide-y divide-line">
                 {list.map((src) => {
                   const safeUrl = sanitizeExternalUrl(src.canonical_url);
                   const linked = claimsBySource.get(src.source_id) ?? [];
                   return (
-                    <li key={src.source_id} className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+                    <li key={src.source_id} className="grid grid-cols-1 gap-x-8 gap-y-2 py-3.5 lg:grid-cols-[minmax(0,1fr)_16rem]">
                       <div className="min-w-0 max-w-[75ch] space-y-1.5">
                         <Link
                           href={`/sources/${src.source_id}`}
@@ -197,7 +218,7 @@ export function SourcesClient({
                   );
                 })}
               </ul>
-            </section>
+            </details>
           ))}
         </div>
       )}

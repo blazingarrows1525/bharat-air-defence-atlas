@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { LockKey, ShieldCheck, UploadSimple } from "@phosphor-icons/react";
 import type { EditorialSessionUser } from "@/domain/types";
 
@@ -47,25 +47,41 @@ export function EditorialConsoleClient({
     }>
   >([]);
 
-  const loadWorkspaceData = async () => {
+  const fetchQueues = useCallback(async () => {
     const [corrRes, quarRes, contribRes] = await Promise.all([
       fetch("/api/v1/editorial/corrections"),
       fetch("/api/v1/editorial/quarantine"),
       fetch("/api/v1/editorial/contributions"),
     ]);
-    if (corrRes.ok) {
-      const cj = (await corrRes.json()) as { corrections?: typeof corrections };
-      setCorrections(cj.corrections ?? []);
-    }
-    if (quarRes.ok) {
-      const qj = (await quarRes.json()) as { uploads?: typeof uploads };
-      setUploads(qj.uploads ?? []);
-    }
-    if (contribRes.ok) {
-      const cbj = (await contribRes.json()) as { contributions?: typeof contributions };
-      setContributions(cbj.contributions ?? []);
-    }
-  };
+    return {
+      corrections: corrRes.ok ? ((await corrRes.json()) as { corrections?: typeof corrections }).corrections ?? [] : null,
+      uploads: quarRes.ok ? ((await quarRes.json()) as { uploads?: typeof uploads }).uploads ?? [] : null,
+      contributions: contribRes.ok
+        ? ((await contribRes.json()) as { contributions?: typeof contributions }).contributions ?? []
+        : null,
+    };
+  }, []);
+
+  const loadWorkspaceData = useCallback(async () => {
+    const next = await fetchQueues();
+    if (next.corrections) setCorrections(next.corrections);
+    if (next.uploads) setUploads(next.uploads);
+    if (next.contributions) setContributions(next.contributions);
+  }, [fetchQueues]);
+
+  useEffect(() => {
+    if (!initialUser) return;
+    let active = true;
+    void fetchQueues().then((next) => {
+      if (!active) return;
+      if (next.corrections) setCorrections(next.corrections);
+      if (next.uploads) setUploads(next.uploads);
+      if (next.contributions) setContributions(next.contributions);
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialUser, fetchQueues]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,6 +133,40 @@ export function EditorialConsoleClient({
       return;
     }
     setStatusMsg(`Updated contribution ${contributionId} -> ${decision}`);
+    await loadWorkspaceData();
+  };
+
+  const handleCorrectionDecision = async (
+    correctionId: string,
+    decision: "approved_noted" | "rejected"
+  ) => {
+    setErrorMsg(null);
+    const res = await fetch(`/api/v1/editorial/corrections/${correctionId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision,
+        reviewerNote: `Reviewed inside editorial console (${decision}).`,
+      }),
+    });
+    if (!res.ok) {
+      setErrorMsg("Unable to record correction decision (check role permissions).");
+      return;
+    }
+    setStatusMsg(`Updated correction ${correctionId} -> ${decision}`);
+    await loadWorkspaceData();
+  };
+
+  const handlePromoteUpload = async (uploadId: string) => {
+    setErrorMsg(null);
+    const res = await fetch(`/api/v1/editorial/quarantine/${uploadId}/promote`, {
+      method: "POST",
+    });
+    if (!res.ok) {
+      setErrorMsg("Unable to promote quarantined upload (admin permission required).");
+      return;
+    }
+    setStatusMsg(`Promoted quarantined upload ${uploadId} for archival citation review.`);
     await loadWorkspaceData();
   };
 
@@ -187,7 +237,8 @@ export function EditorialConsoleClient({
 
           <p className="text-xs leading-relaxed text-ink-2">
             Public readers cannot view quarantined uploads, approve glossary translations, or publish
-            corrections (`THR-04`). Provision <code className="text-accent-ink">ATLAS_SESSION_SECRET</code>{" "}
+            corrections (<code className="text-accent-ink">THR-04</code>). Provision{" "}
+            <code className="text-accent-ink">ATLAS_SESSION_SECRET</code>{" "}
             and <code className="text-accent-ink">ATLAS_ADMIN_CREDENTIALS</code> in server environment
             variables to enable reviewer/editor sign-in.
           </p>
@@ -220,12 +271,12 @@ export function EditorialConsoleClient({
               />
             </div>
             {errorMsg && (
-              <p role="alert" className="font-mono text-xs text-red-300">
+              <p role="alert" className="font-mono text-xs text-danger-ink">
                 {errorMsg}
               </p>
             )}
             {statusMsg && (
-              <p role="status" className="font-mono text-xs text-emerald-300">
+              <p role="status" className="font-mono text-xs text-ok-ink">
                 {statusMsg}
               </p>
             )}
@@ -239,8 +290,8 @@ export function EditorialConsoleClient({
         </section>
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-emerald-500/40 bg-emerald-950/30 p-4">
-            <div className="flex items-center gap-2 font-mono text-xs text-emerald-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-ok-line/50 bg-ok-tint p-4">
+            <div className="flex items-center gap-2 font-mono text-xs text-ok-ink">
               <ShieldCheck size={18} weight="bold" aria-hidden="true" />
               <span>
                 Authenticated as {user.display_name} · Role: <strong>{user.role}</strong>
@@ -257,7 +308,7 @@ export function EditorialConsoleClient({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-[4px] border border-red-400/50 bg-surface px-3 py-1.5 font-mono text-xs text-red-200"
+                className="rounded-[4px] border border-danger-line/50 bg-danger-tint px-3 py-1.5 font-mono text-xs text-danger-ink"
               >
                 Sign Out
               </button>
@@ -265,12 +316,12 @@ export function EditorialConsoleClient({
           </div>
 
           {errorMsg && (
-            <p role="alert" className="font-mono text-xs text-red-300">
+            <p role="alert" className="font-mono text-xs text-danger-ink">
               {errorMsg}
             </p>
           )}
           {statusMsg && (
-            <p role="status" className="font-mono text-xs text-emerald-300">
+            <p role="status" className="font-mono text-xs text-ok-ink">
               {statusMsg}
             </p>
           )}
@@ -302,14 +353,25 @@ export function EditorialConsoleClient({
                 {uploads.map((u) => (
                   <li
                     key={u.upload_id}
-                    className="rounded-[4px] border border-line bg-canvas p-3"
+                    className="space-y-2 rounded-[4px] border border-line bg-canvas p-3"
                   >
-                    <p className="font-mono text-accent-ink">
-                      {u.upload_id} · {u.original_filename} · {u.scan_status}
-                    </p>
-                    <p className="mt-1 text-ink-2">{u.safety_notes}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-accent-ink">
+                        {u.upload_id} · {u.original_filename} · {u.scan_status}
+                      </p>
+                      {u.scan_status === "quarantined_extracted" && user.role === "admin" && (
+                        <button
+                          type="button"
+                          onClick={() => void handlePromoteUpload(u.upload_id)}
+                          className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-3 py-1 font-mono text-xs text-ok-ink"
+                        >
+                          Promote Scan Record
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-ink-2">{u.safety_notes}</p>
                     {u.extracted_text_preview && (
-                      <p className="mt-1 font-mono text-[11px] text-ink-3">
+                      <p className="font-mono text-xs text-ink-3">
                         Preview: {u.extracted_text_preview.slice(0, 180)}
                       </p>
                     )}
@@ -352,7 +414,7 @@ export function EditorialConsoleClient({
                           onClick={() =>
                             handleContributionDecision(c.contribution_id, "approved_for_research")
                           }
-                          className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-3 py-1 font-mono text-[11px] text-emerald-200"
+                          className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-3 py-1 font-mono text-xs text-ok-ink"
                         >
                           Approve for Research Queue
                         </button>
@@ -361,7 +423,7 @@ export function EditorialConsoleClient({
                           onClick={() =>
                             handleContributionDecision(c.contribution_id, "declined")
                           }
-                          className="rounded-[4px] border border-red-400/40 bg-red-950/40 px-3 py-1 font-mono text-[11px] text-red-200"
+                          className="rounded-[4px] border border-danger-line/50 bg-danger-tint px-3 py-1 font-mono text-xs text-danger-ink"
                         >
                           Decline
                         </button>
@@ -383,12 +445,30 @@ export function EditorialConsoleClient({
                 {corrections.map((c) => (
                   <li
                     key={c.correction_id}
-                    className="rounded-[4px] border border-line bg-canvas p-3"
+                    className="space-y-2 rounded-[4px] border border-line bg-canvas p-3"
                   >
                     <span className="font-mono text-accent-ink">
                       {c.correction_id} · {c.target_id} · [{c.status}]
                     </span>
-                    <p className="mt-1 text-ink-2">{c.description}</p>
+                    <p className="text-ink-2">{c.description}</p>
+                    {c.status === "pending" && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleCorrectionDecision(c.correction_id, "approved_noted")}
+                          className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-3 py-1 font-mono text-xs text-ok-ink"
+                        >
+                          Note &amp; Approve Correction
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleCorrectionDecision(c.correction_id, "rejected")}
+                          className="rounded-[4px] border border-danger-line/50 bg-danger-tint px-3 py-1 font-mono text-xs text-danger-ink"
+                        >
+                          Reject Correction
+                        </button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

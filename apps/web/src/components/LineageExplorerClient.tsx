@@ -19,36 +19,37 @@ import type {
   LineageRelationshipRecord,
   SamSystemRecord,
   SourceRecord,
+  VariantRecord,
 } from "@/domain/types";
 
 type LineageViewMode = "diagram" | "chronology" | "table";
 
 function getSystemSlugForEntity(
   entityId: string,
-  systems: SamSystemRecord[]
+  systems: SamSystemRecord[],
+  variants: VariantRecord[] = []
 ): string | null {
   const direct = systems.find((s) => s.system_id === entityId);
   if (direct) return direct.slug;
-  if (entityId.startsWith("var_akash_")) return "akash";
-  if (entityId.startsWith("var_s125_")) return "s125-pechora";
-  if (entityId.startsWith("var_osa_")) return "9k33-osa";
-  if (entityId.startsWith("var_s75_")) return "s75-dvina";
-  if (entityId.startsWith("var_volna_")) return "m1-volna";
-  if (entityId.startsWith("var_seacat_")) return "sea-cat";
-  if (entityId.startsWith("var_trishul_")) return "trishul";
-  if (entityId.startsWith("var_vlsrsam_")) return "vlsrsam";
+  const variant = variants.find((v) => v.variant_id === entityId);
+  if (variant) {
+    const parent = systems.find((s) => s.system_id === variant.system_id);
+    if (parent) return parent.slug;
+  }
   return null;
 }
 
 export function LineageExplorerClient({
   allEdges,
   systems,
+  variants = [],
   sourcesById,
   initialEntity = "",
   initialIncludeDisputed = false,
 }: {
   allEdges: LineageRelationshipRecord[];
   systems: SamSystemRecord[];
+  variants?: VariantRecord[];
   sourcesById: Record<string, SourceRecord>;
   initialEntity?: string;
   initialIncludeDisputed?: boolean;
@@ -505,7 +506,7 @@ export function LineageExplorerClient({
                   { id: activeEdge.from_entity_id, label: activeEdge.from_label },
                   { id: activeEdge.to_entity_id, label: activeEdge.to_label },
                 ].map((node) => {
-                  const slug = getSystemSlugForEntity(node.id, systems);
+                  const slug = getSystemSlugForEntity(node.id, systems, variants);
                   if (!slug) {
                     return (
                       <span

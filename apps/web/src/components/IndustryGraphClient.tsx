@@ -138,7 +138,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-search"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-xs uppercase tracking-wider text-ink-3"
           >
             Search Organisations or Agreements
           </label>
@@ -155,7 +155,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-system-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-xs uppercase tracking-wider text-ink-3"
           >
             SAM System
           </label>
@@ -177,7 +177,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-orgtype-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-xs uppercase tracking-wider text-ink-3"
           >
             Organisation Type
           </label>
@@ -199,7 +199,7 @@ export function IndustryGraphClient({
         <div className="space-y-1.5 lg:col-span-3">
           <label
             htmlFor="industry-status-select"
-            className="block font-mono text-[11px] uppercase tracking-wider text-ink-3"
+            className="block font-mono text-xs uppercase tracking-wider text-ink-3"
           >
             Agreement Status
           </label>
@@ -267,7 +267,7 @@ export function IndustryGraphClient({
                   }`}
                 >
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                       <span
                         className={`rounded-[4px] px-2 py-0.5 ${
                           earlyStage
@@ -301,7 +301,7 @@ export function IndustryGraphClient({
                       </Link>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-ink-2">{rel.summary}</p>
+                    <p className="text-sm leading-relaxed text-ink-2">{rel.summary}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
@@ -309,12 +309,12 @@ export function IndustryGraphClient({
                       {rel.system_slug ? (
                         <Link
                           href={`/systems/${rel.system_slug}`}
-                          className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink hover:border-accent-line"
+                          className="rounded-[4px] border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs text-ink hover:border-accent-line"
                         >
                           System: {rel.system_name}
                         </Link>
                       ) : (
-                        <span className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-ink-3">
+                        <span className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-3">
                           Programme / Candidate Context
                         </span>
                       )}
@@ -322,7 +322,7 @@ export function IndustryGraphClient({
                         <Link
                           key={sid}
                           href={`/sources/${sid}`}
-                          className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent-ink hover:underline"
+                          className="rounded-[4px] border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-accent-ink hover:underline"
                         >
                           {sid}
                         </Link>
@@ -330,7 +330,7 @@ export function IndustryGraphClient({
                     </div>
 
                     {rel.conflict_ids.length > 0 && (
-                      <span className="font-mono text-[11px] text-accent-ink">
+                      <span className="font-mono text-xs text-accent-ink">
                         {rel.conflict_ids
                           .map((cid) => KNOWN_CONFLICTS[cid]?.conflictId ?? cid)
                           .join(", ")}
@@ -351,7 +351,7 @@ export function IndustryGraphClient({
               className="flex flex-col justify-between rounded-[4px] border border-line bg-surface p-5 transition hover:border-accent-line"
             >
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase text-ink-3">
+                <div className="flex items-center justify-between gap-2 font-mono text-xs uppercase text-ink-3">
                   <span className="inline-flex items-center gap-1 text-accent-ink">
                     <Buildings size={14} weight="bold" aria-hidden="true" />
                     <span>{org.org_type.replace(/_/g, " ")}</span>
@@ -360,7 +360,7 @@ export function IndustryGraphClient({
                 </div>
                 <h2 className="font-display text-lg font-bold text-ink">{org.name}</h2>
                 {org.summary && (
-                  <p className="text-xs leading-relaxed text-ink-2">{org.summary}</p>
+                  <p className="text-sm leading-relaxed text-ink-2">{org.summary}</p>
                 )}
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-line pt-3 font-mono text-xs text-accent-ink">

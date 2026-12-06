@@ -142,8 +142,23 @@ export async function runIsolatedQuarantineScan(params: {
     });
   });
 
-  // Delete staged file immediately if rejected so malicious payloads never linger on disk
-  const parsed = JSON.parse(stdoutText) as QuarantineWorkerResult;
+  // Delete staged file immediately if rejected or unparseable so payloads never linger on disk
+  let parsed: QuarantineWorkerResult;
+  try {
+    parsed = JSON.parse(stdoutText) as QuarantineWorkerResult;
+  } catch {
+    parsed = {
+      ok: false,
+      scan_status: "rejected_unsafe",
+      detected_kind: "worker_invalid_json",
+      sha256: "",
+      byte_size: params.bytes.length,
+      page_count: null,
+      extracted_text_preview: "",
+      full_extracted_text: "",
+      safety_notes: "Isolated worker emitted malformed JSON output; upload rejected fail-closed.",
+    };
+  }
   if (!parsed.ok && fs.existsSync(stagedPath)) {
     fs.unlinkSync(stagedPath);
   }
