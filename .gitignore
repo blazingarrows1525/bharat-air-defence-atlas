@@ -40,3 +40,6 @@ uploads/quarantine/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Route-audit per-route screenshots (regenerate with apps/web/scripts/audit-routes.mjs; contact sheets are kept)
+reports/route-audit/*/shots/

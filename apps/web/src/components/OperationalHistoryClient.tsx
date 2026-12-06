@@ -183,7 +183,7 @@ export function OperationalHistoryClient({
                       <p className="text-xs italic leading-relaxed text-ink">
                         “{ch.pullQuote.text}”
                       </p>
-                      <footer className="font-mono text-[11px] text-ink-3">
+                      <footer className="font-mono text-xs text-ink-3">
                         — {ch.pullQuote.attribution}
                       </footer>
                     </div>
@@ -203,7 +203,7 @@ export function OperationalHistoryClient({
                           key={ev.event_id}
                           className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs"
                         >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                          <div className="flex items-center justify-between gap-2 font-mono text-xs">
                             <span className="text-accent-ink">{ev.event_date}</span>
                             <EvidenceBadge status={ev.evidence_status} />
                           </div>
@@ -235,7 +235,7 @@ export function OperationalHistoryClient({
                 </div>
 
                 <div className="space-y-2.5 rounded-[4px] border border-line bg-canvas p-4">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink">
                     <BookOpen size={14} weight="bold" aria-hidden="true" />
                     <span>Inline Evidence Citations ({chapterClaims.length})</span>
                   </p>
@@ -245,7 +245,7 @@ export function OperationalHistoryClient({
                         key={clm.claim_id}
                         className="space-y-1 rounded-[4px] border border-line bg-surface p-2.5"
                       >
-                        <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                        <div className="flex items-center justify-between gap-2 font-mono text-xs">
                           <span className="text-accent-ink">{clm.claim_id}</span>
                           <EvidenceBadge status={clm.evidence_status} />
                         </div>
@@ -258,7 +258,7 @@ export function OperationalHistoryClient({
                               href={safeUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-block font-mono text-[10px] text-ink-3 hover:text-accent-ink"
+                              className="inline-block font-mono text-xs text-ink-3 hover:text-accent-ink"
                             >
                               {ev0.source_publisher ?? ev0.source_id} →
                             </a>

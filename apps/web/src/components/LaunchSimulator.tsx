@@ -265,6 +265,14 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     });
   }, []);
 
+  /** A recording that fails to load gives the playback slot back, so the next request can succeed. */
+  const releaseSound = soundFocus.release;
+  const onRecordingFailed = useCallback(() => {
+    releaseSound();
+    setSoundMode("off");
+    showCaption("The original recording could not be loaded. Choose it again to retry.");
+  }, [releaseSound, showCaption]);
+
   const chooseSound = (mode: SoundMode) => {
     if (mode === "model" && !audio.prepare()) {
       showCaption("Sound is not available in this browser.");
@@ -579,17 +587,19 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           <Readout label="Speed" spanRef={use3d ? hudSpeed : null} fallback={km ? `M ${cur.mach.toFixed(2)} · ${Math.round(cur.v)} m/s` : "Not calibrated"} />
           <Readout label="Dynamic pressure" spanRef={use3d ? hudQ : null} fallback={km ? `${(cur.q / 1000).toFixed(0)} kPa` : "Not calibrated"} />
         </div>
-        {sound === "model" && (
-          <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] space-y-1">
-            <p role="status" className={caption ? "w-fit border border-accent-edge bg-accent px-2.5 py-1 text-[12px] font-semibold text-on-accent" : "sr-only"}>
-              {caption ?? ""}
-            </p>
+        {/* The status line is always mounted so every sound message is announced, including ones
+            raised when the sound is (or has just gone) Off. */}
+        <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] space-y-1">
+          <p role="status" className={caption ? "w-fit border border-accent-edge bg-accent px-2.5 py-1 text-[12px] font-semibold text-on-accent" : "sr-only"}>
+            {caption ?? ""}
+          </p>
+          {sound === "model" && (
             <p className="w-fit border border-line bg-canvas/90 px-2.5 py-1 font-mono text-xs text-ink">
               <span className="text-ink-3">Model sound · </span>
               <span ref={soundReadout} />
             </p>
-          </div>
-        )}
+          )}
+        </div>
         {sound === "recording" && recording && (
           <LaunchRecordingPlayer
             recording={recording}
@@ -600,6 +610,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             alignAt={alignAt}
             showPicture={showRecordingPicture}
             roundSpecific={recordingIsRoundSpecific}
+            onFailed={onRecordingFailed}
           />
         )}
       </div>
@@ -697,6 +708,9 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           <p className="text-xs leading-relaxed text-ink-3">
             Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site).{" "}
             {hasPaintBasis ? "Exterior finish references documented photography." : "Neutral exhibition finish (missile paint scheme not individually cited)."}
+            {missile?.airframe?.launch.method === "canister" && (inputs?.platform === "vertical_land" || inputs?.platform === "inclined_land")
+              ? " The canister cover and its dust are a representative illustration: the cover is shown settling beside the launcher, not a documented fragment pattern."
+              : ""}
           </p>
         </div>
       </div>

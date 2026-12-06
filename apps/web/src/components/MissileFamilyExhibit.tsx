@@ -156,7 +156,7 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
           <div className="relative mr-3 shrink-0" style={{ height: BAND, width: 52 }} aria-hidden="true">
             {ticks.map((v) => (
               <div key={v} className="absolute right-0 flex translate-y-1/2 items-center gap-1" style={{ bottom: (v / maxM) * PX }}>
-                <span className="whitespace-nowrap font-mono text-[10px] tabular-nums text-ink-3">{v} m</span>
+                <span className="whitespace-nowrap font-mono text-xs tabular-nums text-ink-3">{v} m</span>
                 <span className="h-px w-2 bg-ink-3" />
               </div>
             ))}
@@ -169,7 +169,7 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                 <rect x={14 - px(PERSON_M) * 0.08} y={px(PERSON_M) * 0.15} width={px(PERSON_M) * 0.16} height={px(PERSON_M) * 0.85} rx={px(PERSON_M) * 0.05} fill="currentColor" />
               </svg>
             </div>
-            <figcaption className="mt-2 text-[10px]">1.75 m</figcaption>
+            <figcaption className="mt-2 text-xs">1.75 m</figcaption>
           </figure>
           {missiles.map((m, i) => {
             const l = lengths[i]!;
@@ -186,7 +186,7 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                   <Silhouette heightPx={px(l.metres)} stages={m.stages} documented={l.documented} />
                 </span>
                 <span className="mt-2 text-xs font-semibold leading-tight text-ink">{m.name}</span>
-                <span className="mt-0.5 font-mono text-[10px] text-ink-3">{l.documented ? `${l.metres.toFixed(2)} m` : "length not published"}</span>
+                <span className="mt-0.5 font-mono text-xs text-ink-3">{l.documented ? `${l.metres.toFixed(2)} m` : "length not published"}</span>
               </button>
             );
           })}
@@ -260,13 +260,13 @@ export function MissileFamilyExhibit({ systemName, missiles, media, selectedId, 
                           <FilmSlate size={28} weight="bold" aria-hidden="true" />
                         </span>
                       )}
-                      <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 bg-canvas/90 px-1.5 py-0.5 text-[10px] text-ink">
-                        {p.media_type === "video" ? <FilmSlate size={11} weight="bold" aria-hidden="true" /> : <Camera size={11} weight="bold" aria-hidden="true" />}
-                        {p.media_type === "video" ? "Video" : "Photo"}
-                      </span>
                     </span>
                     <span className="mt-1.5 block text-xs leading-snug text-ink group-hover:text-accent-ink group-hover:underline">{p.title}</span>
-                    <span className="block text-[10px] text-ink-3">{p.event_date ?? p.publication_date ?? "Date not verified"}</span>
+                    {/* Media type sits in the caption, never on top of the photographed object. */}
+                    <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-3">
+                      {p.media_type === "video" ? <FilmSlate size={12} weight="bold" aria-hidden="true" /> : <Camera size={12} weight="bold" aria-hidden="true" />}
+                      {p.media_type === "video" ? "Video" : "Photo"} · {p.event_date ?? p.publication_date ?? "Date not verified"}
+                    </span>
                   </a>
                 </li>
               ))}

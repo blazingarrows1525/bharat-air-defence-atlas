@@ -178,7 +178,7 @@ export function SiteHeader() {
             </Link>
             {NAV_GROUPS.map((group) => (
               <div key={group.id}>
-                <p className="px-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">{group.label}</p>
+                <p className="px-3 font-mono text-xs uppercase tracking-[0.18em] text-ink-3">{group.label}</p>
                 <ul className="mt-1.5 grid grid-cols-1 gap-0.5 sm:grid-cols-2">
                   {group.items.map((item) => {
                     const active = isActiveHref(pathname, item.href);

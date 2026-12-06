@@ -23,6 +23,7 @@ import { sanitizeExternalUrl } from "@/domain/invariants";
 import { selectHeroStill } from "@/domain/media-presentation";
 import { loadLaunchRecordings } from "@/infrastructure/seed/launch-audio-catalogue";
 import { buildMetadata, publisherJsonLd, websiteJsonLd } from "@/services/seo";
+import { formatTaxonomyLabel } from "@/domain/system-labels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -76,6 +77,8 @@ export default function HomePage() {
 
   const stillCount = media.filter((m) => m.media_type !== "video" && m.review_status === "approved").length;
   const clipCount = media.filter((m) => m.media_type === "video" && m.review_status === "approved").length;
+  // The evidence strip states its data cut-off, read from the current published release.
+  const dataCutoff = repo.listDatasetReleases()[0]?.data_cutoff ?? null;
 
   return (
     <div data-theme="museum" className="bg-canvas text-ink">
@@ -83,14 +86,40 @@ export default function HomePage() {
 
       {/* 1. DOCUMENTARY OPENING HERO: image-led spread without cramped KPI wall above the fold */}
       <section className="mx-auto max-w-[1400px] px-4 pb-12 pt-8 sm:px-6 lg:pb-16 lg:pt-12">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-6 lg:col-span-6 lg:pt-2">
+        {/* Phones: headline, then the photograph, then the lede and actions (object in the first
+            screen). Desktop keeps the two-column spread. */}
+        <div className="grid grid-cols-1 items-start gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6">
+          <div className="space-y-6 lg:col-span-6 lg:row-start-1 lg:pt-2">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-ink">
               Independent Indian Aerospace History Archive
             </p>
             <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-tight text-ink sm:text-6xl xl:text-[4.5rem]">
               Indian SAM history, verified claim by claim.
             </h1>
+          </div>
+
+          <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+            {heroStill ? (
+              <DocumentaryFigure
+                item={heroStill}
+                priority
+                sizes="(max-width: 1024px) 100vw, 48vw"
+                systemLink={heroSystem ? { name: heroSystem.name, slug: heroSystem.slug } : null}
+              />
+            ) : (
+              <div className="atlas-grid-bg flex aspect-[4/3] w-full flex-col justify-end gap-2 rounded-[4px] border border-dashed border-line-strong bg-surface p-6">
+                <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
+                  Illustrative Archive Exhibition Plate
+                </p>
+                <p className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
+                  No cleared hero still matched the current snapshot filter; browse the verified
+                  catalogue or timeline directly.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-6 self-start lg:col-span-6 lg:row-start-2">
             <p className="max-w-[54ch] text-lg leading-relaxed text-ink-2">
               Explore six decades of primary official records, scaled exterior exhibits,
               educational launch simulations, and source conflicts—built as an independent digital
@@ -127,27 +156,6 @@ export default function HomePage() {
                 Guided Museum Trails
               </Link>
             </nav>
-          </div>
-
-          <div className="lg:col-span-6">
-            {heroStill ? (
-              <DocumentaryFigure
-                item={heroStill}
-                priority
-                sizes="(max-width: 1024px) 100vw, 48vw"
-                systemLink={heroSystem ? { name: heroSystem.name, slug: heroSystem.slug } : null}
-              />
-            ) : (
-              <div className="atlas-grid-bg flex aspect-[4/3] w-full flex-col justify-end gap-2 rounded-[4px] border border-dashed border-line-strong bg-surface p-6">
-                <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
-                  Illustrative Archive Exhibition Plate
-                </p>
-                <p className="max-w-[46ch] text-sm leading-relaxed text-ink-2">
-                  No cleared hero still matched the current snapshot filter; browse the verified
-                  catalogue or timeline directly.
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -200,6 +208,14 @@ export default function HomePage() {
             </dd>
           </div>
         </dl>
+        {dataCutoff && (
+          <p className="mx-auto max-w-[1400px] px-4 pb-6 text-sm text-ink-3 sm:px-6">
+            Counts are computed from the published dataset; research data cut-off {dataCutoff}.{" "}
+            <Link href="/datasets" className="text-accent-ink underline underline-offset-4">
+              Releases and checksums
+            </Link>
+          </p>
+        )}
       </section>
 
       {/* 3. HISTORICAL JOURNEY: canonical decade highlights strip */}
@@ -293,7 +309,7 @@ export default function HomePage() {
                       </Link>
                       <div className={lead ? "space-y-2.5" : "space-y-2 sm:col-span-7"}>
                         <p className="font-mono text-xs uppercase tracking-[0.15em] text-accent-ink">
-                          From {firstYear} · {system.taxonomy_category.replace(/_/g, " ")}
+                          From {firstYear} · {formatTaxonomyLabel(system.taxonomy_category)}
                         </p>
                         <h3 className={`font-display font-bold text-ink ${lead ? "text-2xl sm:text-3xl" : "text-xl"}`}>
                           <Link href={`/systems/${system.slug}`} className="hover:text-accent-ink">

@@ -7,6 +7,9 @@ import { formatMediaRoleLabel } from "@/domain/invariants";
 import type { LaunchAudioKind, MediaAssetWithLinks, SamSystemRecord } from "@/domain/types";
 import { MediaItemCard } from "./MediaItemCard";
 
+/** Items of each kind shown before the reader asks for the rest (three rows on desktop). */
+const FIRST_SET = 9;
+
 interface MediaArchiveClientProps {
   datasetVersion: string;
   media: MediaAssetWithLinks[];
@@ -23,7 +26,10 @@ export function MediaArchiveClient({
   const [selectedSystem, setSelectedSystem] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedRole, setSelectedRole] = useState<string>("all");
-  const [showAllUnfiltered, setShowAllUnfiltered] = useState<boolean>(false);
+  // Unfiltered, the archive opens with a first set of clips and of photographs; each set has its
+  // own "Show all" control, so the page stays short until the reader asks for more.
+  const [showAllVideos, setShowAllVideos] = useState<boolean>(false);
+  const [showAllStills, setShowAllStills] = useState<boolean>(false);
 
   const systemMap = useMemo(
     () => new Map(systems.map((s) => [s.system_id, { name: s.name, slug: s.slug }])),
@@ -184,10 +190,20 @@ export function MediaArchiveClient({
           selectedSystem !== "all" || selectedType !== "all" || selectedRole !== "all";
         const videos = filtered.filter((m) => m.media_type === "video");
         const stills = filtered.filter((m) => m.media_type !== "video");
-        const visibleItems =
-          isFiltered || showAllUnfiltered || stills.length <= 12
-            ? filtered
-            : [...videos, ...stills.slice(0, 12)];
+        const videoCount = isFiltered || showAllVideos ? videos.length : Math.min(videos.length, FIRST_SET);
+        const stillCount = isFiltered || showAllStills ? stills.length : Math.min(stills.length, FIRST_SET);
+        const visibleItems = [...videos.slice(0, videoCount), ...stills.slice(0, stillCount)];
+        const moreButton = (shown: number, total: number, open: boolean, toggle: () => void, noun: string) =>
+          total > FIRST_SET && (
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={toggle}
+              className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-accent-ink transition hover:border-accent-line"
+            >
+              {open ? `Show the first ${FIRST_SET} ${noun} only` : `Show all ${total} ${noun} (${total - shown} more)`}
+            </button>
+          );
         return (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -201,20 +217,15 @@ export function MediaArchiveClient({
                 />
               ))}
             </div>
-            {!isFiltered && stills.length > 12 && (
-              <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
-                <p className="font-mono text-xs text-ink-3">
-                  Showing all {videos.length} launch/trial video records and {showAllUnfiltered ? stills.length : 12} of {stills.length} archival stills.
+            {!isFiltered && (videos.length > FIRST_SET || stills.length > FIRST_SET) && (
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+                <p className="text-sm text-ink-3">
+                  Showing {videoCount} of {videos.length} videos and {stillCount} of {stills.length} photographs. Filters above search the whole archive.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setShowAllUnfiltered((prev) => !prev)}
-                  className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-accent-ink transition hover:border-accent-line"
-                >
-                  {showAllUnfiltered
-                    ? "Collapse still photographs to first 12"
-                    : `Load all ${stills.length} archival photographs (+${stills.length - 12} more)`}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  {moreButton(videoCount, videos.length, showAllVideos, () => setShowAllVideos((v) => !v), "videos")}
+                  {moreButton(stillCount, stills.length, showAllStills, () => setShowAllStills((v) => !v), "photographs")}
+                </div>
               </div>
             )}
           </div>

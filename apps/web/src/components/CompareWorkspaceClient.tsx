@@ -10,6 +10,7 @@ import {
 } from "@/domain/invariants";
 import type { CompareWorkspacePayload } from "@/domain/types";
 import { ResearchPageHeader } from "./ResearchPageHeader";
+import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labels";
 
 const SPEC_FIELDS: Array<{ key: string; label: string }> = [
   { key: "range_km_min", label: "Minimum Range" },
@@ -104,8 +105,8 @@ export function CompareWorkspaceClient({ payload }: { payload: CompareWorkspaceP
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line pb-3">
                   <div>
                     <p className="font-mono text-[13px] uppercase text-accent-ink">
-                      {entry.system.taxonomy_category.replace(/_/g, " ")} ·{" "}
-                      {entry.system.programme_status.replace(/_/g, " ")}
+                      {formatTaxonomyLabel(entry.system.taxonomy_category)} ·{" "}
+                      {formatProgrammeStatus(entry.system.programme_status)}
                     </p>
                     <h2 className="mt-1 font-display text-2xl font-bold text-ink">
                       {entry.system.name}

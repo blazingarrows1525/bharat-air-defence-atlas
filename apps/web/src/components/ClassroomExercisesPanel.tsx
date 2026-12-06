@@ -154,7 +154,7 @@ export function ClassroomExercisesPanel() {
               className="flex flex-col justify-between space-y-3 rounded-[4px] border border-line bg-canvas p-4"
             >
               <div className="space-y-2.5">
-                <p className="font-mono text-[11px] font-semibold text-accent-ink">{ex.level}</p>
+                <p className="font-mono text-xs font-semibold text-accent-ink">{ex.level}</p>
                 <p className="rounded-[4px] border border-line bg-surface p-3 text-xs leading-relaxed text-ink-2">
                   {ex.sourceSnippet}
                 </p>
@@ -207,7 +207,7 @@ export function ClassroomExercisesPanel() {
                   </div>
                   <Link
                     href={ex.recordRef.href}
-                    className="shrink-0 font-mono text-[11px] text-accent-ink hover:underline"
+                    className="shrink-0 font-mono text-xs text-accent-ink hover:underline"
                   >
                     {ex.recordRef.label} →
                   </Link>
@@ -216,7 +216,7 @@ export function ClassroomExercisesPanel() {
                 <div className="flex justify-end">
                   <Link
                     href={ex.recordRef.href}
-                    className="font-mono text-[11px] text-ink-3 hover:text-accent-ink"
+                    className="font-mono text-xs text-ink-3 hover:text-accent-ink"
                   >
                     Reference record: {ex.recordRef.label} →
                   </Link>
