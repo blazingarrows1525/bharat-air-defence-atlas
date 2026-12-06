@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { GET as getSystems } from "../../src/app/api/v1/systems/route";
@@ -324,6 +326,16 @@ describe("Next.js Route Handler API Contracts", () => {
     );
     expect(gapsBad.status).toBe(422);
 
+    const countriesOk = await getCountries(
+      new NextRequest("http://localhost:3000/api/v1/countries?q=india")
+    );
+    expect(countriesOk.status).toBe(200);
+
+    const countriesBad = await getCountries(
+      new NextRequest(`http://localhost:3000/api/v1/countries?q=${"a".repeat(200)}`)
+    );
+    expect(countriesBad.status).toBe(400);
+
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
@@ -406,6 +418,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const prevCreds = process.env.ATLAS_ADMIN_CREDENTIALS;
     delete process.env.ATLAS_SESSION_SECRET;
     delete process.env.ATLAS_ADMIN_CREDENTIALS;
+    let uploadedId: string | null = null;
     try {
       const unconfLogin = await postEditorialLogin(
         new NextRequest("http://localhost:3000/api/v1/editorial/login", {
@@ -491,6 +504,7 @@ describe("Next.js Route Handler API Contracts", () => {
       );
       expect(okUpResp.status).toBe(201);
       const upJson = await okUpResp.json();
+      uploadedId = upJson.upload.upload_id;
       expect(upJson.upload.scan_status).toBe("quarantined_extracted");
 
       const promResp = await postQuarantinePromote(
@@ -506,6 +520,18 @@ describe("Next.js Route Handler API Contracts", () => {
       expect(promResp.status).toBe(200);
       expect((await promResp.json()).upload.scan_status).toBe("approved_promoted");
     } finally {
+      if (uploadedId) {
+        for (const dir of [
+          path.resolve(process.cwd(), ".data", "quarantine"),
+          path.resolve(process.cwd(), "apps", "web", ".data", "quarantine"),
+        ]) {
+          if (fs.existsSync(dir)) {
+            for (const f of fs.readdirSync(dir)) {
+              if (f.startsWith(`${uploadedId}_`)) fs.unlinkSync(path.join(dir, f));
+            }
+          }
+        }
+      }
       if (prevSecret === undefined) delete process.env.ATLAS_SESSION_SECRET;
       else process.env.ATLAS_SESSION_SECRET = prevSecret;
       if (prevCreds === undefined) delete process.env.ATLAS_ADMIN_CREDENTIALS;

@@ -1,8 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { selectDecadeHighlights, selectEraExhibits } from "../../src/domain/homepage-curation";
-import type { MediaAssetRecord, SamSystemRecord, TimelineEventRecord } from "../../src/domain/types";
+import {
+  selectDecadeHighlights,
+  selectEraExhibits,
+  selectFeaturedDocumentaryClips,
+  selectIndiaDevelopmentPathways,
+} from "../../src/domain/homepage-curation";
+import type {
+  AtomicClaimRecord,
+  MediaAssetRecord,
+  OrganisationRelationshipRecord,
+  SamSystemRecord,
+  TimelineEventRecord,
+} from "../../src/domain/types";
 
 const seed = (f: string) => path.resolve(__dirname, "../../../../data/seed", f);
 const jsonl = <T>(f: string): T[] =>
@@ -10,6 +21,8 @@ const jsonl = <T>(f: string): T[] =>
 
 const events = jsonl<TimelineEventRecord>("timeline_events.jsonl");
 const media = jsonl<MediaAssetRecord>("media.jsonl");
+const claims = jsonl<AtomicClaimRecord>("claims.jsonl");
+const orgRels = jsonl<OrganisationRelationshipRecord>("organisation_relationships.jsonl");
 const systems = (JSON.parse(fs.readFileSync(seed("systems.json"), "utf8")) as { systems: SamSystemRecord[] }).systems;
 
 function ev(partial: Partial<TimelineEventRecord>): TimelineEventRecord {
@@ -67,5 +80,30 @@ describe("selectEraExhibits", () => {
 
   it("returns an empty list rather than inventing exhibits when no system has a still", () => {
     expect(selectEraExhibits(systems, [], events)).toEqual([]);
+  });
+});
+
+describe("selectIndiaDevelopmentPathways & selectFeaturedDocumentaryClips", () => {
+  it("partitions every India-focus system into 4 canonical pathways with zero comparators", () => {
+    const pathways = selectIndiaDevelopmentPathways(systems, orgRels, claims);
+    expect(pathways.map((p) => p.key)).toEqual([
+      "imported",
+      "licensed_upgraded",
+      "co_developed",
+      "indigenous",
+    ]);
+    const indiaCount = systems.filter((s) => (s.atlas_scope ?? "india_focus") === "india_focus").length;
+    const assigned = pathways.flatMap((p) => p.systems);
+    expect(assigned).toHaveLength(indiaCount);
+    expect(new Set(assigned.map((s) => s.system_id)).size).toBe(indiaCount);
+    for (const p of pathways) {
+      expect(p.systems.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("picks diverse video records prioritising natural audio recordings", () => {
+    const clips = selectFeaturedDocumentaryClips(media, systems, [], 4);
+    expect(clips.length).toBe(4);
+    expect(new Set(clips.map((c) => c.system.system_id)).size).toBe(4);
   });
 });

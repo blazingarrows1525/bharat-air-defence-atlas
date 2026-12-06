@@ -80,6 +80,11 @@ export const MuseumTrailsQuerySchema = z.object({
   theme: z.string().trim().max(64).optional().default(""),
 });
 
+export const CountriesQuerySchema = z.object({
+  role: z.string().trim().max(64).optional().default(""),
+  q: z.string().trim().max(120).optional().default(""),
+});
+
 export const EditorialLoginSchema = z.object({
   username: z.string().trim().min(2).max(64),
   password: z.string().min(4).max(128),

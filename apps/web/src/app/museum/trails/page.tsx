@@ -59,15 +59,15 @@ export default function MuseumTrailsIndexPage() {
             className="flex flex-col justify-between space-y-5 rounded-[4px] border border-line bg-surface p-6"
           >
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                 <span className="rounded-[4px] border border-accent-line/40 bg-accent-tint px-2 py-0.5 text-accent-ink">
                   {trail.theme.replace(/_/g, " ")}
                 </span>
                 <span
                   className={`rounded-[4px] border px-2 py-0.5 ${
                     trail.review_health === "verified_clean"
-                      ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-200"
-                      : "border-amber-400/50 bg-amber-950/60 text-amber-200"
+                      ? "border-ok-line/40 bg-ok-tint text-ok-ink"
+                      : "border-accent-line/50 bg-accent-tint text-accent-ink"
                   }`}
                 >
                   {trail.review_health === "verified_clean"

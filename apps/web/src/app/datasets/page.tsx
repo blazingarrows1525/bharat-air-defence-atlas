@@ -10,6 +10,10 @@ import { buildMetadata } from "@/services/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.datasets);
 
+function formatMetricKey(k: string): string {
+  return k.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
 export default function DatasetsPage() {
   const service = getAtlasService();
   const releases = service.listDatasetReleases();
@@ -84,7 +88,7 @@ export default function DatasetsPage() {
             <p className="font-mono text-xs font-semibold text-accent-ink">
               Recommended Citation ({latest.version})
             </p>
-            <p className="font-mono text-[11px] leading-relaxed text-ink-2">
+            <p className="font-mono text-xs leading-relaxed text-ink-2">
               {latest.citation_text}
             </p>
           </div>
@@ -115,7 +119,7 @@ export default function DatasetsPage() {
                   <span className="rounded-[4px] border border-line bg-canvas px-2.5 py-0.5 text-ink">
                     v{rel.version} · Schema {rel.schema_version}
                   </span>
-                  <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 text-emerald-300">
+                  <span className="rounded-[4px] border border-ok-line/40 bg-ok-tint px-2 py-0.5 text-ok-ink">
                     {idx === 0 ? "Latest Public Release" : "Archived Manifest"}
                   </span>
                   <span className="text-ink-3">Cut-off: {rel.data_cutoff}</span>
@@ -143,22 +147,22 @@ export default function DatasetsPage() {
               {/* Record Counts & Explicitly Excluded Non-Public Counts */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     Included Verified Record Counts
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink">
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-ink">
                     {Object.entries(rel.record_counts)
-                      .map(([k, v]) => `${k}: ${v}`)
+                      .map(([k, v]) => `${formatMetricKey(k)}: ${v}`)
                       .join(" · ")}
                   </p>
                 </div>
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5 text-xs">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     Excluded From Public Snapshots (Policy Guard)
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-ink-2">
                     {Object.entries(rel.excluded_record_counts)
-                      .map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`)
+                      .map(([k, v]) => `${formatMetricKey(k)}: ${v}`)
                       .join(" · ")}
                   </p>
                 </div>
@@ -188,8 +192,8 @@ export default function DatasetsPage() {
                 <p className="font-mono font-semibold text-accent-ink">
                   v{d.from_version} → v{d.to_version} ({d.to_release_id})
                 </p>
-                <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-ink-2">
-                  {d.deltas.map((item) => `${item.metric}: ${item.before} → ${item.after} (+${item.delta})`).join(" · ")}
+                <p className="mt-1.5 font-mono text-xs leading-relaxed text-ink-2">
+                  {d.deltas.map((item) => `${formatMetricKey(item.metric)}: ${item.before} → ${item.after} (+${item.delta})`).join(" · ")}
                 </p>
               </div>
             ))}

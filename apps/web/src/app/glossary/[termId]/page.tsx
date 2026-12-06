@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { JsonLdScript } from "@/components/JsonLdScript";
+import { sanitizeExternalUrl } from "@/domain/invariants";
 import {
   breadcrumbListJsonLd,
   buildMetadata,
@@ -148,16 +149,16 @@ export default async function GlossaryTermDetailPage({
               {approvedTranslations.map((tr) => (
                 <div
                   key={tr.language_tag}
-                  className="space-y-1 rounded-[4px] border border-emerald-500/30 bg-canvas p-3.5 text-xs"
+                  className="space-y-1 rounded-[4px] border border-ok-line/40 bg-canvas p-3.5 text-xs"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                    <span className="font-semibold text-emerald-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <span className="font-semibold text-ok-ink">
                       [{tr.language_tag.toUpperCase()}] {tr.status} · Reviewed by{" "}
                       {tr.translator_or_reviewer} ({tr.reviewed_at})
                     </span>
                   </div>
                   <p className="font-display text-sm font-semibold text-ink">{tr.term}</p>
-                  <p className="font-mono text-[11px] text-ink-3">
+                  <p className="font-mono text-xs text-ink-3">
                     Transliteration: {tr.transliteration}
                   </p>
                   <p className="text-ink-2">{tr.definition}</p>
@@ -167,7 +168,7 @@ export default async function GlossaryTermDetailPage({
           )}
 
           {pendingDrafts.length > 0 && (
-            <div className="rounded-[4px] border border-amber-500/40 bg-amber-950/40 p-3 text-[11px] text-amber-200">
+            <div className="rounded-[4px] border border-accent-line/50 bg-accent-tint p-3 text-xs text-accent-ink">
               Pending <code className="font-mono">machine_draft</code> candidate exists for{" "}
               {pendingDrafts.map((d) => d.language_tag.toUpperCase()).join(", ")} (held outside
               authoritative copy awaiting qualified human review).
@@ -226,15 +227,22 @@ export default async function GlossaryTermDetailPage({
                 <p className="font-mono text-[11px] text-accent-ink">
                   {src.source_id} · Tier {src.tier} · {src.publisher}
                 </p>
-                <a
-                  href={src.canonical_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 text-ink hover:text-accent-ink hover:underline"
-                >
-                  <span>{src.title}</span>
-                  <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
-                </a>
+                {(() => {
+                  const safeUrl = sanitizeExternalUrl(src.canonical_url);
+                  return safeUrl ? (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-ink hover:text-accent-ink hover:underline"
+                    >
+                      <span>{src.title}</span>
+                      <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="mt-1 inline-block text-ink">{src.title}</span>
+                  );
+                })()}
               </li>
             ))}
           </ul>
