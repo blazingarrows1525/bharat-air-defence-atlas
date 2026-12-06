@@ -95,4 +95,49 @@ test.describe("NP-13: long pages on phones", () => {
       }
     }
   });
+
+  test("dossier clips and conflicts open on request on phones", async ({ page }) => {
+    await page.goto("/systems/akash");
+    for (const name of [/^Show all \d+ clips$/, /^Show all \d+ recorded conflicts$/]) {
+      const button = page.getByRole("button", { name });
+      if (isPhone(page)) {
+        await expect(button, String(name)).toBeVisible();
+        await expect(button).toHaveAttribute("aria-expanded", "false");
+      } else {
+        await expect(button, String(name)).toBeHidden();
+      }
+    }
+  });
+
+  test("collapsing the clip list stops a clip that would be hidden", async ({ page }) => {
+    test.skip(!isPhone(page), "the clip list only collapses on phones");
+    await page.route(/^https:\/\/www\.youtube-nocookie\.com\//, (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>stub</title>" })
+    );
+    await page.route(/^https:\/\/upload\.wikimedia\.org\/.+\.(webm|ogv|mp4)$/, () => undefined);
+    await page.goto("/systems/akash");
+    await page.getByRole("button", { name: /^Show all \d+ clips$/ }).click();
+    const clips = page.locator("[data-phone-extra] article[data-playback-state]");
+    const last = clips.last();
+    await last.getByRole("button", { name: /Play on YouTube|Play launch footage/i }).click();
+    await expect(last).toHaveAttribute("data-playback-state", "active");
+    await page.getByRole("button", { name: "Show only the first 2" }).click();
+    await expect(page.locator('article[data-playback-state="active"]')).toHaveCount(0);
+  });
+
+  test("a media card keeps its credit in view and folds evidence limits on phones", async ({ page }) => {
+    await page.goto("/media");
+    const card = page.locator("article[data-playback-state]").first();
+    const caveat = card.getByText(/What it does not prove:/);
+    const fold = card.getByRole("button", { name: "Show evidence limits and provenance" });
+    if (!isPhone(page)) {
+      await expect(fold).toBeHidden();
+      await expect(caveat).toBeVisible();
+      return;
+    }
+    await expect(caveat).toBeHidden();
+    await fold.click();
+    await expect(caveat).toBeVisible();
+    await expect(card.getByRole("button", { name: "Hide evidence limits and provenance" })).toHaveAttribute("aria-expanded", "true");
+  });
 });

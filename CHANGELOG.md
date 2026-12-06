@@ -2,6 +2,19 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S1: service finishes from cited photographs (2026-12-06)
+
+- **Added:** `data/seed/service_finishes.json` with 4 finishes read from approved photographs (Akash and Tigercat, Indian Army; Shtil-1 and Barak-8, Indian Navy), a loader, domain helpers and validator rules (no photograph, no finish).
+- **Changed (simulator):** a "Finish" control paints the launcher (solid or seeded disruptive pattern), frame, canisters or ship hull and, for the rounds seen, the missile; the scenery note links the photograph, its licence and what it does not show. A finish only paints the platform type it was photographed on.
+- **Docs:** `docs/qa/S1_SERVICE_FINISH_REPORT.md`, `docs/research/FINISH_EVIDENCE_REGISTER.csv`, and the realism-phase audit and master prompt in `docs/prompts/`.
+
+## [Unreleased] - NP-13 part 2: shorter dossiers and media cards on phones (2026-12-06)
+
+- **Changed (mobile):** dossiers show their first 2 clips, 3 subsystems, 3 organisations and 2 recorded conflicts on phones, each with a "Show all" button. Every media card folds "What this shows / What it does not prove", the availability, source and last-checked rows and its claim links behind "Show evidence limits and provenance" on phones; title, caption, credit and licence stay visible. Desktop is unchanged.
+- **Fixed:** collapsing a list on a phone stops a clip that is playing in an item it hides.
+- **Measured (375 px):** `/systems/akash` 26,337 -> 21,874 px; `/media` 20,532 -> 16,122; other dossiers 3-5% shorter (`reports/route-audit/np13-dossiers/`). The launch simulator, exhibit and missile-type sections still make dossiers 16-18k px tall on phones.
+- **Tests:** new dossier, clip-stop and card-fold checks in `np13-mobile-long-pages.spec.ts`; F14 playback, launch-sound and vertical-slice tests open the phone lists or card details before using items behind them.
+
 ## [Unreleased] - NP-13: shorter long pages on phones (2026-12-06)
 
 - **Changed (mobile):** below 1024 px, long lists show a first set and a "Show all N ..." button: timeline decades (4 events each), procurement swimlanes (3 milestones each, plus swimlane jump links), source tiers (6 each), evidence-coverage systems (5) and catalogue dossiers (6). Every item stays in the page; a `#id` link or `?highlight=` to a hidden item opens its list. Desktop layout is unchanged apart from the procurement jump links.

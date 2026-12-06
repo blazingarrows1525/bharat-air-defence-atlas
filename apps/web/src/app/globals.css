@@ -199,10 +199,12 @@ body {
 
 /*
  * Phone-only progressive disclosure (PhoneFirstSet.tsx, NP-13). Below the lg breakpoint the
- * items marked data-phone-extra stay hidden until the reader presses "Show all".
+ * items marked data-phone-extra stay hidden until the reader presses "Show all", and a media
+ * card's data-phone-fold blocks (evidence limits, provenance rows, claim links) until it is opened.
  */
 @media (width < 64rem) {
-  [data-phone-collapsed="true"] > [data-phone-extra] {
+  [data-phone-collapsed="true"] > [data-phone-extra],
+  [data-phone-folded="true"] [data-phone-fold] {
     display: none;
   }
 }

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowUpRight, FilmSlate } from "@phosphor-icons/react";
 import type { AtomicClaimRecord, LaunchAudioKind, MediaAssetWithLinks } from "@/domain/types";
 import { MediaItemCard } from "./MediaItemCard";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
 
 interface DocumentaryMediaGalleryProps {
   systemName: string;
@@ -16,6 +18,9 @@ interface DocumentaryMediaGalleryProps {
   /** Measured soundtrack verdicts for launch clips, by media id. */
   audioByMedia?: Map<string, { audio: LaunchAudioKind; launch_at_s: number | null; system_level?: boolean }>;
 }
+
+/** Clips shown on phones before "Show all" (NP-13); photographs already open with three. */
+const PHONE_FIRST_CLIPS = 2;
 
 export function DocumentaryMediaGallery({
   systemName,
@@ -115,19 +120,25 @@ export function DocumentaryMediaGallery({
       )}
 
       {videos.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {videos.map((item) => (
-            <MediaItemCard
-              key={item.media_id}
-              item={item}
-              claimMap={claimMap}
-              onInspectClaim={onInspectClaim}
-              showFullProvenance
-              suppressPreview={item.media_id === heroMediaId}
-              audio={audioByMedia?.get(item.media_id) ?? null}
-            />
+        <PhoneFirstSet
+          className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+          total={videos.length}
+          firstSet={PHONE_FIRST_CLIPS}
+          noun="clips"
+        >
+          {videos.map((item, index) => (
+            <div key={item.media_id} className="min-w-0" {...phoneExtra(index, PHONE_FIRST_CLIPS)}>
+              <MediaItemCard
+                item={item}
+                claimMap={claimMap}
+                onInspectClaim={onInspectClaim}
+                showFullProvenance
+                suppressPreview={item.media_id === heroMediaId}
+                audio={audioByMedia?.get(item.media_id) ?? null}
+              />
+            </div>
           ))}
-        </div>
+        </PhoneFirstSet>
       )}
 
       {stills.length > 0 && (
