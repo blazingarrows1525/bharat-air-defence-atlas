@@ -589,6 +589,25 @@ for (const a of airframes) {
   }
 }
 
+// Slice S2: every missile type has a researched airframe or a stated reason why none is published.
+{
+  const doc = fs.existsSync(airframeFile) ? JSON.parse(fs.readFileSync(airframeFile, 'utf8')) : { not_published: [] };
+  const unpublished = new Set();
+  for (const u of doc.not_published ?? []) {
+    const where = `Unpublished airframe ${u.missile_id}`;
+    if (!missileById.has(u.missile_id)) throw new Error(`${where} references unknown missile type`);
+    if (airframeIds.has(u.missile_id)) throw new Error(`${where} also has an airframe`);
+    if (unpublished.has(u.missile_id)) throw new Error(`${where} is listed twice`);
+    if (!u.reason || !Array.isArray(u.searched) || u.searched.length === 0 || !/^\d{4}-\d{2}-\d{2}$/.test(u.checked_on || '')) {
+      throw new Error(`${where} must state a reason, what was searched and checked_on`);
+    }
+    unpublished.add(u.missile_id);
+  }
+  const uncovered = missileCatalog.missiles.filter((m) => !airframeIds.has(m.missile_id) && !unpublished.has(m.missile_id)).map((m) => m.missile_id);
+  if (uncovered.length) throw new Error(`Missile types with neither an airframe nor a stated reason: ${uncovered.join(', ')}`);
+  console.log(`Airframes: ${airframeIds.size} researched, ${unpublished.size} not published (reasons stated)`);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Service finishes (data/seed/service_finishes.json, Slice S1): how a service paints a system's
 // launcher and, where visible, its missile, read from approved photographs of the same system.

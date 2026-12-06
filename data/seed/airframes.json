@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_reviewed_at": "2026-12-03",
+  "last_reviewed_at": "2026-12-06",
   "notes": "Slice F11 exterior configurations. Stations are fractions of overall length from the tail; spans are in body diameters. Basis entries cite a source or the photograph the configuration was read from.",
   "airframes": [
     {
@@ -3376,6 +3376,44 @@
       ],
       "confidence": "photo_read",
       "note": "Drawn as an R-27R: the R-27 variant SAMAR-2 fires is not settled. Read from an oblique exhibition photograph, so surface positions are approximate; the mid-body control fins widen towards their tips."
+    }
+  ],
+  "not_published": [
+    {
+      "missile_id": "msl_trishul",
+      "reason": "No openly licensed photograph of the Trishul round was found; the only Commons file is a user-drawn diagram (File:TRISHUL SAM.svg), which is not used as evidence.",
+      "searched": [
+        "Wikimedia Commons: 'Trishul missile', 'intitle:Trishul missile'",
+        "Archive media for sys_trishul (none)"
+      ],
+      "checked_on": "2026-12-06"
+    },
+    {
+      "missile_id": "msl_40n6",
+      "reason": "No openly licensed photograph shows the 40N6 round itself; Commons S-400 photographs show sealed transport-launch canisters, and the 48N6E3 on display is a different missile.",
+      "searched": [
+        "Wikimedia Commons: '40N6' (S-400 parade and launcher photographs only)",
+        "Archive media for sys_s400 (launcher, radar, launch clips)"
+      ],
+      "checked_on": "2026-12-06"
+    },
+    {
+      "missile_id": "msl_hq9",
+      "reason": "Every openly licensed HQ-9 photograph found shows sealed canisters on the launcher vehicle, not the round, so its exterior cannot be read.",
+      "searched": [
+        "Archive media med_hq9_missiles_2017, med_hq9_parade_pd, med_hq9_beijing2015 (canisters only)",
+        "Wikimedia Commons: 'HQ-9 missile', 'FD-2000 missile', 'Hongqi-9' (canisters only, incl. China Aviation Museum 2011)"
+      ],
+      "checked_on": "2026-12-06"
+    },
+    {
+      "missile_id": "msl_hq9b",
+      "reason": "Every openly licensed HQ-9B photograph found shows sealed canisters (2019 parade, 2025 display), not the round, so its exterior cannot be read.",
+      "searched": [
+        "Archive media med_hq9b_2025 (canisters only)",
+        "Wikimedia Commons: 'HQ-9B' incl. 'HQ-9B surface-to-air missile 20250921.jpg' and 'HQ-9B Missile 70th Anniversary.png' (canisters only)"
+      ],
+      "checked_on": "2026-12-06"
     }
   ]
 }
