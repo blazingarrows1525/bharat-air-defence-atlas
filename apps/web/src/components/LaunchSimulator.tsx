@@ -763,6 +763,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
                 {finishChoices.length > 0 ? "Launcher in the neutral museum finish (the cited service finish is switched off)." : NEUTRAL_FINISH_NOTE}
               </>
             )}
+            {missile?.airframe_unpublished ? ` The flying shape is class-typical, not the ${missile.name}'s: ${missile.airframe_unpublished.reason}` : ""}
             {missile?.airframe?.launch.method === "canister" && (inputs?.platform === "vertical_land" || inputs?.platform === "inclined_land")
               ? " The canister cover and its dust are a representative illustration: the cover is shown settling beside the launcher, not a documented fragment pattern."
               : ""}
