@@ -85,6 +85,9 @@ const EXPORT_DATASETS = [
 ] as const;
 
 export class AtlasService {
+  private liveExportCache: { key: string; files: DatasetFileEntry[] } | null = null;
+  private manifestCache: Map<string, ReleaseManifest> | null = null;
+
   constructor(private readonly repo: AtlasRepository) { }
 
   listSystemsCatalog(filters: {
@@ -529,6 +532,28 @@ export class AtlasService {
    */
   listLiveExportFiles(): DatasetFileEntry[] {
     const version = this.repo.getDatasetVersion();
+    const sources = this.repo.listSources({});
+    const claims = this.repo.listAllApprovedClaims();
+    const timeline = this.repo.listTimeline({});
+    const media = this.repo.listMedia({});
+    const glossary = this.repo.listGlossary();
+    const cacheKey = [
+      version,
+      this.repo.listVerifiedSystems({}).length,
+      claims.length,
+      sources.length,
+      timeline.length,
+      media.length,
+      this.repo.listLineage({ includeDisputed: false }).length,
+      this.repo.listIndustryGraph({}).relationships.length,
+      this.repo.listConflicts({}).length,
+      glossary.length,
+      glossary.map((g) => g.translations.map((t) => t.status).join(",")).join("|"),
+    ].join("::");
+    if (this.liveExportCache?.key === cacheKey) {
+      return this.liveExportCache.files;
+    }
+
     const files: DatasetFileEntry[] = [];
     for (const ds of EXPORT_DATASETS) {
       const cfg = this.buildExportConfig(ds);
@@ -543,6 +568,7 @@ export class AtlasService {
         });
       }
     }
+    this.liveExportCache = { key: cacheKey, files };
     return files;
   }
 
@@ -561,7 +587,7 @@ export class AtlasService {
     const currentId = raw[0]?.release_id;
     let manifests = new Map<string, ReleaseManifest>();
     try {
-      manifests = loadReleaseManifests(resolveRepoRoot());
+      manifests = (this.manifestCache ??= loadReleaseManifests(resolveRepoRoot()));
     } catch {
       // No checkout on disk: fall back to provisional live digests for the current release.
     }

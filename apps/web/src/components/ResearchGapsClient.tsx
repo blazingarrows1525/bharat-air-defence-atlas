@@ -18,9 +18,9 @@ import type {
 function getCellStyle(state: HeatmapCellState): string {
   switch (state) {
     case "verified":
-      return "border-emerald-500/40 bg-emerald-950/60 text-emerald-200 hover:border-emerald-300";
+      return "border-ok-line/50 bg-ok-tint text-ok-ink hover:border-ok-line";
     case "candidate_only":
-      return "border-sky-400/40 bg-sky-950/60 text-sky-200 hover:border-sky-300";
+      return "border-info-line/50 bg-info-tint text-info-ink hover:border-info-line";
     case "gap_documented":
       return "border-accent-line/50 bg-accent-tint text-accent-ink hover:border-accent-line";
     case "no_known_candidate":
@@ -133,10 +133,10 @@ export function ResearchGapsClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
-            <span className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/60 px-2 py-0.5 text-emerald-200">
+            <span className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-2 py-0.5 text-ok-ink">
               V = Verified
             </span>
-            <span className="rounded-[4px] border border-sky-400/40 bg-sky-950/60 px-2 py-0.5 text-sky-200">
+            <span className="rounded-[4px] border border-info-line/50 bg-info-tint px-2 py-0.5 text-info-ink">
               C = Candidate Queued
             </span>
             <span className="rounded-[4px] border border-accent-line/50 bg-accent-tint px-2 py-0.5 text-accent-ink">
@@ -235,7 +235,7 @@ export function ResearchGapsClient({
                   <Link
                     key={slug}
                     href={`/systems/${slug}`}
-                    className="rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-0.5 font-mono text-[13px] text-emerald-200 hover:border-emerald-300"
+                    className="rounded-[4px] border border-ok-line/50 bg-ok-tint px-2.5 py-0.5 font-mono text-[13px] text-ok-ink hover:border-ok-line"
                   >
                     /systems/{slug}
                   </Link>

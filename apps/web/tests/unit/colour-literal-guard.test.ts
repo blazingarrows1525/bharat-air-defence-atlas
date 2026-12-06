@@ -19,6 +19,7 @@ const ILLUSTRATION_EXCEPTIONS = new Set([
   "components/airframe-model.tsx",
   "components/AirframeProfile.tsx",
   "app/opengraph-image.tsx",
+  "app/apple-icon.tsx",
 ]);
 
 const srcDir = path.resolve(__dirname, "../../src");

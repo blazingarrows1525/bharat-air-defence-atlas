@@ -209,7 +209,7 @@ export function ArchiveContributionFormClient({ systems }: { systems: SamSystemR
           </label>
 
           {errorMsg && (
-            <p role="alert" className="font-mono text-xs text-red-300">
+            <p role="alert" className="font-mono text-xs text-danger-ink">
               {errorMsg}
             </p>
           )}
@@ -217,11 +217,11 @@ export function ArchiveContributionFormClient({ systems }: { systems: SamSystemR
           {receipt && (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-[4px] border border-emerald-500/40 bg-emerald-950/40 p-4 text-xs text-emerald-100"
+              className="flex items-start gap-2.5 rounded-[4px] border border-ok-line/50 bg-ok-tint p-4 text-xs text-ink"
             >
-              <CheckCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
+              <CheckCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-ok-ink" aria-hidden="true" />
               <div className="space-y-1">
-                <p className="font-mono font-semibold text-emerald-200">
+                <p className="font-mono font-semibold text-ok-ink">
                   Quarantined ID: {receipt.contributionId} · Status: {receipt.status}
                 </p>
                 <p>{receipt.message}</p>
@@ -241,7 +241,7 @@ export function ArchiveContributionFormClient({ systems }: { systems: SamSystemR
 
       <aside className="space-y-4 lg:col-span-4">
         <div className="space-y-2.5 rounded-[4px] border border-line bg-surface p-5 text-xs">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-accent-ink">
+          <p className="flex items-center gap-1.5 font-mono text-xs uppercase text-accent-ink">
             <LockKey size={15} weight="bold" aria-hidden="true" />
             <span>Strict Quarantine Isolation Policy</span>
           </p>
@@ -253,7 +253,7 @@ export function ArchiveContributionFormClient({ systems }: { systems: SamSystemR
         </div>
 
         <div className="space-y-2.5 rounded-[4px] border border-line bg-surface p-5 text-xs">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-accent-ink">
+          <p className="flex items-center gap-1.5 font-mono text-xs uppercase text-accent-ink">
             <ShieldCheck size={15} weight="bold" aria-hidden="true" />
             <span>PII-Safe Public Reporting</span>
           </p>

@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAtlasService } from "@/application/atlas-service";
+import { BrandLockup } from "@/components/BrandMark";
 import { STATIC_ROUTE_METADATA } from "@/constants/seo";
 import { formatConflictStatusLabel } from "@/domain/invariants";
 import { buildMetadata } from "@/services/seo";
@@ -191,6 +192,76 @@ export default function MethodologyPage() {
             Commons and the Press Information Bureau.
           </li>
         </ul>
+      </section>
+
+      <section id="brand-identity" aria-labelledby="brand-identity-heading" className="space-y-6 border-t border-line pt-10">
+        <div className="max-w-3xl space-y-2">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
+            Visual Identity &amp; Brand System
+          </p>
+          <h2 id="brand-identity-heading" className="font-display text-2xl font-bold text-ink">
+            Independent Open Folio Mark &amp; Usage Rules
+          </h2>
+          <p className="text-sm leading-relaxed text-ink-2">
+            The Open Folio emblem represents an opened archival dossier leaf paired with an interceptor
+            trajectory curve. It never imitates sovereign emblems, official service crests, rank badges,
+            or the national flag, underscoring independent public-history stewardship.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div data-theme="stage" className="flex min-h-[140px] flex-col items-center justify-center rounded-[4px] bg-canvas p-6 text-ink">
+            <BrandLockup variant="horizontal" tone="stage" />
+            <span className="mt-4 font-mono text-xs text-ink-3">Horizontal · Dark Stage</span>
+          </div>
+          <div className="flex min-h-[140px] flex-col items-center justify-center rounded-[4px] border border-line bg-surface p-6 text-ink">
+            <BrandLockup variant="stacked" tone="museum" />
+            <span className="mt-4 font-mono text-xs text-ink-3">Stacked · Archival Paper</span>
+          </div>
+          <div className="flex min-h-[140px] flex-col items-center justify-center rounded-[4px] border border-line bg-surface-2 p-6 text-ink">
+            <BrandLockup variant="symbol" tone="mono" />
+            <span className="mt-4 font-mono text-xs text-ink-3">Symbol-Only · Monochrome Ink</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 text-sm leading-relaxed text-ink-2 md:grid-cols-2">
+          <div className="border-t border-line pt-4">
+            <h3 className="font-display text-base font-semibold text-ink">Clear-Space &amp; Minimum Size</h3>
+            <p className="mt-1.5">
+              Preserve clear space equal to at least the width of the folio spine around the emblem.
+              Do not render the horizontal lockup narrower than 140 px; below 48 px use the standalone
+              symbol favicon (available in 16 px, 32 px, 180 px, 192 px, 512 px PNG &amp; SVG).
+            </p>
+          </div>
+          <div className="border-t border-line pt-4">
+            <h3 className="font-display text-base font-semibold text-ink">Typography &amp; Contrast Tokens</h3>
+            <p className="mt-1.5">
+              Headings set in Space Grotesk, editorial reading copy in IBM Plex Sans (15–16 px base),
+              and cited metrics/identifiers in IBM Plex Mono. Both Museum Light archival paper (
+              <code className="font-mono text-xs">[data-theme=&quot;museum&quot;]</code>) and Midnight Stage dark surface (
+              <code className="font-mono text-xs">[data-theme=&quot;stage&quot;]</code>) pairings maintain WCAG 2.2 AA contrast.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2" aria-label="Semantic design token swatches">
+              <span className="inline-flex items-center gap-1.5 rounded border border-line bg-canvas px-2 py-1 font-mono text-xs text-ink">
+                <span className="h-2.5 w-2.5 rounded-full border border-line bg-canvas" aria-hidden="true" />
+                canvas
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-2 py-1 font-mono text-xs text-ink">
+                <span className="h-2.5 w-2.5 rounded-full border border-line bg-surface" aria-hidden="true" />
+                surface
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded border border-line bg-accent px-2 py-1 font-mono text-xs font-semibold text-on-accent">
+                accent
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded border border-ok-line/40 bg-ok-tint px-2 py-1 font-mono text-xs text-ok-ink">
+                ok
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded border border-info-line/40 bg-info-tint px-2 py-1 font-mono text-xs text-info-ink">
+                info
+              </span>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

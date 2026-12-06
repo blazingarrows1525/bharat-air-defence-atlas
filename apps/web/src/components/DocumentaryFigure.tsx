@@ -61,13 +61,13 @@ export function DocumentaryFigure({
             </p>
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[4px] border border-accent-line/50 bg-canvas/90 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-ink">
-          <Camera size={13} weight="bold" aria-hidden="true" />
-          {formatMediaRoleLabel(item.evidence_role)}
-        </span>
       </div>
 
-      <figcaption className="mt-4 space-y-3 border-l-2 border-accent-edge pl-4">
+      <figcaption className="mt-4 space-y-2.5 border-l-2 border-accent-edge pl-4">
+        <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-accent-ink">
+          <Camera size={13} weight="bold" aria-hidden="true" />
+          <span>{formatMediaRoleLabel(item.evidence_role)}</span>
+        </p>
         <p className="font-display text-base font-semibold leading-snug text-ink">
           {item.title}
         </p>
