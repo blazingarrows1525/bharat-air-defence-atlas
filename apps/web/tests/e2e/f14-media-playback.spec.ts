@@ -21,6 +21,12 @@ async function stubPlayers(page: Page, { failVideo = false } = {}) {
 const cards = (page: Page) => page.locator("article[data-playback-state]");
 const activeCards = (page: Page) => page.locator('article[data-playback-state="active"]');
 
+/** NP-13: on phones a dossier lists its first clips; open them all so any clip can be played. */
+async function openClips(page: Page) {
+  const showAll = page.getByRole("button", { name: /^Show all \d+ clips$/ });
+  if (await showAll.isVisible()) await showAll.click();
+}
+
 test.describe("Slice F14: one documentary player at a time", () => {
   test("starting clip B stops clip A, and rapid requests leave only the latest", async ({ page }) => {
     await stubPlayers(page);
@@ -54,6 +60,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a native Commons video and a YouTube clip exclude each other, by mouse and keyboard", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openClips(page);
     const native = page.getByRole("button", { name: "Play launch footage" }).first();
     await native.click();
     const video = page.locator("article[data-playback-state] video");
@@ -88,6 +95,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("leaving the page stops playback", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     await expect(page.locator("article[data-playback-state] video")).toHaveCount(1);
     await page.goto("/sources");
@@ -98,6 +106,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a clip that fails to load clears the slot and offers a retry", async ({ page }) => {
     await stubPlayers(page, { failVideo: true });
     await page.goto("/systems/akash");
+    await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     await expect(page.getByRole("status").filter({ hasText: "The clip could not be loaded" })).toBeVisible();
     await expect(activeCards(page)).toHaveCount(0);
@@ -175,6 +184,7 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("a native clip that reaches its end gives the slot back", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/systems/akash");
+    await openClips(page);
     await page.getByRole("button", { name: "Play launch footage" }).first().click();
     const video = page.locator("article[data-playback-state] video");
     await expect(video).toHaveCount(1);
