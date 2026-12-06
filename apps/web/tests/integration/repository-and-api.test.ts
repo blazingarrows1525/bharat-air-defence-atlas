@@ -230,16 +230,17 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(latestRelease!.freeze_status).toBe("frozen");
     expect(latestRelease!.frozen_at).toBe("2026-12-03");
     expect(latestRelease!.files).toHaveLength(36);
-    // Nothing has changed since publication: every current download still matches its frozen digest.
-    expect(latestRelease!.files!.filter((f) => !f.matches_release).map((f) => `${f.dataset}.${f.format}`)).toEqual([]);
-    // Slice F12 added sources: v1.4.0 keeps its published digests and reports exactly what changed.
+    // Realism slice S6 added two measured Commons launch recordings (sources and media; coverage counts
+    // media): v1.5.0 keeps its published digests and reports exactly which downloads changed since.
+    expect([...new Set(latestRelease!.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    // Slice F12 added sources (and S6 media): v1.4.0 keeps its published digests and reports exactly what changed.
     const f11 = service.getDatasetReleaseDetail("rel_2026_12_v12_f11")!;
     expect(f11.freeze_status).toBe("frozen");
-    expect([...new Set(f11.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["sources"]);
-    // Slice F11 added sources and missile dimensions: v1.3.0 keeps its published digests and reports exactly what changed.
+    expect([...new Set(f11.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    // Slice F11 added sources and missile dimensions (and S6 media): v1.3.0 keeps its published digests and reports exactly what changed.
     const f10 = service.getDatasetReleaseDetail("rel_2026_12_v11_f10")!;
     expect(f10.freeze_status).toBe("frozen");
-    expect([...new Set(f10.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["sources"]);
+    expect([...new Set(f10.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
     // v1.2.0 still reports the F10 photographs as well (sources were already listed as changed).
     const f9 = service.getDatasetReleaseDetail("rel_2026_12_v10_f9")!;
     expect(f9.freeze_status).toBe("frozen");

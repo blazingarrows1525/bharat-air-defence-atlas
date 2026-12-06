@@ -111,6 +111,26 @@
       "media_id": "med_igla_northern_fleet_2017",
       "system_id": "sys_igla_family",
       "measured_at": "2026-12-01"
+    },
+    {
+      "recording_id": "rec_s400_kavkaz_2020",
+      "media_id": "med_s400_kavkaz_2020",
+      "system_id": "sys_s400",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 10.06,
+      "evidence": "Background at -30 dBFS with two short blips at 9.1-9.3 s as the round is ejected above its canister; at 10.06 s the motor lights in the picture and the level rises 16 dB to -14 dBFS, then a sustained roar whose zero-crossing rate falls from about 1,400 Hz to 500 Hz as the missile climbs. Beat strength 0.04 (no rhythmic track) and no sustained tonal partials. The source does not name the missile round.",
+      "measured_at": "2026-12-06"
+    },
+    {
+      "recording_id": "rec_patriot_artemis_2017",
+      "media_id": "med_patriot_artemis_2017",
+      "system_id": "sys_patriot_cmp",
+      "missile_ids": [],
+      "audio": "natural",
+      "launch_at_s": 24.4,
+      "evidence": "The Patriot launch is seen between 22.6 and 23.4 s on a cliff across the bay; after a quiet -37 dBFS stretch the level rises 24 dB to -13 dBFS from 24.4 s, about 1.2 s after the launch is seen, consistent with sound crossing the bay; a low roar follows. Beat strength 0.07 and no sustained tonal partials. Later onsets in the clip (about 257 s and 286 s) are Stinger launches from Avenger vehicles, not Patriot. The source does not name the missile round.",
+      "measured_at": "2026-12-06"
     }
   ]
 }
