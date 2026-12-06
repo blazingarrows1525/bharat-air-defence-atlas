@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "method": "Each finish is read by eye from an approved photograph of the same system in Indian service (media.jsonl). Only what the photograph shows is recorded: launcher colours and pattern, and missile paint where the round is clearly visible. Blotch shapes of disruptive schemes are drawn procedurally and are representative. Trial-range photographs are not used, because test rounds may carry test finishes.",
+  "finishes": [
+    {
+      "finish_id": "fin_akash_army_2017",
+      "system_id": "sys_akash",
+      "service_id": "svc_army",
+      "missile_ids": ["msl_akash_mk1"],
+      "missile": { "body": "white", "nose": "olive", "surfaces": "white" },
+      "launcher": { "pattern": "disruptive", "colours": ["field_green", "earth_brown", "black"], "frame": "bright_green" },
+      "basis": [{ "kind": "photo", "ref": "med_akash_rday2017_launcher" }],
+      "confidence": "photo_read",
+      "seen": "Two Indian Army Akash launcher vehicles on the 2017 Republic Day parade: cab and body in a disruptive pattern of green, brown and near-black; the launcher frame in bright green; three white missiles per launcher with dark green noses.",
+      "not_shown": "Parade rounds may be display rounds; the photograph does not show the scheme in the field or other Army units' vehicles.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "finish_id": "fin_tigercat_army_2022",
+      "system_id": "sys_sea_cat",
+      "service_id": "svc_army",
+      "missile_ids": ["msl_seacat"],
+      "missile": { "body": "white", "nose": "red", "surfaces": "white" },
+      "launcher": { "pattern": "solid", "colours": ["olive_drab"] },
+      "basis": [{ "kind": "photo", "ref": "med_tigercat_rday2022" }],
+      "confidence": "photo_read",
+      "seen": "The land-based Tigercat on the 2022 Republic Day parade (Indian Army): truck and launcher mount in solid olive drab; three white missiles with red noses and a thin red stripe along the body.",
+      "not_shown": "Parade rounds may be display rounds; the red body stripe is not modelled. The naval Sea Cat fit keeps its own cited finish.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "finish_id": "fin_shtil_navy_2017",
+      "system_id": "sys_shtil",
+      "service_id": "svc_navy",
+      "missile_ids": [],
+      "launcher": { "pattern": "solid", "colours": ["naval_grey"] },
+      "basis": [{ "kind": "photo", "ref": "med_shtil_ins_satpura" }, { "kind": "photo", "ref": "med_shtil_3s90m_tabar" }],
+      "confidence": "photo_read",
+      "seen": "The Shtil-1 single-rail launcher aboard INS Satpura (2017) and INS Tabar: launcher and mounting in light naval grey.",
+      "not_shown": "No missile is visible on the rail, so the round's paint is not read from these photographs.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "finish_id": "fin_barak8_navy_2019",
+      "system_id": "sys_barak_8",
+      "service_id": "svc_navy",
+      "missile_ids": [],
+      "launcher": { "pattern": "solid", "colours": ["naval_grey"] },
+      "basis": [{ "kind": "photo", "ref": "med_mrsam_ins_kochi_2019" }, { "kind": "photo", "ref": "med_barak8_wm_kolkata_photo" }],
+      "confidence": "photo_read",
+      "seen": "Kolkata-class destroyers firing Barak-8 family missiles: hull and superstructure in light naval grey; the vertical-launch cells are flush with the deck.",
+      "not_shown": "The missiles are too far away to read their paint.",
+      "read_at": "2026-12-06"
+    }
+  ]
+}

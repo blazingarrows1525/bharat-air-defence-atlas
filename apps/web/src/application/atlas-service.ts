@@ -40,11 +40,13 @@ import {
 } from "../infrastructure/sqlite/atlas-repository";
 import { loadMissileCatalogue } from "../infrastructure/seed/missile-catalogue";
 import { loadLaunchRecordings } from "../infrastructure/seed/launch-audio-catalogue";
+import { loadServiceFinishes } from "../infrastructure/seed/service-finish-catalogue";
+import type { ServiceFinishView } from "../domain/service-finish";
 import { loadReleaseManifests } from "../infrastructure/seed/release-manifests";
 import { resolveFrozenFiles, type ReleaseManifest } from "../domain/release-manifest";
 
 /** A dossier plus the system's documented missile types and launch recordings (data/seed). */
-export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[] };
+export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[]; finishes: ServiceFinishView[] };
 
 function csvCell(value: unknown): string {
   const s = value === null || value === undefined ? "" : String(value);
@@ -131,7 +133,19 @@ export class AtlasService {
       ...detail,
       missiles: this.listMissileTypes(detail.system.system_id),
       recordings: this.listLaunchRecordings(detail.system.system_id),
+      finishes: this.listServiceFinishes(detail.system.system_id),
     };
+  }
+
+  /** Slice S1: service finishes of a system read from cited photographs (data/seed/service_finishes.json). */
+  listServiceFinishes(systemId: string): ServiceFinishView[] {
+    let root: string;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      return [];
+    }
+    return loadServiceFinishes(root).get(systemId) ?? [];
   }
 
   /** Launch clips of a system with their measured audio verdict (data/seed/launch_audio.json). */
