@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S6: original launch sound sourcing (2026-12-06)
+
+- **Added (research):** `docs/research/LAUNCH_AUDIO_SOURCING_REGISTER.csv` for all 39 missiles. No openly licensed launch audio exists on Commons for any Indian system.
+- **Added (data):** two measured natural launch recordings, S-400 (Kavkaz 2020, Russian MoD, CC BY 4.0) and Patriot (Artemis Strike 2017, U.S. Army, public domain), with their sources and media records; four further candidates measured and rejected with reasons.
+- **Docs:** `docs/qa/S6_LAUNCH_AUDIO_REPORT.md`. The latest frozen release reports its sources, media and coverage downloads as changed since publication.
+
 ## [Unreleased] - Realism slice S5: smoke, exhaust and blow-out (2026-12-06)
 
 - **Added (simulator):** a ground-hugging exhaust cloud for land launches whose motor lights within 30 m of the ground (not for cold launches that light higher, ships or shoulder tubes); launch-cloud puffs shaded as lit spheres; per-particle life, lift and size. The scenery note says the smoke is modelled, not footage.
