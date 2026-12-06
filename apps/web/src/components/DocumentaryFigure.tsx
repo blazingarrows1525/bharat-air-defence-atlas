@@ -36,8 +36,8 @@ export function DocumentaryFigure({
   const showImage = Boolean(imageUrl) && !broken;
 
   return (
-    <figure className={`flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-line bg-surface">
+    <figure className={`atlas-hover-tile flex flex-col ${className}`}>
+      <div className="atlas-tile-frame relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-line bg-surface">
         {showImage && imageUrl ? (
           <ArchiveImage
             src={imageUrl}
