@@ -4,6 +4,12 @@ import { expect, test, type Page } from "@playwright/test";
 // Slice F12 (B-13): the same WCAG 2.2 AA sweep as the newer suites.
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+/** NP-13: on phones a media card folds its evidence limits and provenance behind one button. */
+async function openFirstCardDetails(page: Page) {
+  const fold = page.getByRole("button", { name: "Show evidence limits and provenance" }).first();
+  if (await fold.isVisible()) await fold.click();
+}
+
 /** NP-13: on phones long lists show a first set; open every "Show all" so the full content is checked. */
 async function openPhoneLists(page: Page) {
   const showAll = page.getByRole("button", { name: /^Show all \d+ / });
@@ -65,6 +71,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // Zero third-party iframes loaded pre-click; clicking Load Official Clip mounts youtube-nocookie iframe
     await expect(page.locator("iframe")).toHaveCount(0);
+    await openFirstCardDetails(page);
     await expect(page.getByText(/What it does not prove:/i).first()).toBeVisible();
     await page.getByRole("button", { name: /Play on YouTube|Load Official Clip/i }).first().click();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
@@ -78,7 +85,14 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.locator("iframe")).toHaveCount(0);
 
     // Open claim via media card button and verify reverse documentary media section in CitationDrawer
-    await page.getByRole("button", { name: /clm_akash_018/i }).first().click();
+    // NP-13: on phones claim links sit inside the media card's folded details.
+    const claimButton = page.getByRole("button", { name: /clm_akash_018/i }).first();
+    if (!(await claimButton.isVisible())) {
+      await openPhoneLists(page);
+      const card = page.locator("article[data-playback-state]").filter({ hasText: /clm_akash_018/i }).first();
+      await card.getByRole("button", { name: "Show evidence limits and provenance" }).click();
+    }
+    await claimButton.click();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("link", { name: /Open Primary Record/i }).first()).toBeVisible();
@@ -535,6 +549,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       page.getByRole("heading", { level: 1, name: /Official Launch Videos, Trial Stills & Rights Registry/i })
     ).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
+    await openFirstCardDetails(page);
     await expect(page.getByText(/Last Checked:/i).first()).toBeVisible();
     await page.getByRole("button", { name: /Play on YouTube|Load Official Clip/i }).first().click();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/"]')).toHaveCount(1);
