@@ -41,12 +41,14 @@ import {
 import { loadMissileCatalogue } from "../infrastructure/seed/missile-catalogue";
 import { loadLaunchRecordings } from "../infrastructure/seed/launch-audio-catalogue";
 import { loadServiceFinishes } from "../infrastructure/seed/service-finish-catalogue";
+import { loadLaunchers } from "../infrastructure/seed/launcher-catalogue";
+import type { LauncherView } from "../domain/launcher-spec";
 import type { ServiceFinishView } from "../domain/service-finish";
 import { loadReleaseManifests } from "../infrastructure/seed/release-manifests";
 import { resolveFrozenFiles, type ReleaseManifest } from "../domain/release-manifest";
 
 /** A dossier plus the system's documented missile types and launch recordings (data/seed). */
-export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[]; finishes: ServiceFinishView[] };
+export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[]; finishes: ServiceFinishView[]; launcher: LauncherView | null };
 
 function csvCell(value: unknown): string {
   const s = value === null || value === undefined ? "" : String(value);
@@ -134,7 +136,19 @@ export class AtlasService {
       missiles: this.listMissileTypes(detail.system.system_id),
       recordings: this.listLaunchRecordings(detail.system.system_id),
       finishes: this.listServiceFinishes(detail.system.system_id),
+      launcher: this.getLauncher(detail.system.system_id),
     };
+  }
+
+  /** Realism slice S3: the system's land-launcher chassis (data/seed/launchers.json), if recorded. */
+  getLauncher(systemId: string): LauncherView | null {
+    let root: string;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      return null;
+    }
+    return loadLaunchers(root).get(systemId) ?? null;
   }
 
   /** Slice S1: service finishes of a system read from cited photographs (data/seed/service_finishes.json). */

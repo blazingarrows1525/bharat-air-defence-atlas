@@ -23,6 +23,7 @@ import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } fr
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
+import type { LauncherRecord } from "@/domain/launcher-spec";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -86,6 +87,8 @@ export interface SceneProps {
   airframe?: AirframeSpec | null;
   /** Slice S1: a service finish read from a cited photograph; null keeps the neutral museum finish. */
   finish?: ServiceFinishRecord | null;
+  /** Realism slice S3: the photographed chassis of the system's land launcher; null draws the generic truck. */
+  launcher?: LauncherRecord | null;
 }
 
 const PHASE_LABEL: Record<string, string> = {
@@ -220,6 +223,148 @@ function Truck({ length = 10, paint = NEUTRAL_PAINT }: { length?: number; paint?
   );
 }
 
+const WHEEL_R = 0.55;
+
+function Wheel({ x, z, r = WHEEL_R, width = 0.42 }: { x: number; z: number; r?: number; width?: number }) {
+  return (
+    <mesh position={[x, r, z]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <cylinderGeometry args={[r, r, width, 20]} />
+      <meshStandardMaterial color={DARK} roughness={0.95} />
+    </mesh>
+  );
+}
+
+/** Axle positions along a vehicle: the first under the cab (+x), the rest grouped at the rear. */
+function axleStations(length: number, axles: number): number[] {
+  if (axles <= 1) return [length * 0.3];
+  const front = [length * 0.32];
+  if (axles >= 4) front.push(length * 0.18);
+  const rear = axles - front.length;
+  const from = -length * 0.38;
+  const to = rear > 1 ? -length * 0.38 + (rear - 1) * 1.45 : from;
+  return [...front, ...Array.from({ length: rear }, (_, i) => (rear === 1 ? from : from + ((to - from) * i) / (rear - 1)))];
+}
+
+/**
+ * Realism slice S3: the launcher vehicle from its photographed chassis (procedural, illustrative).
+ * The mount sits where the generic truck had it, so the launch point does not move.
+ */
+function LauncherVehicle({ spec, length = 10, paint = NEUTRAL_PAINT }: { spec: LauncherRecord | null | undefined; length?: number; paint?: PlatformPaint }) {
+  if (!spec) return <Truck length={length} paint={paint} />;
+  const body = <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.8} metalness={0.2} />;
+  if (spec.chassis === "wheeled") {
+    const axles = spec.axles ?? 3;
+    const L = Math.max(length, 6 + axles * 1.6);
+    return (
+      <group>
+        <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
+          <boxGeometry args={[L, 0.7, 2.5]} />
+          {body}
+        </mesh>
+        <mesh position={[L * 0.42, 2.3, 0]} castShadow>
+          <boxGeometry args={[L * 0.16, 1.9, 2.45]} />
+          {body}
+        </mesh>
+        <mesh position={[L * 0.502, 2.6, 0]}>
+          <boxGeometry args={[0.05, 0.8, 2.0]} />
+          <meshStandardMaterial color="#9fb3c2" roughness={0.1} metalness={0.7} />
+        </mesh>
+        {axleStations(L, axles).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`${x}${z}`} x={x} z={z} />))}
+      </group>
+    );
+  }
+  if (spec.chassis === "tracked") {
+    const n = spec.road_wheels ?? 6;
+    const L = Math.min(length, 7.2);
+    const pitch = (L * 0.82) / (n - 1);
+    return (
+      <group>
+        <mesh position={[0, 1.25, 0]} castShadow receiveShadow>
+          <boxGeometry args={[L, 1.0, 2.6]} />
+          {body}
+        </mesh>
+        <mesh position={[L * 0.47, 1.05, 0]} rotation={[0, 0, 0.5]} castShadow>
+          <boxGeometry args={[0.9, 0.7, 2.55]} />
+          {body}
+        </mesh>
+        {[-1.45, 1.45].map((z) => (
+          <group key={z}>
+            {/* Track: the upper and lower runs, with the road wheels visible between them. */}
+            {[0.06, 0.82].map((y) => (
+              <mesh key={y} position={[0, y, z]} castShadow>
+                <boxGeometry args={[L * 0.96, 0.12, 0.5]} />
+                <meshStandardMaterial color={DARK} roughness={0.95} />
+              </mesh>
+            ))}
+            {Array.from({ length: n }, (_, i) => (
+              <Wheel key={i} x={-L * 0.41 + i * pitch} z={z} r={0.36} width={0.46} />
+            ))}
+          </group>
+        ))}
+      </group>
+    );
+  }
+  if (spec.chassis === "semi_trailer") {
+    const L = Math.max(length, 9);
+    const trailerAxles = spec.axles ?? 2;
+    const tractor = spec.tractor_axles ?? 0;
+    return (
+      <group>
+        <mesh position={[0, 1.4, 0]} castShadow receiveShadow>
+          <boxGeometry args={[L, 0.55, 2.5]} />
+          {body}
+        </mesh>
+        {Array.from({ length: trailerAxles }, (_, i) => -L * 0.36 + i * 1.3).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`${x}${z}`} x={x} z={z} />))}
+        {tractor > 0 ? (
+          <group position={[L / 2 + 2.4, 0, 0]}>
+            <mesh position={[-0.4, 1.3, 0]} castShadow>
+              <boxGeometry args={[4.6, 0.6, 2.4]} />
+              {body}
+            </mesh>
+            <mesh position={[1.2, 2.3, 0]} castShadow>
+              <boxGeometry args={[1.8, 1.9, 2.45]} />
+              {body}
+            </mesh>
+            {axleStations(4.8, tractor).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`t${x}${z}`} x={x} z={z} />))}
+          </group>
+        ) : (
+          // Unhitched and deployed: four outrigger jacks hold the trailer level.
+          [-1, 1].flatMap((sx) =>
+            [-1, 1].map((sz) => (
+              <group key={`${sx}${sz}`}>
+                <mesh position={[sx * L * 0.42, 0.75, sz * 1.9]} castShadow>
+                  <boxGeometry args={[0.18, 1.3, 0.18]} />
+                  <meshStandardMaterial color={DARK} roughness={0.8} />
+                </mesh>
+                <mesh position={[sx * L * 0.42, 0.05, sz * 1.9]}>
+                  <cylinderGeometry args={[0.35, 0.35, 0.1, 16]} />
+                  <meshStandardMaterial color={DARK} roughness={0.8} />
+                </mesh>
+              </group>
+            ))
+          )
+        )}
+        {tractor === 0 && <mesh position={[L / 2 + 0.6, 1.4, 0]} castShadow><boxGeometry args={[1.2, 0.2, 0.3]} /><meshStandardMaterial color={DARK} roughness={0.8} /></mesh>}
+      </group>
+    );
+  }
+  // Fixed: a ground pedestal under the mount (the mount itself is drawn by the platform).
+  return (
+    <group position={[-length / 2 + 2.5, 0, 0]}>
+      {[0, Math.PI / 2].map((r) => (
+        <mesh key={r} position={[0, 0.18, 0]} rotation={[0, r, 0]} castShadow receiveShadow>
+          <boxGeometry args={[5.2, 0.36, 0.45]} />
+          {body}
+        </mesh>
+      ))}
+      <mesh position={[0, 0.95, 0]} castShadow>
+        <cylinderGeometry args={[0.55, 0.85, 1.6, 20]} />
+        {body}
+      </mesh>
+    </group>
+  );
+}
+
 function Ship({ hull = "#6d7880", upper = "#7c868d" }: { hull?: string; upper?: string }) {
   return (
     <group>
@@ -299,7 +444,7 @@ function InclinedLauncher({ air, elevationRad, rise, rounds, color, railScale = 
  * Slice F11: rails, canisters and tubes are sized to the round (its length, diameter and
  * container from the airframe spec) instead of one fixed size for every missile.
  */
-function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint }) {
+function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher = null }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint; launcher?: LauncherRecord | null }) {
   const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
   const canLen = air.L * container.length;
   const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
@@ -311,7 +456,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT }: { plat
     case "inclined_land":
       return (
         <group position={[2.5, 0, 0]}>
-          <Truck paint={paint} />
+          <LauncherVehicle spec={launcher} paint={paint} />
           <mesh position={[-2.5, 1.9, 0]} castShadow>
             <cylinderGeometry args={[1.1, 1.25, 0.5, 24]} />
             <meshStandardMaterial color={paint.frame} roughness={0.7} metalness={0.3} />
@@ -324,7 +469,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT }: { plat
     case "vertical_land":
       return (
         <group position={[4, 0, 0]}>
-          <Truck length={12} paint={paint} />
+          <LauncherVehicle spec={launcher} length={12} paint={paint} />
           {/* Raised transport-launch canisters at the rear, two abreast; the round fires from the one on
               the flight line (x = -4 here, z = 0), whose cover pops at launch. */}
           {Array.from({ length: rounds }).map((_, k) => {
@@ -1464,7 +1609,7 @@ function SceneContent(props: SceneProps) {
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} />
+      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} />
 
       <group ref={missileRef}>
         <AirframeModel a={air} part="upper" segments={28} />

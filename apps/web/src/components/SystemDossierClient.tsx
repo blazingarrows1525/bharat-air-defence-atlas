@@ -29,6 +29,7 @@ import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labe
 import { PhoneFirstSet } from "./PhoneFirstSet";
 import { phoneExtra } from "./phone-first-set";
 import type { ServiceFinishView } from "@/domain/service-finish";
+import type { LauncherView } from "@/domain/launcher-spec";
 
 /** Subsystems and organisations shown on phones before "Show all" (NP-13). */
 const PHONE_FIRST_SET = 3;
@@ -49,7 +50,7 @@ export function SystemDossierClient({
   dossier,
   initialVariantId,
 }: {
-  dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[]; finishes?: ServiceFinishView[] };
+  dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[]; finishes?: ServiceFinishView[]; launcher?: LauncherView | null };
   initialVariantId?: string;
 }) {
   const missiles = dossier.missiles ?? [];
@@ -418,6 +419,7 @@ export function SystemDossierClient({
         missiles={missiles}
         recordings={recordings}
         finishes={finishes}
+        launcher={dossier.launcher ?? null}
         selectedMissileId={selectedMissileId}
         onSelectMissile={setSelectedMissileId}
       />
