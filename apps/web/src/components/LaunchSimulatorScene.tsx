@@ -24,6 +24,7 @@ import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
+import { PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -105,7 +106,7 @@ const WIND_MS: Record<WindSetting, number> = WIND_SPEED_MS;
 
 const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: number; rayleigh: number; sun: string; sunI: number; hemiSky: string; hemiI: number; fog: string; smoke: string; exposure: number }> = {
   dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.55, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
-  day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 2.4, hemiSky: "#dfeaf3", hemiI: 0.95, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
+  day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 1.6, hemiSky: "#dfeaf3", hemiI: 0.5, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
   dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.45, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
   night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 0.12, hemiSky: "#3a4a66", hemiI: 0.12, fog: "#0d1524", smoke: "#6f7887", exposure: 0.7 },
 };
@@ -371,15 +372,15 @@ function Ship({ hull = "#6d7880", upper = "#7c868d" }: { hull?: string; upper?: 
       {/* Hull: about 125 m, launcher on the foredeck at the origin. */}
       <mesh position={[-48, 3.6, 0]} castShadow receiveShadow>
         <boxGeometry args={[110, 8.4, 14.5]} />
-        <meshStandardMaterial color={hull} roughness={0.6} metalness={0.35} />
+        <meshStandardMaterial color={hull} roughness={0.7} metalness={0.12} />
       </mesh>
       <mesh position={[11, 3.2, 0]} rotation={[0, 0, -0.12]} castShadow>
         <boxGeometry args={[16, 7, 10]} />
-        <meshStandardMaterial color={hull} roughness={0.6} metalness={0.35} />
+        <meshStandardMaterial color={hull} roughness={0.7} metalness={0.12} />
       </mesh>
       <mesh position={[-34, 13, 0]} castShadow>
         <boxGeometry args={[34, 10, 12]} />
-        <meshStandardMaterial color={upper} roughness={0.55} metalness={0.3} />
+        <meshStandardMaterial color={upper} roughness={0.68} metalness={0.1} />
       </mesh>
       <mesh position={[-30, 26, 0]} castShadow>
         <cylinderGeometry args={[0.5, 1.1, 16, 10]} />
@@ -387,7 +388,7 @@ function Ship({ hull = "#6d7880", upper = "#7c868d" }: { hull?: string; upper?: 
       </mesh>
       <mesh position={[-60, 11, 0]} castShadow>
         <boxGeometry args={[14, 6, 10]} />
-        <meshStandardMaterial color={upper} roughness={0.55} metalness={0.3} />
+        <meshStandardMaterial color={upper} roughness={0.68} metalness={0.1} />
       </mesh>
     </group>
   );
@@ -945,8 +946,212 @@ function Hills({ radius, env }: { radius: number; env: Exclude<LaunchEnvironment
   );
 }
 
+/* -------------------------------------------------------------------------------------------- */
+/* Realism slice S4: near-field launch-site scenery (generic, illustrative, never a real site)   */
+/* -------------------------------------------------------------------------------------------- */
+
+type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
+
+/**
+ * The near-field ground: a rolling patch around the pad whose texture lines up with the far ground
+ * plane (`plane` gives that plane's centre x, width and texture repeat), so there is no seam.
+ */
+function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number }) {
+  const geo = useMemo(() => {
+    const x0 = -PATCH_HALF;
+    const x1 = Math.min(PATCH_HALF, maxX);
+    const seg = 110;
+    const g = new THREE.PlaneGeometry(x1 - x0, PATCH_HALF * 2, seg, seg);
+    g.rotateX(-Math.PI / 2);
+    g.translate((x0 + x1) / 2, 0, 0);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      pos.setY(i, terrainHeight(env, x, z) + 0.03);
+      // Same texture coordinates as the far plane at this world point (rotated plane: v follows -z).
+      uv.setXY(i, ((x - plane.cx + plane.w / 2) / plane.w) * plane.repX, ((-z + plane.d / 2) / plane.d) * plane.repZ);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [env, plane, maxX]);
+  const map = useMemo(() => {
+    if (!tex) return null;
+    const t = tex.clone();
+    t.repeat.set(1, 1);
+    t.needsUpdate = true;
+    return t;
+  }, [tex]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  useEffect(() => () => map?.dispose(), [map]);
+  return (
+    <mesh geometry={geo} receiveShadow>
+      <meshStandardMaterial map={map} roughness={1} metalness={0} />
+    </mesh>
+  );
+}
+
+type FloraKind = "bush" | "tree" | "rock" | "tuft";
+
+/** What grows or lies around each biome (generic: counts at Cinematic quality). */
+const FLORA: Record<LandEnv, Array<{ kind: FloraKind; count: number; colours: string[]; size: [number, number] }>> = {
+  proving_ground: [
+    { kind: "bush", count: 160, colours: ["#7d7650", "#8a7f55", "#6d6a48"], size: [0.6, 1.4] },
+    { kind: "rock", count: 220, colours: ["#9c8a6a", "#8a7a5d", "#b09b78"], size: [0.25, 0.9] },
+  ],
+  coastal_range: [
+    { kind: "bush", count: 260, colours: ["#5f6b45", "#6f7a4f", "#56603e"], size: [0.7, 1.6] },
+    { kind: "tuft", count: 420, colours: ["#8f8a5c", "#7f7d55"], size: [0.3, 0.6] },
+    { kind: "tree", count: 40, colours: ["#4f5f3a", "#5a6a40"], size: [4, 7] },
+  ],
+  scrubland: [
+    { kind: "bush", count: 420, colours: ["#5d6440", "#6b6a45", "#4f5638", "#76704a"], size: [0.8, 1.9] },
+    { kind: "tree", count: 90, colours: ["#4b5734", "#56603a", "#5f5f3c"], size: [4, 8] },
+    { kind: "rock", count: 120, colours: ["#7a735e", "#6a6452"], size: [0.3, 1.0] },
+  ],
+  highland: [
+    { kind: "rock", count: 520, colours: ["#6a6f74", "#5b6066", "#7c8187", "#4f5459"], size: [0.4, 2.2] },
+    { kind: "tuft", count: 260, colours: ["#7d7a5e", "#6f6c54"], size: [0.3, 0.6] },
+  ],
+  exhibition_apron: [],
+};
+
+function floraGeometry(kind: FloraKind): THREE.BufferGeometry {
+  if (kind === "rock") return new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.6, 1).translate(0, 0.15, 0);
+  if (kind === "tuft") return new THREE.ConeGeometry(0.5, 1, 5).translate(0, 0.5, 0);
+  if (kind === "tree") return new THREE.ConeGeometry(0.42, 1, 7).translate(0, 0.62, 0);
+  return new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.7, 1).translate(0, 0.3, 0);
+}
+
+/** Seeded instanced vegetation and rocks outside the pad clearing; same layout on every visit. */
+function Flora({ env, quality, maxX }: { env: LandEnv; quality: GraphicsQuality; maxX: number }) {
+  const sets = useMemo(() => {
+    const factor = quality === "cinematic" ? 1 : 0.4;
+    return FLORA[env].map((spec, k) => {
+      const geo = floraGeometry(spec.kind);
+      const count = Math.round(spec.count * factor);
+      const mats: THREE.Matrix4[] = [];
+      const cols: THREE.Color[] = [];
+      const trunks: THREE.Matrix4[] = [];
+      const m = new THREE.Matrix4();
+      const q = new THREE.Quaternion();
+      for (let i = 0, tries = 0; mats.length < count && tries < count * 6; tries++, i++) {
+        const seed = k * 10_000 + i;
+        const r = PAD_FLAT_R * 0.8 + hash(seed) ** 1.5 * (PATCH_HALF * 0.95 - PAD_FLAT_R * 0.8);
+        const th = hash(seed + 0.5) * Math.PI * 2;
+        const x = Math.cos(th) * r;
+        const z = Math.sin(th) * r;
+        if (x > maxX - 25) continue;
+        const sz = spec.size[0] + hash(seed + 0.25) * (spec.size[1] - spec.size[0]);
+        const y = terrainHeight(env, x, z);
+        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(seed + 0.75) * Math.PI * 2);
+        const sy = spec.kind === "tree" ? sz : sz * (0.8 + hash(seed + 0.9) * 0.4);
+        const sxz = spec.kind === "tree" ? sz * 0.55 : sz;
+        m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sxz, sy, sxz));
+        mats.push(m.clone());
+        cols.push(new THREE.Color(spec.colours[i % spec.colours.length]).multiplyScalar(0.9 + hash(seed + 0.6) * 0.2));
+        if (spec.kind === "tree") trunks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sz * 0.05, sz * 0.25, sz * 0.05)));
+      }
+      return { kind: spec.kind, geo, mats, cols, trunks };
+    });
+  }, [env, quality, maxX]);
+  const trunkGeo = useMemo(() => new THREE.CylinderGeometry(1, 1.3, 1, 6).translate(0, 0.5, 0), []);
+  useEffect(() => () => sets.forEach((s) => s.geo.dispose()), [sets]);
+  useEffect(() => () => trunkGeo.dispose(), [trunkGeo]);
+  const shadows = quality === "cinematic";
+  return (
+    <group>
+      {sets.map((s, idx) => (
+        <React.Fragment key={idx}>
+          <instancedMesh
+            args={[s.geo, undefined, s.mats.length]}
+            castShadow={shadows}
+            receiveShadow
+            ref={(mesh) => {
+              if (!mesh) return;
+              s.mats.forEach((mat, i) => {
+                mesh.setMatrixAt(i, mat);
+                mesh.setColorAt(i, s.cols[i]!);
+              });
+              mesh.instanceMatrix.needsUpdate = true;
+              if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+              mesh.computeBoundingSphere();
+            }}
+          >
+            <meshStandardMaterial roughness={0.95} metalness={0} flatShading />
+          </instancedMesh>
+          {s.trunks.length > 0 && (
+            <instancedMesh
+              args={[trunkGeo, undefined, s.trunks.length]}
+              castShadow={shadows}
+              ref={(mesh) => {
+                if (!mesh) return;
+                s.trunks.forEach((mat, i) => mesh.setMatrixAt(i, mat));
+                mesh.instanceMatrix.needsUpdate = true;
+                mesh.computeBoundingSphere();
+              }}
+            >
+              <meshStandardMaterial color="#4a3b2c" roughness={1} />
+            </instancedMesh>
+          )}
+        </React.Fragment>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Generic support structures near the launcher (two shelters, a generator, a lighting mast and a
+ * low berm). Representative only: no layout of any real site or unit is depicted.
+ */
+function SiteStructures({ env }: { env: LandEnv }) {
+  const y = (x: number, z: number) => terrainHeight(env, x, z);
+  const shelter = "#6c6f5c";
+  const dark = "#3b3e35";
+  return (
+    <group>
+      {[
+        [6, -40, 0.25],
+        [15, -46, 0.25],
+      ].map(([x, z, r]) => (
+        <mesh key={`${x}${z}`} position={[x!, y(x!, z!) + 1.3, z!]} rotation={[0, r!, 0]} castShadow receiveShadow>
+          <boxGeometry args={[6.1, 2.6, 2.45]} />
+          <meshStandardMaterial color={shelter} roughness={0.85} metalness={0.15} />
+        </mesh>
+      ))}
+      <mesh position={[-4, y(-4, -37) + 0.6, -37]} castShadow>
+        <boxGeometry args={[2.2, 1.2, 1.2]} />
+        <meshStandardMaterial color={dark} roughness={0.8} metalness={0.3} />
+      </mesh>
+      <group position={[26, y(26, -30), -30]}>
+        <mesh position={[0, 5, 0]} castShadow>
+          <cylinderGeometry args={[0.09, 0.14, 10, 8]} />
+          <meshStandardMaterial color="#8a8d8f" roughness={0.5} metalness={0.6} />
+        </mesh>
+        <mesh position={[0, 10.1, 0]}>
+          <boxGeometry args={[0.9, 0.35, 0.3]} />
+          <meshStandardMaterial color={dark} roughness={0.6} metalness={0.4} />
+        </mesh>
+      </group>
+      {env !== "exhibition_apron" && (
+        <mesh position={[-8, y(-8, -54) + 0.45, -54]} rotation={[0, 0.15, 0]} castShadow receiveShadow>
+          <boxGeometry args={[26, 0.9, 2.4]} />
+          <meshStandardMaterial color={ENV_GROUND_PALETTE[env].speckles[2] ?? shelter} roughness={1} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
 // The sky renders bright in HDR, so its reflections are scaled well down.
-const ENV_INTENSITY: Record<TimeOfDay, number> = { dawn: 0.3, day: 0.35, dusk: 0.28, night: 0.05 };
+/**
+ * Sky environment light. Realism slice S4: at 0.35 the sky's diffuse light outweighed the sun and
+ * bleached every biome and ship hull to a pale blue-grey (measured: proving-ground pixel 223,217,201
+ * against a tan texture averaging 181,153,111); at about 0.1 by day the ground keeps its colour. Low-sun times keep more sky light so the
+ * launcher stays visible.
+ */
+const ENV_INTENSITY: Record<TimeOfDay, number> = { dawn: 0.16, day: 0.1, dusk: 0.15, night: 0.05 };
 
 /** Lights metal and water with the current sky: renders the sky once into a filtered environment map. */
 function SkyEnvironment({ sun, turbidity, rayleigh, intensity }: { sun: THREE.Vector3; turbidity: number; rayleigh: number; intensity: number }) {
@@ -1261,6 +1466,10 @@ function SceneContent(props: SceneProps) {
   const openSea = env === "naval_deck";
   const hasWater = openSea || env === "coastal_range";
   const landEnv: Exclude<LaunchEnvironment, "naval_deck"> = env === "naval_deck" ? "scrubland" : env;
+  // Realism slice S4: the coastline lies downrange of a land launcher and behind a ship (R-13: a
+  // ship was drawn standing on the sand), and the near-field scenery is drawn for land launches only.
+  const shore = naval ? -900 : 250;
+  const nearField = !openSea && !naval;
   const sky = SKY[timeOfDay];
   const sunDir = useMemo(() => sunDirection(timeOfDay), [timeOfDay]);
   const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
@@ -1590,11 +1799,11 @@ function SceneContent(props: SceneProps) {
         </mesh>
       ) : env === "coastal_range" ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-400_000 + 250, 0, 0]} receiveShadow>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-400_000 + shore, 0, 0]} receiveShadow>
             <planeGeometry args={[800_000, 1_600_000]} />
             <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
           </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[400_000 + 250, -0.02, 0]} receiveShadow>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[400_000 + shore, -0.02, 0]} receiveShadow>
             <planeGeometry args={[800_000, 1_600_000]} />
             <meshStandardMaterial color="#163549" roughness={0.28} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
           </mesh>
@@ -1606,6 +1815,22 @@ function SceneContent(props: SceneProps) {
         </mesh>
       )}
       {!openSea && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} env={landEnv} />}
+      {nearField && (
+        <>
+          <NearTerrain
+            env={landEnv}
+            tex={groundTex}
+            maxX={env === "coastal_range" ? shore : Infinity}
+            plane={
+              env === "coastal_range"
+                ? { cx: -400_000 + shore, w: 800_000, d: 1_600_000, repX: groundTex?.repeat.x ?? 4000, repZ: groundTex?.repeat.y ?? 4000 }
+                : { cx: prepared.extent / 2, w: 1_600_000, d: 1_600_000, repX: groundTex?.repeat.x ?? 4000, repZ: groundTex?.repeat.y ?? 4000 }
+            }
+          />
+          <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />
+          <SiteStructures env={landEnv} />
+        </>
+      )}
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
