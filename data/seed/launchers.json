@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "method": "Realism slice S3. The chassis of each land launcher, read from an approved photograph of the same system (photo_read) or stated by the system's own variant launcher text (launcher_text). Axles and road wheels are counted on the photograph. Only the chassis layout is recorded; the launcher's rails or canisters come from the round's airframe record, and all geometry stays procedural and illustrative. Naval and shoulder launches are not covered here.",
+  "launchers": [
+    {
+      "system_id": "sys_akash",
+      "chassis": "wheeled",
+      "axles": 3,
+      "basis": [{ "kind": "photo", "ref": "med_akash_rday2017_launcher" }],
+      "confidence": "photo_read",
+      "seen": "Three-axle wheeled launcher vehicle with a forward cab, three rounds on an inclined launcher (2017 Republic Day parade).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_spyder",
+      "chassis": "wheeled",
+      "axles": 3,
+      "basis": [{ "kind": "photo", "ref": "med_spyder_idet2025" }],
+      "confidence": "photo_read",
+      "seen": "Three-axle wheeled truck with a forward cab carrying an inclined box launcher (Czech example, IDET 2025).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_barak_8",
+      "chassis": "wheeled",
+      "axles": 3,
+      "basis": [{ "kind": "photo", "ref": "med_barak_mx_cyprus" }],
+      "confidence": "photo_read",
+      "seen": "Three-axle wheeled truck carrying a vertical canister pack. The photograph shows the Barak MX export launcher of the Cyprus National Guard, a member of the same family, not the Indian MRSAM launcher.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_s400",
+      "chassis": "semi_trailer",
+      "axles": 2,
+      "tractor_axles": 3,
+      "basis": [{ "kind": "photo", "ref": "med_s400_launcher_ru" }],
+      "confidence": "photo_read",
+      "seen": "Three-axle tractor towing a two-axle semi-trailer that carries four transport-launch canisters, travelling (Russian reference photograph).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_patriot_cmp",
+      "chassis": "semi_trailer",
+      "axles": 2,
+      "tractor_axles": null,
+      "basis": [{ "kind": "photo", "ref": "med_patriot_m901_jasdf" }],
+      "confidence": "photo_read",
+      "seen": "M901 launching station deployed: an unhitched two-axle semi-trailer on outrigger jacks with four slant canisters (JASDF, Komatsu 2018).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_sampt_aster_cmp",
+      "chassis": "wheeled",
+      "axles": 4,
+      "basis": [{ "kind": "photo", "ref": "med_sampt_bastille2021" }],
+      "confidence": "photo_read",
+      "seen": "Four-axle wheeled truck with a forward cab carrying a vertical-launch canister pack, travelling (14 July 2021 parade).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_hq9_cmp",
+      "chassis": "wheeled",
+      "axles": 4,
+      "basis": [{ "kind": "photo", "ref": "med_hq9_beijing2015" }, { "kind": "photo", "ref": "med_hq9_parade_pd" }],
+      "confidence": "photo_read",
+      "seen": "Four-axle wheeled transporter-erector-launcher with a forward cab and four canisters, travelling and raised.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_9k33_osa",
+      "chassis": "wheeled",
+      "axles": 3,
+      "basis": [{ "kind": "photo", "ref": "med_osa_9a33_kapustin_yar" }],
+      "confidence": "photo_read",
+      "seen": "Three-axle (6x6) amphibious boat-hulled vehicle with the launcher and radar turret on top (Kapustin Yar exhibition).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_2k12_kub",
+      "chassis": "tracked",
+      "road_wheels": 6,
+      "basis": [{ "kind": "photo", "ref": "med_kub_2p25m1_poland" }],
+      "confidence": "photo_read",
+      "seen": "Tracked launcher with six road wheels a side and a triple-rail launcher (2P25M1, Poland).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_9k35_strela10",
+      "chassis": "tracked",
+      "road_wheels": 6,
+      "basis": [{ "kind": "photo", "ref": "med_strela10_vehicle" }],
+      "confidence": "photo_read",
+      "seen": "Tracked vehicle with six road wheels a side and a turret carrying four launch canisters (9A35, Tank Biathlon 2014).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_2k22_tunguska",
+      "chassis": "tracked",
+      "road_wheels": 6,
+      "basis": [{ "kind": "photo", "ref": "med_tunguska_2s6m_biathlon" }],
+      "confidence": "photo_read",
+      "seen": "Tracked vehicle with six road wheels a side and a turret carrying guns and missile tubes (2S6M, Tank Biathlon 2014).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_s125_pechora",
+      "chassis": "fixed",
+      "basis": [{ "kind": "photo", "ref": "med_s125_launcher_vinnytsia" }],
+      "confidence": "photo_read",
+      "seen": "Four-rail launchers on fixed pedestal turntables standing on the ground (Ukrainian Air Force Museum).",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_s75_dvina",
+      "chassis": "fixed",
+      "basis": [{ "kind": "variant", "ref": "SM-90 Single-Rail Towed Launcher" }],
+      "confidence": "launcher_text",
+      "seen": "The variant record names a towed single-rail launcher; it fires emplaced on the ground, so it is drawn on a ground pedestal. The archive photograph is a close-up that does not show the base.",
+      "read_at": "2026-12-06"
+    },
+    {
+      "system_id": "sys_qrsam",
+      "chassis": "wheeled",
+      "axles": 3,
+      "axles_documented": false,
+      "basis": [{ "kind": "variant", "ref": "High-Mobility Canisterised Wheeled Vehicle with Automated C2 & 4-Wall MFR/SR" }],
+      "confidence": "launcher_text",
+      "seen": "The variant record names a wheeled canister vehicle. No approved photograph shows the launcher vehicle, so its axle count is not documented and three axles are drawn.",
+      "read_at": "2026-12-06"
+    }
+  ]
+}

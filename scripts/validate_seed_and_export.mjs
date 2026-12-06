@@ -658,6 +658,44 @@ for (const a of airframes) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Land-launcher chassis (data/seed/launchers.json, realism slice S3): read from an approved
+// photograph of the same system, or named by one of the system's own variant launcher texts.
+// ---------------------------------------------------------------------------------------------
+{
+  const file = path.join(seedDir, 'launchers.json');
+  const launchers = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).launchers : [];
+  const seen = new Set();
+  const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  for (const l of launchers) {
+    const where = `Launcher ${l.system_id}`;
+    if (!systemIds.has(l.system_id)) throw new Error(`${where} references unknown system`);
+    if (seen.has(l.system_id)) throw new Error(`${where} is listed twice`);
+    seen.add(l.system_id);
+    if (l.chassis === 'wheeled') { if (!isInt(l.axles, 2, 6)) throw new Error(`${where} wheeled chassis needs 2–6 axles`); }
+    else if (l.chassis === 'tracked') { if (!isInt(l.road_wheels, 4, 8)) throw new Error(`${where} tracked chassis needs 4–8 road wheels a side`); }
+    else if (l.chassis === 'semi_trailer') {
+      if (!isInt(l.axles, 1, 4)) throw new Error(`${where} semi-trailer needs 1–4 trailer axles`);
+      if (l.tractor_axles !== null && !isInt(l.tractor_axles, 2, 5)) throw new Error(`${where} tractor axles must be 2–5 or null (unhitched)`);
+    } else if (l.chassis !== 'fixed') throw new Error(`${where} has non-canonical chassis ${l.chassis}`);
+    if (!Array.isArray(l.basis) || l.basis.length === 0) throw new Error(`${where} states no basis`);
+    for (const b of l.basis) {
+      if (b.kind === 'photo') {
+        const med = mediaMap.get(b.ref);
+        if (!med || med.system_id !== l.system_id || med.review_status !== 'approved' || med.media_type !== 'image') throw new Error(`${where} basis ${b.ref} is not an approved photograph of this system`);
+      } else if (b.kind === 'variant') {
+        const texts = catalog.variants.filter((v) => v.system_id === l.system_id).map((v) => v.launcher_type);
+        if (!texts.includes(b.ref)) throw new Error(`${where} basis quotes launcher text not found in its variants: ${b.ref}`);
+      } else throw new Error(`${where} basis kind must be photo or variant`);
+    }
+    const hasPhoto = l.basis.some((b) => b.kind === 'photo');
+    if (l.confidence !== (hasPhoto ? 'photo_read' : 'launcher_text')) throw new Error(`${where} confidence must be photo_read with a photograph, launcher_text without`);
+    if (!hasPhoto && l.chassis === 'wheeled' && l.axles_documented !== false) throw new Error(`${where} axle count without a photograph must be marked axles_documented: false`);
+    if (!l.seen || !/^\d{4}-\d{2}-\d{2}$/.test(l.read_at || '')) throw new Error(`${where} must state what is seen and read_at`);
+  }
+  console.log(`Launchers: ${launchers.length} validated`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // 3D asset register (docs/3D_ASSET_REGISTER.csv, Slice F12): every row has exactly the header's
 // columns (an unquoted comma once shifted ten rows' provenance text into the wrong fields).
 // ---------------------------------------------------------------------------------------------
