@@ -13,6 +13,9 @@ interface System3DSceneProps {
   /** Labels for the dimension lines, e.g. "5.87 m (cited)". */
   lengthLabel: string;
   diameterLabel: string;
+  /** Slice S11: estimated tip-to-tip fin span and its label, when the round has opposed surfaces. */
+  spanLabel?: string | null;
+  spanM?: number | null;
   selectedZone: string;
   onSelectZone: (zoneId: string) => void;
   reducedMotion: boolean;
@@ -253,7 +256,11 @@ function MuseumCradle({ x, cy, rScaled }: { x: number; cy: number; rScaled: numb
 }
 
 /** Overall length along the floor, and body diameter beside the mid-body. `cy` is the axis height. */
-function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel }: { a: ResolvedAirframe; scale: number; cy: number; lengthLabel: string; diameterLabel: string }) {
+function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel, spanLabel = null, spanM = null }: { a: ResolvedAirframe; scale: number; cy: number; lengthLabel: string; diameterLabel: string; spanLabel?: string | null; spanM?: number | null }) {
+  // Fin span is drawn across the widest opposed set, at that set's mid-chord station.
+  const widest = a.surfaces
+    .filter((s) => s.count >= 2 && s.count % 2 === 0)
+    .reduce<ResolvedAirframe["surfaces"][number] | null>((best, s) => (!best || s.r + s.span > best.r + best.span ? s : best), null);
   const half = (a.L * scale) / 2;
   const y = FLOOR_Y + 0.04;
   const z = a.maxRadius * scale + 0.55;
@@ -270,6 +277,19 @@ function DimensionLines({ a, scale, cy, lengthLabel, diameterLabel }: { a: Resol
       <Line points={[[dx - 0.08, cy - dr, dz], [dx + 0.08, cy - dr, dz]]} color="#94a3b8" lineWidth={1.25} />
       <Line points={[[dx - 0.08, cy + dr, dz], [dx + 0.08, cy + dr, dz]]} color="#94a3b8" lineWidth={1.25} />
       <TextLabel text={diameterLabel} position={[dx, cy + dr + 0.22, dz]} tone="muted" />
+      {widest && spanM && spanLabel && (() => {
+        const sx = half - (widest.x + widest.root / 2) * scale;
+        const sh = (spanM * scale) / 2;
+        const sz = a.maxRadius * scale + 0.35;
+        return (
+          <group>
+            <Line points={[[sx, cy - sh, sz], [sx, cy + sh, sz]]} color="#94a3b8" lineWidth={1.25} dashed dashSize={0.05} gapSize={0.04} />
+            <Line points={[[sx - 0.08, cy - sh, sz], [sx + 0.08, cy - sh, sz]]} color="#94a3b8" lineWidth={1.25} />
+            <Line points={[[sx - 0.08, cy + sh, sz], [sx + 0.08, cy + sh, sz]]} color="#94a3b8" lineWidth={1.25} />
+            <TextLabel text={spanLabel} position={[sx, cy + sh + 0.22, sz]} tone="muted" />
+          </group>
+        );
+      })()}
     </group>
   );
 }
@@ -303,7 +323,7 @@ function Exhibit(props: System3DSceneProps) {
       {[-0.28, 0.28].map((f) => (
         <MuseumCradle key={f} x={f * a.L * scale} cy={FLOOR_Y + lift} rScaled={(a.d / 2) * scale} />
       ))}
-      <DimensionLines a={a} scale={scale} cy={FLOOR_Y + lift} lengthLabel={props.lengthLabel} diameterLabel={props.diameterLabel} />
+      <DimensionLines a={a} scale={scale} cy={FLOOR_Y + lift} lengthLabel={props.lengthLabel} diameterLabel={props.diameterLabel} spanLabel={props.spanLabel} spanM={props.spanM} />
       <ZonePins3D
         a={a}
         scale={scale}

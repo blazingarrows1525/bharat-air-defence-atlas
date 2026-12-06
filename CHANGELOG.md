@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S11: exhibit measuring tool (2026-12-07)
+
+- **Added (exhibit):** a Measurements list under the 2D and 3D exhibit, and labels on the drawing, giving length and body diameter with the claim or source id each rests on, and an estimated tip-to-tip fin span (photograph proportion times diameter, never called cited). Unpublished sizes say they are class-typical.
+- **Docs:** `docs/qa/S11_EXHIBIT_MEASURE_REPORT.md`; evidence in `reports/exhibit-measure-s11/`.
+
 ## [Unreleased] - Realism slice S9: phone dossier length (2026-12-07)
 
 - **Changed (phones):** the exhibit, missile types, launch simulator, subsystems and industry, and the correction form fold behind one "Open …" card each below 1024 px; claims show 4 and photographs 2 before "Show all". Links into a fold and the "Fly" action open it; folding stops any sound inside. Desktop is unchanged.

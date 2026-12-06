@@ -39,7 +39,8 @@ test.describe("Slice F11: per-type exterior exhibits", () => {
     await page.goto("/systems/akash");
     const viewer = page.locator('section[aria-label$="exterior visualiser"]');
     await expect(viewer.getByRole("img", { name: /Illustrative 2D exterior profile of the Akash Mk-1, drawn to scale/ })).toBeVisible();
-    await expect(viewer.getByText("5.87 m (cited)")).toBeVisible();
+    // S11: the drawn length names the claim it rests on.
+    await expect(viewer.getByText("5.87 m · clm_akash_011")).toBeVisible();
     await expect(viewer.getByText("4 air intakes along the body")).toBeVisible();
   });
 
