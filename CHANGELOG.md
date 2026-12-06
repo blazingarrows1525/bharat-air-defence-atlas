@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Realism slice S10: media archive speed (2026-12-07)
+
+- **Measured:** `/media` reaches network idle in 1.0-1.2 s on desktop (2.9 s after scrolling the whole page; 0 eager images, 585 KB of images); the 6 s target was already met by earlier lazy-loading and first-set work.
+- **Added (tests):** `tests/e2e/s10-media-speed.spec.ts` guards the settle time, lazy loading and srcsets.
+- **Docs:** `docs/qa/S10_MEDIA_SPEED_REPORT.md`; measurements in `reports/media-speed-s10/`.
+
 ## [Unreleased] - Realism slice S11: exhibit measuring tool (2026-12-07)
 
 - **Added (exhibit):** a Measurements list under the 2D and 3D exhibit, and labels on the drawing, giving length and body diameter with the claim or source id each rests on, and an estimated tip-to-tip fin span (photograph proportion times diameter, never called cited). Unpublished sizes say they are class-typical.
