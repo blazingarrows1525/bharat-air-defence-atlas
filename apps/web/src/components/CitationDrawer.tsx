@@ -176,7 +176,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                       key={med.link_id}
                       className="rounded-[4px] border border-line bg-surface p-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                         <span className="inline-flex items-center gap-1 text-accent-ink">
                           <FilmSlate size={13} weight="bold" aria-hidden="true" />
                           <span>{formatMediaRoleLabel(med.evidence_role)}</span>
@@ -188,7 +188,7 @@ export function CitationDrawer({ claim, onClose }: CitationDrawerProps) {
                       </div>
                       <h4 className="mt-1.5 text-sm font-semibold text-ink">{med.title}</h4>
                       <p className="mt-1 text-sm leading-relaxed text-ink-2">{med.rationale}</p>
-                      <p className="mt-1.5 font-mono text-[11px] text-ink-3">{med.attribution}</p>
+                      <p className="mt-1.5 font-mono text-xs text-ink-3">{med.attribution}</p>
                       {safeMediaUrl && (
                         <a
                           href={safeMediaUrl}

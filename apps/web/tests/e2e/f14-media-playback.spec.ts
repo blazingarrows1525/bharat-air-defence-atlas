@@ -156,6 +156,47 @@ test.describe("Slice F14: one documentary player at a time", () => {
     await expect(activeCards(page)).toHaveCount(0);
   });
 
+  test("homepage Film Room clips share the same slot, started with the Space key", async ({ page }) => {
+    await stubPlayers(page);
+    await page.goto("/");
+    const film = page.locator("article[data-playback-state]");
+    const count = await film.count();
+    test.skip(count < 2, "Film Room needs at least two clips");
+    const play = (i: number) => film.nth(i).getByRole("button", { name: /Play on YouTube|Play launch footage/i });
+    await play(0).click();
+    await expect(activeCards(page)).toHaveCount(1);
+    await play(1).focus();
+    await page.keyboard.press("Space");
+    await expect(film.nth(1)).toHaveAttribute("data-playback-state", "active");
+    await expect(film.nth(0)).toHaveAttribute("data-playback-state", "idle");
+    await expect(activeCards(page)).toHaveCount(1);
+  });
+
+  test("a native clip that reaches its end gives the slot back", async ({ page }) => {
+    await stubPlayers(page);
+    await page.goto("/systems/akash");
+    await page.getByRole("button", { name: "Play launch footage" }).first().click();
+    const video = page.locator("article[data-playback-state] video");
+    await expect(video).toHaveCount(1);
+    await video.evaluate((v) => v.dispatchEvent(new Event("ended")));
+    await expect(activeCards(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Play launch footage" }).first()).toBeVisible();
+  });
+
+  test("a simulator recording that fails to load frees the slot and returns the control to Off", async ({ page }) => {
+    await stubPlayers(page, { failVideo: true });
+    await page.goto("/systems/vshorads");
+    const sim = page.locator('section[aria-labelledby="launch-simulation"]');
+    const sound = sim.getByRole("group", { name: "Sound" });
+    await sound.getByRole("button", { name: "Original recording" }).click();
+    await expect(sound.getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
+    await expect(sim.getByRole("status").filter({ hasText: "could not be loaded" })).toBeVisible();
+    await expect(sim.locator("figure video")).toHaveCount(0);
+    // The slot is free: a documentary clip can start, and nothing else is active.
+    await page.getByRole("button", { name: /Play on YouTube/i }).first().click();
+    await expect(activeCards(page)).toHaveCount(1);
+  });
+
   test("nothing loads from YouTube or Commons video before a click", async ({ page }) => {
     const hits: string[] = [];
     page.on("request", (req) => {

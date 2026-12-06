@@ -17,6 +17,7 @@ import {
   creativeWorkJsonLd,
   organisationSummaryForSeo,
 } from "@/services/seo";
+import { formatProgrammeStatus } from "@/domain/system-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -111,8 +112,8 @@ export default async function OrganisationDetailPage({
                 href={`/systems/${sys.slug}`}
                 className="rounded-[4px] border border-line bg-surface p-4 transition hover:border-accent-line"
               >
-                <p className="font-mono text-[11px] uppercase text-accent-ink">
-                  {sys.programme_status.replace(/_/g, " ")}
+                <p className="font-mono text-xs uppercase text-accent-ink">
+                  {formatProgrammeStatus(sys.programme_status)}
                 </p>
                 <h3 className="mt-1 font-display text-base font-bold text-ink">{sys.name}</h3>
                 {rolesForSys.map((r) => (
@@ -143,7 +144,7 @@ export default async function OrganisationDetailPage({
                     : "border-line bg-surface"
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                   <span className={earlyStage ? "text-accent-ink" : "text-ok-ink"}>
                     {formatAgreementStatusLabel(rel.status)}
                   </span>
@@ -157,7 +158,7 @@ export default async function OrganisationDetailPage({
                   {rel.to_organisation_name} ({formatOrgRoleLabel(rel.to_role)})
                 </p>
                 <p className="text-xs leading-relaxed text-ink-2">{rel.summary}</p>
-                <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+                <div className="flex flex-wrap gap-2 font-mono text-xs">
                   {rel.source_ids.map((sid) => (
                     <Link
                       key={sid}
@@ -192,7 +193,7 @@ export default async function OrganisationDetailPage({
                 </span>
               </div>
               <p className="text-sm text-ink">{claim.object_value}</p>
-              <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
+              <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs">
                 {claim.evidence.map((ev) => (
                   <Link
                     key={ev.evidence_id}
