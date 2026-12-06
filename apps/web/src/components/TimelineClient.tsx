@@ -6,6 +6,11 @@ import { formatDatePrecisionLabel } from "@/domain/invariants";
 import type { AtomicClaimRecord, TimelineEventRecord } from "@/domain/types";
 import { CitationDrawer } from "./CitationDrawer";
 import { EvidenceBadge } from "./EvidenceBadge";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
+
+/** Events shown per decade on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 4;
 
 const SERVICES: Array<{ value: string; label: string }> = [
   { value: "all", label: "All services and cross-programme events" },
@@ -131,21 +136,29 @@ export function TimelineClient({
             <section key={decade} aria-labelledby={`era-${decade}`}>
               <h2
                 id={`era-${decade}`}
-                className="flex items-baseline gap-3 border-b-2 border-ink pb-2 font-display text-2xl font-bold text-ink"
+                className="flex scroll-mt-28 items-baseline gap-3 border-b-2 border-ink pb-2 font-display text-2xl font-bold text-ink"
               >
                 {decade}
                 <span className="font-sans text-sm font-normal text-ink-3">
                   {list.length} {list.length === 1 ? "event" : "events"}
                 </span>
               </h2>
-              <ol className="divide-y divide-line">
-                {list.map((ev) => {
+              <PhoneFirstSet
+                as="ol"
+                className="divide-y divide-line"
+                total={list.length}
+                firstSet={PHONE_FIRST_SET}
+                noun={`events from the ${decade}`}
+                forceOpen={Boolean(highlightEventId) && list.some((e) => e.event_id === highlightEventId)}
+              >
+                {list.map((ev, index) => {
                   const firstClaim = ev.claim_ids.map((id) => claimMap.get(id)).find(Boolean) ?? null;
                   const highlighted = ev.event_id === highlightEventId;
                   return (
                     <li
                       key={ev.event_id}
                       id={ev.event_id}
+                      {...phoneExtra(index, PHONE_FIRST_SET)}
                       className={`grid scroll-mt-28 grid-cols-1 gap-x-8 gap-y-2 py-4 sm:grid-cols-[10rem_minmax(0,1fr)] ${
                         highlighted ? "bg-accent-tint px-4" : ""
                       }`}
@@ -177,7 +190,7 @@ export function TimelineClient({
                     </li>
                   );
                 })}
-              </ol>
+              </PhoneFirstSet>
             </section>
           ))}
         </div>

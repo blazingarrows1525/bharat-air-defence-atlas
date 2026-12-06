@@ -21,6 +21,11 @@ import type {
   ProcurementSwimlane,
   SamSystemRecord,
 } from "@/domain/types";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
+
+/** Milestones shown per swimlane on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 3;
 
 const SWIMLANES: ProcurementSwimlane[] = [
   "development",
@@ -250,13 +255,28 @@ export function ProcurementTrackerClient({
         </div>
       ) : viewMode === "swimlanes" ? (
         <div className="space-y-8">
+          <nav aria-label="Jump to swimlane" className="flex flex-wrap gap-2">
+            {SWIMLANES.map((lane) => {
+              const count = filteredMilestones.filter((m) => m.swimlane === lane).length;
+              if (count === 0) return null;
+              return (
+                <a
+                  key={lane}
+                  href={`#lane-${lane}`}
+                  className="rounded-[4px] border border-line bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:border-accent-line hover:text-accent-ink"
+                >
+                  {formatSwimlaneLabel(lane)} ({count})
+                </a>
+              );
+            })}
+          </nav>
           {SWIMLANES.map((lane) => {
             const items = filteredMilestones.filter((m) => m.swimlane === lane);
             if (items.length === 0) return null;
             return (
               <section key={lane} aria-labelledby={`lane-${lane}`} className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-line pb-2">
-                  <h2 id={`lane-${lane}`} className="font-display text-lg font-bold text-ink">
+                  <h2 id={`lane-${lane}`} className="scroll-mt-28 font-display text-lg font-bold text-ink">
                     {formatSwimlaneLabel(lane)}
                   </h2>
                   <span className="font-mono text-[13px] text-accent-ink">
@@ -264,10 +284,16 @@ export function ProcurementTrackerClient({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  {items.map((m) => (
+                <PhoneFirstSet
+                  className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+                  total={items.length}
+                  firstSet={PHONE_FIRST_SET}
+                  noun={`${formatSwimlaneLabel(lane).toLowerCase()} milestones`}
+                >
+                  {items.map((m, index) => (
                     <article
                       key={m.event_id}
+                      {...phoneExtra(index, PHONE_FIRST_SET)}
                       className="space-y-3 rounded-[4px] border border-line bg-surface p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[13px]">
@@ -351,7 +377,7 @@ export function ProcurementTrackerClient({
                       </div>
                     </article>
                   ))}
-                </div>
+                </PhoneFirstSet>
               </section>
             );
           })}
