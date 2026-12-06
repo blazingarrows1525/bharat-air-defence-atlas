@@ -98,7 +98,7 @@ export function System3DViewerShell({
     const airframe = resolveAirframe(spec, dims.lengthM, dims.diameterM);
     const lengthLabel = `${dims.lengthM.toFixed(2)} m ${dims.lengthDocumented ? "(cited)" : "(class-typical)"}`;
     const diameterLabel = `${Math.round(dims.diameterM * 1000)} mm ${dims.diameterDocumented ? "(cited)" : "(estimated)"}`;
-    return { dims, spec, airframe, lengthLabel, diameterLabel, features: describeAirframe(spec) };
+    return { dims, spec, airframe, lengthLabel, diameterLabel, features: describeAirframe(spec), unpublished: round?.airframe_unpublished ?? null };
   }, [round, silhouette, variants, system.system_id]);
   const [showScale, setShowScale] = useState(true);
   const [showContainer, setShowContainer] = useState(false);
@@ -413,6 +413,8 @@ type Exhibit = {
   dims: ReturnType<typeof roundDims>;
   spec: ReturnType<typeof specFor>;
   features: ReturnType<typeof describeAirframe>;
+  /** Slice S2: why no researched exterior is published for this round. */
+  unpublished: { reason: string; checked_on: string } | null;
 };
 
 /** What the exhibit shows and how each part of it is known: the text alternative to the 3D view. */
@@ -426,7 +428,9 @@ function ExhibitNotes({ exhibit }: { exhibit: Exhibit }) {
       }${dims.stages === 2 ? ", two stages" : ""}.`;
   const shape =
     spec.confidence === "class_typical"
-      ? "Its shape is class-typical: no researched configuration is recorded for this round yet."
+      ? exhibit.unpublished
+        ? `Its shape is class-typical, not this round's: ${exhibit.unpublished.reason} (checked ${exhibit.unpublished.checked_on}).`
+        : "Its shape is class-typical: no researched configuration is recorded for this round yet."
       : spec.confidence === "photo_read"
         ? "Its configuration is read from the rights-cleared photographs listed below; exact planform proportions are approximate."
         : "Its configuration follows the sources listed below; exact planform proportions are approximate.";
