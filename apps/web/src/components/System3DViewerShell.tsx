@@ -18,6 +18,7 @@ import type { MissileTypeView, SamSystemRecord, ThreeDAssetMetadata, VariantReco
 import { describeAirframe, resolveAirframe, specFor, type FeatureBasis } from "@/domain/airframe-spec";
 import { sanitizeExternalUrl } from "@/domain/invariants";
 import { roundDims } from "@/domain/exhibit-airframe";
+import { exhibitMeasurements, measurementLabel, type ExhibitMeasurement } from "@/domain/exhibit-measure";
 import { useMotionPreference } from "./MotionProvider";
 import { System2DSchematic } from "./System2DSchematic";
 
@@ -96,9 +97,17 @@ export function System3DViewerShell({
     const dims = roundDims(round, silhouette, variants);
     const spec = specFor(round?.missile_id ?? system.system_id, silhouette, round?.airframe ? [round.airframe] : []);
     const airframe = resolveAirframe(spec, dims.lengthM, dims.diameterM);
-    const lengthLabel = `${dims.lengthM.toFixed(2)} m ${dims.lengthDocumented ? "(cited)" : "(class-typical)"}`;
-    const diameterLabel = `${Math.round(dims.diameterM * 1000)} mm ${dims.diameterDocumented ? "(cited)" : "(estimated)"}`;
-    return { dims, spec, airframe, lengthLabel, diameterLabel, features: describeAirframe(spec), unpublished: round?.airframe_unpublished ?? null };
+    // Slice S11: every drawn number carries the id it rests on (claim, source) or says it is estimated.
+    const measurements = exhibitMeasurements(round, dims, airframe);
+    const labelFor = (key: ExhibitMeasurement["key"]) => {
+      const m = measurements.find((x) => x.key === key);
+      return m ? measurementLabel(m) : null;
+    };
+    const lengthLabel = labelFor("length")!;
+    const diameterLabel = labelFor("diameter")!;
+    const span = measurements.find((x) => x.key === "fin_span") ?? null;
+    const spanLabel = span ? measurementLabel(span) : null;
+    return { dims, spec, airframe, lengthLabel, diameterLabel, spanLabel, spanM: span?.metres ?? null, measurements, features: describeAirframe(spec), unpublished: round?.airframe_unpublished ?? null };
   }, [round, silhouette, variants, system.system_id]);
   const [showScale, setShowScale] = useState(true);
   const [showContainer, setShowContainer] = useState(false);
@@ -348,6 +357,8 @@ export function System3DViewerShell({
               airframe={exhibit.airframe}
               lengthLabel={exhibit.lengthLabel}
               diameterLabel={exhibit.diameterLabel}
+              spanLabel={exhibit.spanLabel}
+              spanM={exhibit.spanM}
               selectedZone={zonePicked ? selectedZone : ""}
               onSelectZone={setSelectedZone}
               reducedMotion={reducedMotion}
@@ -358,6 +369,7 @@ export function System3DViewerShell({
               expandedStage={expandedStage}
             />
           </ViewerErrorBoundary>
+          <MeasurementList rows={exhibit.measurements} />
           <ExhibitNotes exhibit={exhibit} />
           {zones.length > 0 && (
             <>
@@ -396,6 +408,7 @@ export function System3DViewerShell({
             variants={variants}
             profile={{ airframe: exhibit.airframe, name: round?.name ?? system.name, lengthLabel: exhibit.lengthLabel, diameterLabel: exhibit.diameterLabel }}
           />
+          <MeasurementList rows={exhibit.measurements} />
           <ExhibitNotes exhibit={exhibit} />
         </div>
       )}
@@ -408,6 +421,26 @@ const BASIS_STYLE: Record<FeatureBasis, string> = {
   "read from photo": "border-accent-line/50 text-accent-ink",
   "class-typical": "border-dashed border-line-strong text-ink-3",
 };
+
+/** Slice S11: the measuring tool's text form: each number with its basis, cited or not. */
+function MeasurementList({ rows }: { rows: ExhibitMeasurement[] }) {
+  return (
+    <div className="rounded-[4px] border border-line bg-canvas p-3.5">
+      <p className="font-mono text-xs font-semibold text-ink">Measurements</p>
+      <dl className="mt-2 divide-y divide-line" aria-label="Exhibit measurements and their basis">
+        {rows.map((r) => (
+          <div key={r.key} data-measure={r.key} className="grid grid-cols-1 gap-0.5 py-1.5 sm:grid-cols-[11rem_1fr]">
+            <dt className="text-xs text-ink-3">{r.label}</dt>
+            <dd className="text-sm text-ink">
+              <span className="font-semibold tabular-nums">{r.value}</span>
+              <span className={`ml-2 text-xs ${r.basisKind === "cited" ? "text-ink-2" : "text-accent-ink"}`}>{r.basis}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 type Exhibit = {
   dims: ReturnType<typeof roundDims>;
