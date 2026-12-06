@@ -21,6 +21,8 @@ interface DocumentaryMediaGalleryProps {
 
 /** Clips shown on phones before "Show all" (NP-13); photographs already open with three. */
 const PHONE_FIRST_CLIPS = 2;
+/** Photographs shown on phones before "Show all" (S9). */
+const PHONE_FIRST_STILLS = 2;
 
 export function DocumentaryMediaGallery({
   systemName,
@@ -35,6 +37,8 @@ export function DocumentaryMediaGallery({
   const videos = media.filter((m) => m.media_type === "video");
   const stills = media.filter((m) => m.media_type !== "video");
   const visibleStills = showAllStills || stills.length <= 3 ? stills : stills.slice(0, 3);
+  // Phones show the first two photographs (S9); the same button opens the rest.
+  const phoneStillsCollapsed = !showAllStills && stills.length > PHONE_FIRST_STILLS;
 
   if (media.length === 0) {
     return (
@@ -143,10 +147,17 @@ export function DocumentaryMediaGallery({
 
       {stills.length > 0 && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {visibleStills.map((item) => (
-              <MediaItemCard
+          <div
+            className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+            data-phone-collapsed={phoneStillsCollapsed ? "true" : undefined}
+          >
+            {visibleStills.map((item, index) => (
+              <div
                 key={item.media_id}
+                className="flex min-w-0 flex-col [&>article]:flex-1"
+                {...(phoneStillsCollapsed ? phoneExtra(index, PHONE_FIRST_STILLS) : {})}
+              >
+              <MediaItemCard
                 item={item}
                 claimMap={claimMap}
                 onInspectClaim={onInspectClaim}
@@ -154,10 +165,11 @@ export function DocumentaryMediaGallery({
                 suppressPreview={item.media_id === heroMediaId}
                 audio={audioByMedia?.get(item.media_id) ?? null}
               />
+              </div>
             ))}
           </div>
-          {stills.length > 3 && (
-            <div>
+          {stills.length > PHONE_FIRST_STILLS && (
+            <div className={stills.length > 3 ? undefined : "lg:hidden"}>
               <button
                 type="button"
                 onClick={() => setShowAllStills((prev) => !prev)}
@@ -165,7 +177,7 @@ export function DocumentaryMediaGallery({
               >
                 {showAllStills
                   ? "Show fewer archival photographs"
-                  : `Show all ${stills.length} archival photographs (+${stills.length - 3} more)`}
+                  : `Show all ${stills.length} archival photographs`}
               </button>
             </div>
           )}
