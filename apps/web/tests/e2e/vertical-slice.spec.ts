@@ -1,8 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Slice F12 (B-13): the same WCAG 2.2 AA sweep as the newer suites.
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** NP-13: on phones long lists show a first set; open every "Show all" so the full content is checked. */
+async function openPhoneLists(page: Page) {
+  const showAll = page.getByRole("button", { name: /^Show all \d+ / });
+  while ((await showAll.count()) > 0) await showAll.first().click();
+}
 
 test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A11y", () => {
   test("passes critical journeys, documentary media click-to-load, mobile catalogue focusable scroll, and full WCAG 2.2 AA sweeps", async ({
@@ -118,6 +124,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // 4. Catalogue (ISS-001 scrollable-region-focusable regression check on BOTH desktop & mobile!)
     await page.goto("/catalogue");
     await expect(page.getByText(/Queued Discovery Candidates/i)).toBeVisible();
+    await openPhoneLists(page);
     await expect(page.getByText(/S-400 Triumf/i).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /VL-SRSAM/i }).first()).toBeVisible();
     await expect(page.getByRole("region", { name: /Queued discovery candidate SAM families table/i })).toBeVisible();
@@ -147,11 +154,13 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // 7. Timeline, Sources, Methodology (all swept with AxeBuilder!)
     await page.goto("/timeline");
+    await openPhoneLists(page);
     await expect(page.getByText("2015-05-05", { exact: true })).toBeVisible();
     await expect(page.getByText("2025-03-26", { exact: true })).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/sources");
+    await openPhoneLists(page);
     await expect(page.getByText("src_cag_24_2017", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("src_pib_2115509", { exact: true }).first()).toBeVisible();
     await assertRouteClean();
@@ -205,6 +214,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(
       page.getByRole("region", { name: /Procurement Stage Definitions/i })
     ).toBeVisible();
+    await openPhoneLists(page);
     await expect(page.locator("article").getByText(/Cancelled \/ Foreclosed/i).first()).toBeVisible();
     await assertRouteClean();
     if (testInfo.project.name === "desktop-chrome") {
