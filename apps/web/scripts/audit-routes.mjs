@@ -32,7 +32,7 @@ export const ROUTES = [
   "/timeline", "/operational-history", "/technology", "/lineage", "/industry", "/organisations/drdo",
   "/procurement", "/countries", "/countries/india", "/compare", "/sources", "/sources/src_ddp_akash",
   "/conflicts", "/conflicts/CNF-AKASH-01", "/evidence/coverage", "/research-gaps", "/datasets",
-  "/datasets/rel_2026_12_v13_f12", "/glossary", "/glossary/gls_sam", "/assistant", "/research-lab",
+  "/datasets/rel_2026_12_v14_s7", "/glossary", "/glossary/gls_sam", "/assistant", "/research-lab",
   "/methodology", "/contribute", "/editorial",
 ];
 const VIEWPORTS = [
