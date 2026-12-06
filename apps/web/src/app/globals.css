@@ -197,6 +197,16 @@ body {
   }
 }
 
+/*
+ * Phone-only progressive disclosure (PhoneFirstSet.tsx, NP-13). Below the lg breakpoint the
+ * items marked data-phone-extra stay hidden until the reader presses "Show all".
+ */
+@media (width < 64rem) {
+  [data-phone-collapsed="true"] > [data-phone-extra] {
+    display: none;
+  }
+}
+
 /* Visible accessible keyboard focus treatment across all interactive elements */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--t-focus);

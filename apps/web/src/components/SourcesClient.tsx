@@ -6,6 +6,8 @@ import { ArrowUpRight, BookOpenText, DownloadSimple } from "@phosphor-icons/reac
 import { sanitizeExternalUrl } from "@/domain/invariants";
 import type { AtomicClaimRecord, SourceRecord } from "@/domain/types";
 import { CitationDrawer } from "./CitationDrawer";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
 
 /** The methodology's six-tier hierarchy (Methodology page). */
 const TIERS: Record<number, { name: string; about: string }> = {
@@ -18,6 +20,8 @@ const TIERS: Record<number, { name: string; about: string }> = {
 };
 
 const CLAIMS_SHOWN = 3;
+/** Sources shown per tier on phones before "Show all" (NP-13). */
+const PHONE_FIRST_SET = 6;
 
 /**
  * Slice F10: sources as a bibliography grouped by evidence tier. Each title opens its source
@@ -148,7 +152,7 @@ export function SourcesClient({
               className="group"
             >
               <summary className="cursor-pointer list-none border-b-2 border-ink pb-2">
-                <h2 id={`tier-${tier}`} className="inline font-display text-2xl font-bold text-ink">
+                <h2 id={`tier-${tier}`} className="inline scroll-mt-28 font-display text-2xl font-bold text-ink">
                   Tier {tier}: {TIERS[tier]?.name ?? "Other"}{" "}
                   <span className="font-sans text-sm font-normal text-ink-3">({list.length})</span>
                 </h2>
@@ -157,12 +161,18 @@ export function SourcesClient({
                 </span>
                 {TIERS[tier] && <p className="mt-1 text-sm text-ink-2">{TIERS[tier].about}</p>}
               </summary>
-              <ul className="divide-y divide-line">
-                {list.map((src) => {
+              <PhoneFirstSet
+                as="ul"
+                className="divide-y divide-line"
+                total={list.length}
+                firstSet={PHONE_FIRST_SET}
+                noun={`tier ${tier} sources`}
+              >
+                {list.map((src, index) => {
                   const safeUrl = sanitizeExternalUrl(src.canonical_url);
                   const linked = claimsBySource.get(src.source_id) ?? [];
                   return (
-                    <li key={src.source_id} className="grid grid-cols-1 gap-x-8 gap-y-2 py-3.5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+                    <li key={src.source_id} {...phoneExtra(index, PHONE_FIRST_SET)} className="grid grid-cols-1 gap-x-8 gap-y-2 py-3.5 lg:grid-cols-[minmax(0,1fr)_16rem]">
                       <div className="min-w-0 max-w-[75ch] space-y-1.5">
                         <Link
                           href={`/sources/${src.source_id}`}
@@ -217,7 +227,7 @@ export function SourcesClient({
                     </li>
                   );
                 })}
-              </ul>
+              </PhoneFirstSet>
             </details>
           ))}
         </div>
