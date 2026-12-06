@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openPhoneFolds } from "./helpers/phone-folds";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const GOOGLE_HOSTS = /(^|\.)(ytimg\.com|youtube\.com|youtube-nocookie\.com|googlevideo\.com|google\.com|gstatic\.com|doubleclick\.net)$/;
@@ -115,10 +116,12 @@ test.describe("Slice F9: frozen release checksums (B-08) and new launch recordin
 
   test("Patriot offers its measured U.S. Army recording; the Kub clip is listed as unverified", async ({ page }) => {
     await page.goto("/systems/mim-104-patriot");
+    await openPhoneFolds(page);
     const sim = page.locator('section[aria-labelledby="launch-simulation"]');
     await expect(sim.getByRole("group", { name: "Sound" }).getByRole("button", { name: "Original recording" })).toBeEnabled();
     await expect(page.getByText(/Sound: natural sound of the launch, heard at 0:11\.2/)).toBeVisible();
     await page.goto("/systems/2k12-kub-kvadrat");
+    await openPhoneFolds(page);
     await expect(page.getByText("Sound: not verified as launch sound")).toBeVisible();
   });
 });

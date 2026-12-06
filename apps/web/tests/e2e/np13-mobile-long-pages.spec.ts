@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openPhoneFolds } from "./helpers/phone-folds";
 
 /**
  * NP-13: long lists on phones show a first set with a "Show all" button; nothing is removed,
@@ -98,6 +99,7 @@ test.describe("NP-13: long pages on phones", () => {
 
   test("dossier clips and conflicts open on request on phones", async ({ page }) => {
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     for (const name of [/^Show all \d+ clips$/, /^Show all \d+ recorded conflicts$/]) {
       const button = page.getByRole("button", { name });
       if (isPhone(page)) {
@@ -116,9 +118,15 @@ test.describe("NP-13: long pages on phones", () => {
     );
     await page.route(/^https:\/\/upload\.wikimedia\.org\/.+\.(webm|ogv|mp4)$/, () => undefined);
     await page.goto("/systems/akash");
+    await openPhoneFolds(page);
     await page.getByRole("button", { name: /^Show all \d+ clips$/ }).click();
-    const clips = page.locator("[data-phone-extra] article[data-playback-state]");
-    const last = clips.last();
+    // Photographs share the first-set wrapper (S9); only clips have a play control.
+    const clips = page
+      .locator("[data-phone-extra] article[data-playback-state]")
+      .filter({ has: page.getByRole("button", { name: /Play on YouTube|Play launch footage/i }) });
+    // Pin the card by id: once playing, its play button is gone and the filter would move on.
+    const lastId = await clips.last().getAttribute("id");
+    const last = page.locator(`[id="${lastId}"]`);
     await last.getByRole("button", { name: /Play on YouTube|Play launch footage/i }).click();
     await expect(last).toHaveAttribute("data-playback-state", "active");
     await page.getByRole("button", { name: "Show only the first 2" }).click();
