@@ -17,16 +17,16 @@ import type {
 function getStatusBadgeClasses(status: SourceConflictStatus): string {
   switch (status) {
     case "editorially_resolved":
-      return "border-emerald-500/40 bg-emerald-950/60 text-emerald-300";
+      return "border-ok-line/40 bg-ok-tint text-ok-ink";
     case "partially_resolved":
-      return "border-sky-400/40 bg-sky-950/60 text-sky-300";
+      return "border-info-line/40 bg-info-tint text-info-ink";
     case "open":
       return "border-accent-line/50 bg-accent-tint text-accent-ink";
     case "unresolved":
-      return "border-rose-400/50 bg-rose-950/60 text-rose-300";
+      return "border-danger-line/50 bg-danger-tint text-danger-ink";
     case "superseded":
     default:
-      return "border-slate-500/40 bg-slate-900 text-slate-300";
+      return "border-line-strong bg-surface-2 text-ink-3";
   }
 }
 
@@ -111,24 +111,24 @@ export function ConflictsExplorerClient({
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{counts.total}</p>
         </div>
-        <div className="rounded-[4px] border border-emerald-500/30 bg-surface p-4">
-          <p className="font-mono text-[13px] text-emerald-300">
+        <div className="rounded-[4px] border border-ok-line/40 bg-surface p-4">
+          <p className="font-mono text-[13px] text-ok-ink">
             Editorially Resolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
             {counts.editoriallyResolved}
           </p>
         </div>
-        <div className="rounded-[4px] border border-sky-400/30 bg-surface p-4">
-          <p className="font-mono text-[13px] text-sky-300">
+        <div className="rounded-[4px] border border-info-line/40 bg-surface p-4">
+          <p className="font-mono text-[13px] text-info-ink">
             Partially Resolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
             {counts.partiallyResolved}
           </p>
         </div>
-        <div className="rounded-[4px] border border-rose-400/30 bg-surface p-4">
-          <p className="font-mono text-[13px] text-rose-300">
+        <div className="rounded-[4px] border border-danger-line/40 bg-surface p-4">
+          <p className="font-mono text-[13px] text-danger-ink">
             Open / Unresolved
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">

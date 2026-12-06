@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Bharat Air Defence Atlas Monochrome Mark</title>
+  <path d="M10 20 L30 24 L30 52 L10 48 Z" fill="currentColor"/>
+  <path d="M35 24 L54 20 L54 48 L35 52 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 47 C36 35 43 22 55 9" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

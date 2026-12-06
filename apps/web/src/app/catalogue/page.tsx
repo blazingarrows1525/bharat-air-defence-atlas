@@ -236,8 +236,8 @@ export default async function CataloguePage({
                       )}
                     </Link>
                     {still ? (
-                      <figcaption className="space-y-0.5 px-4 py-3 text-[11px] leading-relaxed text-ink-3">
-                        <span className="block text-ink-2">{still.title}</span>
+                      <figcaption className="space-y-0.5 px-4 py-3 text-xs leading-relaxed text-ink-3">
+                        <span className="block font-medium text-ink-2">{still.title}</span>
                         <span className="block">
                           {still.publisher} · {formatMediaDateLine(still)} · {still.licence_label}
                         </span>
@@ -248,12 +248,12 @@ export default async function CataloguePage({
                   <div className="flex flex-col p-6">
                     <div className="flex flex-wrap items-center gap-2">
                       {sys.atlas_scope === "global_comparator" ? (
-                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-amber-500/40 bg-accent-tint-3 px-2 py-0.5 font-mono text-xs text-accent-ink">
+                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 px-2 py-0.5 font-mono text-xs text-accent-ink">
                           <span>Global Comparator · Not in Indian Service ({sys.country_of_origin ?? "Global"})</span>
                         </span>
                       ) : (
                         <>
-                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-xs text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-ok-line/40 bg-ok-tint px-2 py-0.5 font-mono text-xs text-ok-ink">
                             <ShieldCheck size={14} weight="bold" aria-hidden="true" />
                             <span>Verified Published Dossier</span>
                           </span>
@@ -280,9 +280,9 @@ export default async function CataloguePage({
                           const rangeMin = formatSpecValue(v.specs.range_km_min);
                           const rangeMax = formatSpecValue(v.specs.range_km_max);
                           return (
-                            <li key={v.variant_id} className="text-xs leading-relaxed">
+                            <li key={v.variant_id} className="text-sm leading-relaxed">
                               <span className="font-semibold text-ink">{v.name}</span>
-                              <span className="block font-mono text-[11px] text-ink-3">
+                              <span className="block font-mono text-xs text-ink-3">
                                 {v.guidance_type} · Range{" "}
                                 {rangeMin.verified && rangeMax.verified
                                   ? `${v.specs.range_km_min?.value} to ${v.specs.range_km_max?.value} km`
@@ -295,7 +295,7 @@ export default async function CataloguePage({
                     )}
 
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                      <span className="inline-flex items-center gap-3 font-mono text-[11px] text-ink-3">
+                      <span className="inline-flex items-center gap-3 font-mono text-xs text-ink-3">
                         <span className="inline-flex items-center gap-1">
                           <Camera size={13} weight="bold" aria-hidden="true" />
                           {media.photos} {media.photos === 1 ? "photo" : "photos"}
@@ -353,7 +353,7 @@ export default async function CataloguePage({
             <tbody className="divide-y divide-line">
               {unverifiedCandidates.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-5 text-center font-mono text-xs text-emerald-300">
+                  <td colSpan={5} className="px-4 py-5 text-center font-mono text-xs text-ok-ink">
                     All {indiaInventoried} inventoried India candidate families are verified and published. No unverified family remains in the register.
                   </td>
                 </tr>
@@ -365,7 +365,7 @@ export default async function CataloguePage({
                     <td className="px-4 py-3 text-ink-2">{cand.services}</td>
                     <td className="px-4 py-3 text-ink-3">{cand.initialLead}</td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-2">
+                      <span className="inline-flex rounded-[4px] border border-line-strong bg-canvas px-2 py-0.5 font-mono text-xs text-ink-2">
                         {cand.status}
                       </span>
                     </td>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { BookOpen, ClockCounterClockwise, Quotes, ShieldWarning } from "@phosphor-icons/react";
 import type { AtomicClaimRecord, SourceConflictRecord, TimelineEventRecord } from "@/domain/types";
+import { sanitizeExternalUrl } from "@/domain/invariants";
 import { EvidenceBadge } from "./EvidenceBadge";
 
 interface StoryChapter {
@@ -217,16 +218,16 @@ export function OperationalHistoryClient({
 
               {/* Margin Side-Note & Inline Claim Badges */}
               <aside className="space-y-4 lg:col-span-4">
-                <div className="space-y-2 rounded-[4px] border border-amber-500/40 bg-amber-950/25 p-4 text-xs">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-amber-200">
+                <div className="space-y-2 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 p-4 text-xs">
+                  <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-accent-ink">
                     <ShieldWarning size={14} weight="bold" aria-hidden="true" />
                     <span>{ch.sideNote.title}</span>
                   </p>
-                  <p className="leading-relaxed text-amber-100/90">{ch.sideNote.body}</p>
+                  <p className="leading-relaxed text-ink-2">{ch.sideNote.body}</p>
                   {linkedConflict && (
                     <Link
                       href={`/conflicts/${linkedConflict.conflict_id}`}
-                      className="inline-block font-mono text-[11px] text-accent-ink hover:underline"
+                      className="inline-block font-mono text-xs text-accent-ink hover:underline"
                     >
                       Inspect {linkedConflict.conflict_id} Reconciliation →
                     </Link>
@@ -249,16 +250,20 @@ export function OperationalHistoryClient({
                           <EvidenceBadge status={clm.evidence_status} />
                         </div>
                         <p className="leading-relaxed text-ink-2">{clm.object_value}</p>
-                        {clm.evidence[0] && (
-                          <a
-                            href={clm.evidence[0].canonical_url || "#"}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-block font-mono text-[10px] text-ink-3 hover:text-accent-ink"
-                          >
-                            {clm.evidence[0].source_publisher ?? clm.evidence[0].source_id} →
-                          </a>
-                        )}
+                        {(() => {
+                          const ev0 = clm.evidence[0];
+                          const safeUrl = ev0?.canonical_url ? sanitizeExternalUrl(ev0.canonical_url) : null;
+                          return ev0 && safeUrl ? (
+                            <a
+                              href={safeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block font-mono text-[10px] text-ink-3 hover:text-accent-ink"
+                            >
+                              {ev0.source_publisher ?? ev0.source_id} →
+                            </a>
+                          ) : null;
+                        })()}
                       </li>
                     ))}
                   </ul>

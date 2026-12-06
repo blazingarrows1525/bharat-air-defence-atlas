@@ -13,30 +13,30 @@ import type {
 function getBandClasses(band: EvidenceCoverageSnapshot["completeness_band"]): string {
   switch (band) {
     case "substantial":
-      return "border-emerald-500/40 bg-emerald-950/60 text-emerald-300";
+      return "border-ok-line/50 bg-ok-tint text-ok-ink";
     case "moderate":
-      return "border-sky-400/40 bg-sky-950/60 text-sky-300";
+      return "border-info-line/50 bg-info-tint text-info-ink";
     case "limited":
       return "border-accent-line/50 bg-accent-tint text-accent-ink";
     case "insufficient":
     default:
-      return "border-rose-400/50 bg-rose-950/60 text-rose-300";
+      return "border-danger-line/50 bg-danger-tint text-danger-ink";
   }
 }
 
 function getDimensionStatusClasses(status: CoverageDimensionStatus): string {
   switch (status) {
     case "covered":
-      return "border-emerald-500/40 bg-emerald-950/50 text-emerald-300";
+      return "border-ok-line/50 bg-ok-tint text-ok-ink";
     case "partial":
-      return "border-sky-400/40 bg-sky-950/50 text-sky-300";
+      return "border-info-line/50 bg-info-tint text-info-ink";
     case "conflicted":
-      return "border-rose-400/40 bg-rose-950/50 text-rose-300";
+      return "border-danger-line/50 bg-danger-tint text-danger-ink";
     case "missing":
-      return "border-accent-line/40 bg-accent-tint text-accent-ink";
+      return "border-accent-line/50 bg-accent-tint text-accent-ink";
     case "not_applicable":
     default:
-      return "border-slate-500/40 bg-slate-900 text-slate-300";
+      return "border-line-strong bg-surface-2 text-ink-3";
   }
 }
 
@@ -227,25 +227,25 @@ export function EvidenceCoverageClient({
               {/* Four Separate Non-Conflated Dimensions */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     1 · Completeness Band
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-ink">
                     {pct}% ({snap.completeness_band})
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-3">
+                  <p className="mt-1 font-mono text-xs text-ink-3">
                     Denominator weight: {snap.applicable_denominator_weight} pts (N/A excluded)
                   </p>
                 </div>
 
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     2 · Evidence Confidence
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.evidence_confidence.total_dedup_claims} dedup claims
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-2">
+                  <p className="mt-1 font-mono text-xs text-ink-2">
                     Official: {snap.evidence_confidence.officially_documented} · Corrob:{" "}
                     {snap.evidence_confidence.corroborated} · Rep: {snap.evidence_confidence.reported} ·
                     Disputed: {snap.evidence_confidence.claimed_disputed}
@@ -253,26 +253,26 @@ export function EvidenceCoverageClient({
                 </div>
 
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     3 · Source Quality
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.source_quality.primary_source_share_pct}% Tier-1 Share
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-2">
+                  <p className="mt-1 font-mono text-xs text-ink-2">
                     T1: {snap.source_quality.tier_1_sources} · T2–3: {snap.source_quality.tier_2_3_sources}{" "}
                     · T4+: {snap.source_quality.tier_4_plus_sources} ({snap.source_quality.unique_syndication_groups} groups)
                   </p>
                 </div>
 
                 <div className="rounded-[4px] border border-line bg-canvas p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent-ink">
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent-ink">
                     4 · Audit Freshness
                   </p>
                   <p className="mt-1 font-display text-lg font-bold text-ink">
                     {snap.freshness.last_reviewed_at} ({snap.freshness.status})
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-3">
+                  <p className="mt-1 font-mono text-xs text-ink-3">
                     Reviewer: {snap.freshness.reviewer} · {snap.freshness.days_since_cutoff}d vs cutoff
                   </p>
                 </div>
@@ -295,7 +295,7 @@ export function EvidenceCoverageClient({
                       <li key={idx}>{hs}</li>
                     ))}
                   </ul>
-                  <p className="pt-1 font-mono text-[11px]">
+                  <p className="pt-1 font-mono text-xs">
                     <Link
                       href={`/conflicts?subject=${snap.subject_id}`}
                       className="text-accent-ink hover:underline"
@@ -316,7 +316,7 @@ export function EvidenceCoverageClient({
                 >
                   <table className="w-full min-w-[780px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-line bg-surface-3 font-mono text-[11px] uppercase tracking-wider text-ink-2">
+                      <tr className="border-b border-line bg-surface-3 font-mono text-xs uppercase tracking-wider text-ink-2">
                         <th className="px-3 py-2.5">Dimension</th>
                         <th className="px-3 py-2.5">Expected</th>
                         <th className="px-3 py-2.5">Status</th>
@@ -335,7 +335,7 @@ export function EvidenceCoverageClient({
                           </td>
                           <td className="px-3 py-2.5">
                             <span
-                              className={`inline-block whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium ${getDimensionStatusClasses(dim.status)}`}
+                              className={`inline-block whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-xs font-medium ${getDimensionStatusClasses(dim.status)}`}
                             >
                               {dim.status.replace(/_/g, " ")}
                             </span>
@@ -355,7 +355,7 @@ export function EvidenceCoverageClient({
                                   <Link
                                     key={cid}
                                     href={`/conflicts/${cid}`}
-                                    className="whitespace-nowrap rounded-[4px] border border-accent-line/40 bg-accent-tint px-1.5 py-0.5 text-[11px] text-accent-ink hover:border-accent-line"
+                                    className="whitespace-nowrap rounded-[4px] border border-accent-line/40 bg-accent-tint px-1.5 py-0.5 text-xs text-accent-ink hover:border-accent-line"
                                   >
                                     {cid}
                                   </Link>

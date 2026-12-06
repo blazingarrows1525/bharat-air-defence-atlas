@@ -548,9 +548,16 @@ export function machWaveGain(track: AcousticTrack, boom: MachWaveArrival): numbe
 /* Recordings                                                                                    */
 /* -------------------------------------------------------------------------------------------- */
 
-/** Natural-sound recordings that show a missile type, or the system when the source names no round. */
+/** Whether a natural launch clip explicitly names the selected missile round rather than the parent system only. */
+export function isRoundSpecificRecording(recording: LaunchRecordingView, missileId: string | null): boolean {
+  return missileId !== null && recording.missile_ids.includes(missileId);
+}
+
+/** Natural-sound recordings that show a missile type, or the system when the source names no round. Round-specific clips come first. */
 export function recordingsForMissile(recordings: LaunchRecordingView[], missileId: string | null): LaunchRecordingView[] {
-  return recordings.filter(
-    (r) => r.audio === "natural" && r.launch_at_s !== null && (r.missile_ids.length === 0 || (missileId !== null && r.missile_ids.includes(missileId)))
-  );
+  return recordings
+    .filter(
+      (r) => r.audio === "natural" && r.launch_at_s !== null && (r.missile_ids.length === 0 || (missileId !== null && r.missile_ids.includes(missileId)))
+    )
+    .sort((a, b) => Number(isRoundSpecificRecording(b, missileId)) - Number(isRoundSpecificRecording(a, missileId)));
 }

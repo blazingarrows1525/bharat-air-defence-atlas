@@ -326,6 +326,12 @@ export class SqliteAtlasRepository implements AtlasRepository {
     const dbPath = resolveWritableDbPath(this.repoRoot, options?.dbPath);
 
     this.db = new DatabaseSync(dbPath);
+    this.db.exec("PRAGMA busy_timeout = 15000;");
+    try {
+      this.db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      // Fall back to default journal mode on ephemeral or memory handles.
+    }
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.candidates = loadCandidateRegisterEntries(this.repoRoot);
     this.threeDAssets = loadThreeDAssetRegister(this.repoRoot);
@@ -852,8 +858,8 @@ export class SqliteAtlasRepository implements AtlasRepository {
       }
     }
 
-    // Refresh approved seed tables cleanly in a transaction while preserving user correction_submissions
-    this.db.exec("BEGIN;");
+    // Refresh approved seed tables cleanly in an immediate write transaction so concurrent workers serialize without SQLITE_BUSY.
+    this.db.exec("BEGIN IMMEDIATE;");
     try {
       this.db.exec(`
         DELETE FROM claims_fts;
@@ -1379,7 +1385,11 @@ export class SqliteAtlasRepository implements AtlasRepository {
 
       this.db.exec("COMMIT;");
     } catch (err) {
-      this.db.exec("ROLLBACK;");
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Ignore rollback failure when BEGIN IMMEDIATE could not acquire a transaction.
+      }
       throw err;
     }
 

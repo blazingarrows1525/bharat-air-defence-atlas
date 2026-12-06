@@ -33,6 +33,13 @@ import { AirframeModel } from "./airframe-model";
 export type CameraMode = "director" | "launcher" | "tracking" | "chase" | "onboard" | "side" | "free";
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
 export type WindSetting = "calm" | "light" | "strong";
+export type LaunchEnvironment =
+  | "proving_ground"
+  | "coastal_range"
+  | "scrubland"
+  | "highland"
+  | "naval_deck"
+  | "exhibition_apron";
 /** Cinematic adds bloom on the exhaust and a higher render resolution; Standard is lighter. */
 export type GraphicsQuality = "cinematic" | "standard";
 
@@ -63,6 +70,7 @@ export interface SceneProps {
   showLabels: boolean;
   timeOfDay: TimeOfDay;
   wind: WindSetting;
+  environment?: LaunchEnvironment;
   reducedMotion: boolean;
   resetSignal: number;
   documentedLabels: { altitude: string | null; range: string | null };
@@ -553,20 +561,64 @@ const cloudFragment = /* glsl */ `
 /* Ground, sea, hills, sky lighting and bloom                                                    */
 /* -------------------------------------------------------------------------------------------- */
 
-/** A seamless scrub-and-soil texture drawn once on a canvas (generic scenery, not a real site). */
-function makeGroundTexture(): THREE.CanvasTexture {
+const ENV_GROUND_PALETTE: Record<Exclude<LaunchEnvironment, "naval_deck">, { base: string; speckles: string[]; ridgeColor: string; ridgeAmp: number; ridgeBase: number; hazeBias: string }> = {
+  proving_ground: {
+    base: "#b99c72",
+    speckles: ["#a7895f", "#c9ae84", "#987c54", "#d1b78f", "#8d7452"],
+    ridgeColor: "#9c8360",
+    ridgeAmp: 920,
+    ridgeBase: 140,
+    hazeBias: "#9a8263",
+  },
+  coastal_range: {
+    base: "#a69778",
+    speckles: ["#968768", "#b5a687", "#7f795f", "#c0b294", "#707058"],
+    ridgeColor: "#636b5e",
+    ridgeAmp: 620,
+    ridgeBase: 110,
+    hazeBias: "#7d887d",
+  },
+  scrubland: {
+    base: "#857f63",
+    speckles: ["#77714f", "#918a6c", "#6f6a4c", "#9a9478", "#5f6448"],
+    ridgeColor: "#6d6b57",
+    ridgeAmp: 1050,
+    ridgeBase: 220,
+    hazeBias: "#6b6150",
+  },
+  highland: {
+    base: "#6b7075",
+    speckles: ["#595e64", "#7c8288", "#4d5258", "#94999f", "#3e4349"],
+    ridgeColor: "#4f5661",
+    ridgeAmp: 2200,
+    ridgeBase: 520,
+    hazeBias: "#59636e",
+  },
+  exhibition_apron: {
+    base: "#7a7e82",
+    speckles: ["#6d7175", "#868a8e", "#606468", "#8f9397", "#53575b"],
+    ridgeColor: "#54585f",
+    ridgeAmp: 340,
+    ridgeBase: 80,
+    hazeBias: "#5a6068",
+  },
+};
+
+/** A seamless biome-matched ground texture drawn once per scenery choice (illustrative generic scenery). */
+function makeGroundTexture(env: Exclude<LaunchEnvironment, "naval_deck">): THREE.CanvasTexture {
+  const palette = ENV_GROUND_PALETTE[env];
   const size = 512;
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#857f63";
+  g.fillStyle = palette.base;
   g.fillRect(0, 0, size, size);
-  const tones = ["#77714f", "#918a6c", "#6f6a4c", "#9a9478", "#7d7a5a"];
+  const tones = palette.speckles;
   for (let i = 0; i < 1400; i++) {
     const x = hash(i) * size;
     const y = hash(i + 7) * size;
-    const r = 2 + hash(i + 13) ** 3 * 38;
+    const r = env === "exhibition_apron" ? 1.5 + hash(i + 13) ** 2 * 12 : 2 + hash(i + 13) ** 3 * 38;
     g.globalAlpha = 0.06 + 0.12 * hash(i + 19);
     g.fillStyle = tones[i % tones.length]!;
     for (const dx of [-size, 0, size]) {
@@ -577,13 +629,28 @@ function makeGroundTexture(): THREE.CanvasTexture {
       }
     }
   }
+  if (env === "exhibition_apron") {
+    g.globalAlpha = 0.16;
+    g.strokeStyle = "#484c52";
+    g.lineWidth = 2;
+    for (let step = 0; step <= size; step += 128) {
+      g.beginPath();
+      g.moveTo(step, 0);
+      g.lineTo(step, size);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(0, step);
+      g.lineTo(size, step);
+      g.stroke();
+    }
+  }
   g.globalAlpha = 1;
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.anisotropy = 8;
-  tex.repeat.set(4000, 4000);
+  tex.repeat.set(env === "exhibition_apron" ? 9000 : 4000, env === "exhibition_apron" ? 9000 : 4000);
   return tex;
 }
 
@@ -625,15 +692,24 @@ function makeWaterNormals(): THREE.CanvasTexture {
   return tex;
 }
 
-/** A ring of low hills on the horizon for depth and scale (generic, not a real skyline). */
-function Hills({ radius }: { radius: number }) {
+/** A ring of low ridges on the horizon matched to the representative scenery biome. */
+function Hills({ radius, env }: { radius: number; env: Exclude<LaunchEnvironment, "naval_deck"> }) {
+  const palette = ENV_GROUND_PALETTE[env];
   const geo = useMemo(() => {
     const seg = 240;
     const pos: number[] = [];
     const idx: number[] = [];
     for (let i = 0; i <= seg; i++) {
       const th = (i / seg) * Math.PI * 2;
-      const hgt = 220 + 1100 * (0.5 + 0.5 * Math.sin(3 * th + 1.3)) * (0.6 + 0.4 * Math.sin(7 * th + 0.4)) * (0.72 + 0.28 * Math.sin(17 * th + 2.1));
+      // Coastal ranges drop cleanly seawards (+X direction, |th| < PI/2.3) so water horizon reads clear.
+      const seaGap = env === "coastal_range" ? THREE.MathUtils.smoothstep(Math.abs(Math.atan2(Math.sin(th), Math.cos(th))), 0.65, 1.35) : 1;
+      const hgt =
+        (palette.ridgeBase +
+          palette.ridgeAmp *
+            (0.5 + 0.5 * Math.sin(3 * th + 1.3)) *
+            (0.6 + 0.4 * Math.sin(7 * th + 0.4)) *
+            (0.72 + 0.28 * Math.sin(17 * th + 2.1))) *
+        seaGap;
       const r0 = radius;
       const r1 = radius + 2600 + hgt * 1.5;
       pos.push(Math.cos(th) * r0, 0, Math.sin(th) * r0, Math.cos(th) * r1, hgt, Math.sin(th) * r1);
@@ -647,11 +723,11 @@ function Hills({ radius }: { radius: number }) {
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
-  }, [radius]);
+  }, [radius, env, palette.ridgeAmp, palette.ridgeBase]);
   useEffect(() => () => geo.dispose(), [geo]);
   return (
     <mesh geometry={geo}>
-      <meshStandardMaterial color="#6d6b57" roughness={1} flatShading side={THREE.DoubleSide} />
+      <meshStandardMaterial color={palette.ridgeColor} roughness={1} flatShading side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -964,13 +1040,17 @@ function SceneContent(props: SceneProps) {
   );
   const elevationRad = (flight.controls.vertical ? 90 : flight.controls.elevationDeg) * (Math.PI / 180);
   const naval = platform === "inclined_naval" || platform === "vertical_naval";
+  const env: LaunchEnvironment = props.environment ?? (naval ? "naval_deck" : "scrubland");
+  const openSea = env === "naval_deck";
+  const hasWater = openSea || env === "coastal_range";
+  const landEnv: Exclude<LaunchEnvironment, "naval_deck"> = env === "naval_deck" ? "scrubland" : env;
   const sky = SKY[timeOfDay];
   const sunDir = useMemo(() => sunDirection(timeOfDay), [timeOfDay]);
   const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
   const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
   const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
-  const groundTex = useMemo(() => (naval ? null : makeGroundTexture()), [naval]);
-  const waterNormals = useMemo(() => (naval ? makeWaterNormals() : null), [naval]);
+  const groundTex = useMemo(() => (openSea ? null : makeGroundTexture(landEnv)), [openSea, landEnv]);
+  const waterNormals = useMemo(() => (hasWater ? makeWaterNormals() : null), [hasWater]);
   useEffect(
     () => () => {
       plumeOuter.dispose();
@@ -1033,6 +1113,14 @@ function SceneContent(props: SceneProps) {
   useEffect(() => {
     gl.toneMappingExposure = sky.exposure;
   }, [gl, sky.exposure]);
+
+  // Snap camera & look target cleanly back on explicit reset when paused.
+  useEffect(() => {
+    if (cameraMode === "free") return;
+    look.current.set(0, prepared.launchH, 0);
+    camera.position.set(-Math.max(28, dims.L * 6), prepared.launchH + 6, Math.max(26, dims.L * 5));
+    camera.lookAt(look.current);
+  }, [props.resetSignal, cameraMode, camera, dims.L, prepared.launchH]);
 
   useFrame((state, delta) => {
     const st = sim.current;
@@ -1122,20 +1210,25 @@ function SceneContent(props: SceneProps) {
     ribbonMat.uniforms.uDensity!.value = density;
     cloudMat.uniforms.uDensity!.value = density;
 
-    // Slice F12: the firing canister's cover sits on its mouth, then flies clear at launch.
+    // Slice F12 / F14: firing canister's cover pops at ignition, tumbles along a ballistic arc,
+    // and remains visibly settled on the range apron through pause, scrub, and replay.
     if (coverRef.current) {
       const c = coverRef.current;
       const tau = launched ? t : 0;
-      c.visible = tau < 2.6;
-      if (c.visible) {
-        const vx = Math.cos(elevationRad);
-        const vy = Math.sin(elevationRad);
-        const spd = 11 * Math.min(1, tau * 8);
-        c.position.set(
-          cover.mouth.x + vx * spd * tau + 1.4 * tau,
-          Math.max(0.05, cover.mouth.y + vy * spd * tau - 4.9 * tau * tau),
-          cover.mouth.z + 2.2 * tau,
-        );
+      const vy0 = Math.sin(elevationRad) * 11;
+      const vx0 = Math.cos(elevationRad) * 11 + 1.4;
+      const restY = 0.04;
+      const tImpact = (vy0 + Math.sqrt(Math.max(0, vy0 * vy0 + 19.6 * Math.max(0.01, cover.mouth.y - restY)))) / 9.8;
+      const flightTau = Math.min(tau, tImpact);
+      c.visible = cover.show;
+      c.position.set(
+        cover.mouth.x + vx0 * flightTau,
+        tau >= tImpact ? restY : Math.max(restY, cover.mouth.y + vy0 * flightTau - 4.9 * flightTau * flightTau),
+        cover.mouth.z + 2.2 * flightTau,
+      );
+      if (tau >= tImpact) {
+        c.rotation.set(Math.PI / 2, 0, elevationRad - Math.PI / 2 + tImpact * 4);
+      } else {
         c.rotation.set(tau * 7, 0, elevationRad - Math.PI / 2 + tau * 4);
       }
     }
@@ -1243,7 +1336,7 @@ function SceneContent(props: SceneProps) {
       <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />
       {timeOfDay === "night" && <Stars radius={300_000} depth={50_000} count={4000} factor={6000} saturation={0} fade />}
       <fog attach="fog" args={[sky.fog, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
-      <hemisphereLight args={[sky.hemiSky, naval ? "#1d3a50" : "#6b6150", sky.hemiI]} />
+      <hemisphereLight args={[sky.hemiSky, openSea ? "#1d3a50" : ENV_GROUND_PALETTE[landEnv].hazeBias, sky.hemiI]} />
       <directionalLight
         position={[sunDir.x * 200, Math.max(20, sunDir.y * 200), sunDir.z * 200]}
         intensity={sky.sunI}
@@ -1258,17 +1351,31 @@ function SceneContent(props: SceneProps) {
         shadow-camera-far={600}
       />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1_600_000, 1_600_000]} />
-        {naval ? (
+      {openSea ? (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[1_600_000, 1_600_000]} />
           <meshStandardMaterial color="#143042" roughness={0.3} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
-        ) : (
+        </mesh>
+      ) : env === "coastal_range" ? (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-400_000 + 250, 0, 0]} receiveShadow>
+            <planeGeometry args={[800_000, 1_600_000]} />
+            <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[400_000 + 250, -0.02, 0]} receiveShadow>
+            <planeGeometry args={[800_000, 1_600_000]} />
+            <meshStandardMaterial color="#163549" roughness={0.28} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
+          </mesh>
+        </>
+      ) : (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[1_600_000, 1_600_000]} />
           <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
-        )}
-      </mesh>
-      {!naval && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} />}
-      <GroundGrid extent={prepared.extent} color={naval ? "#4f7a96" : "#5d5847"} />
-      {!naval && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
+        </mesh>
+      )}
+      {!openSea && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} env={landEnv} />}
+      <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
+      {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
       <Platform platform={platform} elevationRad={elevationRad} air={air} />
 
