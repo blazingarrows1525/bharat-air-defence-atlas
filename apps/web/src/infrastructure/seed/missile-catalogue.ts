@@ -43,7 +43,13 @@ export function loadMissileCatalogue(repoRoot: string): Map<string, MissileTypeV
   const media = new Map(
     readJsonl<{ media_id: string; title: string; canonical_url: string | null }>(path.join(seed, "media.jsonl")).map((m) => [m.media_id, m]),
   );
-  const specs = fs.existsSync(airframeFile) ? (JSON.parse(fs.readFileSync(airframeFile, "utf8")) as { airframes: AirframeSpec[] }).airframes : [];
+  type Unpublished = { missile_id: string; reason: string; searched: string[]; checked_on: string };
+  const airframeDoc = fs.existsSync(airframeFile)
+    ? (JSON.parse(fs.readFileSync(airframeFile, "utf8")) as { airframes: AirframeSpec[]; not_published?: Unpublished[] })
+    : { airframes: [], not_published: [] };
+  const specs = airframeDoc.airframes;
+  // Slice S2: rounds with no researched exterior, each with the reason and what was searched.
+  const unpublished = new Map((airframeDoc.not_published ?? []).map((u) => [u.missile_id, { reason: u.reason, searched: u.searched, checked_on: u.checked_on }]));
   const airframes = new Map(
     specs.map((a) => [
       a.missile_id,
@@ -63,6 +69,7 @@ export function loadMissileCatalogue(repoRoot: string): Map<string, MissileTypeV
     const view: MissileTypeView = {
       ...m,
       airframe: airframes.get(m.missile_id) ?? null,
+      airframe_unpublished: unpublished.get(m.missile_id) ?? null,
       facts: m.facts.map((f) => ({
         ...f,
         source: f.claim_id ? toSource(claims.get(f.claim_id)?.evidence?.[0]?.source_id) : toSource(f.source_id),
