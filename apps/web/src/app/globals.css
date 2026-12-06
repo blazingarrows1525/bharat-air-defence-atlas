@@ -204,7 +204,8 @@ body {
  */
 @media (width < 64rem) {
   [data-phone-collapsed="true"] > [data-phone-extra],
-  [data-phone-folded="true"] [data-phone-fold] {
+  [data-phone-folded="true"] [data-phone-fold],
+  [data-phone-fold-state="folded"] > [data-phone-fold-body] {
     display: none;
   }
 }
