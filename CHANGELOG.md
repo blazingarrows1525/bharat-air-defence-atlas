@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Launch simulator frame rate on phones (2026-12-07)
+
+- **Fixed (performance):** the near-field ground patch (12,321 vertices with noise and normals) was rebuilt on every render of the simulator scene because its memo depended on a fresh object; it now rebuilds only when the scenery changes. Emulated phone (Pixel 5, CPU 4x): launch at Standard 30.6 -> 160.5 fps, Cinematic 23.9 -> 113.3 fps.
+- **Added (tooling):** opt-in frame-rate probe `tests/e2e/perf-sim-fps.spec.ts` (`PERF=1`).
+- **Docs:** `docs/qa/PHONE_FPS_REPORT.md`; measurements and CPU profiles in `reports/phone-fps/`.
+
 ## [Unreleased] - Night lighting in the launch simulator (2026-12-07)
 
 - **Fixed (simulator):** night launches were near-black because the only key light followed the sun 12 degrees below the horizon. Night now has a separate representative moonlight key at 32 degrees (0.45), more sky fill and exposure; the launcher and site are visible (centre luminance 5.4 to 16.1 of 255) while dawn, day and dusk are unchanged.
