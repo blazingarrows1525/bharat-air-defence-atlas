@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Long phone pages (2026-12-07)
+
+- **Changed (phones):** first sets with "Show all" on /conflicts (4), /media (3 videos, 3 photographs), /datasets (3 releases, 4 comparisons) and /industry (6 relationships); the home exhibit folds behind a card and shows 2 era exhibits and 2 clips first. Heights at 375 px: /conflicts 18,584 -> 6,660, /media 16,169 -> 7,260, home 15,477 -> 11,485, /datasets 15,423 -> 5,896, /industry 13,377 -> 5,327. Desktop unchanged.
+- **Docs:** `docs/qa/LONG_PHONE_PAGES_REPORT.md`; route audits in `reports/long-phone-pages/`.
+
 ## [Unreleased] - Launch simulator frame rate on phones (2026-12-07)
 
 - **Fixed (performance):** the near-field ground patch (12,321 vertices with noise and normals) was rebuilt on every render of the simulator scene because its memo depended on a fresh object; it now rebuilds only when the scenery changes. Emulated phone (Pixel 5, CPU 4x): launch at Standard 30.6 -> 160.5 fps, Cinematic 23.9 -> 113.3 fps.

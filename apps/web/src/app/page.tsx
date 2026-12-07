@@ -7,6 +7,9 @@ import { ArchiveImage } from "@/components/ArchiveImage";
 import { DocumentaryFigure } from "@/components/DocumentaryFigure";
 import { HomeFilmRoomClient } from "@/components/HomeFilmRoomClient";
 import { JsonLdScript } from "@/components/JsonLdScript";
+import { PhoneFold } from "@/components/PhoneFold";
+import { PhoneFirstSet } from "@/components/PhoneFirstSet";
+import { phoneExtra } from "@/components/phone-first-set";
 import { System3DViewerShell } from "@/components/System3DViewerShell";
 import {
   SITE_DESCRIPTION,
@@ -280,13 +283,14 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <PhoneFirstSet className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12" total={exhibits.length} firstSet={2} noun="exhibits">
               {exhibits.map(({ system, still, firstYear }, idx) => {
                 const src = still.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
                 const lead = idx === 0;
                 return (
                   <article
                     key={system.system_id}
+                    {...phoneExtra(idx, 2)}
                     className={`flex flex-col justify-between border-b border-line pb-6 ${lead ? "lg:col-span-6 lg:border-b-0 lg:border-r lg:pr-8" : "lg:col-span-6"
                       }`}
                   >
@@ -325,7 +329,7 @@ export default function HomePage() {
                   </article>
                 );
               })}
-            </div>
+            </PhoneFirstSet>
           </div>
         </section>
       )}
@@ -409,13 +413,19 @@ export default function HomePage() {
                   Open full {stageDossier.system.name} dossier &amp; launch simulator →
                 </Link>
               </div>
-              <System3DViewerShell
-                system={stageDossier.system}
-                variants={stageDossier.variants}
-                threeDAssets={stageDossier.threeDAssets}
-                missiles={stageDossier.missiles}
-                defaultMode="2d"
-              />
+              <PhoneFold
+                title="Exhibit"
+                summary={`The 2D profile and 3D exterior of the ${stageDossier.system.name}, with each measurement and its source.`}
+                openLabel="Open the exhibit"
+              >
+                <System3DViewerShell
+                  system={stageDossier.system}
+                  variants={stageDossier.variants}
+                  threeDAssets={stageDossier.threeDAssets}
+                  missiles={stageDossier.missiles}
+                  defaultMode="2d"
+                />
+              </PhoneFold>
             </div>
           )}
 

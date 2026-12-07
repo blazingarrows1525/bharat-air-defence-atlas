@@ -32,6 +32,9 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("starting clip B stops clip A, and rapid requests leave only the latest", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/media");
+    // Phones show the first three videos (long phone pages); open them all.
+    const allVideos = page.getByRole("button", { name: /^Show all \d+ videos$/ });
+    if (await allVideos.isVisible()) await allVideos.click();
     const playName = /Play on YouTube/i;
     const ids = await cards(page)
       .filter({ has: page.getByRole("button", { name: playName }) })

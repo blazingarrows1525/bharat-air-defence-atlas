@@ -1,4 +1,6 @@
 import React from "react";
+import { PhoneFirstSet } from "@/components/PhoneFirstSet";
+import { phoneExtra } from "@/components/phone-first-set";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Certificate, Database, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
@@ -101,10 +103,12 @@ export default function DatasetsPage() {
           Published Release Snapshots ({releases.length})
         </h2>
 
-        <div className="space-y-5">
+        <PhoneFirstSet className="space-y-5" total={releases.length} firstSet={3} noun="releases">
           {releases.map((rel, idx) => (
             <article
               key={rel.release_id}
+              id={rel.release_id}
+              {...phoneExtra(idx, 3)}
               className={`space-y-4 rounded-[4px] border p-5 ${
                 idx === 0
                   ? "border-accent-edge bg-surface"
@@ -169,7 +173,7 @@ export default function DatasetsPage() {
               </div>
             </article>
           ))}
-        </div>
+        </PhoneFirstSet>
       </section>
 
       {/* Section 23.12 #2: "What Changed Between Releases?" Comparison */}
@@ -183,10 +187,11 @@ export default function DatasetsPage() {
               Open ML Research Lab &amp; Timeline Audits →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {diffs.map((d) => (
+          <PhoneFirstSet className="grid grid-cols-1 gap-3 md:grid-cols-2" total={diffs.length} firstSet={4} noun="release comparisons">
+            {diffs.map((d, index) => (
               <div
                 key={`${d.from_release_id}-${d.to_release_id}`}
+                {...phoneExtra(index, 4)}
                 className="rounded-[4px] border border-line bg-surface p-4 text-xs"
               >
                 <p className="font-mono font-semibold text-accent-ink">
@@ -197,7 +202,7 @@ export default function DatasetsPage() {
                 </p>
               </div>
             ))}
-          </div>
+          </PhoneFirstSet>
         </section>
       )}
     </div>

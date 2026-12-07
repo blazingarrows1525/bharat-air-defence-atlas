@@ -9,6 +9,8 @@ import { MediaItemCard } from "./MediaItemCard";
 
 /** Items of each kind shown before the reader asks for the rest (three rows on desktop). */
 const FIRST_SET = 9;
+/** Videos and photographs shown first on phones (long phone pages). */
+const PHONE_FIRST_SET = 3;
 
 interface MediaArchiveClientProps {
   datasetVersion: string;
@@ -192,35 +194,40 @@ export function MediaArchiveClient({
         const stills = filtered.filter((m) => m.media_type !== "video");
         const videoCount = isFiltered || showAllVideos ? videos.length : Math.min(videos.length, FIRST_SET);
         const stillCount = isFiltered || showAllStills ? stills.length : Math.min(stills.length, FIRST_SET);
-        const visibleItems = [...videos.slice(0, videoCount), ...stills.slice(0, stillCount)];
+        // Phones show a shorter first set of each type (long phone pages); the same buttons open the rest.
+        const visibleItems = [
+          ...videos.slice(0, videoCount).map((item, i) => ({ item, extra: !isFiltered && !showAllVideos && i >= PHONE_FIRST_SET })),
+          ...stills.slice(0, stillCount).map((item, i) => ({ item, extra: !isFiltered && !showAllStills && i >= PHONE_FIRST_SET })),
+        ];
         const moreButton = (shown: number, total: number, open: boolean, toggle: () => void, noun: string) =>
-          total > FIRST_SET && (
+          total > PHONE_FIRST_SET && (
             <button
               type="button"
               aria-expanded={open}
               onClick={toggle}
-              className="rounded-[4px] border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-accent-ink transition hover:border-accent-line"
+              className={`rounded-[4px] border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-accent-ink transition hover:border-accent-line ${total > FIRST_SET ? "" : "lg:hidden"}`}
             >
-              {open ? `Show the first ${FIRST_SET} ${noun} only` : `Show all ${total} ${noun} (${total - shown} more)`}
+              {open ? `Show fewer ${noun}` : `Show all ${total} ${noun}`}
             </button>
           );
         return (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {visibleItems.map((item) => (
-                <MediaItemCard
-                  key={item.media_id}
-                  item={item}
-                  audio={audioByMedia[item.media_id] ?? null}
-                  systemLink={systemMap.get(item.system_id) ?? null}
-                  showFullProvenance
-                />
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" data-phone-collapsed="true">
+              {visibleItems.map(({ item, extra }) => (
+                <div key={item.media_id} className="flex min-w-0 flex-col [&>article]:flex-1" {...(extra ? { "data-phone-extra": "" } : {})}>
+                  <MediaItemCard
+                    item={item}
+                    audio={audioByMedia[item.media_id] ?? null}
+                    systemLink={systemMap.get(item.system_id) ?? null}
+                    showFullProvenance
+                  />
+                </div>
               ))}
             </div>
-            {!isFiltered && (videos.length > FIRST_SET || stills.length > FIRST_SET) && (
+            {!isFiltered && (videos.length > PHONE_FIRST_SET || stills.length > PHONE_FIRST_SET) && (
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
                 <p className="text-sm text-ink-3">
-                  Showing {videoCount} of {videos.length} videos and {stillCount} of {stills.length} photographs. Filters above search the whole archive.
+                  The archive holds {videos.length} videos and {stills.length} photographs; the first of each are shown. Filters above search the whole archive.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {moreButton(videoCount, videos.length, showAllVideos, () => setShowAllVideos((v) => !v), "videos")}
