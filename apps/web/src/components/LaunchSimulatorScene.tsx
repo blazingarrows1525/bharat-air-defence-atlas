@@ -104,18 +104,33 @@ const PHASE_LABEL: Record<string, string> = {
 const LAUNCH_HEIGHT = PLATFORM_LAUNCH_HEIGHT_M;
 const WIND_MS: Record<WindSetting, number> = WIND_SPEED_MS;
 
-const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: number; rayleigh: number; sun: string; sunI: number; hemiSky: string; hemiI: number; fog: string; smoke: string; exposure: number }> = {
+/**
+ * Sky and light per time of day. `key` (night only) places the scene's main light apart from the
+ * sun: with the sun below the horizon the light only grazed the ground and the launcher vanished.
+ * The night key is a representative moonlight, not an ephemeris position.
+ */
+const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: number; rayleigh: number; sun: string; sunI: number; hemiSky: string; hemiI: number; fog: string; smoke: string; exposure: number; key?: { elevation: number; azimuth: number } }> = {
   dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.55, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
   day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 1.6, hemiSky: "#dfeaf3", hemiI: 0.5, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
   dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.45, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
-  night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 0.12, hemiSky: "#3a4a66", hemiI: 0.12, fog: "#0d1524", smoke: "#6f7887", exposure: 0.7 },
+  night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 0.45, hemiSky: "#4a5d80", hemiI: 0.3, fog: "#0d1524", smoke: "#6f7887", exposure: 0.8, key: { elevation: 32, azimuth: 70 } },
 };
+
+function dirFrom(elevationDeg: number, azimuthDeg: number) {
+  const el = (elevationDeg * Math.PI) / 180;
+  const az = (azimuthDeg * Math.PI) / 180;
+  return new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+}
 
 function sunDirection(t: TimeOfDay) {
   const s = SKY[t];
-  const el = (s.elevation * Math.PI) / 180;
-  const az = (s.azimuth * Math.PI) / 180;
-  return new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+  return dirFrom(s.elevation, s.azimuth);
+}
+
+/** Direction of the scene's main light: the sun, or the night key light when the sun is down. */
+function keyDirection(t: TimeOfDay) {
+  const s = SKY[t];
+  return s.key ? dirFrom(s.key.elevation, s.key.azimuth) : dirFrom(s.elevation, s.azimuth);
 }
 
 /** Deterministic pseudo-random in [0, 1). */
@@ -1168,7 +1183,7 @@ function SiteStructures({ env }: { env: LandEnv }) {
  * against a tan texture averaging 181,153,111); at about 0.1 by day the ground keeps its colour. Low-sun times keep more sky light so the
  * launcher stays visible.
  */
-const ENV_INTENSITY: Record<TimeOfDay, number> = { dawn: 0.16, day: 0.1, dusk: 0.15, night: 0.05 };
+const ENV_INTENSITY: Record<TimeOfDay, number> = { dawn: 0.16, day: 0.1, dusk: 0.15, night: 0.08 };
 
 /** Lights metal and water with the current sky: renders the sky once into a filtered environment map. */
 function SkyEnvironment({ sun, turbidity, rayleigh, intensity }: { sun: THREE.Vector3; turbidity: number; rayleigh: number; intensity: number }) {
@@ -1516,6 +1531,7 @@ function SceneContent(props: SceneProps) {
   const nearField = !openSea && !naval;
   const sky = SKY[timeOfDay];
   const sunDir = useMemo(() => sunDirection(timeOfDay), [timeOfDay]);
+  const keyDir = useMemo(() => keyDirection(timeOfDay), [timeOfDay]);
   const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
   const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
   const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
@@ -1717,7 +1733,7 @@ function SceneContent(props: SceneProps) {
         }
       }
     }
-    (ribbonMat.uniforms.uSunDir!.value as THREE.Vector3).copy(sunDir);
+    (ribbonMat.uniforms.uSunDir!.value as THREE.Vector3).copy(keyDir);
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
     cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
     cloudMat.uniforms.uWind!.value.copy(windVec);
@@ -1725,7 +1741,7 @@ function SceneContent(props: SceneProps) {
     (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
     // Slice S5: the sun direction in view space lights each puff; at night the sun is below the
     // horizon, so puffs are lit evenly by the sky.
-    (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(sunDir).transformDirection(camera.matrixWorldInverse);
+    (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
     cloudMat.uniforms.uAmbient!.value = sunDir.y > 0.02 ? 0.55 : 1.0;
 
     // Cameras.
@@ -1827,7 +1843,7 @@ function SceneContent(props: SceneProps) {
       <fog attach="fog" args={[sky.fog, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
       <hemisphereLight args={[sky.hemiSky, openSea ? "#1d3a50" : ENV_GROUND_PALETTE[landEnv].hazeBias, sky.hemiI]} />
       <directionalLight
-        position={[sunDir.x * 200, Math.max(20, sunDir.y * 200), sunDir.z * 200]}
+        position={[keyDir.x * 200, Math.max(20, keyDir.y * 200), keyDir.z * 200]}
         intensity={sky.sunI}
         color={sky.sun}
         castShadow

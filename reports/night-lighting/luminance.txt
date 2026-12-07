@@ -1,0 +1,6 @@
+before-night.png mean 17.7 centre 5.4 p95 54 dark<20 65%
+after-night.png mean 26.3 centre 16.1 p95 61 dark<20 64%
+before-day.png mean 182.5 centre 165.6 p95 235 dark<20 0%
+after-day.png mean 182.5 centre 165.6 p95 235 dark<20 0%
+before-dusk.png mean 79.4 centre 41.1 p95 187 dark<20 2%
+after-dusk.png mean 79.4 centre 41.1 p95 187 dark<20 2%
