@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Night lighting in the launch simulator (2026-12-07)
+
+- **Fixed (simulator):** night launches were near-black because the only key light followed the sun 12 degrees below the horizon. Night now has a separate representative moonlight key at 32 degrees (0.45), more sky fill and exposure; the launcher and site are visible (centre luminance 5.4 to 16.1 of 255) while dawn, day and dusk are unchanged.
+- **Docs:** `docs/qa/NIGHT_LIGHTING_REPORT.md`; evidence in `reports/night-lighting/`.
+
 ## [1.6.0 data] - Data release rel_2026_12_v14_s7 (2026-12-07)
 
 - **Released (data):** v1.6.0 collects realism slices S1-S7: 9 new sources and media records (two measured launch recordings, seven photographs), 13 launch recordings, service finishes, launcher chassis and unpublished-airframe reasons. Frozen with `pnpm release:freeze` (36 files); earlier releases keep their published digests.
