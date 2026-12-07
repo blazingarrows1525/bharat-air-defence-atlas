@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
 import {
   ArrowRight,
   Buildings,
@@ -249,17 +251,19 @@ export function IndustryGraphClient({
       </div>
 
       {activeTab === "relationships" ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div>
           {filteredRelationships.length === 0 ? (
             <div className="col-span-full rounded-[4px] border border-line bg-surface p-6 text-sm text-ink-2">
               No organisational relationships match the active filters.
             </div>
           ) : (
-            filteredRelationships.map((rel) => {
+            <PhoneFirstSet className="grid grid-cols-1 gap-4 lg:grid-cols-2" total={filteredRelationships.length} firstSet={6} noun="relationships">
+            {filteredRelationships.map((rel, index) => {
               const earlyStage = isEarlyStagePartnershipStatus(rel.status);
               return (
                 <article
                   key={rel.relationship_id}
+                  {...phoneExtra(index, 6)}
                   className={`flex flex-col justify-between space-y-4 rounded-[4px] border p-5 ${
                     earlyStage
                       ? "border-dashed border-accent-edge/70 bg-surface-4"
@@ -339,7 +343,8 @@ export function IndustryGraphClient({
                   </div>
                 </article>
               );
-            })
+            })}
+            </PhoneFirstSet>
           )}
         </div>
       ) : (
