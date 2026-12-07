@@ -3,6 +3,8 @@
 import React from "react";
 import type { LaunchAudioKind, MediaAssetWithLinks, SamSystemRecord } from "@/domain/types";
 import { MediaItemCard } from "./MediaItemCard";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
 
 export interface HomeFilmClip {
   item: MediaAssetWithLinks;
@@ -18,16 +20,13 @@ export function HomeFilmRoomClient({ clips }: { clips: HomeFilmClip[] }) {
   if (clips.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {clips.map(({ item, system, audio }) => (
-        <MediaItemCard
-          key={item.media_id}
-          item={item}
-          systemLink={system}
-          audio={audio}
-          showFullProvenance={false}
-        />
+    // Phones show the first two clips (long phone pages); "Show all" opens the rest.
+    <PhoneFirstSet className="grid grid-cols-1 gap-6 lg:grid-cols-2" total={clips.length} firstSet={2} noun="clips">
+      {clips.map(({ item, system, audio }, index) => (
+        <div key={item.media_id} className="flex min-w-0 flex-col [&>article]:flex-1" {...phoneExtra(index, 2)}>
+          <MediaItemCard item={item} systemLink={system} audio={audio} showFullProvenance={false} />
+        </div>
       ))}
-    </div>
+    </PhoneFirstSet>
   );
 }
