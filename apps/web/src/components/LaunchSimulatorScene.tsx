@@ -989,6 +989,9 @@ type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
  * plane (`plane` gives that plane's centre x, width and texture repeat), so there is no seam.
  */
 function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number }) {
+  // Keyed on the plane's numbers, not the object: the parent passes a fresh object on every render,
+  // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
+  const { cx, w, d, repX, repZ } = plane;
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -1003,11 +1006,11 @@ function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Textu
       const z = pos.getZ(i);
       pos.setY(i, terrainHeight(env, x, z) + 0.03);
       // Same texture coordinates as the far plane at this world point (rotated plane: v follows -z).
-      uv.setXY(i, ((x - plane.cx + plane.w / 2) / plane.w) * plane.repX, ((-z + plane.d / 2) / plane.d) * plane.repZ);
+      uv.setXY(i, ((x - cx + w / 2) / w) * repX, ((-z + d / 2) / d) * repZ);
     }
     g.computeVertexNormals();
     return g;
-  }, [env, plane, maxX]);
+  }, [env, cx, w, d, repX, repZ, maxX]);
   const map = useMemo(() => {
     if (!tex) return null;
     const t = tex.clone();
