@@ -2,6 +2,11 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { PhoneFirstSet } from "./PhoneFirstSet";
+import { phoneExtra } from "./phone-first-set";
+
+/** Conflicts shown on phones before "Show all" (long phone pages). */
+const PHONE_FIRST_CONFLICTS = 4;
 import { ArrowRight, Scales, WarningCircle } from "@phosphor-icons/react";
 import {
   formatConflictStatusLabel,
@@ -246,10 +251,12 @@ export function ConflictsExplorerClient({
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {filtered.map((cnf) => (
+        <PhoneFirstSet className="space-y-5" total={filtered.length} firstSet={PHONE_FIRST_CONFLICTS} noun="conflicts">
+          {filtered.map((cnf, index) => (
             <article
               key={cnf.conflict_id}
+              id={cnf.conflict_id}
+              {...phoneExtra(index, PHONE_FIRST_CONFLICTS)}
               className="space-y-4 rounded-[4px] border border-line bg-surface p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -337,7 +344,7 @@ export function ConflictsExplorerClient({
               </div>
             </article>
           ))}
-        </div>
+        </PhoneFirstSet>
       )}
     </div>
   );

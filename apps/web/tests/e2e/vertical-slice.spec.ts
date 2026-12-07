@@ -45,6 +45,8 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
       page.getByRole("heading", { level: 1, name: /Indian SAM history, verified claim by claim/i })
     ).toBeVisible();
     await expect(page.getByText(/Not affiliated with, endorsed by/i)).toBeVisible();
+    // On phones the home exhibit is folded behind "Open the exhibit" (long phone pages).
+    await openPhoneFolds(page);
     await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
     await assertRouteClean();
 
