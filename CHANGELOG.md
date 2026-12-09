@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-5: a sound for each missile (2026-12-10)
+
+- **Added (sound):** motor type from each round's own records: integral rocket-ramjet (Akash Mk-1, 3M9), dual pulse (PAC-3 MSE), separating booster, or a labelled class default. Ramjets sustain lower and smoother with a buzz and intake whistle; a dual-pulse motor's second ignition is heard.
+- **Added (sound):** launcher machinery from the launch method (hydraulics, hatch, rail release, cover pop) and per-site echoes; both labelled illustrative.
+- **Added (sound):** the roar's texture is cut from two openly licensed recordings of other rockets (KSR-III launch, KARI, CC BY 3.0; on-board sounding-rocket footage, NASA Goddard, public domain), credited on the page, with a per-round grain order.
+- **Changed (sound):** rounds the archive cannot tell apart (9M33M2/9M33M3, Python-5/Derby, 9M39/9M313/Igla-S) say so; every other pair of the 39 rounds sounds different (unit test).
+- **Docs:** `docs/qa/P2_5_SOUND_REPORT.md`.
+
 ## [Unreleased] - P2-4: launch sites (2026-12-09)
 
 - **Added (simulator):** ten procedural vegetation and rock models; every natural biome has at least three plant models and all three rock models.
