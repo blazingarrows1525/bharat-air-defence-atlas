@@ -24,7 +24,8 @@ import type { ListenerState } from "@/domain/launch-acoustics";
 import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } from "@/domain/airframe-spec";
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
-import { BatterySite, LandVehicle, OperatorModel, ShipModel, TARGET_PIECES, TargetModel, TestRigModel } from "./launch-platform-models";
+import { BIOME_FLORA, buildFloraModel } from "./site-flora";
+import { BatterySite, getDetailNormal, hullForm, LandVehicle, OperatorModel, ShipModel, TARGET_PIECES, TargetModel, TestRigModel } from "./launch-platform-models";
 import { debrisPieces, debrisPosition, flashIntensity, targetPosition, type InterceptPlan } from "@/domain/intercept-demo";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
@@ -99,6 +100,13 @@ export interface SceneProps {
   quality: GraphicsQuality;
   /** Called when the frame rate stays low, so the shell can step down to Standard graphics. */
   onPerformanceDrop?: () => void;
+  /**
+   * P2-4: called once when the browser draws 3D without graphics acceleration (a software
+   * renderer). The stage then lowers its resolution and leaves out the heaviest scenery.
+   */
+  onSoftwareRenderer?: () => void;
+  /** Set by the canvas wrapper, not by callers. */
+  softwareRenderer?: boolean;
   /** Slice F11: the round's researched exterior; without one a class-typical airframe flies. */
   airframe?: AirframeSpec | null;
   /** Slice S1: a service finish read from a cited photograph; null keeps the neutral museum finish. */
@@ -132,7 +140,7 @@ const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: nu
   dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.55, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
   day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 1.6, hemiSky: "#dfeaf3", hemiI: 0.5, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
   dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.45, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
-  night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 0.45, hemiSky: "#4a5d80", hemiI: 0.3, fog: "#0d1524", smoke: "#6f7887", exposure: 0.8, key: { elevation: 32, azimuth: 70 } },
+  night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 3.0, hemiSky: "#5a6f96", hemiI: 2.9, fog: "#0d1524", smoke: "#6f7887", exposure: 0.8, key: { elevation: 32, azimuth: 70 } },
 };
 
 function dirFrom(elevationDeg: number, azimuthDeg: number) {
@@ -1094,12 +1102,12 @@ type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
  * and roughness maps for the biome, works out the scan's average colour so it can be tinted
  * towards the far ground and fade into it without a seam.
  */
-function usePhotoGround(env: LandEnv, res: PhotoResolution) {
+function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
   const { gl } = useThree();
   const [maps, setMaps] = React.useState<{ key: string; diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color } | null>(null);
   const key = `${env}:${res}`;
   useEffect(() => {
-    if (!isPhotoBiome(env)) return;
+    if (!isPhotoBiome(env) || !enabled) return;
     let cancelled = false;
     const urls = groundUrls(env, res);
     const loader = new THREE.TextureLoader();
@@ -1144,17 +1152,17 @@ function usePhotoGround(env: LandEnv, res: PhotoResolution) {
       cancelled = true;
       for (const t of loaded) t.dispose();
     };
-  }, [env, res, gl, key]);
+  }, [env, res, gl, key, enabled]);
   return maps && maps.key === key ? maps : null;
 }
 
-function NearTerrain({ env, tex, plane, maxX, quality = "standard" }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality }) {
+function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround = true }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality; photoGround?: boolean }) {
   // Keyed on the plane's numbers, not the object: the parent passes a fresh object on every render,
   // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
   const { cx, w, d, repX, repZ } = plane;
   const tileM = isPhotoBiome(env) ? PHOTO_GROUND[env].tileM : 4;
   const { size: canvasSize } = useThree();
-  const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width));
+  const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width), photoGround);
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -1198,6 +1206,34 @@ function NearTerrain({ env, tex, plane, maxX, quality = "standard" }: { env: Lan
   );
 }
 
+/**
+ * P2-4: texture sampling without a visible repeat (after Inigo Quilez, "texture repetition",
+ * technique 3). A smooth noise field picks one of eight offsets for each region and blends two
+ * of them, so the scan's tile never lines up into a grid. Gradients are taken from the original
+ * coordinates, so mipmapping stays seamless.
+ */
+const NO_TILE_GLSL = /* glsl */ `
+  float ntHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float ntNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(ntHash(i), ntHash(i + vec2(1.0, 0.0)), f.x), mix(ntHash(i + vec2(0.0, 1.0)), ntHash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  vec4 noTile(sampler2D s, vec2 uv) {
+    float k = ntNoise(uv * 0.35);
+    vec2 dx = dFdx(uv);
+    vec2 dy = dFdy(uv);
+    float l = k * 8.0;
+    float f = fract(l);
+    float ia = floor(l);
+    float ib = ia + 1.0;
+    vec2 oa = sin(vec2(3.0, 7.0) * ia);
+    vec2 ob = sin(vec2(3.0, 7.0) * ib);
+    vec4 ca = textureGrad(s, uv + oa, dx, dy);
+    vec4 cb = textureGrad(s, uv + ob, dx, dy);
+    return mix(ca, cb, smoothstep(0.2, 0.8, f - 0.1 * dot(ca.rgb - cb.rgb, vec3(1.0))));
+  }
+`;
+
 /** The far ground's colour near the patch edge, so the scan can be tinted towards it. */
 function textureMean(tex: THREE.Texture | null): THREE.Color {
   const img = tex?.image as HTMLCanvasElement | undefined;
@@ -1238,12 +1274,15 @@ function PhotoGroundMaterial({ map, photo, tileM }: { map: THREE.Texture | null;
       shader.uniforms.uTint = { value: tint };
       shader.uniforms.uTileM = { value: tileM };
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D uPhotoDiff;\nuniform vec3 uTint;\nuniform float uTileM;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uPhotoDiff;\nuniform vec3 uTint;\nuniform float uTileM;\n" + NO_TILE_GLSL)
+        // P2-4: the scan's normal and roughness maps use the same per-cell offsets as its colour.
+        .replace("texture2D( normalMap, vNormalMapUv )", "noTile( normalMap, vNormalMapUv )")
+        .replace("texture2D( roughnessMap, vRoughnessMapUv )", "noTile( roughnessMap, vRoughnessMapUv )")
         .replace(
           "#include <map_fragment>",
           `#include <map_fragment>
           {
-            vec3 photoA = texture2D(uPhotoDiff, vNormalMapUv).rgb;
+            vec3 photoA = noTile(uPhotoDiff, vNormalMapUv).rgb;
             vec3 photoB = texture2D(uPhotoDiff, vNormalMapUv * 0.137 + vec2(0.37, 0.71)).rgb;
             float macro = dot(photoB, vec3(0.3333));
             vec3 photo = photoA * (0.78 + 0.44 * smoothstep(0.1, 0.6, macro)) * uTint;
@@ -1253,117 +1292,80 @@ function PhotoGroundMaterial({ map, photo, tileM }: { map: THREE.Texture | null;
           }`
         );
     };
-    m.customProgramCacheKey = () => "photo-ground-v1";
+    m.customProgramCacheKey = () => "photo-ground-v2-notile";
     return m;
   }, [map, photo, tileM]);
   useEffect(() => () => mat.dispose(), [mat]);
   return <primitive object={mat} attach="material" />;
 }
 
-type FloraKind = "bush" | "tree" | "rock" | "tuft";
+/** P2-4: the battery site's footprint, kept clear of vegetation and rocks. */
+const SITE_CLEAR = { x0: -16, x1: 44, z0: -64, z1: -24 };
 
-/** What grows or lies around each biome (generic: counts at Cinematic quality). */
-const FLORA: Record<LandEnv, Array<{ kind: FloraKind; count: number; colours: string[]; size: [number, number] }>> = {
-  proving_ground: [
-    { kind: "bush", count: 160, colours: ["#7d7650", "#8a7f55", "#6d6a48"], size: [0.6, 1.4] },
-    { kind: "rock", count: 220, colours: ["#9c8a6a", "#8a7a5d", "#b09b78"], size: [0.25, 0.9] },
-  ],
-  coastal_range: [
-    { kind: "bush", count: 260, colours: ["#5f6b45", "#6f7a4f", "#56603e"], size: [0.7, 1.6] },
-    { kind: "tuft", count: 420, colours: ["#8f8a5c", "#7f7d55"], size: [0.3, 0.6] },
-    { kind: "tree", count: 40, colours: ["#4f5f3a", "#5a6a40"], size: [4, 7] },
-  ],
-  scrubland: [
-    { kind: "bush", count: 420, colours: ["#5d6440", "#6b6a45", "#4f5638", "#76704a"], size: [0.8, 1.9] },
-    { kind: "tree", count: 90, colours: ["#4b5734", "#56603a", "#5f5f3c"], size: [4, 8] },
-    { kind: "rock", count: 120, colours: ["#7a735e", "#6a6452"], size: [0.3, 1.0] },
-  ],
-  highland: [
-    { kind: "rock", count: 520, colours: ["#6a6f74", "#5b6066", "#7c8187", "#4f5459"], size: [0.4, 2.2] },
-    { kind: "tuft", count: 260, colours: ["#7d7a5e", "#6f6c54"], size: [0.3, 0.6] },
-  ],
-  exhibition_apron: [],
-};
-
-function floraGeometry(kind: FloraKind): THREE.BufferGeometry {
-  if (kind === "rock") return new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.6, 1).translate(0, 0.15, 0);
-  if (kind === "tuft") return new THREE.ConeGeometry(0.5, 1, 5).translate(0, 0.5, 0);
-  if (kind === "tree") return new THREE.ConeGeometry(0.42, 1, 7).translate(0, 0.62, 0);
-  return new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.7, 1).translate(0, 0.3, 0);
-}
-
-/** Seeded instanced vegetation and rocks outside the pad clearing; same layout on every visit. */
+/**
+ * Seeded instanced vegetation and rocks outside the pad clearing and the battery site; same layout
+ * on every visit. P2-4: three or more distinct plant and rock models per biome (site-flora.ts).
+ */
 function Flora({ env, quality, maxX }: { env: LandEnv; quality: GraphicsQuality; maxX: number }) {
   const sets = useMemo(() => {
+    if (env === "exhibition_apron") return [];
+    const spec = BIOME_FLORA[env];
     const factor = quality === "cinematic" ? 1 : 0.4;
-    return FLORA[env].map((spec, k) => {
-      const geo = floraGeometry(spec.kind);
-      const count = Math.round(spec.count * factor);
+    return spec.set.map((entry, k) => {
+      const geo = buildFloraModel(entry.model, spec.palette, k + 1);
+      const tree = entry.model.startsWith("tree");
+      const count = Math.round(entry.count * factor);
       const mats: THREE.Matrix4[] = [];
       const cols: THREE.Color[] = [];
-      const trunks: THREE.Matrix4[] = [];
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
-      for (let i = 0, tries = 0; mats.length < count && tries < count * 6; tries++, i++) {
+      const up = new THREE.Vector3(0, 1, 0);
+      for (let i = 0, tries = 0; mats.length < count && tries < count * 8; tries++, i++) {
         const seed = k * 10_000 + i;
         const r = PAD_FLAT_R * 0.8 + hash(seed) ** 1.5 * (PATCH_HALF * 0.95 - PAD_FLAT_R * 0.8);
         const th = hash(seed + 0.5) * Math.PI * 2;
         const x = Math.cos(th) * r;
         const z = Math.sin(th) * r;
         if (x > maxX - 25) continue;
-        const sz = spec.size[0] + hash(seed + 0.25) * (spec.size[1] - spec.size[0]);
-        const y = terrainHeight(env, x, z);
-        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(seed + 0.75) * Math.PI * 2);
-        const sy = spec.kind === "tree" ? sz : sz * (0.8 + hash(seed + 0.9) * 0.4);
-        const sxz = spec.kind === "tree" ? sz * 0.55 : sz;
-        m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sxz, sy, sxz));
+        if (x > SITE_CLEAR.x0 && x < SITE_CLEAR.x1 && z > SITE_CLEAR.z0 && z < SITE_CLEAR.z1) continue;
+        // Trees stand back from the pad so they never block the launch.
+        if (tree && r < PAD_FLAT_R * 2.2) continue;
+        const sz = entry.size[0] + hash(seed + 0.25) * (entry.size[1] - entry.size[0]);
+        const unit = tree ? sz / 3 : sz;
+        const y = terrainHeight(env, x, z) - (entry.model.startsWith("rock") ? 0.05 * unit : 0);
+        q.setFromAxisAngle(up, hash(seed + 0.75) * Math.PI * 2);
+        const sy = unit * (0.85 + hash(seed + 0.9) * 0.3);
+        m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(unit, sy, unit));
         mats.push(m.clone());
-        cols.push(new THREE.Color(spec.colours[i % spec.colours.length]).multiplyScalar(0.9 + hash(seed + 0.6) * 0.2));
-        if (spec.kind === "tree") trunks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sz * 0.05, sz * 0.25, sz * 0.05)));
+        const tint = 0.88 + hash(seed + 0.6) * 0.24;
+        cols.push(new THREE.Color(tint, tint * (0.97 + 0.06 * hash(seed + 0.3)), tint));
       }
-      return { kind: spec.kind, geo, mats, cols, trunks };
+      return { model: entry.model, geo, mats, cols, rock: entry.model.startsWith("rock") };
     });
   }, [env, quality, maxX]);
-  const trunkGeo = useMemo(() => new THREE.CylinderGeometry(1, 1.3, 1, 6).translate(0, 0.5, 0), []);
   useEffect(() => () => sets.forEach((s) => s.geo.dispose()), [sets]);
-  useEffect(() => () => trunkGeo.dispose(), [trunkGeo]);
   const shadows = quality === "cinematic";
   return (
     <group>
-      {sets.map((s, idx) => (
-        <React.Fragment key={idx}>
-          <instancedMesh
-            args={[s.geo, undefined, s.mats.length]}
-            castShadow={shadows}
-            receiveShadow
-            ref={(mesh) => {
-              if (!mesh) return;
-              s.mats.forEach((mat, i) => {
-                mesh.setMatrixAt(i, mat);
-                mesh.setColorAt(i, s.cols[i]!);
-              });
-              mesh.instanceMatrix.needsUpdate = true;
-              if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-              mesh.computeBoundingSphere();
-            }}
-          >
-            <meshStandardMaterial roughness={0.95} metalness={0} flatShading />
-          </instancedMesh>
-          {s.trunks.length > 0 && (
-            <instancedMesh
-              args={[trunkGeo, undefined, s.trunks.length]}
-              castShadow={shadows}
-              ref={(mesh) => {
-                if (!mesh) return;
-                s.trunks.forEach((mat, i) => mesh.setMatrixAt(i, mat));
-                mesh.instanceMatrix.needsUpdate = true;
-                mesh.computeBoundingSphere();
-              }}
-            >
-              <meshStandardMaterial color="#4a3b2c" roughness={1} />
-            </instancedMesh>
-          )}
-        </React.Fragment>
+      {sets.map((s) => (
+        <instancedMesh
+          key={s.model}
+          args={[s.geo, undefined, s.mats.length]}
+          castShadow={shadows}
+          receiveShadow
+          ref={(mesh) => {
+            if (!mesh) return;
+            s.mats.forEach((mat, i) => {
+              mesh.setMatrixAt(i, mat);
+              mesh.setColorAt(i, s.cols[i]!);
+            });
+            mesh.instanceMatrix.needsUpdate = true;
+            if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+            mesh.computeBoundingSphere();
+          }}
+        >
+          <meshStandardMaterial vertexColors roughness={s.rock ? 0.92 : 0.88} metalness={0} flatShading={s.rock} side={s.model === "treePalm" || s.model === "grassTuft" ? THREE.DoubleSide : THREE.FrontSide} />
+        </instancedMesh>
       ))}
     </group>
   );
@@ -1419,9 +1421,11 @@ function SkyEnvironment({ sun, turbidity, rayleigh, intensity }: { sun: THREE.Ve
  * colour at its horizon becomes the fog colour, and the direction of its sun (measured from the
  * image) becomes the scene's sun, so shadows and smoke light agree with the sky you see.
  */
-const PHOTO_SKY_TARGET: Record<TimeOfDay, number> = { dawn: 0.6, day: 1.05, dusk: 0.5, night: 0.06 };
+const PHOTO_SKY_TARGET: Record<TimeOfDay, number> = { dawn: 0.6, day: 1.05, dusk: 0.5, night: 0.016 };
 /** Image-based light relative to the sky's brightness; night needs more to keep the launcher readable. */
-const PHOTO_ENV_GAIN: Record<TimeOfDay, number> = { dawn: 1.4, day: 1.4, dusk: 1.4, night: 4.5 };
+// P2-4: the night sky is drawn darker (target 0.016) with a matching gain, so the image-based light
+// on the ground is unchanged while the sky reads as night.
+const PHOTO_ENV_GAIN: Record<TimeOfDay, number> = { dawn: 1.4, day: 1.4, dusk: 1.4, night: 16.9 };
 /** Brightest value the sun disc may keep after scaling: the directional light already carries the sun. */
 const PHOTO_SUN_CAP = 14;
 
@@ -2049,6 +2053,272 @@ function buildInterceptFx(plan: InterceptPlan, dims: MissileDims): InterceptFx {
 }
 
 /* -------------------------------------------------------------------------------------------- */
+/* P2-4: site effects (scorch, dust, heat haze), ship wake and spray, water without visible tiles  */
+/* -------------------------------------------------------------------------------------------- */
+
+/** A scorched patch with a ragged edge and radial streaks (alpha texture), drawn once. */
+function makeScorchTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - size / 2) / (size / 2);
+      const dy = (y - size / 2) / (size / 2);
+      const r = Math.hypot(dx, dy);
+      const a = Math.atan2(dy, dx);
+      // Ragged edge from a few angular harmonics, streaks thrown out radially.
+      const edge = 0.72 + 0.1 * Math.sin(a * 5 + 1.3) + 0.06 * Math.sin(a * 11 + 0.4) + 0.04 * Math.sin(a * 23);
+      const streak = 0.5 + 0.5 * Math.sin(a * 37 + Math.sin(a * 7) * 3);
+      const body = 1 - THREE.MathUtils.smoothstep(r, edge * 0.55, edge);
+      const rays = (1 - THREE.MathUtils.smoothstep(r, edge, edge * 1.35)) * streak * 0.5;
+      const alpha = Math.min(1, body + rays) * (0.85 + 0.15 * hash(x * 7.1 + y * 3.3));
+      const o = (y * size + x) * 4;
+      const tone = 18 + 22 * r;
+      img.data[o] = tone;
+      img.data[o + 1] = tone * 0.92;
+      img.data[o + 2] = tone * 0.85;
+      img.data[o + 3] = alpha * 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// The wake of a ship under way: a turbulent white wash behind the stern, the two Kelvin arms at
+// about 19.5 degrees, and foam that streams aft (time-animated, illustrative).
+const wakeVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec2 vW;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vW = wp.xz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+    #include <logdepthbuf_vertex>
+  }
+`;
+const wakeFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform float uTime;
+  uniform float uStern;
+  uniform float uBeam;
+  uniform float uSpeed;
+  uniform float uNight;
+  varying vec2 vW;
+  float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * vn(p); p *= 2.07; a *= 0.5; } return v; }
+  void main() {
+    #include <logdepthbuf_fragment>
+    float along = uStern - vW.x;          // metres aft of the stern
+    if (along < 0.0) discard;
+    float across = abs(vW.y);
+    float flow = along + uTime * uSpeed;  // foam streams aft
+    float wash = exp(-pow(across / (uBeam * 0.45 + along * 0.035), 2.0));
+    float arm = along * 0.354;            // tan(19.5 deg)
+    float kelvin = exp(-pow((across - arm - uBeam * 0.5) / (2.0 + along * 0.02), 2.0));
+    float foam = fbm(vec2(flow * 0.06, vW.y * 0.25)) * 0.7 + fbm(vec2(flow * 0.21, vW.y * 0.9)) * 0.5;
+    float fade = exp(-along / 420.0);
+    float a = (wash * 0.85 + kelvin * 0.45) * smoothstep(0.35, 0.85, foam) * fade;
+    vec3 col = mix(vec3(0.93, 0.96, 0.98), vec3(0.35, 0.42, 0.5), uNight);
+    gl_FragColor = vec4(col, a * 0.8);
+  }
+`;
+
+/** Broken foam for the bow wave: noise, densest along v = 0 (the hull), fading outwards. */
+function makeFoamTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 64;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(w, h);
+  const vn = (x: number, y: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const fx = x - xi;
+    const fy = y - yi;
+    const r = (i: number, j: number) => hash(((i % 32) + 32) % 32 + (((j % 32) + 32) % 32) * 57.3);
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    return (r(xi, yi) * (1 - sx) + r(xi + 1, yi) * sx) * (1 - sy) + (r(xi, yi + 1) * (1 - sx) + r(xi + 1, yi + 1) * sx) * sy;
+  };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const n = vn((x / w) * 32, (y / h) * 8) * 0.6 + vn((x / w) * 96 % 32, (y / h) * 24 % 32) * 0.4;
+      const fall = Math.pow(1 - y / (h - 1), 1.6);
+      const a = THREE.MathUtils.smoothstep(n, 0.42, 0.78) * fall;
+      const o = (y * w + x) * 4;
+      // An alpha map is read from the green channel.
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = a * 255;
+      img.data[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+function ShipWake({ arch, nightK, reducedMotion }: { arch: ShipArchetype; nightK: number; reducedMotion: boolean }) {
+  const form = useMemo(() => hullForm(arch), [arch]);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: wakeVertex,
+        fragmentShader: wakeFragment,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uTime: { value: 0 }, uStern: { value: form.sternX }, uBeam: { value: form.beam }, uSpeed: { value: 7 }, uNight: { value: nightK } },
+      }),
+    [form, nightK]
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  useFrame((state) => {
+    mat.uniforms.uTime!.value = reducedMotion ? 0 : state.clock.elapsedTime;
+  });
+  // Bow wave: two foam strips hugging the hull forward of midships.
+  const bow = useMemo(() => {
+    const pts: number[] = [];
+    const uvs: number[] = [];
+    const idx: number[] = [];
+    const n = 24;
+    for (const side of [1, -1]) {
+      const base = pts.length / 3;
+      for (let i = 0; i <= n; i++) {
+        const x = form.bowX - (i / n) * form.length * 0.45;
+        const hb = form.halfBeam(x) * (1 - 0.32 * Math.min(1, Math.max(0, ((x - form.sternX) / form.length - 0.55) / 0.45)));
+        const w = 1.2 + 1.8 * (i / n);
+        pts.push(x, 0.08, side * (hb + 0.05), x, 0.08, side * (hb + w));
+        uvs.push((i / n) * 4, 0, (i / n) * 4, 1);
+        if (i < n) {
+          const a = base + i * 2;
+          idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(idx);
+    return g;
+  }, [form]);
+  useEffect(() => () => bow.dispose(), [bow]);
+  const foam = useMemo(() => makeFoamTexture(), []);
+  useEffect(() => () => foam.dispose(), [foam]);
+  useFrame((state) => {
+    foam.offset.x = reducedMotion ? 0 : -state.clock.elapsedTime * 0.35;
+  });
+  return (
+    <group>
+      <mesh position={[form.sternX - 400, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mat} renderOrder={1} frustumCulled={false}>
+        <planeGeometry args={[800, 420]} />
+      </mesh>
+      <mesh geometry={bow} renderOrder={1}>
+        <meshBasicMaterial color={nightK > 0.5 ? "#5b6b7a" : "#eef3f6"} alphaMap={foam} transparent opacity={0.7} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      <BowSpray arch={arch} reducedMotion={reducedMotion} />
+    </group>
+  );
+}
+
+// Spray thrown up at the bow: particles cycle on the clock, rise, drift aft and fall back.
+const sprayVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute vec3 aVel;
+  attribute float aSeed;
+  uniform float uTime;
+  uniform float uScale;
+  varying float vA;
+  void main() {
+    float period = 1.6 + aSeed;
+    float a = mod(uTime + aSeed * 7.0, period);
+    vec3 p = position + aVel * a + vec3(-7.0 * a, -4.9 * a * a, 0.0);
+    vec4 mv = viewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = (0.18 + 0.7 * a) * uScale / max(0.5, -mv.z);
+    vA = (1.0 - a / period) * step(0.0, p.y);
+    #include <logdepthbuf_vertex>
+  }
+`;
+const sprayFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  varying float vA;
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec2 c = gl_PointCoord - 0.5;
+    float d = smoothstep(0.5, 0.0, length(c));
+    gl_FragColor = vec4(vec3(0.95, 0.97, 1.0), d * vA * 0.16);
+  }
+`;
+
+function BowSpray({ arch, reducedMotion }: { arch: ShipArchetype; reducedMotion: boolean }) {
+  const form = useMemo(() => hullForm(arch), [arch]);
+  const { size, camera } = useThree();
+  const geo = useMemo(() => {
+    const n = 160;
+    const p = new Float32Array(n * 3);
+    const v = new Float32Array(n * 3);
+    const sd = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      const x = form.bowX - 4 - 10 * hash(i + 8100);
+      p.set([x, 0.3, side * (form.halfBeam(x) * 0.8 + 0.4)], i * 3);
+      v.set([-2 + 4 * hash(i + 8200), 3 + 5 * hash(i + 8300), side * (2 + 4 * hash(i + 8400))], i * 3);
+      sd[i] = hash(i + 8500);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    g.setAttribute("aVel", new THREE.BufferAttribute(v, 3));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(sd, 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
+    return g;
+  }, [form]);
+  const mat = useMemo(
+    () => new THREE.ShaderMaterial({ vertexShader: sprayVertex, fragmentShader: sprayFragment, transparent: true, depthWrite: false, uniforms: { uTime: { value: 0 }, uScale: { value: 800 } } }),
+    []
+  );
+  useEffect(() => () => {
+    geo.dispose();
+    mat.dispose();
+  }, [geo, mat]);
+  useFrame((state) => {
+    mat.uniforms.uTime!.value = reducedMotion ? 0.8 : state.clock.elapsedTime;
+    mat.uniforms.uScale!.value = size.height / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
+  });
+  return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={2} />;
+}
+
+/**
+ * P2-4: sea surface whose normal map is sampled twice at different scales and rotations, so the
+ * texture's repeat no longer shows as a grid on open water.
+ */
+function useWaterMaterial(colour: string, roughness: number, normals: THREE.Texture | null, noTile = true): THREE.MeshStandardMaterial {
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color: colour, roughness, metalness: 0, normalMap: normals, normalScale: new THREE.Vector2(0.3, 0.3) });
+    if (!noTile) return m;
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "texture2D( normalMap, vNormalMapUv )",
+        "mix(texture2D( normalMap, vNormalMapUv ), texture2D( normalMap, mat2(0.8, -0.6, 0.6, 0.8) * vNormalMapUv * 0.37 + vec2(0.31, 0.17) ), 0.5)"
+      );
+    };
+    m.customProgramCacheKey = () => "water-notile-v1";
+    return m;
+  }, [colour, roughness, normals, noTile]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  return mat;
+}
+
+/* -------------------------------------------------------------------------------------------- */
 /* Labels and ground grid                                                                        */
 /* -------------------------------------------------------------------------------------------- */
 
@@ -2121,6 +2391,7 @@ function GroundGrid({ extent, color }: { extent: number; color: string }) {
 
 function SceneContent(props: SceneProps) {
   const { flight, platform, sim, hud, cameraMode, showTrace, showSmoke, showLabels, timeOfDay, wind, reducedMotion, documentedLabels, onTick, listener, quality } = props;
+  const soft = props.softwareRenderer === true;
   const { camera, gl, size, controls } = useThree();
   const dims: MissileDims = useMemo(
     () => ({ L: flight.vehicle.lengthM, d: flight.vehicle.diameterM, stages: flight.vehicle.boosterSeparates ? 2 : 1 }),
@@ -2371,6 +2642,81 @@ function SceneContent(props: SceneProps) {
     }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [fx]);
+  // P2-4: ship motion, scorch, dust and heat haze.
+  const shipRef = useRef<THREE.Group>(null);
+  const scorchRef = useRef<THREE.Mesh>(null);
+  const hazeRef = useRef<THREE.Mesh>(null);
+  const shipAmp = reducedMotion ? 0 : wind === "calm" ? 0.5 : wind === "strong" ? 1.8 : 1;
+  const padFx = useMemo(() => {
+    const ignitionH = sampleFlight(flight, prepared.ignitionT).h + prepared.launchH;
+    const land = platform !== "vertical_naval" && platform !== "inclined_naval";
+    const on = land && (groundCloudApplies(platform, ignitionH) || platform === "shoulder");
+    // Where the exhaust (or a shoulder backblast) meets the ground.
+    const x = platform === "vertical_land" || platform === "test_rig" ? 0 : -THREE.MathUtils.clamp(prepared.launchH / Math.tan(Math.max(0.2, elevationRad)), 0, 10);
+    const radius = platform === "shoulder" ? 2.2 : Math.max(4, dims.d * 14);
+    return { on, x, radius };
+  }, [flight, prepared, platform, elevationRad, dims.d]);
+  const scorchTex = useMemo(() => (padFx.on ? makeScorchTexture() : null), [padFx.on]);
+  useEffect(() => () => scorchTex?.dispose(), [scorchTex]);
+  const dustMat = useMemo(() => {
+    const mat = cloudMat.clone();
+    mat.uniforms = THREE.UniformsUtils.clone(cloudMat.uniforms);
+    return mat;
+  }, [cloudMat]);
+  useEffect(() => () => dustMat.dispose(), [dustMat]);
+  const dustGeo = useMemo(() => {
+    if (!padFx.on) return null;
+    const n = 260;
+    const cp = new Float32Array(n * 3);
+    const cb = new Float32Array(n);
+    const cs = new Float32Array(n);
+    const cv = new Float32Array(n * 3);
+    const cl = new Float32Array(n);
+    const cu = new Float32Array(n);
+    const cz = new Float32Array(n);
+    const sc = platform === "shoulder" ? 0.5 : Math.max(1, dims.L / 5);
+    for (let i = 0; i < n; i++) {
+      const a = hash(i + 9100) * Math.PI * 2;
+      const r = padFx.radius * (0.3 + 0.7 * hash(i + 9200));
+      cp.set([padFx.x + Math.cos(a) * r, 0.4, Math.sin(a) * r], i * 3);
+      cb[i] = prepared.ignitionT + hash(i + 9300) * 1.2;
+      const sp = (6 + 14 * hash(i + 9400)) * sc;
+      cv.set([Math.cos(a) * sp, 0.8 + 2.2 * hash(i + 9500), Math.sin(a) * sp], i * 3);
+      cs[i] = hash(i + 9600);
+      cl[i] = 14 + 12 * cs[i]!;
+      cu[i] = 0.15;
+      cz[i] = (1.4 + 1.2 * hash(i + 9700)) * sc;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(cp, 3));
+    g.setAttribute("aBirth", new THREE.BufferAttribute(cb, 1));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(cs, 1));
+    g.setAttribute("aVel", new THREE.BufferAttribute(cv, 3));
+    g.setAttribute("aLife", new THREE.BufferAttribute(cl, 1));
+    g.setAttribute("aBuoy", new THREE.BufferAttribute(cu, 1));
+    g.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
+    return g;
+  }, [padFx, prepared.ignitionT, platform, dims.L]);
+  useEffect(() => () => dustGeo?.dispose(), [dustGeo]);
+  const hazeMat = useMemo(() => {
+    if (!padFx.on || quality !== "cinematic") return null;
+    const nm = getDetailNormal()?.clone() ?? null;
+    if (nm) {
+      nm.repeat.set(3, 2);
+      nm.needsUpdate = true;
+    }
+    return new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: 0.03, thickness: 1.6, ior: 1.1, normalMap: nm, normalScale: new THREE.Vector2(1.3, 1.3), side: THREE.DoubleSide, depthWrite: false });
+  }, [padFx.on, quality]);
+  useEffect(() => () => {
+    hazeMat?.normalMap?.dispose();
+    hazeMat?.dispose();
+  }, [hazeMat]);
+  const hazeGeo = useMemo(() => new THREE.CylinderGeometry(padFx.radius * 0.7, padFx.radius * 0.9, 9, 24, 1, true).translate(0, 4.5, 0), [padFx.radius]);
+  useEffect(() => () => hazeGeo.dispose(), [hazeGeo]);
+  const seaMat = useWaterMaterial("#143042", 0.3, waterNormals, !soft);
+  const coastSeaMat = useWaterMaterial("#163549", 0.28, waterNormals, !soft);
+
   // A fixed ground observer for the engagement shot, off to the side of both tracks.
   const observer = useMemo(() => {
     if (!plan) return null;
@@ -2434,6 +2780,12 @@ function SceneContent(props: SceneProps) {
         const rot = trainRotation(preK, elevationRad, tmpTrain.q);
         m.position.sub(pivot).applyQuaternion(rot).add(pivot);
         m.quaternion.premultiply(rot);
+      }
+      // P2-4: on a ship the round rides the deck's motion until it leaves the launcher.
+      if (!launched && naval && shipRef.current) {
+        shipRef.current.updateMatrix();
+        m.position.applyMatrix4(shipRef.current.matrix);
+        m.quaternion.premultiply(shipRef.current.quaternion);
       }
       // Inside a vertical cell or a closed canister until launch.
       const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land" || air.spec.launch.method === "canister");
@@ -2603,6 +2955,35 @@ function SceneContent(props: SceneProps) {
       (debrisSmokeMat.uniforms.uWind!.value as THREE.Vector3).copy(windVec);
       (debrisSmokeMat.uniforms.uSunWorld!.value as THREE.Vector3).copy(keyDir);
       (debrisSmokeMat.uniforms.uSunView!.value as THREE.Vector3).copy(trailMat.uniforms.uSunView!.value as THREE.Vector3);
+    }
+
+    // P2-4: ship motion (roll, pitch, heave on the clock, scaled by the wind), scorch, haze, dust.
+    if (shipRef.current) {
+      const w = state.clock.elapsedTime;
+      shipRef.current.rotation.set(shipAmp * 0.022 * Math.sin((w * 2 * Math.PI) / 9.5), 0, shipAmp * 0.009 * Math.sin((w * 2 * Math.PI) / 6.8 + 1.1));
+      shipRef.current.position.set(0, shipAmp * 0.28 * Math.sin((w * 2 * Math.PI) / 7.6 + 0.4), 0);
+    }
+    if (scorchRef.current) {
+      const k = launched ? THREE.MathUtils.smoothstep(t, prepared.ignitionT, prepared.ignitionT + 1.5) : 0;
+      scorchRef.current.visible = k > 0;
+      (scorchRef.current.material as THREE.MeshStandardMaterial).opacity = 0.78 * k;
+    }
+    if (hazeRef.current && hazeMat) {
+      const since = t - prepared.ignitionT;
+      const on = launched && since >= 0 && since < 6;
+      hazeRef.current.visible = on;
+      if (on) {
+        const k = since < 0.4 ? since / 0.4 : 1 - THREE.MathUtils.smoothstep(since, 3.5, 6);
+        hazeRef.current.scale.set(1, Math.max(0.05, k), 1);
+        if (hazeMat.normalMap) hazeMat.normalMap.offset.set(state.clock.elapsedTime * 0.05, -state.clock.elapsedTime * 0.6);
+      }
+    }
+    if (dustGeo) {
+      for (const key of ["uTime", "uScale", "uAmbient"] as const) dustMat.uniforms[key]!.value = cloudMat.uniforms[key]!.value;
+      dustMat.uniforms.uDensity!.value = vis ? 0.9 : 0;
+      (dustMat.uniforms.uWind!.value as THREE.Vector3).copy(windVec);
+      (dustMat.uniforms.uSunView!.value as THREE.Vector3).copy(cloudMat.uniforms.uSunView!.value as THREE.Vector3);
+      (dustMat.uniforms.uSmoke!.value as THREE.Color).set(ENV_GROUND_PALETTE[landEnv].speckles[0] ?? "#8f8063");
     }
 
     // P2-10: the target drone, the burst and the debris.
@@ -2821,7 +3202,9 @@ function SceneContent(props: SceneProps) {
 
   return (
     <>
-      <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />
+      {/* P2-4: sampling the photographed HDR sky is the heaviest pass under a software renderer
+          (measured 2.3 against 12.9 fps), so there the procedural sky is used. */}
+      {!soft && <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />}
       {!photoInfo && <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />}
       {timeOfDay === "night" && <Stars radius={300_000} depth={50_000} count={4000} factor={6000} saturation={0} fade />}
       <fog attach="fog" args={[fogColor, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
@@ -2843,7 +3226,7 @@ function SceneContent(props: SceneProps) {
       {openSea ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[1_600_000, 1_600_000]} />
-          <meshStandardMaterial color="#143042" roughness={0.3} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
+          <primitive object={seaMat} attach="material" />
         </mesh>
       ) : env === "coastal_range" ? (
         <>
@@ -2853,7 +3236,7 @@ function SceneContent(props: SceneProps) {
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[400_000 + shore, -0.02, 0]} receiveShadow>
             <planeGeometry args={[800_000, 1_600_000]} />
-            <meshStandardMaterial color="#163549" roughness={0.28} metalness={0} normalMap={waterNormals} normalScale={new THREE.Vector2(0.3, 0.3)} />
+            <primitive object={coastSeaMat} attach="material" />
           </mesh>
         </>
       ) : (
@@ -2869,6 +3252,7 @@ function SceneContent(props: SceneProps) {
             env={landEnv}
             tex={groundTex}
             quality={quality}
+            photoGround={!soft}
             maxX={env === "coastal_range" ? shore : Infinity}
             plane={
               env === "coastal_range"
@@ -2876,15 +3260,36 @@ function SceneContent(props: SceneProps) {
                 : { cx: prepared.extent / 2, w: 1_600_000, d: 1_600_000, repX: groundTex?.repeat.x ?? 4000, repZ: groundTex?.repeat.y ?? 4000 }
             }
           />
-          <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />
+          {!soft && <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />}
           {/* P2-3: generic battery site furniture (not this system's equipment, not a real site). */}
-          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} />
+          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} crew={!soft} />
         </>
       )}
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
+      {naval ? (
+        <>
+          <group ref={shipRef}>
+            <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
+          </group>
+          {!soft && <ShipWake arch={shipArchetypeFor(props.platformRecord)} nightK={timeOfDay === "night" ? 1 : 0} reducedMotion={reducedMotion} />}
+        </>
+      ) : (
+        <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
+      )}
+      {padFx.on && scorchTex && (
+        <mesh ref={scorchRef} visible={false} position={[padFx.x, terrainHeight(landEnv, padFx.x, 0) + 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <circleGeometry args={[padFx.radius * 1.4, 40]} />
+          <meshStandardMaterial map={scorchTex} transparent opacity={0} depthWrite={false} roughness={1} polygonOffset polygonOffsetFactor={-2} />
+        </mesh>
+      )}
+      {dustGeo && !soft && <points geometry={dustGeo} material={dustMat} frustumCulled={false} renderOrder={3} />}
+      {hazeMat && (
+        <mesh ref={hazeRef} visible={false} material={hazeMat} position={[padFx.x, terrainHeight(landEnv, padFx.x, 0), 0]} renderOrder={4}>
+          <primitive object={hazeGeo} attach="geometry" />
+        </mesh>
+      )}
 
       <group ref={missileRef}>
         <AirframeModel a={air} part="upper" segments={28} />
@@ -2973,15 +3378,33 @@ function SceneContent(props: SceneProps) {
   );
 }
 
+/** P2-4: true when WebGL is drawn on the CPU (SwiftShader, llvmpipe, Microsoft Basic Render). */
+function isSoftwareRenderer(gl: THREE.WebGLRenderer): boolean {
+  try {
+    const ctx = gl.getContext();
+    const ext = ctx.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 export default function LaunchSimulatorScene(props: SceneProps) {
+  const [soft, setSoft] = React.useState(false);
+  const { onSoftwareRenderer } = props;
   return (
     <Canvas
-      shadows={props.quality === "cinematic" ? "percentage" : false}
-      dpr={props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
+      shadows={props.quality === "cinematic" && !soft ? "percentage" : false}
+      dpr={soft ? 0.6 : props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
       camera={{ position: [-40, 12, 36], fov: 42, near: 0.3, far: 3_000_000 }}
       gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
+        if (isSoftwareRenderer(gl)) {
+          setSoft(true);
+          onSoftwareRenderer?.();
+        }
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           props.onFail();
@@ -2989,7 +3412,7 @@ export default function LaunchSimulatorScene(props: SceneProps) {
       }}
     >
       <PerformanceMonitor onDecline={() => props.onPerformanceDrop?.()} />
-      <SceneContent {...props} />
+      <SceneContent {...props} softwareRenderer={soft} />
     </Canvas>
   );
 }
