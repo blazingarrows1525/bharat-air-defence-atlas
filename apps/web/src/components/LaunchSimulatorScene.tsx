@@ -17,7 +17,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
+import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
@@ -1213,7 +1213,8 @@ function NearTerrain({ env, tex, plane, maxX, quality = "standard" }: { env: Lan
   // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
   const { cx, w, d, repX, repZ } = plane;
   const tileM = isPhotoBiome(env) ? PHOTO_GROUND[env].tileM : 4;
-  const photo = usePhotoGround(env, quality === "cinematic" ? "4k" : "2k");
+  const { size: canvasSize } = useThree();
+  const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width));
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -2031,7 +2032,8 @@ function SceneContent(props: SceneProps) {
   const nearField = !openSea && !naval;
   const sky = SKY[timeOfDay];
   // Realism pass 3: the photographed sky, once loaded, supplies the sun direction and fog colour.
-  const photoRes: PhotoResolution = quality === "cinematic" ? "4k" : "2k";
+  const { size: canvasSize } = useThree();
+  const photoRes: PhotoResolution = photoResolutionFor(quality, canvasSize.width);
   const [photo, setPhoto] = React.useState<{ key: string; info: PhotoSkyInfo | null } | null>(null);
   const photoKey = `${timeOfDay}:${photoRes}`;
   const onPhoto = React.useCallback((info: PhotoSkyInfo | null) => setPhoto({ key: photoKey, info }), [photoKey]);
