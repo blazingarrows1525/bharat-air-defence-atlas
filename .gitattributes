@@ -1,0 +1,4 @@
+
+# Simulator sky and ground assets (CC0, Poly Haven): never convert line endings.
+*.hdr binary
+*.jpg binary

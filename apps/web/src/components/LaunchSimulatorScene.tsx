@@ -16,6 +16,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
@@ -1147,10 +1149,71 @@ type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
  * The near-field ground: a rolling patch around the pad whose texture lines up with the far ground
  * plane (`plane` gives that plane's centre x, width and texture repeat), so there is no seam.
  */
-function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number }) {
+/**
+ * Realism pass 3: scanned ground (CC0, Poly Haven) on the near patch. Loads the colour, normal
+ * and roughness maps for the biome, works out the scan's average colour so it can be tinted
+ * towards the far ground and fade into it without a seam.
+ */
+function usePhotoGround(env: LandEnv, res: PhotoResolution) {
+  const { gl } = useThree();
+  const [maps, setMaps] = React.useState<{ key: string; diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color } | null>(null);
+  const key = `${env}:${res}`;
+  useEffect(() => {
+    if (!isPhotoBiome(env)) return;
+    let cancelled = false;
+    const urls = groundUrls(env, res);
+    const loader = new THREE.TextureLoader();
+    const aniso = gl.capabilities.getMaxAnisotropy();
+    const prep = (t: THREE.Texture, srgb: boolean) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = aniso;
+      t.channel = 1;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return t;
+    };
+    const loaded: THREE.Texture[] = [];
+    Promise.all([loader.loadAsync(urls.diff), loader.loadAsync(urls.nor), loader.loadAsync(urls.rough)])
+      .then(([diff, nor, rough]) => {
+        loaded.push(diff, nor, rough);
+        if (cancelled) return;
+        // Average colour of the scan (in linear light), from a small copy of the image.
+        const c = document.createElement("canvas");
+        c.width = c.height = 32;
+        const ctx = c.getContext("2d");
+        const mean = new THREE.Color(0.5, 0.45, 0.4);
+        if (ctx && diff.image) {
+          ctx.drawImage(diff.image as CanvasImageSource, 0, 0, 32, 32);
+          const px = ctx.getImageData(0, 0, 32, 32).data;
+          let r = 0;
+          let g = 0;
+          let b = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            r += px[i]!;
+            g += px[i + 1]!;
+            b += px[i + 2]!;
+          }
+          const n = px.length / 4;
+          mean.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
+        }
+        setMaps({ key, diff: prep(diff, true), nor: prep(nor, false), rough: prep(rough, false), mean });
+      })
+      .catch(() => {
+        // Keep the procedural ground if the scans cannot load.
+      });
+    return () => {
+      cancelled = true;
+      for (const t of loaded) t.dispose();
+    };
+  }, [env, res, gl, key]);
+  return maps && maps.key === key ? maps : null;
+}
+
+function NearTerrain({ env, tex, plane, maxX, quality = "standard" }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality }) {
   // Keyed on the plane's numbers, not the object: the parent passes a fresh object on every render,
   // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
   const { cx, w, d, repX, repZ } = plane;
+  const tileM = isPhotoBiome(env) ? PHOTO_GROUND[env].tileM : 4;
+  const photo = usePhotoGround(env, quality === "cinematic" ? "4k" : "2k");
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -1160,16 +1223,20 @@ function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Textu
     g.translate((x0 + x1) / 2, 0, 0);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const uv = g.attributes.uv as THREE.BufferAttribute;
+    // Second UV set in world metres over the scan's tile size, for the scanned ground maps.
+    const uv1 = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+    g.setAttribute("uv1", uv1);
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       pos.setY(i, terrainHeight(env, x, z) + 0.03);
       // Same texture coordinates as the far plane at this world point (rotated plane: v follows -z).
       uv.setXY(i, ((x - cx + w / 2) / w) * repX, ((-z + d / 2) / d) * repZ);
+      uv1.setXY(i, x / tileM, z / tileM);
     }
     g.computeVertexNormals();
     return g;
-  }, [env, cx, w, d, repX, repZ, maxX]);
+  }, [env, cx, w, d, repX, repZ, maxX, tileM]);
   const map = useMemo(() => {
     if (!tex) return null;
     const t = tex.clone();
@@ -1181,9 +1248,75 @@ function NearTerrain({ env, tex, plane, maxX }: { env: LandEnv; tex: THREE.Textu
   useEffect(() => () => map?.dispose(), [map]);
   return (
     <mesh geometry={geo} receiveShadow>
-      <meshStandardMaterial map={map} roughness={1} metalness={0} />
+      {photo ? (
+        <PhotoGroundMaterial key={photo.key} map={map} photo={photo} tileM={tileM} />
+      ) : (
+        <meshStandardMaterial map={map} roughness={1} metalness={0} />
+      )}
     </mesh>
   );
+}
+
+/** The far ground's colour near the patch edge, so the scan can be tinted towards it. */
+function textureMean(tex: THREE.Texture | null): THREE.Color {
+  const img = tex?.image as HTMLCanvasElement | undefined;
+  const mean = new THREE.Color(0.45, 0.4, 0.33);
+  const ctx = img && "getContext" in img ? img.getContext("2d") : null;
+  if (!ctx || !img) return mean;
+  const px = ctx.getImageData(0, 0, img.width, img.height).data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (let i = 0; i < px.length; i += 16) {
+    r += px[i]!;
+    g += px[i + 1]!;
+    b += px[i + 2]!;
+  }
+  const n = px.length / 16;
+  return mean.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
+}
+
+/**
+ * Standard material with the scan's normal and roughness maps (second UV set) and its colour
+ * mixed in at two scales to hide tiling; the scan fades into the far ground's own texture
+ * between 350 m and 600 m so the near patch meets the far plane without a seam.
+ */
+function PhotoGroundMaterial({ map, photo, tileM }: { map: THREE.Texture | null; photo: { diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color }; tileM: number }) {
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ map, normalMap: photo.nor, roughnessMap: photo.rough, roughness: 1, metalness: 0 });
+    m.normalScale.set(1, 1);
+    const far = textureMean(map);
+    // Tint the scan halfway towards the far ground's colour so the two read as one surface.
+    const tint = new THREE.Vector3(
+      Math.sqrt(far.r / Math.max(0.02, photo.mean.r)),
+      Math.sqrt(far.g / Math.max(0.02, photo.mean.g)),
+      Math.sqrt(far.b / Math.max(0.02, photo.mean.b))
+    );
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uPhotoDiff = { value: photo.diff };
+      shader.uniforms.uTint = { value: tint };
+      shader.uniforms.uTileM = { value: tileM };
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uPhotoDiff;\nuniform vec3 uTint;\nuniform float uTileM;")
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          {
+            vec3 photoA = texture2D(uPhotoDiff, vNormalMapUv).rgb;
+            vec3 photoB = texture2D(uPhotoDiff, vNormalMapUv * 0.137 + vec2(0.37, 0.71)).rgb;
+            float macro = dot(photoB, vec3(0.3333));
+            vec3 photo = photoA * (0.78 + 0.44 * smoothstep(0.1, 0.6, macro)) * uTint;
+            float distM = length(vNormalMapUv) * uTileM;
+            float fade = smoothstep(350.0, 600.0, distM);
+            diffuseColor.rgb = mix(photo, diffuseColor.rgb, fade);
+          }`
+        );
+    };
+    m.customProgramCacheKey = () => "photo-ground-v1";
+    return m;
+  }, [map, photo, tileM]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  return <primitive object={mat} attach="material" />;
 }
 
 type FloraKind = "bush" | "tree" | "rock" | "tuft";
@@ -1367,13 +1500,107 @@ function SkyEnvironment({ sun, turbidity, rayleigh, intensity }: { sun: THREE.Ve
     scene.environment = target.texture;
     scene.environmentIntensity = intensity;
     return () => {
-      scene.environment = previous;
+      // Only undo our own setting: a photographed sky may have replaced it meanwhile.
+      if (scene.environment === target.texture) scene.environment = previous;
       target.dispose();
       pmrem.dispose();
       sky.geometry.dispose();
       sky.material.dispose();
     };
   }, [gl, scene, sun, turbidity, rayleigh, intensity]);
+  return null;
+}
+
+/**
+ * Realism pass 3: a photographed sky (CC0 HDRI, Poly Haven) as background and image-based light.
+ * Its brightness is normalised per time of day so exposure and bloom keep working, the haze
+ * colour at its horizon becomes the fog colour, and the direction of its sun (measured from the
+ * image) becomes the scene's sun, so shadows and smoke light agree with the sky you see.
+ */
+const PHOTO_SKY_TARGET: Record<TimeOfDay, number> = { dawn: 0.6, day: 1.05, dusk: 0.5, night: 0.06 };
+/** Image-based light relative to the sky's brightness; night needs more to keep the launcher readable. */
+const PHOTO_ENV_GAIN: Record<TimeOfDay, number> = { dawn: 1.4, day: 1.4, dusk: 1.4, night: 4.5 };
+/** Brightest value the sun disc may keep after scaling: the directional light already carries the sun. */
+const PHOTO_SUN_CAP = 14;
+
+interface PhotoSkyInfo {
+  sunDir: THREE.Vector3;
+  fog: THREE.Color;
+}
+
+function PhotoSky({ time, res, onReady }: { time: TimeOfDay; res: PhotoResolution; onReady: (info: PhotoSkyInfo | null) => void }) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    let tex: THREE.DataTexture | null = null;
+    let target: THREE.WebGLRenderTarget | null = null;
+    const prevBg = scene.background;
+    const prevEnv = scene.environment;
+    const prevEnvI = scene.environmentIntensity;
+    const loader = new HDRLoader();
+    loader.setDataType(THREE.FloatType);
+    loader.load(
+      skyUrl(time, res),
+      (t) => {
+        if (cancelled) {
+          t.dispose();
+          return;
+        }
+        tex = t;
+        t.mapping = THREE.EquirectangularReflectionMapping;
+        const img = t.image as { data: Float32Array; width: number; height: number };
+        const sun = brightestDirection(img.data, img.width, img.height, 4);
+        const lum = skyLuminance(img.data, img.width, img.height, 4);
+        const k = PHOTO_SKY_TARGET[time] / Math.max(1e-4, lum.upper);
+        // Clamp the sun disc so bloom does not wash the whole frame white when the camera looks
+        // towards it; the measured direction above was taken before clamping.
+        const cap = PHOTO_SUN_CAP / k;
+        for (let i = 0; i < img.data.length; i++) if (img.data[i]! > cap) img.data[i] = cap;
+        t.needsUpdate = true;
+        const pmrem = new THREE.PMREMGenerator(gl);
+        target = pmrem.fromEquirectangular(t);
+        pmrem.dispose();
+        // Turn the sky so its sun sits on this time of day's design bearing, which the camera
+        // framings were composed around; the sun keeps the photograph's own height. Three samples
+        // the background at (world bearing + rotation), hence photo bearing minus design bearing.
+        const night = time === "night";
+        const theta = night ? 0 : ((sun.azimuthDeg - SKY[time].azimuth) * Math.PI) / 180;
+        scene.backgroundRotation.set(0, theta, 0);
+        scene.environmentRotation.set(0, theta, 0);
+        scene.background = t;
+        scene.backgroundIntensity = k;
+        scene.environment = target.texture;
+        scene.environmentIntensity = ENV_INTENSITY[time] * k * PHOTO_ENV_GAIN[time];
+        const fog = new THREE.Color().setRGB(
+          Math.min(1, lum.horizon[0] * k),
+          Math.min(1, lum.horizon[1] * k),
+          Math.min(1, lum.horizon[2] * k),
+          THREE.LinearSRGBColorSpace
+        );
+        onReady({ sunDir: dirFrom(Math.max(1, sun.elevationDeg), night ? sun.azimuthDeg : SKY[time].azimuth), fog });
+      },
+      undefined,
+      () => {
+        // The procedural sky stays if the photograph cannot load (offline, blocked).
+        if (!cancelled) onReady(null);
+      }
+    );
+    return () => {
+      cancelled = true;
+      if (tex && scene.background === tex) {
+        scene.background = prevBg;
+        scene.backgroundIntensity = 1;
+        scene.backgroundRotation.set(0, 0, 0);
+        scene.environmentRotation.set(0, 0, 0);
+      }
+      if (target && scene.environment === target.texture) {
+        scene.environment = prevEnv;
+        scene.environmentIntensity = prevEnvI;
+      }
+      tex?.dispose();
+      target?.dispose();
+    };
+  }, [gl, scene, time, res, onReady]);
   return null;
 }
 
@@ -1803,8 +2030,15 @@ function SceneContent(props: SceneProps) {
   const shore = naval ? -900 : 250;
   const nearField = !openSea && !naval;
   const sky = SKY[timeOfDay];
-  const sunDir = useMemo(() => sunDirection(timeOfDay), [timeOfDay]);
-  const keyDir = useMemo(() => keyDirection(timeOfDay), [timeOfDay]);
+  // Realism pass 3: the photographed sky, once loaded, supplies the sun direction and fog colour.
+  const photoRes: PhotoResolution = quality === "cinematic" ? "4k" : "2k";
+  const [photo, setPhoto] = React.useState<{ key: string; info: PhotoSkyInfo | null } | null>(null);
+  const photoKey = `${timeOfDay}:${photoRes}`;
+  const onPhoto = React.useCallback((info: PhotoSkyInfo | null) => setPhoto({ key: photoKey, info }), [photoKey]);
+  const photoInfo = photo && photo.key === photoKey ? photo.info : null;
+  const sunDir = useMemo(() => (photoInfo && timeOfDay !== "night" ? photoInfo.sunDir : sunDirection(timeOfDay)), [timeOfDay, photoInfo]);
+  const keyDir = useMemo(() => (SKY[timeOfDay].key ? keyDirection(timeOfDay) : sunDir), [timeOfDay, sunDir]);
+  const fogColor = photoInfo ? photoInfo.fog : sky.fog;
   const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
   const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
   const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
@@ -2152,9 +2386,10 @@ function SceneContent(props: SceneProps) {
 
   return (
     <>
-      <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />
+      <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />
+      {!photoInfo && <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />}
       {timeOfDay === "night" && <Stars radius={300_000} depth={50_000} count={4000} factor={6000} saturation={0} fade />}
-      <fog attach="fog" args={[sky.fog, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
+      <fog attach="fog" args={[fogColor, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
       <hemisphereLight args={[sky.hemiSky, openSea ? "#1d3a50" : ENV_GROUND_PALETTE[landEnv].hazeBias, sky.hemiI]} />
       <directionalLight
         position={[keyDir.x * 200, Math.max(20, keyDir.y * 200), keyDir.z * 200]}
@@ -2198,6 +2433,7 @@ function SceneContent(props: SceneProps) {
           <NearTerrain
             env={landEnv}
             tex={groundTex}
+            quality={quality}
             maxX={env === "coastal_range" ? shore : Infinity}
             plane={
               env === "coastal_range"
@@ -2270,7 +2506,7 @@ function SceneContent(props: SceneProps) {
         </>
       )}
       {cameraMode === "free" && <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={900_000} maxPolarAngle={Math.PI / 2.02} />}
-      <SkyEnvironment sun={sun} turbidity={sky.turbidity} rayleigh={sky.rayleigh} intensity={ENV_INTENSITY[timeOfDay]} />
+      {!photoInfo && <SkyEnvironment sun={sun} turbidity={sky.turbidity} rayleigh={sky.rayleigh} intensity={ENV_INTENSITY[timeOfDay]} />}
       {quality === "cinematic" && <CinematicEffects timeOfDay={timeOfDay} />}
     </>
   );
