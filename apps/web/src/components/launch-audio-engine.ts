@@ -10,7 +10,10 @@ import type { SoundFrame } from "@/domain/launch-acoustics";
  * sonic boom) get their own low-pass and pan and share the reverb.
  */
 
-export type TransientKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "boom" | "intercept";
+export type TransientKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "boom" | "intercept" | "second_ignition" | "hydraulic" | "hatch" | "rail" | "cover";
+
+/** P2-5: the reflecting surroundings of each generic site (shapes the outdoor impulse response). */
+export type SiteAcoustics = "proving_ground" | "coastal_range" | "scrubland" | "highland" | "naval_deck" | "exhibition_apron";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -99,6 +102,58 @@ function crackleBuffer(ctx: BaseAudioContext, seconds: number, ratePerS: number,
   return buf;
 }
 
+/**
+ * P2-5: per-site reflections (illustrative, not measured at any place):
+ * open desert gives a short, sparse response; scrub scatters into a soft medium tail; highland
+ * ridges return distinct late echoes; the coast rolls a long low tail over the water; a ship's
+ * superstructure adds dense early metallic reflections; a paved apron adds flutter between hard
+ * surfaces.
+ */
+function siteImpulse(ctx: BaseAudioContext, site: SiteAcoustics): AudioBuffer {
+  const sr = ctx.sampleRate;
+  const spec: Record<SiteAcoustics, { len: number; tail: number; diffuse: number; echoes: Array<[number, number]>; early: number; lp: number }> = {
+    proving_ground: { len: 1.4, tail: 0.35, diffuse: 12, echoes: [[0.9, 0.08]], early: 0, lp: 0.7 },
+    scrubland: { len: 2.0, tail: 0.6, diffuse: 40, echoes: [[0.7, 0.07], [1.3, 0.05]], early: 0, lp: 0.6 },
+    highland: { len: 4.0, tail: 0.9, diffuse: 24, echoes: [[0.85, 0.22], [1.7, 0.16], [2.6, 0.11], [3.3, 0.07]], early: 0, lp: 0.55 },
+    coastal_range: { len: 2.8, tail: 1.0, diffuse: 30, echoes: [[1.1, 0.06]], early: 0, lp: 0.85 },
+    naval_deck: { len: 1.8, tail: 0.5, diffuse: 26, echoes: [], early: 18, lp: 0.45 },
+    exhibition_apron: { len: 1.8, tail: 0.45, diffuse: 20, echoes: [[0.08, 0.2], [0.16, 0.14], [0.24, 0.1], [0.32, 0.07]], early: 0, lp: 0.5 },
+  };
+  const p = spec[site];
+  const len = Math.floor(p.len * sr);
+  const buf = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const r = rng(site.length * 131 + ch * 17 + 5);
+    const d = buf.getChannelData(ch);
+    // Ground reflection.
+    d[Math.floor((ch ? 0.013 : 0.011) * sr)] = 0.5;
+    // Dense early reflections off hard nearby structure (a ship).
+    for (let e = 0; e < p.early; e++) {
+      const i = Math.floor((0.004 + r() * 0.045) * sr);
+      d[i] = (d[i] ?? 0) + (r() * 2 - 1) * 0.3;
+    }
+    // Discrete late echoes (ridges, buildings), smeared a little.
+    for (const [t, a] of p.echoes) {
+      const i0 = Math.floor((t + (ch ? 0.012 : 0)) * sr);
+      for (let k = 0; k < Math.floor(0.05 * sr) && i0 + k < len; k++) d[i0 + k] = d[i0 + k]! + a * (r() * 2 - 1) * Math.exp(-k / (0.012 * sr));
+    }
+    // Diffuse scattered tail.
+    for (let e = 0; e < p.diffuse; e++) {
+      const t = 0.06 + r() * (p.len - 0.2);
+      const amp = 0.16 * Math.exp(-t / p.tail) * (0.4 + 0.6 * r());
+      const i0 = Math.floor(t * sr);
+      for (let k = 0; k < Math.floor(0.03 * sr) && i0 + k < len; k++) d[i0 + k] = d[i0 + k]! + amp * (r() * 2 - 1) * Math.exp(-k / (0.008 * sr));
+    }
+    // Air absorbs the highs of longer paths.
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      lp = lp * p.lp + d[i]! * (1 - p.lp);
+      d[i] = lp;
+    }
+  }
+  return buf;
+}
+
 /** Outdoor impulse response: ground reflections, terrain slap-back echoes and a rolling tail. */
 function impulseResponse(ctx: BaseAudioContext, seconds: number, seed: number): AudioBuffer {
   const sr = ctx.sampleRate;
@@ -127,7 +182,7 @@ function impulseResponse(ctx: BaseAudioContext, seconds: number, seed: number): 
 
 function transientBuffer(ctx: BaseAudioContext, kind: TransientKind, seed: number): AudioBuffer {
   const sr = ctx.sampleRate;
-  const seconds = kind === "eject_cold" ? 1.6 : kind === "boom" ? 1.3 : kind === "intercept" ? 3.2 : kind === "ignition" ? 0.9 : 0.6;
+  const seconds = kind === "eject_cold" ? 1.6 : kind === "boom" ? 1.3 : kind === "intercept" ? 3.2 : kind === "hydraulic" ? 3.2 : kind === "ignition" || kind === "second_ignition" ? 0.9 : 0.6;
   const len = Math.floor(seconds * sr);
   const buf = ctx.createBuffer(2, len, sr);
   const d = buf.getChannelData(0);
@@ -152,6 +207,29 @@ function transientBuffer(ctx: BaseAudioContext, kind: TransientKind, seed: numbe
     } else if (kind === "eject_soft") {
       phase += (2 * Math.PI * 80) / sr;
       v = w * Math.exp(-t / 0.018) + 0.6 * Math.sin(phase) * Math.exp(-t / 0.06);
+    } else if (kind === "second_ignition") {
+      // A second pulse lighting in flight: a sharper, thinner crack than the first ignition.
+      const crack = t < 0.003 ? w * (1 - t / 0.003) : 0;
+      phase += (2 * Math.PI * 90) / sr;
+      v = 0.9 * crack + 0.45 * (w - lp) * Math.exp(-t / 0.06) + 0.3 * Math.sin(phase) * Math.exp(-t / 0.08);
+    } else if (kind === "hydraulic") {
+      // A hydraulic pump and rams under load: a whine rising with pressure, a little valve hiss.
+      const f = 180 + 140 * Math.min(1, t / 2.4);
+      phase += (2 * Math.PI * f) / sr;
+      const env = Math.min(1, t / 0.3) * (t < 2.8 ? 1 : Math.max(0, 1 - (t - 2.8) / 0.4));
+      v = env * (0.35 * Math.sin(phase) + 0.15 * Math.sin(phase * 2.01) + 0.12 * (w - lp));
+    } else if (kind === "hatch") {
+      // A heavy hatch unlatching and swinging: a clunk, a short metallic ring.
+      phase += (2 * Math.PI * 410) / sr;
+      v = (t < 0.004 ? w : 0) * 0.8 + 0.6 * lp * Math.exp(-t / 0.04) + 0.25 * Math.sin(phase) * Math.exp(-t / 0.18);
+    } else if (kind === "rail") {
+      // The round's shoes leaving the rail: a short scrape and a clank.
+      phase += (2 * Math.PI * 620) / sr;
+      v = (t < 0.12 ? 0.4 * (w - lp) * (1 - t / 0.12) : 0) + 0.35 * Math.sin(phase) * Math.exp(-t / 0.09);
+    } else if (kind === "cover") {
+      // A canister cover blown off: a dull pop.
+      phase += (2 * Math.PI * 140) / sr;
+      v = (t < 0.002 ? w : 0) * 0.7 + 0.5 * Math.sin(phase) * Math.exp(-t / 0.05) + 0.3 * lp * Math.exp(-t / 0.03);
     } else if (kind === "intercept") {
       // P2-10 (illustrative): a sharp crack, a deep thud and a long rumble that rolls away.
       const crack = t < 0.006 ? w * (1 - t / 0.006) : 0;
@@ -197,6 +275,18 @@ export class LaunchAudioEngine {
   private readonly crackleGain: GainNode;
   private readonly windBp: BiquadFilterNode;
   private readonly windGain: GainNode;
+  private readonly reverb: ConvolverNode;
+  private readonly roarIn: BiquadFilterNode;
+  private readonly crackleIn: BiquadFilterNode;
+  private roarSrc: AudioBufferSourceNode | null = null;
+  private crackleSrc: AudioBufferSourceNode | null = null;
+  private readonly buzzOsc: OscillatorNode;
+  private readonly buzzBp: BiquadFilterNode;
+  private readonly buzzGain: GainNode;
+  private readonly whistleBp: BiquadFilterNode;
+  private readonly whistleGain: GainNode;
+  private voiceSeed = 0;
+  private site: SiteAcoustics | null = null;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private readonly transients = new Map<TransientKind, AudioBuffer>();
   private disposed = false;
@@ -224,6 +314,7 @@ export class LaunchAudioEngine {
     this.wet = this.gain(0.2);
     const reverb = ctx.createConvolver();
     reverb.buffer = impulseResponse(ctx, 2.4, 11);
+    this.reverb = reverb;
     this.panner.connect(this.dry);
     this.panner.connect(this.send);
     this.dry.connect(this.gate);
@@ -245,7 +336,9 @@ export class LaunchAudioEngine {
     this.loop(flutterBuffer(ctx, 6, 2)).connect(depth);
     depth.connect(flutter.gain);
     this.roarGain = this.gain(0);
-    this.loop(noiseBuffer(ctx, 4, "pink", 1)).connect(this.roarHp);
+    this.roarIn = this.roarHp;
+    this.roarSrc = this.loop(noiseBuffer(ctx, 4, "pink", 1));
+    this.roarSrc.connect(this.roarHp);
     this.roarHp.connect(this.roarPeak);
     this.roarPeak.connect(this.roarLp);
     this.roarLp.connect(flutter);
@@ -262,9 +355,35 @@ export class LaunchAudioEngine {
     // Crackle from the supersonic jet.
     const crackleHp = this.filter("highpass", 1100, 0.6);
     this.crackleGain = this.gain(0);
-    this.loop(crackleBuffer(ctx, 3, 140, 5)).connect(crackleHp);
+    this.crackleIn = crackleHp;
+    this.crackleSrc = this.loop(crackleBuffer(ctx, 3, 140, 5));
+    this.crackleSrc.connect(crackleHp);
     crackleHp.connect(this.crackleGain);
     this.crackleGain.connect(this.bus);
+
+    // P2-5: a ramjet's combustion buzz (a rough sawtooth with vibrato) and its intake whistle.
+    this.buzzOsc = ctx.createOscillator();
+    this.buzzOsc.type = "sawtooth";
+    this.buzzOsc.frequency.value = 120;
+    const vib = ctx.createOscillator();
+    vib.frequency.value = 6.3;
+    const vibDepth = this.gain(4);
+    vib.connect(vibDepth);
+    vibDepth.connect(this.buzzOsc.frequency);
+    vib.start();
+    this.sources.push(vib);
+    this.buzzBp = this.filter("bandpass", 240, 2.5);
+    this.buzzGain = this.gain(0);
+    this.buzzOsc.connect(this.buzzBp);
+    this.buzzBp.connect(this.buzzGain);
+    this.buzzGain.connect(this.bus);
+    this.buzzOsc.start();
+    this.sources.push(this.buzzOsc);
+    this.whistleBp = this.filter("bandpass", 3000, 18);
+    this.whistleGain = this.gain(0);
+    this.loop(noiseBuffer(ctx, 2, "white", 13)).connect(this.whistleBp);
+    this.whistleBp.connect(this.whistleGain);
+    this.whistleGain.connect(this.bus);
 
     // Wind at the camera, or airflow over a camera riding with the missile.
     this.windBp = this.filter("bandpass", 300, 0.7);
@@ -315,7 +434,41 @@ export class LaunchAudioEngine {
     set(this.windBp.frequency, clamp(f.windHz, 100, 8000), 0.15);
     set(this.panner.pan, clamp(f.pan, -1, 1), 0.08);
     set(this.wet.gain, clamp(f.wet, 0, 1), 0.2);
+    set(this.buzzGain.gain, clamp(f.buzzGain, 0, 1) * 0.5);
+    set(this.buzzOsc.frequency, clamp(f.buzzHz, 30, 2000), 0.1);
+    set(this.buzzBp.frequency, clamp(f.buzzHz * 2, 60, 4000), 0.1);
+    set(this.whistleGain.gain, clamp(f.whistleGain, 0, 1) * 0.6);
+    set(this.whistleBp.frequency, clamp(f.whistleHz, 200, 12_000), 0.1);
     set(this.dry.gain, 1 - clamp(f.wet, 0, 1) * 0.6, 0.2);
+  }
+
+  /**
+   * P2-5: this round's own noise grain. The roar and crackle loops are rebuilt from the round's
+   * seed, so two rounds never share the same texture.
+   */
+  setVoice(seed: number) {
+    if (this.disposed || seed === this.voiceSeed) return;
+    this.voiceSeed = seed;
+    const swap = (old: AudioBufferSourceNode | null, buffer: AudioBuffer, into: AudioNode) => {
+      try {
+        old?.stop();
+      } catch {
+        /* already stopped */
+      }
+      old?.disconnect();
+      const s = this.loop(buffer);
+      s.connect(into);
+      return s;
+    };
+    this.roarSrc = swap(this.roarSrc, noiseBuffer(this.ctx, 4, "pink", seed), this.roarIn);
+    this.crackleSrc = swap(this.crackleSrc, crackleBuffer(this.ctx, 3, 110 + (seed % 70), seed + 5), this.crackleIn);
+  }
+
+  /** P2-5: the site's reflections. */
+  setSite(site: SiteAcoustics) {
+    if (this.disposed || site === this.site) return;
+    this.site = site;
+    this.reverb.buffer = siteImpulse(this.ctx, site);
   }
 
   /** Fades the whole mix in while the flight plays and out when it pauses. */
