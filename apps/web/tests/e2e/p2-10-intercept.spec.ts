@@ -17,6 +17,8 @@ async function openStage(page: import("@playwright/test").Page, slug: string) {
 
 test.describe("P2-10: illustrative intercept", () => {
   test("labels the intercept, cites test claims and ends at the meeting point", async ({ page }) => {
+    // CI draws the desktop stage with software WebGL, so give this longer flow room to run.
+    test.setTimeout(90_000);
     const sim = await openStage(page, "akash");
     const slider = sim.getByRole("slider").first();
     const plainMax = Number(await slider.getAttribute("max"));
@@ -26,12 +28,12 @@ test.describe("P2-10: illustrative intercept", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
     const note = sim.locator("[data-intercept-note]");
-    await expect(note).toContainText("No seeker, guidance law, fuze, warhead, kill probability or engagement envelope is modelled");
+    await expect(note).toContainText("No seeker, guidance law, fuze, warhead, kill probability or engagement envelope is modelled", { timeout: 20_000 });
     await expect(note).toContainText("clm_akash_018");
 
     const max = Number(await slider.getAttribute("max"));
     expect(max).toBeLessThan(plainMax);
-    await slider.fill(String(max - 40));
+    await slider.fill(String(max - 40), { timeout: 30_000 });
     await expect(sim.getByText("Intercept (illustrative)", { exact: true }).first()).toBeVisible({ timeout: 10_000 });
 
     await toggle.click();
