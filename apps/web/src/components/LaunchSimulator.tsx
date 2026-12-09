@@ -162,6 +162,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const [showTrace, setShowTrace] = useState(true);
   // P2-10: fly the plain fly-out, or an illustrative intercept of a scripted target drone.
   const [intercept, setIntercept] = useState(false);
+  // P2-4: the browser draws 3D without graphics acceleration; the stage simplifies its scenery.
+  const [softwareGl, setSoftwareGl] = useState(false);
   const [showSmoke, setShowSmoke] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
@@ -611,6 +613,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             launcher={launcher}
             platformRecord={platformRecord}
             intercept={plan}
+            onSoftwareRenderer={() => setSoftwareGl(true)}
             />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
@@ -744,6 +747,11 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
               </button>
             ))}
             {downgraded && <span className="text-xs text-ink-3">Switched to Standard to keep the frame rate up</span>}
+            {softwareGl && (
+              <span data-software-gl="" className="text-xs text-ink-3">
+                This browser is drawing 3D without graphics acceleration, so the scenery is simplified (a computed sky instead of the photographed one; no vegetation, crew, wake or ground scans) and drawn at lower resolution.
+              </span>
+            )}
           </div>
           <div role="group" aria-label="Wind on the smoke trail" className="flex flex-wrap items-center gap-1">
             <span className="mr-1 text-xs text-ink-3">Wind</span>
