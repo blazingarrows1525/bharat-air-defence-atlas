@@ -22,7 +22,8 @@ test("simulator frame rate", async ({ page }, info) => {
   const phone = info.project.name.includes("mobile");
   const rows: string[] = [];
   for (const throttle of phone ? [1, 4] : [1]) {
-    for (const q of ["Standard", "Cinematic"]) {
+    // P2-7: Ultra is a desktop tier; phones do not offer it.
+    for (const q of phone ? ["Standard", "Cinematic"] : ["Standard", "Cinematic", "Ultra"]) {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
       await page.goto("/systems/akash");
