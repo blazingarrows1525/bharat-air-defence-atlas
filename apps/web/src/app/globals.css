@@ -281,3 +281,74 @@ body {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ------------------------------------------------------------------------------------------ */
+/* P2-8 landing effects                                                                        */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Decades ledger: desktop with motion allowed; otherwise the plain list. Pure CSS, so no shift. */
+.p28-ledger {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .p28-ledger {
+    display: block;
+  }
+  .p28-ledger-list {
+    display: none;
+  }
+}
+[data-reduced-motion="true"] .p28-ledger {
+  display: none !important;
+}
+[data-reduced-motion="true"] .p28-ledger-list {
+  display: grid !important;
+}
+.p28-turn-next {
+  animation: p28-turn-next 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+.p28-turn-prev {
+  animation: p28-turn-prev 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+@keyframes p28-turn-next {
+  from {
+    transform: rotateY(-88deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+@keyframes p28-turn-prev {
+  from {
+    transform: rotateY(88deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+/* Liquid-glass navigation: refraction approximated by blur and saturation of what is behind,
+   a bright upper rim and a darker lower rim. Opaque enough (86%) that every label keeps AA
+   contrast over any page; browsers without backdrop-filter get the same colour, solid. */
+.p28-glass {
+  background-color: color-mix(in srgb, var(--t-canvas, #0b1622) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35),
+    0 8px 24px -16px rgb(0 0 0 / 0.6);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .p28-glass {
+    background-color: var(--t-canvas, #0b1622);
+  }
+}
