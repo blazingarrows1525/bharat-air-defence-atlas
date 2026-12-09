@@ -315,8 +315,11 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     setSoundMode(mode);
   };
 
-  const onTick = useCallback((t: number, finished: boolean) => {
+  // P2-2: true while the 3D stage plays its pre-launch motion; an original recording waits for it.
+  const [preLaunch, setPreLaunch] = useState(false);
+  const onTick = useCallback((t: number, finished: boolean, pre?: boolean) => {
     setTime(t);
+    setPreLaunch(Boolean(pre));
     if (finished) setPlaying(false);
   }, []);
 
@@ -638,7 +641,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           <LaunchRecordingPlayer
             recording={recording}
             time={time}
-            playing={playing}
+            playing={playing && !preLaunch}
             speed={speed}
             volume={volume}
             alignAt={alignAt}
@@ -754,7 +757,9 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           )}
           <p className="text-xs leading-relaxed text-ink-3">
             Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site). Exhaust smoke, the
-            launch cloud and any ground cloud are modelled from the launch type, not taken from footage. The sky
+            launch cloud and any ground cloud are modelled from the launch type, not taken from footage. Hatch
+            opening, launcher training, canister raising, recoil and backblast follow the launch method; their
+            timings are illustrative, not published figures for this system. The sky
             and the ground around the launcher are generic CC0 photographs from{" "}
             <a href={PHOTO_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
               {PHOTO_SOURCE.publisher}
