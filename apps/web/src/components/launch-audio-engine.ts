@@ -65,6 +65,48 @@ function noiseBuffer(ctx: BaseAudioContext, seconds: number, kind: "white" | "pi
   return buf;
 }
 
+/**
+ * P2-5: a looping texture built by overlap-adding random grains (90-260 ms, Hann windows) cut
+ * from a recording. The grain order comes from the round's seed, so every round's roar has its own
+ * grain while sharing the recording's real turbulence; left and right use different grains.
+ */
+function grainTexture(ctx: BaseAudioContext, source: AudioBuffer, seconds: number, seed: number): AudioBuffer {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(seconds * sr);
+  const out = ctx.createBuffer(2, len, sr);
+  const src = source.getChannelData(0);
+  const ratio = source.sampleRate / sr;
+  for (let ch = 0; ch < 2; ch++) {
+    const r = rng(seed * 7919 + ch * 104729 + 3);
+    const d = out.getChannelData(ch);
+    let pos = 0;
+    while (pos < len) {
+      const g = Math.floor((0.09 + 0.17 * r()) * sr);
+      const start = Math.floor(r() * Math.max(1, src.length / ratio - g - 1));
+      const amp = 0.85 + 0.3 * r();
+      for (let k = 0; k < g; k++) {
+        const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * k) / (g - 1));
+        const si = Math.floor((start + k) * ratio);
+        const i = (pos + k) % len;
+        d[i] = d[i]! + (src[si] ?? 0) * w * amp;
+      }
+      pos += Math.floor(g / 2);
+    }
+    // Remove any DC and normalise to the level the synthetic noise had.
+    let mean = 0;
+    for (let i = 0; i < len; i++) mean += d[i]!;
+    mean /= len;
+    let peak = 0;
+    for (let i = 0; i < len; i++) {
+      d[i] = d[i]! - mean;
+      peak = Math.max(peak, Math.abs(d[i]!));
+    }
+    const k = peak > 0 ? 0.55 / peak : 1;
+    for (let i = 0; i < len; i++) d[i] = d[i]! * k;
+  }
+  return out;
+}
+
 /** Slowly wandering control signal for the roar's turbulent flutter. */
 function flutterBuffer(ctx: BaseAudioContext, seconds: number, seed: number): AudioBuffer {
   const len = Math.floor(seconds * ctx.sampleRate);
@@ -287,6 +329,10 @@ export class LaunchAudioEngine {
   private readonly whistleGain: GainNode;
   private voiceSeed = 0;
   private site: SiteAcoustics | null = null;
+  private readonly rumbleIn: BiquadFilterNode;
+  private rumbleSrc: AudioBufferSourceNode | null = null;
+  private recordings: { ground: AudioBuffer; onboard: AudioBuffer } | null = null;
+  private loading: Promise<boolean> | null = null;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private readonly transients = new Map<TransientKind, AudioBuffer>();
   private disposed = false;
@@ -348,7 +394,9 @@ export class LaunchAudioEngine {
     // Low rumble (large motors, and what survives absorption at a distance).
     const rumbleLp = this.filter("lowpass", 95, 0.7);
     this.rumbleGain = this.gain(0);
-    this.loop(noiseBuffer(ctx, 5, "brown", 3)).connect(rumbleLp);
+    this.rumbleIn = rumbleLp;
+    this.rumbleSrc = this.loop(noiseBuffer(ctx, 5, "brown", 3));
+    this.rumbleSrc.connect(rumbleLp);
     rumbleLp.connect(this.rumbleGain);
     this.rumbleGain.connect(this.bus);
 
@@ -446,8 +494,8 @@ export class LaunchAudioEngine {
    * P2-5: this round's own noise grain. The roar and crackle loops are rebuilt from the round's
    * seed, so two rounds never share the same texture.
    */
-  setVoice(seed: number) {
-    if (this.disposed || seed === this.voiceSeed) return;
+  setVoice(seed: number, force = false) {
+    if (this.disposed || (seed === this.voiceSeed && !force)) return;
     this.voiceSeed = seed;
     const swap = (old: AudioBufferSourceNode | null, buffer: AudioBuffer, into: AudioNode) => {
       try {
@@ -460,8 +508,33 @@ export class LaunchAudioEngine {
       s.connect(into);
       return s;
     };
-    this.roarSrc = swap(this.roarSrc, noiseBuffer(this.ctx, 4, "pink", seed), this.roarIn);
+    const rec = this.recordings;
+    // With the recordings loaded, the roar and rumble are grains of real motor noise; without
+    // them (still loading, or failed), seeded synthetic noise.
+    this.roarSrc = swap(this.roarSrc, rec ? grainTexture(this.ctx, rec.ground, 6, seed) : noiseBuffer(this.ctx, 4, "pink", seed), this.roarIn);
+    this.rumbleSrc = swap(this.rumbleSrc, rec ? grainTexture(this.ctx, rec.onboard, 7, seed + 17) : noiseBuffer(this.ctx, 5, "brown", seed + 2), this.rumbleIn);
     this.crackleSrc = swap(this.crackleSrc, crackleBuffer(this.ctx, 3, 110 + (seed % 70), seed + 5), this.crackleIn);
+  }
+
+  /**
+   * P2-5: loads the generic rocket-motor recordings (resolves true when they are in use).
+   * Safe to call repeatedly; the current voice is rebuilt from them once they arrive.
+   */
+  loadRecordings(groundUrl: string, onboardUrl: string): Promise<boolean> {
+    if (this.recordings) return Promise.resolve(true);
+    this.loading ??= (async () => {
+      try {
+        const get = async (u: string) => this.ctx.decodeAudioData(await (await fetch(u)).arrayBuffer());
+        const [ground, onboard] = await Promise.all([get(groundUrl), get(onboardUrl)]);
+        if (this.disposed) return false;
+        this.recordings = { ground, onboard };
+        if (this.voiceSeed) this.setVoice(this.voiceSeed, true);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    return this.loading;
   }
 
   /** P2-5: the site's reflections. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlightSolution } from "@/domain/flight-dynamics";
 import {
   buildAcousticTrack,
@@ -32,6 +32,12 @@ const EVENT_SOUND: Record<string, TransientKind | null> = {
 };
 
 export type SoundMode = "off" | "model" | "recording";
+
+/** P2-5: generic rocket-motor recordings the model sound is built from (see docs/research/SIM_SOUND_SOURCES.csv). */
+export const SOUND_RECORDINGS = {
+  ground: "/simulator/sound/roar-ground-ksr3.wav",
+  onboard: "/simulator/sound/roar-onboard-nasa.wav",
+} as const;
 
 const fmtDistance = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10_000 ? 2 : 1)} km`);
 
@@ -66,6 +72,8 @@ export interface LaunchSoundOptions {
  */
 export function useLaunchSound({ flight, launchHeightM, sim, listener, active, volume, windMs, readout, onCaption, intercept = null, voice = null, machinery = null, site = "proving_ground" }: LaunchSoundOptions) {
   const engineRef = useRef<LaunchAudioEngine | null>(null);
+  // P2-5: true once the generic motor recordings are loaded and the roar is built from them.
+  const [recordingsInUse, setRecordingsInUse] = useState(false);
   const activeRef = useRef(active);
   const volumeRef = useRef(volume);
   const steps = machinery?.steps;
@@ -86,6 +94,7 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
       engineRef.current ??= new LaunchAudioEngine();
       engineRef.current.setVolume(volumeRef.current);
       engineRef.current.resume();
+      void engineRef.current.loadRecordings(SOUND_RECORDINGS.ground, SOUND_RECORDINGS.onboard).then((ok) => setRecordingsInUse(ok));
       return true;
     } catch {
       return false;
@@ -206,5 +215,5 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
     []
   );
 
-  return { prepare, track };
+  return { prepare, track, recordingsInUse };
 }
