@@ -26,6 +26,16 @@ export const PHOTO_GROUND: Record<PhotoBiome, { id: string; name: string; tileM:
 
 export const PHOTO_SOURCE = { publisher: "Poly Haven", licence: "CC0 1.0", url: "https://polyhaven.com" } as const;
 
+/**
+ * P2-0: which resolution to load. 4K only for Cinematic on a large canvas; a phone-sized canvas
+ * (under 1024 CSS px wide) always gets 2K, since 4K adds ~18 MB and no visible detail there.
+ */
+export const PHOTO_4K_MIN_CANVAS_PX = 1024;
+
+export function photoResolutionFor(quality: "cinematic" | "standard", canvasCssWidth: number): PhotoResolution {
+  return quality === "cinematic" && canvasCssWidth >= PHOTO_4K_MIN_CANVAS_PX ? "4k" : "2k";
+}
+
 export function isPhotoBiome(env: string): env is PhotoBiome {
   return env in PHOTO_GROUND;
 }
