@@ -245,7 +245,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const hudDownrange = useRef<HTMLSpanElement>(null);
   const hudSpeed = useRef<HTMLSpanElement>(null);
   const hudQ = useRef<HTMLSpanElement>(null);
-  const hud: HudRefs = { time: hudTime, phase: hudPhase, altitude: hudAltitude, downrange: hudDownrange, speed: hudSpeed, q: hudQ };
+  const hudLens = useRef<HTMLSpanElement>(null);
+  const hud: HudRefs = { time: hudTime, phase: hudPhase, altitude: hudAltitude, downrange: hudDownrange, speed: hudSpeed, q: hudQ, lens: hudLens };
 
   useEffect(() => {
     let wasMine = mediaPlayback.getActiveId() === soundFocus.id;
@@ -690,13 +691,14 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             )}
           </div>
         )}
-        <div className="pointer-events-none absolute left-3 top-3 grid grid-cols-2 gap-px border border-line bg-line font-mono text-[12px] sm:grid-cols-3 xl:grid-cols-6" aria-live="off">
+        <div className="pointer-events-none absolute left-3 top-3 grid grid-cols-2 gap-px border border-line bg-line font-mono text-[12px] sm:grid-cols-4 xl:grid-cols-7" aria-live="off">
           <Readout label="Time" spanRef={use3d ? hudTime : null} fallback={`T+${time.toFixed(1)} s`} />
           <Readout label="Phase" spanRef={use3d ? hudPhase : null} fallback={time <= 0 ? "On launcher" : time >= duration ? "Segment complete" : PHASE_LABEL[cur.phase] ?? cur.phase} />
           <Readout label="Altitude" spanRef={use3d ? hudAltitude : null} fallback={km ? `${(cur.h / 1000).toFixed(2)} km` : `${Math.round((cur.h / Math.max(1, flight.apogeeM)) * 100)}%`} />
           <Readout label="Ground distance" spanRef={use3d ? hudDownrange : null} fallback={km ? `${(cur.s / 1000).toFixed(2)} km` : `${Math.round((cur.s / Math.max(1, flight.endRangeM)) * 100)}%`} />
           <Readout label="Speed" spanRef={use3d ? hudSpeed : null} fallback={km ? `M ${cur.mach.toFixed(2)} · ${Math.round(cur.v)} m/s` : "Not calibrated"} />
           <Readout label="Dynamic pressure" spanRef={use3d ? hudQ : null} fallback={km ? `${(cur.q / 1000).toFixed(0)} kPa` : "Not calibrated"} />
+          {use3d && <Readout label="Lens (35 mm equiv.)" spanRef={hudLens} fallback="" />}
         </div>
         {/* The status line is always mounted so every sound message is announced, including ones
             raised when the sound is (or has just gone) Off. */}
