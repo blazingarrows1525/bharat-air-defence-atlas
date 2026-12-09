@@ -192,7 +192,7 @@ export function defaultListener(lengthM: number, launchHeightM: number): Listene
 /* Acoustic track: the flight resampled with what the sound model needs                          */
 /* -------------------------------------------------------------------------------------------- */
 
-export type AcousticEventKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "burnout";
+export type AcousticEventKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "burnout" | "intercept";
 
 export interface AcousticEvent {
   kind: AcousticEventKind;
@@ -232,10 +232,15 @@ const EVENT_LABEL: Record<AcousticEventKind, string> = {
   ignition: "Motor ignition",
   separation: "Booster separation",
   burnout: "Motor burnout",
+  intercept: "Intercept burst (illustrative)",
 };
 
-/** Resamples a flight for the sound model. Positions use the scene frame (y includes the launch height). */
-export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number, dt = 0.05): AcousticTrack {
+/**
+ * Resamples a flight for the sound model. Positions use the scene frame (y includes the launch height).
+ * P2-10: with an illustrative intercept the motor falls silent at the meeting point and the burst is
+ * an event heard after the sound's travel time, like ignition.
+ */
+export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number, dt = 0.05, intercept: { tHit: number; hit: [number, number, number] } | null = null): AcousticTrack {
   const dur = Math.max(dt, flight.durationS);
   const n = Math.floor(dur / dt) + 2;
   const veh = flight.vehicle;
@@ -263,7 +268,7 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
   let lastBurn = -1;
   for (let i = 0; i < n; i++) {
     const t = Math.min(dur, i * dt);
-    const s = sampleFlight(flight, t);
+    const s = sampleFlight(flight, intercept ? Math.min(t, intercept.tHit) : t);
     const g = (s.gammaDeg * Math.PI) / 180;
     const phase = s.phase === "sustain" ? sustain : boost;
     const stageD = veh.boosterSeparates && s.stage === 1 ? veh.boosterDiameterM : veh.diameterM;
@@ -274,12 +279,12 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
     track.vy[i] = s.v * Math.sin(g);
     track.v[i] = s.v;
     track.c[i] = speedOfSoundAt(s.h);
-    track.thrust[i] = s.thrust;
+    track.thrust[i] = intercept && t >= intercept.tHit ? 0 : s.thrust;
     track.mach[i] = s.mach;
     track.q[i] = s.q;
     track.ue[i] = (phase?.ispS ?? 240) * G0;
     track.de[i] = stageD * NOZZLE_EXIT_FRACTION;
-    const noise = motorNoise(s.thrust, track.ue[i]!, track.de[i]!);
+    const noise = motorNoise(track.thrust[i]!, track.ue[i]!, track.de[i]!);
     if (noise) {
       track.maxPowerLevelDb = Math.max(track.maxPowerLevelDb, noise.powerLevelDb);
       lastBurn = t;
@@ -298,7 +303,10 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
   if (veh.launchMode === "soft") push("eject_soft", 0, 0);
   push("ignition", ignition, 0);
   if (separation !== null) push("separation", separation, -8);
-  if (lastBurn > 0 && lastBurn < flight.durationS - 0.5) push("burnout", lastBurn, -30);
+  if (lastBurn > 0 && lastBurn < flight.durationS - 0.5 && (!intercept || lastBurn < intercept.tHit - 0.1)) push("burnout", lastBurn, -30);
+  if (intercept) {
+    track.events.push({ kind: "intercept", t: intercept.tHit, x: intercept.hit[0], y: intercept.hit[1], powerLevelDb: Math.max(track.maxPowerLevelDb, 150) + 8, label: EVENT_LABEL.intercept });
+  }
   return track;
 }
 

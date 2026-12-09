@@ -696,6 +696,39 @@ for (const a of airframes) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Platform archetypes (data/seed/platforms.json, P2-3): systems without a photographed land
+// launcher are drawn on a generic hull, operator or rig. A ship class needs an approved claim of
+// the same system; every record quotes its basis.
+// ---------------------------------------------------------------------------------------------
+{
+  const file = path.join(seedDir, 'platforms.json');
+  const platforms = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).platforms : [];
+  const ARCHETYPES = new Set(['destroyer', 'frigate', 'corvette', 'warship_unspecified', 'operator', 'test_rig', 'ground_launcher_unspecified']);
+  const SHIPS = new Set(['destroyer', 'frigate', 'corvette']);
+  const seen = new Set();
+  for (const p of platforms) {
+    const where = `Platform ${p.system_id}`;
+    if (!systemIds.has(p.system_id)) throw new Error(`${where} references unknown system`);
+    if (seen.has(p.system_id)) throw new Error(`${where} is listed twice`);
+    seen.add(p.system_id);
+    if (!ARCHETYPES.has(p.archetype)) throw new Error(`${where} has non-canonical archetype ${p.archetype}`);
+    if (!Array.isArray(p.basis) || p.basis.length === 0) throw new Error(`${where} states no basis`);
+    for (const b of p.basis) {
+      if (b.kind === 'claim') {
+        const c = claimMap.get(b.ref);
+        if (!c || c.subject_id !== p.system_id || c.review_status !== 'approved') throw new Error(`${where} basis ${b.ref} is not an approved claim of this system`);
+      } else if (b.kind === 'variant') {
+        const texts = catalog.variants.filter((v) => v.system_id === p.system_id).map((v) => v.launcher_type);
+        if (!texts.includes(b.ref)) throw new Error(`${where} basis quotes launcher text not found in its variants: ${b.ref}`);
+      } else throw new Error(`${where} basis kind must be claim or variant`);
+    }
+    if (SHIPS.has(p.archetype) && !p.basis.some((b) => b.kind === 'claim')) throw new Error(`${where} names a ship class without a claim`);
+    if (!p.note || !/^\d{4}-\d{2}-\d{2}$/.test(p.read_at || '')) throw new Error(`${where} must state a note and read_at`);
+  }
+  console.log(`Platforms: ${platforms.length} validated`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // 3D asset register (docs/3D_ASSET_REGISTER.csv, Slice F12): every row has exactly the header's
 // columns (an unquoted comma once shifted ten rows' provenance text into the wrong fields).
 // ---------------------------------------------------------------------------------------------

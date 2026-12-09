@@ -10,7 +10,7 @@ import type { SoundFrame } from "@/domain/launch-acoustics";
  * sonic boom) get their own low-pass and pan and share the reverb.
  */
 
-export type TransientKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "boom";
+export type TransientKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "boom" | "intercept";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -127,7 +127,7 @@ function impulseResponse(ctx: BaseAudioContext, seconds: number, seed: number): 
 
 function transientBuffer(ctx: BaseAudioContext, kind: TransientKind, seed: number): AudioBuffer {
   const sr = ctx.sampleRate;
-  const seconds = kind === "eject_cold" ? 1.6 : kind === "boom" ? 1.3 : kind === "ignition" ? 0.9 : 0.6;
+  const seconds = kind === "eject_cold" ? 1.6 : kind === "boom" ? 1.3 : kind === "intercept" ? 3.2 : kind === "ignition" ? 0.9 : 0.6;
   const len = Math.floor(seconds * sr);
   const buf = ctx.createBuffer(2, len, sr);
   const d = buf.getChannelData(0);
@@ -152,6 +152,14 @@ function transientBuffer(ctx: BaseAudioContext, kind: TransientKind, seed: numbe
     } else if (kind === "eject_soft") {
       phase += (2 * Math.PI * 80) / sr;
       v = w * Math.exp(-t / 0.018) + 0.6 * Math.sin(phase) * Math.exp(-t / 0.06);
+    } else if (kind === "intercept") {
+      // P2-10 (illustrative): a sharp crack, a deep thud and a long rumble that rolls away.
+      const crack = t < 0.006 ? w * (1 - t / 0.006) : 0;
+      const f = 38 + 30 * Math.exp(-t / 0.08);
+      phase += (2 * Math.PI * f) / sr;
+      const thud = Math.sin(phase) * Math.exp(-t / 0.18);
+      const rumble = lp * (0.55 * Math.exp(-t / 0.9) + 0.25 * Math.exp(-t / 2.2)) * (0.8 + 0.2 * Math.sin(t * 9.0));
+      v = 1.0 * crack + 0.9 * thud + rumble;
     } else if (kind === "separation") {
       phase += (2 * Math.PI * 70) / sr;
       v = 0.7 * lp * Math.exp(-t / 0.03) + 0.4 * Math.sin(phase) * Math.exp(-t / 0.08);

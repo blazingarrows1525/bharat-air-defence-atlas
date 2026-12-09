@@ -36,7 +36,13 @@ Every assumption made for a given flight is listed under **How this flight was b
 
 ## What it is not (safety boundary)
 
-- No target, seeker, guidance law, intercept geometry, engagement envelope, kill probability or salvo logic is modelled or shown.
+- No seeker, guidance law, fuze, warhead, engagement envelope, kill probability or salvo logic is modelled or shown.
+- **Illustrative intercept (P2-10, added on the owner's request on 9 December 2026).** This replaces the earlier rule that no target or intercept is shown. The reader can switch on "Intercept a target":
+  - A generic jet target drone flies a straight, level, scripted track at a representative 220 m/s to a point on the missile's own modelled fly-out, about 70% of the climb to apogee.
+  - The missile's flight is unchanged up to that point and ends there.
+  - The flash, sparks, smoke, falling airframe pieces and fragments are visual effects, deterministic in simulation time.
+  - The meeting point is a presentation choice, not intercept geometry or a performance claim.
+  - The page says so, and cites the archive's own claims of tests against aerial targets where they exist (for example VL-SRSAM, Akash Prime, QRSAM). No test is reconstructed.
 - Documented maximum range and altitude are engagement limits, not ballistic distances. The fly-out is a visual reference that touches them, not a performance claim.
 - Motor timing, speeds, pressures and masses beyond cited figures are model outputs and are labelled that way. The CSV export carries a comment line saying so.
 - Launcher, ship and vehicle geometry is procedural and labelled as such. Since Slice F10 the missiles use swept trapezoidal fin planforms, and the dossier 3D exhibit is built from the same documented length, stages and (where cited) diameter, with a caption stating which figures are cited. It is not a scan, CAD model or authentic configuration. The missile is built from documented length and diameter where cited; its outline is generic.
