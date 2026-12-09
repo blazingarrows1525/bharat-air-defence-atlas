@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Launch simulator realism, pass 2 (2026-12-09)
+
+- **Changed (simulator):** the launch plays in real time for 5 s after ignition before easing to the default speed; the smoke trail is now thousands of lit, billowing puffs that grow, drift and linger (with a minimum on-screen size so distant trails stay visible); the ignition blast merges into one cloud; a nozzle glare keeps the burning motor visible at range; the tracking shot frames the plume and trail; after burnout the director cuts to a wide shot of the whole trail. All procedural and labelled as modelled.
+- **Measured:** emulated phone (CPU 4x) launch Standard 69.6 fps, Cinematic 36.2 fps (target 30).
+- **Docs:** `docs/qa/SIM_REALISM_V2_REPORT.md`; before/after frames in `reports/sim-realism-v2/`.
+
 ## [Unreleased] - Long phone pages (2026-12-07)
 
 - **Changed (phones):** first sets with "Show all" on /conflicts (4), /media (3 videos, 3 photographs), /datasets (3 releases, 4 comparisons) and /industry (6 relationships); the home exhibit folds behind a card and shows 2 era exhibits and 2 clips first. Heights at 375 px: /conflicts 18,584 -> 6,660, /media 16,169 -> 7,260, home 15,477 -> 11,485, /datasets 15,423 -> 5,896, /industry 13,377 -> 5,327. Desktop unchanged.
