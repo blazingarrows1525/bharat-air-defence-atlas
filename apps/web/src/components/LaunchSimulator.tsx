@@ -237,7 +237,9 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
 
   useEffect(() => {
     simRef.current.speed = speed;
-  }, [speed]);
+    // Realism v2: with the default speed, the launch itself plays in real time first.
+    simRef.current.rampLaunch = speedPick === null;
+  }, [speed, speedPick]);
   useEffect(() => {
     simRef.current.playing = playing;
   }, [playing]);
