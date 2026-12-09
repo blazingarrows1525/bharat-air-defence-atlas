@@ -54,7 +54,8 @@ export type LaunchEnvironment =
   | "naval_deck"
   | "exhibition_apron";
 /** Cinematic adds bloom on the exhaust and a higher render resolution; Standard is lighter. */
-export type GraphicsQuality = "cinematic" | "standard";
+export type { GraphicsQuality } from "@/domain/quality-tier";
+import { TIERS, type GraphicsQuality } from "@/domain/quality-tier";
 
 export interface SimState {
   /** Simulation time in seconds since the launch command. */
@@ -1335,7 +1336,7 @@ function Flora({ env, quality, maxX }: { env: LandEnv; quality: GraphicsQuality;
   const sets = useMemo(() => {
     if (env === "exhibition_apron") return [];
     const spec = BIOME_FLORA[env];
-    const factor = quality === "cinematic" ? 1 : 0.4;
+    const factor = TIERS[quality].floraFactor;
     return spec.set.map((entry, k) => {
       const geo = buildFloraModel(entry.model, spec.palette, k + 1);
       const tree = entry.model.startsWith("tree");
@@ -1369,7 +1370,7 @@ function Flora({ env, quality, maxX }: { env: LandEnv; quality: GraphicsQuality;
     });
   }, [env, quality, maxX]);
   useEffect(() => () => sets.forEach((s) => s.geo.dispose()), [sets]);
-  const shadows = quality === "cinematic";
+  const shadows = TIERS[quality].effects;
   return (
     <group>
       {sets.map((s) => (
@@ -1723,10 +1724,10 @@ class MissileBlurPass extends Pass {
 }
 
 /** Bloom on the hot exhaust (HDR render, then tone mapping in the output pass); P2-6 depth of field and missile motion blur. */
-function CinematicEffects({ timeOfDay, lens }: { timeOfDay: TimeOfDay; lens: React.MutableRefObject<LensState> }) {
+function CinematicEffects({ timeOfDay, lens, msaa = 4 }: { timeOfDay: TimeOfDay; lens: React.MutableRefObject<LensState>; msaa?: number }) {
   const { gl, scene, camera, size } = useThree();
   const fx = useMemo(() => {
-    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Math.min(msaa, gl.capabilities.maxSamples) });
     target.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
     const composer = new EffectComposer(gl, target);
     const scenePass = new DepthRenderPass(scene, camera);
@@ -1742,7 +1743,7 @@ function CinematicEffects({ timeOfDay, lens }: { timeOfDay: TimeOfDay; lens: Rea
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     return { composer, bloom, dof, mblur };
-  }, [gl, scene, camera]);
+  }, [gl, scene, camera, msaa]);
   useEffect(() => {
     fx.composer.setPixelRatio(gl.getPixelRatio());
     fx.composer.setSize(size.width, size.height);
@@ -1807,8 +1808,9 @@ interface Prepared {
  * smoke near the pad while the missile is still slow), capped at `max` puffs per flight.
  */
 const TRAIL_RATE: Record<GraphicsQuality, { perS: number; spacingD: number; minSpacingM: number; max: number }> = {
-  cinematic: { perS: 140, spacingD: 2.2, minSpacingM: 0.9, max: 14000 },
-  standard: { perS: 60, spacingD: 3.5, minSpacingM: 1.4, max: 6000 },
+  ultra: TIERS.ultra.trail,
+  cinematic: TIERS.cinematic.trail,
+  standard: TIERS.standard.trail,
 };
 
 function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, ignitionT: number, burnEnd: number, maxThrust: number, quality: GraphicsQuality): THREE.BufferGeometry {
@@ -2522,7 +2524,8 @@ function BowSpray({ arch, reducedMotion }: { arch: ShipArchetype; reducedMotion:
   }, [geo, mat]);
   useFrame((state) => {
     mat.uniforms.uTime!.value = reducedMotion ? 0.8 : state.clock.elapsedTime;
-    mat.uniforms.uScale!.value = size.height / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
+    // Point sizes are in drawing-buffer pixels: scale by the pixel ratio (P2-7).
+    mat.uniforms.uScale!.value = (size.height * state.gl.getPixelRatio()) / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
   });
   return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={2} />;
 }
@@ -3049,7 +3052,7 @@ function SceneContent(props: SceneProps) {
   }, [padFx, prepared.ignitionT, platform, dims.L]);
   useEffect(() => () => dustGeo?.dispose(), [dustGeo]);
   const hazeMat = useMemo(() => {
-    if (!padFx.on || quality !== "cinematic") return null;
+    if (!padFx.on || !TIERS[quality].effects) return null;
     const nm = getDetailNormal()?.clone() ?? null;
     if (nm) {
       nm.repeat.set(3, 2);
@@ -3284,7 +3287,9 @@ function SceneContent(props: SceneProps) {
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
     cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
     cloudMat.uniforms.uWind!.value.copy(windVec);
-    cloudMat.uniforms.uScale!.value = size.height / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
+    // P2-7: point sizes are in drawing-buffer pixels, so scale by the pixel ratio; without it smoke
+    // drew at half size on high-density screens and at two-thirds in Ultra (1.5x supersampling).
+    cloudMat.uniforms.uScale!.value = (size.height * state.gl.getPixelRatio()) / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
     (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
     // Slice S5: the sun direction in view space lights each puff; at night the sun is below the
     // horizon, so puffs are lit evenly by the sky.
@@ -3718,7 +3723,8 @@ function SceneContent(props: SceneProps) {
         intensity={sky.sunI}
         color={sky.sun}
         castShadow
-        shadow-mapSize={quality === "cinematic" ? [2048, 2048] : [1024, 1024]}
+        shadow-mapSize={[TIERS[quality].shadowMapPx, TIERS[quality].shadowMapPx]}
+        shadow-radius={TIERS[quality].shadowRadius}
         shadow-camera-left={-80}
         shadow-camera-right={80}
         shadow-camera-top={80}
@@ -3877,7 +3883,7 @@ function SceneContent(props: SceneProps) {
       )}
       {cameraMode === "free" && <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={900_000} maxPolarAngle={Math.PI / 2.02} />}
       {!photoInfo && <SkyEnvironment sun={sun} turbidity={sky.turbidity} rayleigh={sky.rayleigh} intensity={ENV_INTENSITY[timeOfDay]} />}
-      {quality === "cinematic" && <CinematicEffects timeOfDay={timeOfDay} lens={lensRef} />}
+      {TIERS[quality].effects && <CinematicEffects timeOfDay={timeOfDay} lens={lensRef} msaa={TIERS[quality].msaa} />}
     </LabelRegistry.Provider>
   );
 }
@@ -3899,8 +3905,8 @@ export default function LaunchSimulatorScene(props: SceneProps) {
   const { onSoftwareRenderer } = props;
   return (
     <Canvas
-      shadows={props.quality === "cinematic" && !soft ? "percentage" : false}
-      dpr={soft ? 0.6 : props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
+      shadows={TIERS[props.quality].effects && !soft ? "percentage" : false}
+      dpr={soft ? 0.6 : TIERS[props.quality].dpr}
       camera={{ position: [-40, 12, 36], fov: 42, near: 0.3, far: 3_000_000 }}
       gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}
       onCreated={({ gl }) => {
