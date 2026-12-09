@@ -321,14 +321,14 @@ export class PostgresAtlasRepository {
 
     const res = vecLiteral
       ? await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.hybridSearchWithPgvector, [
-          question,
-          systemId ?? null,
-          vecLiteral,
-        ])
+        question,
+        systemId ?? null,
+        vecLiteral,
+      ])
       : await this.db.query<Record<string, unknown>>(POSTGRES_ATLAS_SQL.hybridSearchApprovedClaims, [
-          question,
-          systemId ?? null,
-        ]);
+        question,
+        systemId ?? null,
+      ]);
 
     const claimIds = res.rows.map((r) => String(r.claim_id));
     if (claimIds.length === 0) return [];

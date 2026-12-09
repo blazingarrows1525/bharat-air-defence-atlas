@@ -24,6 +24,7 @@ import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
+import { playbackRate } from "@/domain/launch-playback";
 import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
 
 /**
@@ -51,6 +52,11 @@ export interface SimState {
   time: number;
   playing: boolean;
   speed: number;
+  /**
+   * Realism v2: when true (the reader has not picked a speed), the first seconds after ignition
+   * play in real time and then ease up to `speed`, so the launch itself is never skipped.
+   */
+  rampLaunch?: boolean;
 }
 
 export interface HudRefs {
@@ -717,7 +723,7 @@ const ribbonVertex = /* glsl */ `
     p += side * aSide * width * 0.5;
     float altFade = clamp(1.0 - (position.y - 12000.0) / 22000.0, 0.12, 1.0);
     vAlpha = alive * aIntensity * exp(-age / 85.0) * altFade;
-    vHeat = alive * (1.0 - smoothstep(0.0, 0.6, age)) * aIntensity;
+    vHeat = alive * (1.0 - smoothstep(0.0, 0.2, age)) * aIntensity;
     vSide = aSide;
     // Smoke looks brighter when the camera looks through it towards the sun (forward scattering).
     vLit = pow(max(dot(normalize(p - cameraPosition), uSunDir), 0.0), 5.0);
@@ -802,6 +808,159 @@ const cloudFragment = /* glsl */ `
     gl_FragColor = vec4(col, soft * vAlpha * uDensity);
   }
 `;
+
+/* -------------------------------------------------------------------------------------------- */
+/* Realism v2: billowing smoke trail (lit puffs along the powered path) and nozzle glare         */
+/* -------------------------------------------------------------------------------------------- */
+
+// Each puff is born at the nozzle when the motor passes that point, is pushed outwards by the
+// exhaust and slowed by drag, rises a little, drifts with the wind and grows by turbulent
+// diffusion (radius ~ sqrt(age)). Billowing is a fractal noise mask, so no two puffs look alike.
+const trailVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute float aBirth;
+  attribute float aSeed;
+  attribute vec3 aVel;
+  attribute float aLife;
+  attribute float aSize;
+  attribute float aK;
+  uniform float uTime;
+  uniform vec3 uWind;
+  uniform float uScale;
+  uniform float uMinPx;
+  varying float vAlpha;
+  varying float vHeat;
+  varying float vSeed;
+  void main() {
+    float age = uTime - aBirth;
+    float alive = step(0.0, age) * step(age, aLife);
+    float a = max(age, 0.0);
+    vec3 p = position + aVel * (1.0 - exp(-a * 1.6)) / 1.6 + vec3(0.0, 0.12 * a, 0.0) + uWind * a;
+    vec4 mv = viewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float size = aSize * (0.8 + 0.5 * aSeed) * (1.0 + 3.6 * sqrt(a) + 0.1 * a);
+    float px = size * uScale / max(0.5, -mv.z);
+    // Far away a puff would shrink below a pixel and the trail would vanish; real trails stay
+    // visible as a thin white line for kilometres, so keep a minimum size and thin it instead.
+    float minPx = uMinPx;
+    gl_PointSize = alive * max(px, minPx);
+    // Many tiny puffs overlap along a distant trail, so each keeps most of its opacity.
+    float farThin = px < minPx ? 1.15 : 1.0;
+    // Thin air at altitude carries less visible smoke; old smoke thins out.
+    float altFade = clamp(1.0 - (position.y - 9000.0) / 20000.0, 0.15, 1.0);
+    // Overlapping soft puffs at modest opacity merge into one continuous, lumpy column.
+    vAlpha = alive * aK * altFade * farThin * pow(1.0 - clamp(a / aLife, 0.0, 1.0), 1.3) * (0.42 - 0.17 * smoothstep(0.0, 60.0, a));
+    vHeat = 1.0 - smoothstep(0.0, 0.1, a);
+    vSeed = aSeed;
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const trailFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform vec3 uSmoke;
+  uniform float uDensity;
+  uniform vec3 uSunView;
+  uniform float uAmbient;
+  varying float vAlpha;
+  varying float vHeat;
+  varying float vSeed;
+  float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * vn(p); p *= 2.03; a *= 0.5; } return v; }
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec2 c = gl_PointCoord - 0.5;
+    // Rotate each puff by its seed so the noise pattern differs.
+    float ang = vSeed * 6.2831853;
+    vec2 r = vec2(cos(ang) * c.x - sin(ang) * c.y, sin(ang) * c.x + cos(ang) * c.y);
+    float n = fbm(r * 3.2 + vSeed * 17.0);
+    float d = length(c) * (1.0 + 0.55 * (n - 0.5));
+    float soft = smoothstep(0.5, 0.12, d);
+    if (soft < 0.01) discard;
+    // Light the puff as a lumpy sphere: sun side bright, far side at the sky's ambient level.
+    vec2 q = vec2(c.x, -c.y) * 2.0;
+    vec3 nrm = normalize(vec3(q + 0.35 * (vec2(vn(r * 6.0), vn(r * 6.0 + 3.1)) - 0.5), sqrt(max(0.0, 1.0 - dot(q, q))) + 0.15));
+    float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.3, 1.0, dot(nrm, uSunView));
+    float shade = 0.82 + 0.3 * n;
+    vec3 col = mix(uSmoke * lit * shade, vec3(1.0, 0.62, 0.3), vHeat * 0.85);
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.7 + 0.45 * n));
+  }
+`;
+
+function makeTrailMaterial() {
+  return new THREE.ShaderMaterial({
+    vertexShader: trailVertex,
+    fragmentShader: trailFragment,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: -1e6 },
+      uWind: { value: new THREE.Vector3() },
+      uScale: { value: 800 },
+      uMinPx: { value: 3 },
+      uSmoke: { value: new THREE.Color("#eef0f1") },
+      uDensity: { value: 1 },
+      uSunView: { value: new THREE.Vector3(0, 1, 0) },
+      uAmbient: { value: 0.55 },
+    },
+  });
+}
+
+// The motor seen from afar: a hot point with a soft halo and faint horizontal streak. Its size
+// never drops below a few pixels, so the burning motor stays visible at any range, as it does
+// to a tracking camera; its strength follows thrust.
+const glareVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  uniform float uScale;
+  uniform float uWorld;
+  uniform float uMinPx;
+  uniform float uThrust;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uThrust > 0.0 ? max(uMinPx, uWorld * uScale / max(0.5, -mv.z)) : 0.0;
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const glareFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform float uThrust;
+  uniform vec3 uColor;
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec2 c = gl_PointCoord - 0.5;
+    float r = length(c) * 2.0;
+    float core = exp(-r * r * 40.0);
+    float halo = exp(-r * 5.0) * 0.55;
+    float streak = exp(-abs(c.y) * 90.0) * exp(-abs(c.x) * 5.0) * 0.35;
+    float a = (core * 2.4 + halo + streak) * uThrust;
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), core) * a, 1.0);
+  }
+`;
+
+function makeGlareMaterial() {
+  return new THREE.ShaderMaterial({
+    vertexShader: glareVertex,
+    fragmentShader: glareFragment,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uScale: { value: 800 },
+      uWorld: { value: 4 },
+      uMinPx: { value: 10 },
+      uThrust: { value: 0 },
+      uColor: { value: new THREE.Color("#ffb066") },
+    },
+  });
+}
 
 /* -------------------------------------------------------------------------------------------- */
 /* Ground, sea, hills, sky lighting and bloom                                                    */
@@ -1266,6 +1425,12 @@ interface Prepared {
   launchH: number;
   ribbon: THREE.BufferGeometry;
   cloud: THREE.BufferGeometry;
+  /** Realism v2: billowing trail puffs along the powered path. */
+  trail: THREE.BufferGeometry;
+  /** End of powered flight (s) and the centre and radius of the powered path, for the wide trail shot. */
+  burnEnd: number;
+  trailCenter: THREE.Vector3;
+  trailRadius: number;
   path: THREE.Vector3[];
   apogee: THREE.Vector3;
   end: THREE.Vector3;
@@ -1276,7 +1441,100 @@ interface Prepared {
   apogeeM: number;
 }
 
-function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims): Prepared {
+/**
+ * Trail puff spacing by quality: at most `spacingD` body diameters apart along the path (so a fast
+ * sustainer leaves as dense a column as a slow boost), at least `perS` puffs per second (dense
+ * smoke near the pad while the missile is still slow), capped at `max` puffs per flight.
+ */
+const TRAIL_RATE: Record<GraphicsQuality, { perS: number; spacingD: number; minSpacingM: number; max: number }> = {
+  cinematic: { perS: 140, spacingD: 2.2, minSpacingM: 0.9, max: 14000 },
+  standard: { perS: 60, spacingD: 3.5, minSpacingM: 1.4, max: 6000 },
+};
+
+function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, ignitionT: number, burnEnd: number, maxThrust: number, quality: GraphicsQuality): THREE.BufferGeometry {
+  const rate = TRAIL_RATE[quality];
+  // Emission times: a puff whenever the missile has moved `ds` metres or `1/perS` seconds passed.
+  const posAt = (t: number) => {
+    const s = sampleFlight(flight, t);
+    return [s.s, s.h] as const;
+  };
+  let pathLen = 0;
+  {
+    let [x0, y0] = posAt(ignitionT);
+    for (let t = ignitionT + 0.05; t <= burnEnd; t += 0.05) {
+      const [x, y] = posAt(t);
+      pathLen += Math.hypot(x - x0, y - y0);
+      x0 = x;
+      y0 = y;
+    }
+  }
+  const span = Math.max(0.1, burnEnd - ignitionT);
+  let ds = Math.max(rate.minSpacingM, dims.d * rate.spacingD);
+  let minDt = 1 / rate.perS;
+  const estimate = pathLen / ds + span * rate.perS * 0.3;
+  if (estimate > rate.max) {
+    ds *= estimate / rate.max;
+    minDt *= estimate / rate.max;
+  }
+  const times: number[] = [];
+  {
+    let lastT = ignitionT;
+    let [lx, ly] = posAt(ignitionT);
+    times.push(ignitionT);
+    for (let t = ignitionT + 0.002; t <= burnEnd && times.length < rate.max; t += 0.002) {
+      const [x, y] = posAt(t);
+      if (Math.hypot(x - lx, y - ly) >= ds || t - lastT >= minDt) {
+        times.push(t);
+        lastT = t;
+        lx = x;
+        ly = y;
+      }
+    }
+  }
+  const n = Math.max(2, times.length);
+  const cp = new Float32Array(n * 3);
+  const cb = new Float32Array(n);
+  const cs = new Float32Array(n);
+  const cv = new Float32Array(n * 3);
+  const cl = new Float32Array(n);
+  const cz = new Float32Array(n);
+  const ck = new Float32Array(n);
+  const base0 = Math.max(0.9, dims.d * 4.2);
+  for (let i = 0; i < n; i++) {
+    const t = times[Math.min(i, times.length - 1)]!;
+    const s = sampleFlight(flight, t);
+    const g = (s.gammaDeg * Math.PI) / 180;
+    const dx = Math.cos(g);
+    const dy = Math.sin(g);
+    // Born just behind the nozzle; the exhaust pushes it back along the path and out sideways.
+    const back = dims.L * 0.3 + dims.d * 3;
+    cp.set([s.s - dx * back, s.h + launchH - dy * back, 0], i * 3);
+    const ang = hash(i + 1300) * Math.PI * 2;
+    const out = (1.2 + 3.5 * hash(i + 1700)) * Math.max(1, dims.d * 4);
+    // A unit vector perpendicular to the path in the vertical plane, plus the z axis.
+    const px = -dy;
+    const py = dx;
+    cv.set([px * Math.cos(ang) * out - dx * 6, py * Math.cos(ang) * out - dy * 6, Math.sin(ang) * out], i * 3);
+    cb[i] = t;
+    cs[i] = hash(i + 2100);
+    cl[i] = 140 + 80 * hash(i + 2500);
+    const k = s.thrust > 0 ? 0.62 + 0.38 * Math.min(1, s.thrust / maxThrust) : 0;
+    ck[i] = k;
+    cz[i] = base0 * (0.7 + 0.6 * k);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(cp, 3));
+  g.setAttribute("aBirth", new THREE.BufferAttribute(cb, 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(cs, 1));
+  g.setAttribute("aVel", new THREE.BufferAttribute(cv, 3));
+  g.setAttribute("aLife", new THREE.BufferAttribute(cl, 1));
+  g.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
+  g.setAttribute("aK", new THREE.BufferAttribute(ck, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
+  return g;
+}
+
+function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims, quality: GraphicsQuality = "standard"): Prepared {
   const launchH = LAUNCH_HEIGHT[platform];
   const samples = flight.samples;
   const ignitionT = flight.events.find((e) => e.key === "ignition")?.t ?? 0;
@@ -1384,6 +1642,8 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
       vx = Math.cos(ang) * (6 + 16 * r3) * scale * ground;
       vy = (0.5 + 3 * r1) * scale;
       vz = Math.sin(ang) * (6 + 16 * r3) * scale * ground;
+      // Realism v2: larger blast puffs overlap into one billowing cloud instead of separate balls.
+      cz[i] = 1.9;
     } else {
       t = ignitionT + 0.3 + r1 * 4.2;
       const s = sampleFlight(flight, t);
@@ -1391,6 +1651,7 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
       vx = (r2 - 0.5) * 3;
       vy = (r3 - 0.3) * 2;
       vz = (hash(i + 404) - 0.5) * 3;
+      cz[i] = 1.5;
     }
     cp.set([base.x, base.y, base.z], i * 3);
     cv.set([vx, vy, vz], i * 3);
@@ -1413,6 +1674,14 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
     launchH,
     ribbon,
     cloud,
+    trail: buildTrail(flight, launchH, dims, ignitionT, burnEnd, maxThrust, quality),
+    burnEnd,
+    ...(() => {
+      const box = new THREE.Box3();
+      for (const p of pts) box.expandByPoint(p.p);
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      return { trailCenter: sphere.center, trailRadius: Math.max(50, sphere.radius) };
+    })(),
     path,
     apogee: pos(apogeeSample),
     end: pos(samples[samples.length - 1]!),
@@ -1492,7 +1761,7 @@ function SceneContent(props: SceneProps) {
     () => ({ L: flight.vehicle.lengthM, d: flight.vehicle.diameterM, stages: flight.vehicle.boosterSeparates ? 2 : 1 }),
     [flight]
   );
-  const prepared = useMemo(() => prepare(flight, platform, dims), [flight, platform, dims]);
+  const prepared = useMemo(() => prepare(flight, platform, dims, quality), [flight, platform, dims, quality]);
   // Slice F11: the round's own exterior. A researched spec without a booster cannot shed one, so a
   // separating round with such a spec falls back to the class-typical two-stage airframe.
   const air = useMemo(() => {
@@ -1519,6 +1788,7 @@ function SceneContent(props: SceneProps) {
     () => () => {
       prepared.ribbon.dispose();
       prepared.cloud.dispose();
+      prepared.trail.dispose();
     },
     [prepared]
   );
@@ -1550,6 +1820,22 @@ function SceneContent(props: SceneProps) {
   useEffect(() => () => groundTex?.dispose(), [groundTex]);
   useEffect(() => () => waterNormals?.dispose(), [waterNormals]);
 
+  // Realism v2: billowing trail and nozzle glare.
+  const trailMat = useMemo(() => makeTrailMaterial(), []);
+  const glareMat = useMemo(() => makeGlareMaterial(), []);
+  const glareGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0]), 3));
+    return g;
+  }, []);
+  useEffect(
+    () => () => {
+      trailMat.dispose();
+      glareMat.dispose();
+      glareGeo.dispose();
+    },
+    [trailMat, glareMat, glareGeo]
+  );
   const ribbonMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -1614,7 +1900,7 @@ function SceneContent(props: SceneProps) {
   useFrame((state, delta) => {
     const st = sim.current;
     const dur = flight.durationS;
-    if (st.playing) st.time = Math.min(dur, st.time + Math.min(delta, 0.1) * st.speed);
+    if (st.playing) st.time = Math.min(dur, st.time + Math.min(delta, 0.1) * playbackRate(st.speed, st.time, prepared.ignitionT, Boolean(st.rampLaunch)));
     const t = st.time;
     const launched = t > 0;
     const s = sampleFlight(flight, t);
@@ -1696,8 +1982,12 @@ function SceneContent(props: SceneProps) {
     (ribbonMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
     // Slice F12: a source describing reduced-smoke propellant thins the trail and launch cloud.
     const density = air.spec.launch.smoke === "reduced" ? 0.35 : 1;
-    ribbonMat.uniforms.uDensity!.value = density;
+    ribbonMat.uniforms.uDensity!.value = density * 0.55;
     cloudMat.uniforms.uDensity!.value = density;
+    trailMat.uniforms.uDensity!.value = density;
+    trailMat.uniforms.uTime!.value = vis ? t : -1e6;
+    trailMat.uniforms.uWind!.value.copy(windVec);
+    (trailMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
 
     // Slice F12 / F14: firing canister's cover pops at ignition, tumbles along a ballistic arc,
     // and remains visibly settled on the range apron through pause, scrub, and replay.
@@ -1746,13 +2036,26 @@ function SceneContent(props: SceneProps) {
     // horizon, so puffs are lit evenly by the sky.
     (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
     cloudMat.uniforms.uAmbient!.value = sunDir.y > 0.02 ? 0.55 : 1.0;
+    trailMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+    trailMat.uniforms.uMinPx!.value = 5 * (state.gl.getPixelRatio?.() ?? 1);
+    (trailMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
+    // The shaded side of a smoke column is clearly darker than the sky behind it.
+    trailMat.uniforms.uAmbient!.value = sunDir.y > 0.02 ? 0.42 : 0.85;
+    glareMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+    glareMat.uniforms.uWorld!.value = Math.max(2, dims.d * 9);
+    glareMat.uniforms.uMinPx!.value = 9 * (state.gl.getPixelRatio?.() ?? 1);
+    glareMat.uniforms.uThrust!.value = powered ? (timeOfDay === "night" ? 1.4 : 0.9) * (0.55 + 0.45 * thrustK) : 0;
 
     // Cameras.
     const cam = camera as THREE.PerspectiveCamera;
-    let mode = cameraMode;
+    // "trail_wide" is a director-only shot (realism v2), not offered as a camera button.
+    let mode: CameraMode | "trail_wide" = cameraMode;
     if (mode === "director") {
-      const sepEnd = prepared.ignitionT + 3.5;
-      mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < dur * 0.86 ? "tracking" : "side";
+      const sepEnd = prepared.ignitionT + 4.5;
+      // Realism v2: after burnout the director cuts to a wide shot of the lingering trail, as
+      // launch footage does once the motor stops, instead of tracking an unlit missile in empty sky.
+      const wideFrom = Math.max(sepEnd + 7, prepared.burnEnd + 1.5);
+      mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < wideFrom ? "tracking" : t < dur * 0.86 ? "trail_wide" : "side";
     }
     const L = dims.L;
     let fov = 42;
@@ -1767,7 +2070,9 @@ function SceneContent(props: SceneProps) {
         tmp.cam.set(-1500, 4, 2600);
         tmp.target.copy(tmp.pos);
         const dist = tmp.cam.distanceTo(tmp.target);
-        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 14) / (2 * dist)) * 180) / Math.PI, 0.25, 40);
+        // Realism v2: frame the missile with its plume and the young trail behind it, as a
+        // long-lens tracking camera does, rather than a bare dot.
+        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 30) / (2 * dist)) * 180) / Math.PI, 0.35, 40);
       } else if (mode === "chase") {
         // Three-quarter view from behind, beside and above so the body and fins read.
         tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, -L * 2.4).add(new THREE.Vector3(0, L * 0.9, L * 2.2));
@@ -1777,6 +2082,12 @@ function SceneContent(props: SceneProps) {
         tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, L * 0.7).add(new THREE.Vector3(0, dims.d * 1.2, dims.d * 1.6));
         tmp.target.copy(tmp.pos).addScaledVector(tmp.dir, -L * 30);
         fov = 62;
+      } else if (mode === "trail_wide") {
+        // From the same ground observer as the tracking camera, framed on the whole smoke trail.
+        tmp.cam.set(-1500, 4, 2600);
+        tmp.target.copy(prepared.trailCenter).lerp(tmp.pos, 0.25);
+        const dist = tmp.cam.distanceTo(prepared.trailCenter);
+        fov = THREE.MathUtils.clamp((2 * Math.atan((prepared.trailRadius * 2.6) / (2 * dist)) * 180) / Math.PI, 2, 55);
       } else if (mode === "side") {
         const span = Math.max(prepared.extent, prepared.apogeeM * 1.6);
         tmp.cam.set(prepared.extent / 2, prepared.apogeeM * 0.45 + prepared.launchH, span * 1.05);
@@ -1922,6 +2233,7 @@ function SceneContent(props: SceneProps) {
               <cylinderGeometry args={[nozzleR * 0.82, nozzleR * 0.3, plumeLen * 0.5, 20, 1, true]} />
             </mesh>
           </group>
+          <points geometry={glareGeo} material={glareMat} frustumCulled={false} renderOrder={5} />
           <pointLight ref={lightRef} position={[0, -nozzleR * 4, 0]} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
         </group>
       </group>
@@ -1945,6 +2257,7 @@ function SceneContent(props: SceneProps) {
 
       <mesh geometry={prepared.ribbon} material={ribbonMat} frustumCulled={false} renderOrder={2} />
       <points geometry={prepared.cloud} material={cloudMat} frustumCulled={false} renderOrder={3} />
+      <points geometry={prepared.trail} material={trailMat} frustumCulled={false} renderOrder={3} />
 
       {showTrace && prepared.path.length > 1 && (
         <Line points={prepared.path} color={timeOfDay === "night" ? "#9fc1e6" : "#12283b"} lineWidth={1.4} dashed dashSize={Math.max(50, prepared.extent / 120)} gapSize={Math.max(30, prepared.extent / 200)} transparent opacity={0.65} />
