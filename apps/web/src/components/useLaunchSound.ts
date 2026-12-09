@@ -35,6 +35,8 @@ export interface LaunchSoundOptions {
   readout: React.RefObject<HTMLSpanElement | null>;
   /** Announces a heard event (ignition, separation, sonic boom). */
   onCaption: (text: string) => void;
+  /** P2-10: an illustrative intercept; the motor falls silent there and the burst is heard. */
+  intercept?: { tHit: number; hit: [number, number, number] } | null;
 }
 
 /**
@@ -42,11 +44,11 @@ export interface LaunchSoundOptions {
  * simulation time (domain/launch-acoustics.ts) and hands it to the Web Audio engine. The engine
  * exists only after prepare() runs inside a click, as browsers require.
  */
-export function useLaunchSound({ flight, launchHeightM, sim, listener, active, volume, windMs, readout, onCaption }: LaunchSoundOptions) {
+export function useLaunchSound({ flight, launchHeightM, sim, listener, active, volume, windMs, readout, onCaption, intercept = null }: LaunchSoundOptions) {
   const engineRef = useRef<LaunchAudioEngine | null>(null);
   const activeRef = useRef(active);
   const volumeRef = useRef(volume);
-  const track = useMemo(() => (flight ? buildAcousticTrack(flight, launchHeightM) : null), [flight, launchHeightM]);
+  const track = useMemo(() => (flight ? buildAcousticTrack(flight, launchHeightM, 0.05, intercept) : null), [flight, launchHeightM, intercept]);
 
   useEffect(() => {
     activeRef.current = active;
