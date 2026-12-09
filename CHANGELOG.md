@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-1: smoke v3 (2026-12-09)
+
+- **Fixed (simulator):** five-pointed "snowflake" puffs in launch clouds (a 5-lobe edge term) replaced by seeded fractal-noise edges; smoke sprites pulled to their front surface so they no longer cut hard lines into ground and decks.
+- **Added (simulator):** column self-shadowing (far side of the trail 38% darker) and wind that grows with height (1/7 power law, capped at 3.2x).
+- **Measured:** emulated phone (CPU 4x) launch Standard 77 fps, Cinematic 44 fps (target 30).
+- **Docs:** `docs/qa/P2_1_SMOKE_V3_REPORT.md`; evidence in `reports/p2-1/`.
+
 ## [Unreleased] - P2-0: simulator asset hosting (2026-12-09)
 
 - **Decided:** ADR-005 keeps simulator assets in git under budgets (<= 1 GB tracked, <= 50 MB per file, <= 25 MB per visit on Standard, <= 15 MB on phones); Git LFS rejected, bucket hosting deferred to the owner.
