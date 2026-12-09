@@ -1,0 +1,6 @@
+desktop-chrome cpu/1 Standard: idle 299.4 fps (worst 10 ms), launch 294.3 fps (worst 27 ms), quality after run: Standard | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
+desktop-chrome cpu/1 Cinematic: idle 300.1 fps (worst 4 ms), launch 289.4 fps (worst 10 ms), quality after run: Cinematic | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
+mobile-chrome cpu/1 Standard: idle 298.4 fps (worst 7 ms), launch 286.8 fps (worst 10 ms), quality after run: Standard | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
+mobile-chrome cpu/1 Cinematic: idle 297.3 fps (worst 10 ms), launch 278 fps (worst 13 ms), quality after run: Cinematic | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
+mobile-chrome cpu/4 Standard: idle 97.4 fps (worst 47 ms), launch 77 fps (worst 83 ms), quality after run: Standard | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
+mobile-chrome cpu/4 Cinematic: idle 57.8 fps (worst 47 ms), launch 43.8 fps (worst 313 ms), quality after run: Standard | ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)
