@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-2: launch choreography per method (2026-12-09)
+
+- **Added (simulator):** each launch method has its own sequence. Ship cells open a hinged hatch with an uptake efflux; ship trainable launchers swing and elevate with the round on the arm; land TELs raise their canisters; rail launchers recoil; shoulder launches throw a backblast jet that spreads along the ground.
+- **Added (simulator):** a pre-launch phase before the flight clock starts, with a T− countdown and the step named in the HUD; model sound and original recordings wait for it; reduced motion skips it.
+- **Fixed (simulator):** the canister cover is hidden until the pack is raised, painted in the launcher's colour, and tumbles and bounces instead of floating black.
+- **Labelled:** the simulator note says these timings are illustrative, not published figures.
+- **Measured:** emulated phone (CPU 4x) launch Standard 138 fps, Cinematic 78 fps (target 30).
+- **Docs:** `docs/qa/P2_2_LAUNCH_CHOREOGRAPHY_REPORT.md`; evidence in `reports/p2-2/`.
+
 ## [Unreleased] - P2-1: smoke v3 (2026-12-09)
 
 - **Fixed (simulator):** five-pointed "snowflake" puffs in launch clouds (a 5-lobe edge term) replaced by seeded fractal-noise edges; smoke sprites pulled to their front surface so they no longer cut hard lines into ground and decks.

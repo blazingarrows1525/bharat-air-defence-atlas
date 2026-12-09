@@ -27,6 +27,7 @@ import { AirframeModel } from "./airframe-model";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
 import { playbackRate } from "@/domain/launch-playback";
+import { launchChoreography, prelaunchProgress, type LaunchChoreography } from "@/domain/launch-choreography";
 import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
 
 /**
@@ -59,6 +60,8 @@ export interface SimState {
    * play in real time and then ease up to `speed`, so the launch itself is never skipped.
    */
   rampLaunch?: boolean;
+  /** P2-2: seconds of pre-launch motion played so far (hatch, training, canister raising). */
+  pre?: number;
 }
 
 export interface HudRefs {
@@ -85,7 +88,8 @@ export interface SceneProps {
   reducedMotion: boolean;
   resetSignal: number;
   documentedLabels: { altitude: string | null; range: string | null };
-  onTick: (time: number, finished: boolean) => void;
+  /** `preLaunch` is true while the pre-launch motion plays and the flight clock waits at 0 (P2-2). */
+  onTick: (time: number, finished: boolean, preLaunch?: boolean) => void;
   onFail: () => void;
   /** Receives the camera position each frame: the sound model's listener. */
   listener?: React.MutableRefObject<ListenerState | null>;
@@ -139,6 +143,24 @@ function sunDirection(t: TimeOfDay) {
 function keyDirection(t: TimeOfDay) {
   const s = SKY[t];
   return s.key ? dirFrom(s.key.elevation, s.key.azimuth) : dirFrom(s.elevation, s.azimuth);
+}
+
+/** P2-2: pivot of a ship's trainable launcher (deck mount top). */
+const TRAIN_PIVOT = new THREE.Vector3(0, 9.3, 0);
+/** Stowed pose of a trainable ship launcher: trained 100 degrees off the bearing, arm vertical for loading. */
+const STOWED_TRAIN_RAD = (100 * Math.PI) / 180;
+const tmpTrain = { q: new THREE.Quaternion(), base: new THREE.Quaternion(), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1), qy: new THREE.Quaternion(), qz: new THREE.Quaternion() };
+
+/**
+ * Rotation that takes the launcher (and the round on it) from its firing pose back towards the
+ * stowed pose: at k = 0 fully stowed, at k = 1 identity (firing pose).
+ */
+function trainRotation(k: number, elevationRad: number, out: THREE.Quaternion): THREE.Quaternion {
+  const yaw = (1 - k) * STOWED_TRAIN_RAD;
+  const dEl = (1 - k) * (Math.PI / 2 - elevationRad);
+  tmpTrain.qy.setFromAxisAngle(tmpTrain.y, yaw);
+  tmpTrain.qz.setFromAxisAngle(tmpTrain.z, dEl);
+  return out.copy(tmpTrain.qy).multiply(tmpTrain.qz);
 }
 
 /** Deterministic pseudo-random in [0, 1). */
@@ -468,7 +490,15 @@ function InclinedLauncher({ air, elevationRad, rise, rounds, color, railScale = 
  * Slice F11: rails, canisters and tubes are sized to the round (its length, diameter and
  * container from the airframe spec) instead of one fixed size for every missile.
  */
-function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher = null }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint; launcher?: LauncherRecord | null }) {
+/** P2-2: groups the scene animates around a launch (pre-launch motion and recoil). */
+interface PlatformAnimRefs {
+  rail: React.RefObject<THREE.Group | null>;
+  pack: React.RefObject<THREE.Group | null>;
+  hatch: React.RefObject<THREE.Group | null>;
+  arm: React.RefObject<THREE.Group | null>;
+}
+
+function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher = null, anim }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint; launcher?: LauncherRecord | null; anim?: PlatformAnimRefs }) {
   const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
   const canLen = air.L * container.length;
   const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
@@ -485,7 +515,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
             <cylinderGeometry args={[1.1, 1.25, 0.5, 24]} />
             <meshStandardMaterial color={paint.frame} roughness={0.7} metalness={0.3} />
           </mesh>
-          <group position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
+          <group ref={anim?.rail} position={[-2.5, 2.2, 0]} rotation={[0, 0, elevationRad]}>
             <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_land - 2.2} rounds={rounds} color={paint !== NEUTRAL_PAINT ? paint.frame : air.spec.launch.method === "canister" ? OLIVE : "#3e4433"} />
           </group>
         </group>
@@ -496,10 +526,12 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
           <LauncherVehicle spec={launcher} length={12} paint={paint} />
           {/* Raised transport-launch canisters at the rear, two abreast; the round fires from the one on
               the flight line (x = -4 here, z = 0), whose cover pops at launch. */}
+          {/* P2-2: the canister pack pivots at its base; lowered for travel, raised to fire. */}
+          <group ref={anim?.pack} position={[-4, canBase, 0]}>
           {Array.from({ length: rounds }).map((_, k) => {
             const pitch = canR * 2.25;
             return (
-              <group key={k} position={[-4 + Math.floor(k / 2) * pitch, canBase, (k % 2) * pitch]}>
+              <group key={k} position={[Math.floor(k / 2) * pitch, 0, (k % 2) * pitch]}>
                 <mesh position={[0, canLen / 2, 0]} castShadow receiveShadow>
                   <cylinderGeometry args={[canR, canR, canLen, 28]} />
                   <meshStandardMaterial color={paint.frame} roughness={0.75} metalness={0.25} />
@@ -513,6 +545,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
               </group>
             );
           })}
+          </group>
           {canBase > 1.7 && (
             <mesh position={[-4 + (Math.ceil(rounds / 2) - 1) * canR * 1.125, (1.7 + canBase) / 2, canR * 1.125]} castShadow>
               <boxGeometry args={[canR * 2.25 * Math.ceil(rounds / 2), canBase - 1.7, canR * 4.4]} />
@@ -529,7 +562,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
             <cylinderGeometry args={[1.4, 1.7, 1.2, 24]} />
             <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.4} />
           </mesh>
-          <group position={[0, 9.3, 0]} rotation={[0, 0, elevationRad]}>
+          <group ref={anim?.arm} position={[0, 9.3, 0]} rotation={[0, 0, elevationRad]}>
             <InclinedLauncher air={air} elevationRad={elevationRad} rise={LAUNCH_HEIGHT.inclined_naval - 9.3} rounds={rounds} color="#59636a" railScale={0.6} />
           </group>
         </group>
@@ -538,12 +571,31 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
       return (
         <group>
           <Ship hull={paint.naval ?? undefined} upper={paint.naval ?? undefined} />
-          {Array.from({ length: 16 }).map((_, i) => (
-            <mesh key={i} position={[-2.2 + (i % 4) * 1.35, 8.41, -2 + Math.floor(i / 4) * 1.35]}>
-              <boxGeometry args={[1.15, 0.05, 1.15]} />
-              <meshStandardMaterial color={i === 5 ? "#24292d" : "#8b959c"} roughness={0.5} metalness={0.4} />
+          {/* P2-2: a 4 x 4 cell block centred on the firing cell (cell 5 at the launch point). */}
+          {Array.from({ length: 16 }).map((_, i) =>
+            i === 5 ? null : (
+              <mesh key={i} position={[((i % 4) - 1) * 1.35, 8.41, (Math.floor(i / 4) - 1) * 1.35]}>
+                <boxGeometry args={[1.15, 0.05, 1.15]} />
+                <meshStandardMaterial color="#8b959c" roughness={0.5} metalness={0.4} />
+              </mesh>
+            )
+          )}
+          {/* The firing cell: a dark well under a hatch hinged on its aft edge. */}
+          <mesh position={[0, 8.3, 0]}>
+            <boxGeometry args={[1.05, 0.22, 1.05]} />
+            <meshStandardMaterial color="#1b1f22" roughness={0.9} />
+          </mesh>
+          <group ref={anim?.hatch} position={[-0.575, 8.44, 0]}>
+            <mesh position={[0.575, 0, 0]} castShadow>
+              <boxGeometry args={[1.15, 0.06, 1.15]} />
+              <meshStandardMaterial color="#8b959c" roughness={0.5} metalness={0.45} />
             </mesh>
-          ))}
+          </group>
+          {/* Uptake beside the cell where the motor's gas vents during the launch. */}
+          <mesh position={[0, 8.45, 0.95]}>
+            <boxGeometry args={[1.15, 0.08, 0.5]} />
+            <meshStandardMaterial color="#2a2f33" roughness={0.8} metalness={0.3} />
+          </mesh>
         </group>
       );
     case "shoulder":
@@ -1869,7 +1921,15 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
   const ignitionHeight = sampleFlight(flight, ignitionT).h + launchH;
   // Exhaust reaches the ground when the motor lights within ~30 m of it (land launches only).
   const groundCloud = groundCloudApplies(platform, ignitionHeight) ? GROUND_CLOUD_COUNT : 0;
-  const N = 1100 + groundCloud;
+  // P2-2: gas vented through a ship cell's uptake while the motor burns.
+  const uptake = platform === "vertical_naval" ? 160 : 0;
+  const N = 1100 + groundCloud + uptake;
+  // Direction of flight on the launcher, for the shoulder-launch backblast.
+  const g0 = (sampleFlight(flight, 0).gammaDeg * Math.PI) / 180;
+  const fdx = Math.cos(g0);
+  const fdy = Math.sin(g0);
+  const shoulder = platform === "shoulder";
+  const blastT = flight.vehicle.launchMode === "hot" ? ignitionT : 0;
   const cp = new Float32Array(N * 3);
   const cb = new Float32Array(N);
   const cs = new Float32Array(N);
@@ -1891,7 +1951,46 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
     cl[i] = 22 * (0.6 + 0.8 * cs[i]!);
     cu[i] = 0.35;
     cz[i] = 1;
-    if (i >= 1100) {
+    if (i >= 1100 + groundCloud) {
+      // Uptake efflux: a column of motor gas rising beside the cell, from ignition for about a second.
+      t = ignitionT + r1 * 1.1;
+      base = new THREE.Vector3((r2 - 0.5) * 0.9, launchH - 0.2, 0.95 + (r3 - 0.5) * 0.3);
+      vx = (hash(i + 505) - 0.5) * 4;
+      vy = 14 + 14 * r3;
+      vz = 2 + (hash(i + 606) - 0.5) * 4;
+      cl[i] = 7 + 6 * cs[i]!;
+      cu[i] = 0.6;
+      cz[i] = 1.2;
+    } else if (shoulder && i < 700) {
+      // Shoulder launch: the ejection charge's small puff at the muzzle (first 90) and the backblast
+      // cone thrown out of the rear of the tube (the rest), instead of one round cloud.
+      const tubeL = Math.max(1.2, dims.L * 1.05);
+      if (i < 90) {
+        t = blastT + r1 * 0.12;
+        base = new THREE.Vector3(fdx * 0.3, launchH + fdy * 0.3, 0);
+        vx = fdx * (3 + 5 * r3) + (r2 - 0.5) * 2;
+        vy = fdy * (3 + 5 * r3) + (hash(i + 707) - 0.5) * 2;
+        vz = (hash(i + 808) - 0.5) * 2;
+        cl[i] = 3 + 3 * cs[i]!;
+        cz[i] = 0.6;
+      } else {
+        t = blastT + r1 * 0.25;
+        base = new THREE.Vector3(-fdx * tubeL, launchH - fdy * tubeL, 0);
+        const cone = 0.35 * (r2 - 0.5) * 2;
+        // A backblast leaves the tube as a fast jet (tens of metres in a fraction of a second).
+        const sp = 40 + 70 * r3;
+        const bx = -fdx * Math.cos(cone) + fdy * Math.sin(cone);
+        const by = -fdy * Math.cos(cone) - fdx * Math.sin(cone);
+        vx = bx * sp;
+        // The tube points up, so its backblast aims into the ground: there it spreads along the
+        // ground and lifts slightly, instead of passing through it.
+        vy = by >= 0 ? by * sp : -by * sp * 0.12;
+        vz = (hash(i + 909) - 0.5) * sp * (by >= 0 ? 0.6 : 1.1);
+        cl[i] = 2.5 + 3 * cs[i]!;
+        cu[i] = 0.25;
+        cz[i] = 0.9;
+      }
+    } else if (i >= 1100) {
       // Ground cloud: born under the launcher as the motor lights, pushed outwards along the
       // ground, little lift, and it lingers. Closer ignition throws a thicker cloud.
       const near = 1 - Math.min(1, Math.max(0, ignitionHeight - 2) / 28);
@@ -2050,6 +2149,22 @@ function SceneContent(props: SceneProps) {
   }, [props.airframe, dims, platform]);
   // Slice S1: the launcher painted in the selected service finish (neutral without one).
   const platformPaint = usePlatformPaint(props.finish);
+  // P2-2: what happens around this launch, by platform and launch method.
+  const choreo: LaunchChoreography = useMemo(
+    () =>
+      launchChoreography({
+        platform,
+        method: (air.spec.launch.method as Parameters<typeof launchChoreography>[0]["method"]) ?? null,
+        chassis: (props.launcher?.chassis as Parameters<typeof launchChoreography>[0]["chassis"]) ?? null,
+        reducedMotion,
+      }),
+    [platform, air.spec.launch.method, props.launcher?.chassis, reducedMotion]
+  );
+  const railRef = useRef<THREE.Group>(null);
+  const packRef = useRef<THREE.Group>(null);
+  const hatchRef = useRef<THREE.Group>(null);
+  const armRef = useRef<THREE.Group>(null);
+  const anim = useMemo(() => ({ rail: railRef, pack: packRef, hatch: hatchRef, arm: armRef }), []);
   // Slice F12: a cover pops off the firing canister (canister launches from land launchers).
   const coverRef = useRef<THREE.Mesh>(null);
   // Illustrative dust where the cover lands: a short, deterministic puff driven by simulation time.
@@ -2187,9 +2302,14 @@ function SceneContent(props: SceneProps) {
   useFrame((state, delta) => {
     const st = sim.current;
     const dur = flight.durationS;
-    if (st.playing) st.time = Math.min(dur, st.time + Math.min(delta, 0.1) * playbackRate(st.speed, st.time, prepared.ignitionT, Boolean(st.rampLaunch)));
+    // P2-2: before the flight clock starts, play the pre-launch motion (hatch, training, raising).
+    if (!st.playing && st.time <= 0) st.pre = 0;
+    const preActive = st.playing && st.time <= 0 && (st.pre ?? 0) < choreo.preLaunchS;
+    if (preActive) st.pre = Math.min(choreo.preLaunchS, (st.pre ?? 0) + Math.min(delta, 0.1));
+    else if (st.playing) st.time = Math.min(dur, st.time + Math.min(delta, 0.1) * playbackRate(st.speed, st.time, prepared.ignitionT, Boolean(st.rampLaunch)));
     const t = st.time;
     const launched = t > 0;
+    const preK = launched ? 1 : prelaunchProgress(st.pre ?? 0, choreo.preLaunchS);
     const s = sampleFlight(flight, t);
     const powered = launched && s.thrust > 0 && t < dur;
     const thrustK = powered ? Math.min(1, s.thrust / prepared.maxThrust) : 0;
@@ -2204,6 +2324,13 @@ function SceneContent(props: SceneProps) {
       m.position.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.15);
       tmp.q.setFromUnitVectors(tmp.up, tmp.dir);
       m.quaternion.copy(tmp.q);
+      // P2-2: on a trainable ship launcher the round rides the arm as it swings and elevates.
+      if (!launched && choreo.steps.includes("train_launcher") && preK < 1) {
+        const pivot = TRAIN_PIVOT;
+        const rot = trainRotation(preK, elevationRad, tmpTrain.q);
+        m.position.sub(pivot).applyQuaternion(rot).add(pivot);
+        m.quaternion.premultiply(rot);
+      }
       // Inside a vertical cell or a closed canister until launch.
       const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land" || air.spec.launch.method === "canister");
       m.visible = !hiddenInCell && t < dur;
@@ -2276,6 +2403,28 @@ function SceneContent(props: SceneProps) {
     trailMat.uniforms.uWind!.value.copy(windVec);
     (trailMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
 
+    // P2-2: pre-launch motion and launch reactions.
+    if (packRef.current) {
+      // Lowered along the vehicle for travel (canister axis forward), raised to vertical to fire.
+      const raise = choreo.steps.includes("erect_canisters") ? preK : 1;
+      packRef.current.rotation.set(0, 0, -(1 - raise) * (Math.PI / 2) * 0.97);
+    }
+    if (hatchRef.current) {
+      // The cell hatch swings up and over on its aft hinge.
+      hatchRef.current.rotation.set(0, 0, preK * 1.95);
+    }
+    if (armRef.current) {
+      const rot = trainRotation(preK, elevationRad, tmpTrain.q);
+      armRef.current.quaternion.copy(rot).multiply(tmpTrain.base.setFromAxisAngle(tmpTrain.z, elevationRad));
+    }
+    if (railRef.current) {
+      // Rail launch: the launcher kicks back along the rails as the round leaves, then settles.
+      const since = t - prepared.ignitionT;
+      const kick = !reducedMotion && launched && since >= 0 ? 0.16 * Math.exp(-since / 0.14) * Math.cos(since * 22) : 0;
+      railRef.current.position.set(-2.5 - Math.cos(elevationRad) * kick, 2.2 - Math.sin(elevationRad) * kick, 0);
+      railRef.current.rotation.set(0, 0, elevationRad + kick * 0.05);
+    }
+
     // Slice F12 / F14: firing canister's cover pops at ignition, tumbles along a ballistic arc,
     // and remains visibly settled on the range apron through pause, scrub, and replay.
     if (coverRef.current) {
@@ -2286,16 +2435,21 @@ function SceneContent(props: SceneProps) {
       const restY = 0.04;
       const tImpact = (vy0 + Math.sqrt(Math.max(0, vy0 * vy0 + 19.6 * Math.max(0.01, cover.mouth.y - restY)))) / 9.8;
       const flightTau = Math.min(tau, tImpact);
-      c.visible = cover.show;
+      c.visible = cover.show && (!choreo.steps.includes("erect_canisters") || preK >= 1);
       c.position.set(
         cover.mouth.x + vx0 * flightTau,
         tau >= tImpact ? restY : Math.max(restY, cover.mouth.y + vy0 * flightTau - 4.9 * flightTau * flightTau),
         cover.mouth.z + 2.2 * flightTau,
       );
       if (tau >= tImpact) {
-        c.rotation.set(Math.PI / 2, 0, elevationRad - Math.PI / 2 + tImpact * 4);
+        // P2-2: one small bounce after landing, then it settles flat.
+        const after = tau - tImpact;
+        const hop = after < 0.45 ? Math.sin((after / 0.45) * Math.PI) * 0.35 : 0;
+        c.position.y = restY + hop;
+        c.rotation.set(Math.PI / 2 + Math.min(after, 0.45) * 3, 0, elevationRad - Math.PI / 2 + tImpact * 4);
       } else {
-        c.rotation.set(tau * 7, 0, elevationRad - Math.PI / 2 + tau * 4);
+        // Tumbling about two axes as it flies.
+        c.rotation.set(tau * 7, tau * 3.1, elevationRad - Math.PI / 2 + tau * 4);
       }
       // A low dust puff grows and fades over 2.2 s of simulation time after impact, so pause,
       // scrub and replay show the same frame for the same time.
@@ -2423,13 +2577,14 @@ function SceneContent(props: SceneProps) {
       lastHud.current = now;
       const km = flight.units === "km";
       const rel = (v: number, ref: number) => `${Math.round((v / ref) * 100)}%`;
-      if (hud.time.current) hud.time.current.textContent = `T+${t.toFixed(1)} s`;
-      if (hud.phase.current) hud.phase.current.textContent = !launched ? "On launcher" : t >= dur ? "Segment complete" : PHASE_LABEL[s.phase] ?? s.phase;
+      const inPre = !launched && st.playing && choreo.preLaunchS > 0 && (st.pre ?? 0) < choreo.preLaunchS;
+      if (hud.time.current) hud.time.current.textContent = inPre ? `T−${(choreo.preLaunchS - (st.pre ?? 0)).toFixed(1)} s` : `T+${t.toFixed(1)} s`;
+      if (hud.phase.current) hud.phase.current.textContent = inPre ? choreo.preLabel ?? "Preparing" : !launched ? "On launcher" : t >= dur ? "Segment complete" : PHASE_LABEL[s.phase] ?? s.phase;
       if (hud.altitude.current) hud.altitude.current.textContent = km ? `${(s.h / 1000).toFixed(s.h < 10_000 ? 2 : 1)} km` : rel(s.h, prepared.apogeeM);
       if (hud.downrange.current) hud.downrange.current.textContent = km ? `${(s.s / 1000).toFixed(s.s < 10_000 ? 2 : 1)} km` : rel(s.s, prepared.extent);
       if (hud.speed.current) hud.speed.current.textContent = km ? `M ${s.mach.toFixed(2)} · ${Math.round(s.v)} m/s` : "Not calibrated";
       if (hud.q.current) hud.q.current.textContent = km ? `${(s.q / 1000).toFixed(0)} kPa` : "Not calibrated";
-      onTick(t, t >= dur);
+      onTick(t, t >= dur, inPre);
       if (t >= dur) st.playing = false;
     }
   });
@@ -2502,7 +2657,7 @@ function SceneContent(props: SceneProps) {
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} />
+      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} />
 
       <group ref={missileRef}>
         <AirframeModel a={air} part="upper" segments={28} />
@@ -2529,8 +2684,8 @@ function SceneContent(props: SceneProps) {
       </group>
       {cover.show && (
         <mesh ref={coverRef} position={cover.mouth} castShadow>
-          <cylinderGeometry args={[cover.r, cover.r, 0.06, 24]} />
-          <meshStandardMaterial color="#2c3024" roughness={0.85} metalness={0.2} />
+          <cylinderGeometry args={[cover.r, cover.r * 0.96, 0.12, 28]} />
+          <meshStandardMaterial color={platformPaint.frame} roughness={0.7} metalness={0.25} />
         </mesh>
       )}
       {cover.show && (
