@@ -15,6 +15,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
@@ -33,6 +34,7 @@ import { shipArchetypeFor, type PlatformRecord, type ShipArchetype } from "@/dom
 import { playbackRate } from "@/domain/launch-playback";
 import { launchChoreography, prelaunchProgress, type LaunchChoreography } from "@/domain/launch-choreography";
 import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
+import { clampToLensRange, CLOSE_F_NUMBER, focalLengthMm, labelRect, MAX_COC_FRACTION, placeLabel, rectsOverlap, SENSOR_HEIGHT_MM, shakeAmplitudeRad, shakeAngles, SHUTTER_S, soundArrivalTime, type Rect, type ShakeSource } from "@/domain/cinematography";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -75,6 +77,29 @@ export interface HudRefs {
   downrange: React.RefObject<HTMLSpanElement | null>;
   speed: React.RefObject<HTMLSpanElement | null>;
   q: React.RefObject<HTMLSpanElement | null>;
+  /** P2-6: the lens in use, 35 mm equivalent. */
+  lens?: React.RefObject<HTMLSpanElement | null>;
+}
+
+/**
+ * P2-6: a test hook. When a page sets `window.__simAudit` before the stage opens, the scene counts
+ * every frame in which a shown label overlaps the missile or its plume, and records when each
+ * shake begins against when its sound reaches the camera.
+ */
+export interface SimAudit {
+  frames: number;
+  labelFrames: number;
+  overlapFrames: number;
+  overlaps: Array<{ t: number; label: string }>;
+  shakes: Array<{ kind: string; t: number; arrival: number; emission: number; distM: number; step: number }>;
+  lensMm: number[];
+  /** Frames with missile motion blur, and the longest streak, px. */
+  blurFrames?: number;
+  blurMaxPx?: number;
+}
+function simAudit(): SimAudit | null {
+  if (typeof window === "undefined") return null;
+  return (window as unknown as { __simAudit?: SimAudit }).__simAudit ?? null;
 }
 
 export interface SceneProps {
@@ -1519,17 +1544,204 @@ const BLOOM: Record<TimeOfDay, { threshold: number; strength: number; radius: nu
   night: { threshold: 0.85, strength: 0.85, radius: 0.42 },
 };
 
-/** Bloom on the hot exhaust (HDR render, then tone mapping in the output pass). */
-function CinematicEffects({ timeOfDay }: { timeOfDay: TimeOfDay }) {
+/** P2-6: longest missile motion-blur streak drawn, px. */
+const MAX_BLUR_PX = 120;
+
+/** P2-6: what the depth-of-field pass needs from the camera each frame. */
+interface LensState {
+  /** Motion blur on the missile: on, streak over the shutter (UV), the UV rectangle it can reach and its depth range (m). */
+  blurOn: boolean;
+  blurUv: THREE.Vector2;
+  blurRect: THREE.Vector4;
+  blurDepth: THREE.Vector2;
+  enabled: boolean;
+  /** Distance the lens is focused at, m. */
+  focusM: number;
+  /** Focal length, mm (35 mm equivalent). */
+  focalMm: number;
+}
+
+/**
+ * P2-6: thin-lens depth of field from the scene's own (logarithmic) depth buffer. The blur of each
+ * pixel is its circle of confusion at f/2.8, gathered over a 24-tap disc; samples nearer the lens
+ * than the pixel count only as far as their own blur reaches, so sharp edges do not bleed.
+ */
+class DepthOfFieldPass extends Pass {
+  readonly material: THREE.ShaderMaterial;
+  private readonly quad: FullScreenQuad;
+  scenePass: DepthRenderPass | null = null;
+  constructor() {
+    super();
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        tDepth: { value: null },
+        logFar: { value: 1 },
+        focusM: { value: 50 },
+        focalM: { value: 0.05 },
+        fNumber: { value: CLOSE_F_NUMBER },
+        sensorM: { value: SENSOR_HEIGHT_MM / 1000 },
+        maxFrac: { value: MAX_COC_FRACTION },
+        resolution: { value: new THREE.Vector2(1, 1) },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tDiffuse;
+        uniform sampler2D tDepth;
+        uniform float logFar, focusM, focalM, fNumber, sensorM, maxFrac;
+        uniform vec2 resolution;
+        varying vec2 vUv;
+        // Logarithmic depth buffer: d = log2(1 + z) / log2(far + 1).
+        float depthAt(vec2 uv) { return exp2(texture2D(tDepth, uv).x * logFar) - 1.0; }
+        float cocPx(float z) {
+          float c = (focalM * focalM / (fNumber * max(focusM - focalM, 1e-3))) * abs(z - focusM) / max(z, 1e-3);
+          return min(c / sensorM * resolution.y, maxFrac * resolution.y);
+        }
+        void main() {
+          float z0 = depthAt(vUv);
+          float c0 = cocPx(z0);
+          vec4 base = texture2D(tDiffuse, vUv);
+          if (c0 < 0.5) { gl_FragColor = base; return; }
+          vec3 acc = base.rgb;
+          float wsum = 1.0;
+          const float GA = 2.39996323;
+          for (int i = 0; i < 24; i++) {
+            float fi = float(i) + 0.5;
+            float r = sqrt(fi / 24.0) * c0;
+            vec2 off = vec2(cos(fi * GA), sin(fi * GA)) * r / resolution;
+            vec2 uv = vUv + off;
+            float zi = depthAt(uv);
+            float ci = cocPx(zi);
+            // A sample behind the pixel contributes over the pixel's own blur; one in front only
+            // as far as its own blur spreads.
+            float reach = zi < z0 ? ci : c0;
+            float w = smoothstep(r - 1.0, r + 1.0, reach);
+            acc += texture2D(tDiffuse, uv).rgb * w;
+            wsum += w;
+          }
+          gl_FragColor = vec4(acc / wsum, base.a);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.quad = new FullScreenQuad(this.material);
+  }
+  override setSize(width: number, height: number) {
+    this.material.uniforms.resolution!.value.set(width, height);
+  }
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget) {
+    this.material.uniforms.tDiffuse!.value = readBuffer.texture;
+    this.material.uniforms.tDepth!.value = this.scenePass?.depth ?? readBuffer.depthTexture;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    this.quad.render(renderer);
+  }
+  override dispose() {
+    this.material.dispose();
+    this.quad.dispose();
+  }
+}
+
+/** The scene render, remembering the depth texture it drew into for the passes after it (P2-6). */
+class DepthRenderPass extends RenderPass {
+  depth: THREE.DepthTexture | null = null;
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget, deltaTime: number, maskActive: boolean) {
+    super.render(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
+    this.depth = readBuffer.depthTexture;
+  }
+}
+
+/**
+ * P2-6: motion blur on the missile. A pixel shows the missile for the fraction of the shutter the
+ * missile covered it: samples along the streak that land on the missile (by depth) give that
+ * fraction and colour; the rest give the background. Only pixels near the missile are touched.
+ */
+class MissileBlurPass extends Pass {
+  readonly material: THREE.ShaderMaterial;
+  private readonly quad: FullScreenQuad;
+  constructor(private readonly scenePass: DepthRenderPass) {
+    super();
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        tDepth: { value: null },
+        logFar: { value: 1 },
+        blur: { value: new THREE.Vector2() },
+        rect: { value: new THREE.Vector4() },
+        zRange: { value: new THREE.Vector2() },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tDiffuse;
+        uniform sampler2D tDepth;
+        uniform float logFar;
+        uniform vec2 blur;
+        uniform vec4 rect;
+        uniform vec2 zRange;
+        varying vec2 vUv;
+        float depthAt(vec2 uv) { return exp2(texture2D(tDepth, uv).x * logFar) - 1.0; }
+        void main() {
+          vec4 base = texture2D(tDiffuse, vUv);
+          if (vUv.x < rect.x || vUv.y < rect.y || vUv.x > rect.z || vUv.y > rect.w) { gl_FragColor = base; return; }
+          vec3 hit = vec3(0.0);
+          vec3 miss = vec3(0.0);
+          float nh = 0.0;
+          const int N = 16;
+          for (int i = 0; i < N; i++) {
+            vec2 uv = vUv + blur * ((float(i) + 0.5) / float(N));
+            float z = depthAt(uv);
+            vec3 c = texture2D(tDiffuse, uv).rgb;
+            if (z > zRange.x && z < zRange.y) { hit += c; nh += 1.0; } else { miss += c; }
+          }
+          float nm = float(N) - nh;
+          vec3 bg = nm > 0.0 ? miss / nm : base.rgb;
+          vec3 fg = nh > 0.0 ? hit / nh : base.rgb;
+          gl_FragColor = vec4(mix(bg, fg, nh / float(N)), base.a);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.quad = new FullScreenQuad(this.material);
+  }
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget) {
+    this.material.uniforms.tDiffuse!.value = readBuffer.texture;
+    this.material.uniforms.tDepth!.value = this.scenePass.depth;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    this.quad.render(renderer);
+  }
+  override dispose() {
+    this.material.dispose();
+    this.quad.dispose();
+  }
+}
+
+/** Bloom on the hot exhaust (HDR render, then tone mapping in the output pass); P2-6 depth of field and missile motion blur. */
+function CinematicEffects({ timeOfDay, lens }: { timeOfDay: TimeOfDay; lens: React.MutableRefObject<LensState> }) {
   const { gl, scene, camera, size } = useThree();
   const fx = useMemo(() => {
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    target.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
     const composer = new EffectComposer(gl, target);
-    composer.addPass(new RenderPass(scene, camera));
+    const scenePass = new DepthRenderPass(scene, camera);
+    composer.addPass(scenePass);
+    const mblur = new MissileBlurPass(scenePass);
+    mblur.enabled = false;
+    composer.addPass(mblur);
+    const dof = new DepthOfFieldPass();
+    dof.scenePass = scenePass;
+    dof.enabled = false;
+    composer.addPass(dof);
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.55, 1.1);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
-    return { composer, bloom };
+    return { composer, bloom, dof, mblur };
   }, [gl, scene, camera]);
   useEffect(() => {
     fx.composer.setPixelRatio(gl.getPixelRatio());
@@ -1544,11 +1756,26 @@ function CinematicEffects({ timeOfDay }: { timeOfDay: TimeOfDay }) {
   useEffect(
     () => () => {
       fx.bloom.dispose();
+      fx.dof.dispose();
+      fx.mblur.dispose();
       fx.composer.dispose();
     },
     [fx]
   );
   useFrame((_, delta) => {
+    const l = lens.current;
+    const cam = camera as THREE.PerspectiveCamera;
+    fx.dof.enabled = l.enabled;
+    const u = fx.dof.material.uniforms;
+    u.focusM!.value = l.focusM;
+    u.focalM!.value = l.focalMm / 1000;
+    u.logFar!.value = Math.log2(cam.far + 1);
+    fx.mblur.enabled = l.blurOn;
+    const b = fx.mblur.material.uniforms;
+    b.blur!.value.copy(l.blurUv);
+    b.rect!.value.copy(l.blurRect);
+    b.zRange!.value.copy(l.blurDepth);
+    b.logFar!.value = u.logFar!.value;
     fx.composer.render(delta);
   }, 1);
   return null;
@@ -1672,8 +1899,11 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
 }
 
 function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims, quality: GraphicsQuality = "standard"): Prepared {
-  const launchH = LAUNCH_HEIGHT[platform];
   const samples = flight.samples;
+  // The flight model starts 2 m above its launch point. Other launchers are built around that; the
+  // shoulder operator's tube is not, so the round would float 2 m above it (P2-6, seen in the new
+  // close shot). Lower the shoulder frame so the round starts in the tube.
+  const launchH = LAUNCH_HEIGHT[platform] - (platform === "shoulder" ? samples[0]?.h ?? 0 : 0);
   const ignitionT = flight.events.find((e) => e.key === "ignition")?.t ?? 0;
   const separationT = flight.events.find((e) => e.key === "separation")?.t ?? null;
   const maxThrust = Math.max(1, ...samples.map((s) => s.thrust));
@@ -2322,6 +2552,22 @@ function useWaterMaterial(colour: string, roughness: number, normals: THREE.Text
 /* Labels and ground grid                                                                        */
 /* -------------------------------------------------------------------------------------------- */
 
+/** P2-6: labels register here so the scene can keep them out of the action each frame. */
+interface LabelEntry {
+  sprite: THREE.Sprite;
+  aspect: number;
+  text: string;
+}
+const LabelRegistry = React.createContext<Set<LabelEntry> | null>(null);
+const LABEL_H = 0.045;
+/** On-screen label height in normalised device units: constant, the sprite is scaled with the lens. */
+const LABEL_NDC_H = LABEL_H / Math.tan((21 * Math.PI) / 180);
+
+function isShown(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+  return true;
+}
+
 function LabelSprite({ text, position }: { text: string; position: THREE.Vector3 }) {
   const { texture, aspect } = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -2345,11 +2591,23 @@ function LabelSprite({ text, position }: { text: string; position: THREE.Vector3
     return { texture: tex, aspect: w / h };
   }, [text]);
   useEffect(() => () => texture.dispose(), [texture]);
-  const hgt = 0.045;
+  const hgt = LABEL_H;
   // A non-attenuated sprite still scales with the lens: under a long lens (narrow field of view)
   // it would fill the frame. Keep it the same size on screen as at the 42 degree default.
   const ref = useRef<THREE.Sprite>(null);
+  const registry = React.useContext(LabelRegistry);
+  useEffect(() => {
+    const sp = ref.current;
+    if (!registry || !sp) return;
+    const entry: LabelEntry = { sprite: sp, aspect, text };
+    registry.add(entry);
+    return () => {
+      registry.delete(entry);
+    };
+  }, [registry, aspect, text]);
   useFrame(({ camera }) => {
+    // With a registry the scene sizes and places the label after the camera moves (P2-6).
+    if (registry) return;
     const sp = ref.current;
     const cam = camera as THREE.PerspectiveCamera;
     if (!sp || !cam.isPerspectiveCamera) return;
@@ -2358,7 +2616,7 @@ function LabelSprite({ text, position }: { text: string; position: THREE.Vector3
   });
   return (
     <sprite ref={ref} position={position} scale={[hgt * aspect, hgt, 1]} center={new THREE.Vector2(0, -0.6)}>
-      <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} />
+      <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} opacity={registry ? 0 : 1} />
     </sprite>
   );
 }
@@ -2388,6 +2646,54 @@ function GroundGrid({ extent, color }: { extent: number; color: string }) {
 /* -------------------------------------------------------------------------------------------- */
 /* Scene                                                                                         */
 /* -------------------------------------------------------------------------------------------- */
+
+/**
+ * P2-6: the director's opening shot for each launch method, before it cuts to the missile.
+ * Camera position and the height of the frame it holds on the launch point, m.
+ */
+function launcherShot(platform: LaunchPlatform, L: number, launchH: number, ground: (x: number, z: number) => number, out: THREE.Vector3): number {
+  switch (platform) {
+    case "shoulder":
+      // From the operator's side and a little ahead, clear of the backblast behind the tube.
+      out.set(3, launchH + 1.8, 11);
+      return 5;
+    case "vertical_naval":
+      // Off the ship's beam, a little above the deck, holding the cell and the column above it.
+      out.set(-70, launchH + 9, 150);
+      return 75;
+    case "vertical_land":
+      // Low on the ground near the launcher, looking up the column.
+      out.set(-24, ground(-24, 20) + 1.5, 20);
+      return L * 4.5 + 16;
+    case "test_rig":
+      // Square to the rail from the side.
+      out.set(-4, launchH + 1.5, 26);
+      return L * 3 + 8;
+    default:
+      out.set(-Math.max(28, L * 6), launchH + 6, Math.max(26, L * 5));
+      return L * 4.5 + 12;
+  }
+}
+
+/** Screen rectangle (NDC) of a world-space segment, padded; null when part of it is behind the camera. */
+function segmentRect(a: THREE.Vector3, b: THREE.Vector3, radiusM: number, cam: THREE.PerspectiveCamera, minPad: number, va: THREE.Vector3, vb: THREE.Vector3): Rect | null {
+  va.copy(a).applyMatrix4(cam.matrixWorldInverse);
+  vb.copy(b).applyMatrix4(cam.matrixWorldInverse);
+  if (va.z > -cam.near && vb.z > -cam.near) return null;
+  // Clip a segment that crosses the camera plane to its visible part.
+  if (va.z > -cam.near) va.lerp(vb, (va.z + cam.near) / (va.z - vb.z));
+  if (vb.z > -cam.near) vb.lerp(va, (vb.z + cam.near) / (vb.z - va.z));
+  const nearZ = Math.max(va.z, vb.z);
+  const p = cam.projectionMatrix.elements;
+  const padR = (radiusM / -nearZ) * p[5]!;
+  const ax = va.applyMatrix4(cam.projectionMatrix).x;
+  const ay = va.y;
+  const bx = vb.applyMatrix4(cam.projectionMatrix).x;
+  const by = vb.y;
+  const pad = Math.max(minPad, padR);
+  const padX = pad / Math.max(0.2, cam.aspect);
+  return { x0: Math.min(ax, bx) - padX, x1: Math.max(ax, bx) + padX, y0: Math.min(ay, by) - pad, y1: Math.max(ay, by) + pad };
+}
 
 function SceneContent(props: SceneProps) {
   const { flight, platform, sim, hud, cameraMode, showTrace, showSmoke, showLabels, timeOfDay, wind, reducedMotion, documentedLabels, onTick, listener, quality } = props;
@@ -2533,6 +2839,49 @@ function SceneContent(props: SceneProps) {
   const lightRef = useRef<THREE.PointLight>(null);
   const lastHud = useRef(-1);
   const look = useRef(new THREE.Vector3(0, 5, 0));
+  // P2-6: labels, the lens for depth of field, motion-blur ghosts and the shake log.
+  const labelSet = useMemo(() => new Set<LabelEntry>(), []);
+  // P2-6: compile the shaders of everything still hidden (plume, burst, dust, cover...) once the
+  // stage is up, so the first frames after ignition do not stall: the shake and the cuts are timed
+  // to sim time and a long frame would land them late.
+  const { gl: glr, scene: sceneR, camera: camR } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    const id = window.setTimeout(() => {
+      if (cancelled) return;
+      const hidden: THREE.Object3D[] = [];
+      sceneR.traverse((o) => {
+        if (!o.visible) hidden.push(o);
+      });
+      for (const o of hidden) o.visible = true;
+      try {
+        glr.compile(sceneR, camR);
+      } finally {
+        for (const o of hidden) o.visible = false;
+      }
+    }, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [glr, sceneR, camR, flight, platform]);
+  const lensRef = useRef<LensState>({ enabled: false, focusM: 50, focalMm: 50, blurOn: false, blurUv: new THREE.Vector2(), blurRect: new THREE.Vector4(), blurDepth: new THREE.Vector2() });
+  const cine = useMemo(
+    () => ({
+      va: new THREE.Vector3(),
+      vb: new THREE.Vector3(),
+      vc: new THREE.Vector3(),
+      nose: new THREE.Vector3(),
+      tail: new THREE.Vector3(),
+      blockers: [] as Rect[],
+      truth: [] as Rect[],
+      prevNdc: new THREE.Vector3(),
+      prevValid: false,
+      prevT: 0,
+      shakeSeen: new Set<string>(),
+    }),
+    []
+  );
   const tmp = useMemo(() => ({ dir: new THREE.Vector3(), pos: new THREE.Vector3(), cam: new THREE.Vector3(), target: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion() }), []);
 
   // P2-10: illustrative intercept. The target, burst and debris are visual effects scripted onto
@@ -2841,6 +3190,12 @@ function SceneContent(props: SceneProps) {
       plumeCore.uniforms.uIntensity!.value = (3.0 + 4.2 * thrustK) * flicker;
       plumeCore.uniforms.uDiamonds!.value = diamonds;
       lightRef.current.intensity = powered ? (timeOfDay === "night" ? 9000 : 2600) * thrustK * flicker * Math.max(1, dims.d * 3) : 0;
+      // P2-6: the light lives outside the plume group so the scene's light count never changes
+      // (a change recompiles every shader, a long frame at ignition); follow the nozzle instead.
+      if (powered && m) {
+        m.updateMatrixWorld();
+        plumeRef.current.localToWorld(lightRef.current.position.set(0, -nozzleR * 4, 0));
+      }
     }
 
     // Smoke and launch cloud uniforms (pure functions of simulation time).
@@ -3072,11 +3427,16 @@ function SceneContent(props: SceneProps) {
     let fov = 42;
     if (mode !== "free") {
       if (mode === "launcher") {
-        tmp.cam.set(-Math.max(28, L * 6), prepared.launchH + 6, Math.max(26, L * 5));
-        tmp.target.copy(launched ? tmp.pos : new THREE.Vector3(0, prepared.launchH, 0));
+        // P2-6: each launch method has its own opening shot.
+        const frameM = launcherShot(platform, L, prepared.launchH, (x, z) => (naval ? 0 : terrainHeight(landEnv, x, z)), tmp.cam);
+        const startH = prepared.launchH + (flight.samples[0]?.h ?? 0);
+        tmp.target.copy(launched ? tmp.pos : new THREE.Vector3(0, startH, 0));
         const dist = tmp.cam.distanceTo(tmp.target);
-        // Slice F12: framed on the launcher and its load, not the surrounding ground.
-        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 4.5 + 12) / (2 * dist)) * 180) / Math.PI, 4, 55);
+        // Slice F12: framed on the launcher and its load, not the surrounding ground. P2-6: as the
+        // round climbs away the frame widens to keep the launch point in it, as a fixed camera
+        // operator pans and pulls back rather than zooming into the smoke.
+        const away = launched ? Math.hypot(tmp.pos.x, tmp.pos.y - startH, tmp.pos.z) : 0;
+        fov = THREE.MathUtils.clamp((2 * Math.atan(Math.max(frameM, away * 1.8 + frameM * 0.5) / (2 * dist)) * 180) / Math.PI, 4, 55);
       } else if (mode === "tracking") {
         tmp.cam.set(-1500, 4, 2600);
         tmp.target.copy(tmp.pos);
@@ -3127,17 +3487,35 @@ function SceneContent(props: SceneProps) {
         tmp.target.set(prepared.extent / 2, prepared.apogeeM * 0.42, 0);
         fov = 38;
       }
+      // P2-6: the director keeps to real lenses, 35-600 mm (35 mm equivalent).
+      if (cameraMode === "director") fov = clampToLensRange(fov);
       const follow = mode === "tracking" || mode === "chase" || mode === "onboard" || (mode === "engage" && !hitDone);
       const k = follow ? 1 - Math.pow(0.000001, delta) : 1 - Math.pow(0.002, delta);
       cam.position.lerp(tmp.cam, k);
       look.current.lerp(tmp.target, follow ? 1 : k);
-      // Launch shake for the near cameras (off with reduced motion).
-      if (!reducedMotion && (mode === "launcher" || mode === "chase") && t > prepared.ignitionT && t < prepared.ignitionT + 1.6) {
-        const a = (1 - (t - prepared.ignitionT) / 1.6) * Math.max(0.05, L * 0.03);
-        cam.position.x += (hash(Math.floor(t * 60)) - 0.5) * a;
-        cam.position.y += (hash(Math.floor(t * 60) + 9) - 0.5) * a;
-      }
       cam.lookAt(look.current);
+      // P2-6: the camera shakes when the sound of ignition (and of the burst) reaches it: emission
+      // time plus distance over the speed of sound, as the sound model hears it. Off with reduced motion.
+      if (!reducedMotion && mode !== "onboard" && launched) {
+        const camPt = { x: cam.position.x, y: cam.position.y, z: cam.position.z, attached: mode === "chase" };
+        const sources: Array<[string, ShakeSource]> = [["ignition", { t: prepared.ignitionT, x: 0, y: prepared.launchH, z: 0, strength: THREE.MathUtils.clamp(0.12 * Math.sqrt(prepared.maxThrust / 1e4), 0.05, 0.6) }]];
+        if (plan) sources.push(["burst", { t: plan.tHit, x: plan.hit[0], y: plan.hit[1], z: plan.hit[2], strength: 0.9 }]);
+        let amp = 0;
+        for (const [kind, src] of sources) {
+          const a = shakeAmplitudeRad(t, src, camPt);
+          if (a > 0 && !cine.shakeSeen.has(kind)) {
+            cine.shakeSeen.add(kind);
+            simAudit()?.shakes.push({ kind, t, arrival: soundArrivalTime(src, camPt), emission: src.t, distM: Math.hypot(src.x - camPt.x, src.y - camPt.y, src.z - camPt.z), step: t - cine.prevT });
+          }
+          amp += a;
+        }
+        if (amp > 0) {
+          const [pitch, yaw] = shakeAngles(t, amp);
+          cam.rotateX(pitch);
+          cam.rotateY(yaw);
+        }
+      }
+      if (!launched) cine.shakeSeen.clear();
       const newFov = THREE.MathUtils.lerp(cam.fov, fov, mode === "tracking" || (mode === "engage" && !hitDone) ? 1 : Math.min(1, delta * 4));
       if (Math.abs(newFov - cam.fov) > 1e-3) {
         cam.fov = newFov;
@@ -3147,6 +3525,131 @@ function SceneContent(props: SceneProps) {
       cam.fov = 45;
       cam.updateProjectionMatrix();
     }
+
+    cam.updateMatrixWorld();
+    if (mode !== "free" || cameraMode === "free") {
+      // P2-6: lens readout and depth of field on the close shots (Cinematic draws it).
+      const lens = lensRef.current;
+      lens.focalMm = focalLengthMm(cam.fov);
+      lens.focusM = Math.max(1, cam.position.distanceTo(look.current));
+      lens.enabled = !soft && cameraMode !== "free" && (mode === "launcher" || mode === "chase");
+    }
+
+    // P2-6: keep labels out of the action. The missile and its plume (and the launch cloud while it
+    // is young) are blockers; each label takes the first placement around its anchor that is clear,
+    // or is hidden rather than drawn over them.
+    {
+      const blockers = cine.blockers;
+      const truth = cine.truth;
+      blockers.length = 0;
+      truth.length = 0;
+      const minPad = 0.035;
+      if (m && m.visible) {
+        cine.nose.copy(tmp.pos).addScaledVector(tmp.dir, dims.L * 0.9);
+        cine.tail.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.15 - (powered ? plumeLen * 2.6 : 0));
+        const r = segmentRect(cine.nose, cine.tail, dims.d * 1.5 + (powered ? dims.d * 2 : 0), cam, minPad, cine.va, cine.vb);
+        if (r) blockers.push(r);
+        const r0 = segmentRect(cine.nose, cine.tail, dims.d * 0.5, cam, 0, cine.va, cine.vb);
+        if (r0) truth.push(r0);
+      }
+      const age = t - prepared.ignitionT;
+      if (launched && age > 0 && age < 8) {
+        const rad = Math.max(6, dims.L * 1.5) * (1 + age * 1.4);
+        cine.nose.set(0, prepared.launchH + rad * 0.6, 0);
+        cine.tail.set(0, prepared.launchH, 0);
+        const r = segmentRect(cine.nose, cine.tail, rad, cam, minPad, cine.va, cine.vb);
+        if (r) blockers.push(r);
+      }
+      const audit = simAudit();
+      let shown = 0;
+      let overlapped = false;
+      for (const entry of labelSet) {
+        const sp = entry.sprite;
+        const mat = sp.material;
+        const kScale = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((42 * Math.PI) / 360);
+        sp.scale.set(LABEL_H * entry.aspect * kScale, LABEL_H * kScale, 1);
+        sp.getWorldPosition(cine.vc).applyMatrix4(cam.matrixWorldInverse);
+        if (!isShown(sp) || cine.vc.z > -cam.near) {
+          mat.opacity = 0;
+          continue;
+        }
+        cine.vc.applyMatrix4(cam.projectionMatrix);
+        const h = LABEL_NDC_H;
+        const w = (h * entry.aspect) / cam.aspect;
+        const place = showLabels ? placeLabel(cine.vc.x, cine.vc.y, w, h, blockers) : null;
+        if (!place) {
+          mat.opacity = 0;
+          continue;
+        }
+        sp.center.set(place[0], place[1]);
+        // Later labels keep clear of this one too.
+        blockers.push(labelRect(cine.vc.x, cine.vc.y, w, h, place));
+        mat.opacity = Math.min(1, mat.opacity + Math.min(1, delta * 6));
+        if (mat.opacity > 0.05) {
+          shown++;
+          if (audit) {
+            const rect = labelRect(cine.vc.x, cine.vc.y, w, h, place);
+            if (truth.some((b) => rectsOverlap(rect, b))) {
+              overlapped = true;
+              audit.overlaps.push({ t, label: entry.text });
+            }
+          }
+        }
+      }
+      if (audit) {
+        audit.frames++;
+        if (shown > 0) audit.labelFrames++;
+        if (overlapped) audit.overlapFrames++;
+        if (cameraMode === "director" && launched) audit.lensMm.push(focalLengthMm(cam.fov));
+      }
+    }
+
+    // P2-6: motion blur on the missile, drawn by the Cinematic depth-masked blur pass: the
+    // missile's motion relative to the camera over a 180-degree shutter (1/48 s), so a tracking
+    // shot keeps it sharp and a fixed camera sees it streak. A cut is not blurred.
+    {
+      const lens = lensRef.current;
+      lens.blurOn = false;
+      if (m && m.visible && launched && !soft && cameraMode !== "onboard") {
+        const ndcNow = cine.vc.copy(tmp.pos).project(cam);
+        const frameS = Math.max(delta, 1 / 240);
+        if (cine.prevValid && ndcNow.z < 1) {
+          const dx = ndcNow.x - cine.prevNdc.x;
+          const dy = ndcNow.y - cine.prevNdc.y;
+          const shift = Math.hypot(dx, dy);
+          const k = SHUTTER_S / frameS;
+          let bx = dx * k * 0.5;
+          let by = dy * k * 0.5;
+          // Cap the streak at 120 px: past that 16 samples break it into dots.
+          const px = Math.hypot(bx * size.width, by * size.height);
+          if (px > MAX_BLUR_PX) {
+            bx *= MAX_BLUR_PX / px;
+            by *= MAX_BLUR_PX / px;
+          }
+          if (shift < 0.5 && Math.hypot(bx, by * (size.height / Math.max(1, size.width))) * size.width > 1.5) {
+            cine.nose.copy(tmp.pos).addScaledVector(tmp.dir, dims.L * 0.9);
+            cine.tail.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.2);
+            const r = segmentRect(cine.nose, cine.tail, dims.d * 1.2, cam, 0.01, cine.va, cine.vb);
+            if (r) {
+              lens.blurOn = true;
+              lens.blurUv.set(bx, by);
+              // Rectangle (UV) the streak can reach: the body now, and where it was at the shutter's start.
+              lens.blurRect.set(Math.min(r.x0, r.x0 - bx * 2) * 0.5 + 0.5, Math.min(r.y0, r.y0 - by * 2) * 0.5 + 0.5, Math.max(r.x1, r.x1 - bx * 2) * 0.5 + 0.5, Math.max(r.y1, r.y1 - by * 2) * 0.5 + 0.5);
+              const dist = cam.position.distanceTo(tmp.pos);
+              lens.blurDepth.set(Math.max(0.1, dist - dims.L * 1.2), dist + dims.L * 1.2);
+              const au = simAudit();
+              if (au) {
+                au.blurFrames = (au.blurFrames ?? 0) + 1;
+                au.blurMaxPx = Math.max(au.blurMaxPx ?? 0, Math.hypot(bx * size.width, by * size.height));
+              }
+            }
+          }
+        }
+        cine.prevNdc.copy(ndcNow);
+        cine.prevValid = true;
+      } else cine.prevValid = false;
+    }
+    cine.prevT = t;
 
     // Publish the camera as the sound model's listener (position and right-hand vector).
     if (listener) {
@@ -3175,6 +3678,7 @@ function SceneContent(props: SceneProps) {
       if (hud.downrange.current) hud.downrange.current.textContent = km ? `${(s.s / 1000).toFixed(s.s < 10_000 ? 2 : 1)} km` : rel(s.s, prepared.extent);
       if (hud.speed.current) hud.speed.current.textContent = km ? `M ${s.mach.toFixed(2)} · ${Math.round(s.v)} m/s` : "Not calibrated";
       if (hud.q.current) hud.q.current.textContent = km ? `${(s.q / 1000).toFixed(0)} kPa` : "Not calibrated";
+      if (hud.lens?.current) hud.lens.current.textContent = `${Math.round(lensRef.current.focalMm)} mm`;
       onTick(t, t >= dur, inPre);
       if (t >= dur) st.playing = false;
     }
@@ -3201,7 +3705,7 @@ function SceneContent(props: SceneProps) {
   const sun = useMemo(() => sunDir.clone().multiplyScalar(400_000), [sunDir]);
 
   return (
-    <>
+    <LabelRegistry.Provider value={labelSet}>
       {/* P2-4: sampling the photographed HDR sky is the heaviest pass under a software renderer
           (measured 2.3 against 12.9 fps), so there the procedural sky is used. */}
       {!soft && <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />}
@@ -3311,9 +3815,9 @@ function SceneContent(props: SceneProps) {
             </mesh>
           </group>
           <points geometry={glareGeo} material={glareMat} frustumCulled={false} renderOrder={5} />
-          <pointLight ref={lightRef} position={[0, -nozzleR * 4, 0]} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
         </group>
       </group>
+      <pointLight ref={lightRef} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
       {cover.show && (
         <mesh ref={coverRef} position={cover.mouth} castShadow>
           <cylinderGeometry args={[cover.r, cover.r * 0.96, 0.12, 28]} />
@@ -3373,8 +3877,8 @@ function SceneContent(props: SceneProps) {
       )}
       {cameraMode === "free" && <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={900_000} maxPolarAngle={Math.PI / 2.02} />}
       {!photoInfo && <SkyEnvironment sun={sun} turbidity={sky.turbidity} rayleigh={sky.rayleigh} intensity={ENV_INTENSITY[timeOfDay]} />}
-      {quality === "cinematic" && <CinematicEffects timeOfDay={timeOfDay} />}
-    </>
+      {quality === "cinematic" && <CinematicEffects timeOfDay={timeOfDay} lens={lensRef} />}
+    </LabelRegistry.Provider>
   );
 }
 
