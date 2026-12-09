@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-8: landing effects (2026-12-10)
+
+- **Added (home):** the hero's backdrop is the launch simulator's own sky (CC0 Poly Haven photographs), running dawn to night as you scroll; credited on the page.
+- **Added (home):** "From the archive": a pointer trail of the archive's own approved, credited photographs, with every photograph listed as a link with its credit.
+- **Added (home):** the decades chronology as a ledger with page turns, arrow keys and back/forward support; phones and reduced motion keep the plain list.
+- **Changed (site):** a liquid-glass header (blur, saturation and rims, 86% opaque for AA contrast); restrained follow text on the home h1 and three section titles.
+- **Accessibility:** every effect off under reduced motion (system setting or the site's switch); no layout shift (CLS 0); LCP 0.9-1.1 s desktop lab; no axe violations.
+- **Docs:** `docs/qa/P2_8_LANDING_REPORT.md`; evidence in `reports/p2-8/`.
+
 ## [Unreleased] - P2-7: quality tiers (2026-12-10)
 
 - **Added (simulator):** an Ultra graphics tier on desktop-class devices: 4K skies and ground on any canvas, 4096 px soft sun shadows, denser smoke and vegetation, 1.5-2x supersampling and 8x MSAA. Phones keep Standard and Cinematic.
