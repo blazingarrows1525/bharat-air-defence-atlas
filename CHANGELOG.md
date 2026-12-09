@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - Launch simulator realism, pass 3: photographed skies and scanned ground (2026-12-09)
+
+- **Added (simulator):** CC0 photographed skies (Poly Haven HDRIs) for dawn, day, dusk and night as background and image-based light, with the sun direction measured from each photograph and turned to the design bearing; CC0 scanned ground (colour, normal, roughness) for the proving ground, coastal range, scrubland and highland, blended into the far ground without a seam. Standard loads 2K, Cinematic 4K; 8K skies kept local.
+- **Measured:** climb frame no longer washed white (mean 222 -> 143); emulated phone (CPU 4x) launch Standard 69.6 -> 135.7 fps, Cinematic 36.2 -> 77.8 fps.
+- **Docs:** `docs/qa/SIM_REALISM_V3_REPORT.md`; asset register `docs/research/SIM_ENVIRONMENT_ASSETS.csv`; evidence in `reports/sim-realism-v3/`.
+
 ## [Unreleased] - Launch simulator realism, pass 2 (2026-12-09)
 
 - **Changed (simulator):** the launch plays in real time for 5 s after ignition before easing to the default speed; the smoke trail is now thousands of lit, billowing puffs that grow, drift and linger (with a minimum on-screen size so distant trails stay visible); the ignition blast merges into one cloud; a nozzle glare keeps the burning motor visible at range; the tracking shot frames the plume and trail; after burnout the director cuts to a wide shot of the whole trail. All procedural and labelled as modelled.
