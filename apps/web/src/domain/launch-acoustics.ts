@@ -14,6 +14,7 @@
  */
 import { G0, sampleFlight, standardAtmosphere, type FlightSolution } from "./flight-dynamics";
 import type { LaunchRecordingView } from "./types";
+import type { MotorVoice } from "./motor-voice";
 
 /** Reference sound power, watts (0 dB). */
 export const W_REF = 1e-12;
@@ -192,7 +193,7 @@ export function defaultListener(lengthM: number, launchHeightM: number): Listene
 /* Acoustic track: the flight resampled with what the sound model needs                          */
 /* -------------------------------------------------------------------------------------------- */
 
-export type AcousticEventKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "burnout" | "intercept";
+export type AcousticEventKind = "eject_cold" | "eject_soft" | "ignition" | "separation" | "burnout" | "intercept" | "second_ignition" | "rail_release" | "cover_pop";
 
 export interface AcousticEvent {
   kind: AcousticEventKind;
@@ -220,6 +221,8 @@ export interface AcousticTrack {
   q: Float64Array;
   ue: Float64Array;
   de: Float64Array;
+  /** P2-5: 1 while the motor is in its sustain phase (the roar changes character), else 0. */
+  sustain: Uint8Array;
   events: AcousticEvent[];
   durationS: number;
   lengthM: number;
@@ -233,6 +236,9 @@ const EVENT_LABEL: Record<AcousticEventKind, string> = {
   separation: "Booster separation",
   burnout: "Motor burnout",
   intercept: "Intercept burst (illustrative)",
+  second_ignition: "Second motor pulse ignites",
+  rail_release: "The round leaves the rail",
+  cover_pop: "The canister cover blows off",
 };
 
 /**
@@ -240,7 +246,14 @@ const EVENT_LABEL: Record<AcousticEventKind, string> = {
  * P2-10: with an illustrative intercept the motor falls silent at the meeting point and the burst is
  * an event heard after the sound's travel time, like ignition.
  */
-export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number, dt = 0.05, intercept: { tHit: number; hit: [number, number, number] } | null = null): AcousticTrack {
+export function buildAcousticTrack(
+  flight: FlightSolution,
+  launchHeightM: number,
+  dt = 0.05,
+  intercept: { tHit: number; hit: [number, number, number] } | null = null,
+  voice: MotorVoice | null = null,
+  machinery: readonly string[] = [],
+): AcousticTrack {
   const dur = Math.max(dt, flight.durationS);
   const n = Math.floor(dur / dt) + 2;
   const veh = flight.vehicle;
@@ -260,6 +273,7 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
     q: new Float64Array(n),
     ue: new Float64Array(n),
     de: new Float64Array(n),
+    sustain: new Uint8Array(n),
     events: [],
     durationS: flight.durationS,
     lengthM: veh.lengthM,
@@ -280,6 +294,7 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
     track.v[i] = s.v;
     track.c[i] = speedOfSoundAt(s.h);
     track.thrust[i] = intercept && t >= intercept.tHit ? 0 : s.thrust;
+    track.sustain[i] = s.phase === "sustain" ? 1 : 0;
     track.mach[i] = s.mach;
     track.q[i] = s.q;
     track.ue[i] = (phase?.ispS ?? 240) * G0;
@@ -304,6 +319,13 @@ export function buildAcousticTrack(flight: FlightSolution, launchHeightM: number
   push("ignition", ignition, 0);
   if (separation !== null) push("separation", separation, -8);
   if (lastBurn > 0 && lastBurn < flight.durationS - 0.5 && (!intercept || lastBurn < intercept.tHit - 0.1)) push("burnout", lastBurn, -30);
+  // P2-5: a dual-pulse motor's second ignition, and the launcher's own noises at ignition.
+  if (voice?.secondIgnition) {
+    const k = Array.from(track.sustain).findIndex((v, i) => v === 1 && track.thrust[i]! > 0);
+    if (k > 0) push("second_ignition", track.t[k]!, -4);
+  }
+  if (machinery.includes("rail_recoil")) push("rail_release", ignition, -26);
+  if (machinery.includes("cover_off")) push("cover_pop", ignition, -20);
   if (intercept) {
     track.events.push({ kind: "intercept", t: intercept.tHit, x: intercept.hit[0], y: intercept.hit[1], powerLevelDb: Math.max(track.maxPowerLevelDb, 150) + 8, label: EVENT_LABEL.intercept });
   }
@@ -336,6 +358,8 @@ export interface Arrival {
   ux: number;
   uy: number;
   uz: number;
+  /** P2-5: the sound heard was emitted while the motor sustained. */
+  sustain: boolean;
 }
 
 /**
@@ -386,6 +410,7 @@ export function arrivalsAt(track: AcousticTrack, listener: ListenerState, t: num
           ux: sx / norm,
           uy: sy / norm,
           uz: sz / norm,
+          sustain: (k < 0.5 ? track.sustain[j]! : track.sustain[i]!) === 1,
         });
       }
     }
@@ -453,6 +478,11 @@ export interface SoundFrame {
   pan: number;
   /** Reverberant share: distant sound reaches the camera mostly by echoes off the ground. */
   wet: number;
+  /** P2-5: a ramjet's combustion buzz and intake whistle (0 for other motors). */
+  buzzGain: number;
+  buzzHz: number;
+  whistleGain: number;
+  whistleHz: number;
   /** For the readout: distance and delay of the loudest sound heard, when one is heard. */
   distanceM: number | null;
   delayS: number | null;
@@ -460,11 +490,11 @@ export interface SoundFrame {
 }
 
 function silentFrame(windGain: number, windHz: number): SoundFrame {
-  return { roarGain: 0, roarHz: 200, cutoffHz: 18_000, rumbleGain: 0, crackleGain: 0, windGain, windHz, pan: 0, wet: 0.2, distanceM: null, delayS: null, doppler: null };
+  return { roarGain: 0, roarHz: 200, cutoffHz: 18_000, rumbleGain: 0, crackleGain: 0, windGain, windHz, pan: 0, wet: 0.2, buzzGain: 0, buzzHz: 120, whistleGain: 0, whistleHz: 3000, distanceM: null, delayS: null, doppler: null };
 }
 
 /** Computes the sound parameters heard at time t. `scratch` is reused to avoid allocation per frame. */
-export function soundFrame(track: AcousticTrack, listener: ListenerState, t: number, windMs: number, scratch: Arrival[] = []): SoundFrame {
+export function soundFrame(track: AcousticTrack, listener: ListenerState, t: number, windMs: number, scratch: Arrival[] = [], voice: MotorVoice | null = null): SoundFrame {
   const ambient = 0.006 + 0.0035 * windMs;
   const ambientHz = 260 + 30 * windMs;
 
@@ -482,16 +512,21 @@ export function soundFrame(track: AcousticTrack, listener: ListenerState, t: num
     const spl = receivedSplDb(noise.powerLevelDb, range, listener.onboard ? 150 : 30);
     const supersonicAhead = listener.onboard && track.mach[i]! > 0.95;
     const roar = playbackGain(spl) * (supersonicAhead ? 0.12 : 1);
+    const sus = track.sustain[i] === 1 && voice !== null;
     return {
       roarGain: roar,
-      roarHz: clamp(noise.peakHz, 25, 9000),
+      roarHz: clamp(noise.peakHz * (sus ? voice!.sustainPeakK : 1), 25, 9000),
       cutoffHz: supersonicAhead ? 420 : 16_000,
       rumbleGain: roar * (supersonicAhead ? 2.2 : 0.7),
-      crackleGain: supersonicAhead ? 0 : roar * 0.55,
+      crackleGain: supersonicAhead ? 0 : roar * 0.55 * (sus ? voice!.sustainCrackleK : 1),
       windGain,
       windHz,
       pan: 0,
       wet: 0.06,
+      buzzGain: sus ? roar * voice!.buzzLevel : 0,
+      buzzHz: sus ? voice!.buzzHz : 120,
+      whistleGain: sus && !supersonicAhead ? roar * voice!.whistleLevel : 0,
+      whistleHz: sus ? voice!.whistleHz : 3000,
       distanceM: range,
       delayS: range / track.c[i]!,
       doppler: 1,
@@ -515,16 +550,23 @@ export function soundFrame(track: AcousticTrack, listener: ListenerState, t: num
   const d = loud.a.distanceM;
   const rumbleShare = clamp((Math.log10(loud.thrust) - 3) / 2.5, 0.1, 0.9);
   const pan = clamp(loud.a.ux * listener.rx + loud.a.uy * listener.ry + loud.a.uz * listener.rz, -1, 1) * 0.85;
+  const sus = loud.a.sustain && voice !== null;
+  const cutoff = clamp(absorptionCutoffHz(d), 120, 18_000);
   return {
     roarGain: roar,
-    roarHz: clamp(loud.peakHz * loud.a.doppler, 25, 9000),
-    cutoffHz: clamp(absorptionCutoffHz(d), 120, 18_000),
+    roarHz: clamp(loud.peakHz * (sus ? voice!.sustainPeakK : 1) * loud.a.doppler, 25, 9000),
+    cutoffHz: cutoff,
     rumbleGain: roar * rumbleShare,
-    crackleGain: roar * 0.55 * clamp(1 - d / 2500, 0, 1),
+    crackleGain: roar * 0.55 * clamp(1 - d / 2500, 0, 1) * (sus ? voice!.sustainCrackleK : 1),
     windGain: ambient,
     windHz: ambientHz,
     pan,
     wet: 0.08 + 0.42 * clamp(Math.log10(Math.max(1, d) / 40) / 2.4, 0, 1),
+    buzzGain: sus ? roar * voice!.buzzLevel : 0,
+    buzzHz: sus ? clamp(voice!.buzzHz * loud.a.doppler, 30, 2000) : 120,
+    // The whistle is a narrow high band: air absorbs it first at a distance.
+    whistleGain: sus ? roar * voice!.whistleLevel * clamp(cutoff / (voice!.whistleHz * 1.5), 0, 1) : 0,
+    whistleHz: sus ? clamp(voice!.whistleHz * loud.a.doppler, 200, 12_000) : 3000,
     distanceM: d,
     delayS: t - loud.a.tau,
     doppler: loud.a.doppler,

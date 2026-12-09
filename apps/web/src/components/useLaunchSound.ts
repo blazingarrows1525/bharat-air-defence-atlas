@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlightSolution } from "@/domain/flight-dynamics";
 import {
   buildAcousticTrack,
@@ -15,9 +15,29 @@ import {
   type MachWaveArrival,
 } from "@/domain/launch-acoustics";
 import type { SimState } from "./LaunchSimulatorScene";
-import { LaunchAudioEngine, type TransientKind } from "./launch-audio-engine";
+import { LaunchAudioEngine, type SiteAcoustics, type TransientKind } from "./launch-audio-engine";
+import type { MotorVoice } from "@/domain/motor-voice";
+
+/** P2-5: which engine sound plays for each heard event. */
+const EVENT_SOUND: Record<string, TransientKind | null> = {
+  eject_cold: "eject_cold",
+  eject_soft: "eject_soft",
+  ignition: "ignition",
+  separation: "separation",
+  intercept: "intercept",
+  second_ignition: "second_ignition",
+  rail_release: "rail",
+  cover_pop: "cover",
+  burnout: null,
+};
 
 export type SoundMode = "off" | "model" | "recording";
+
+/** P2-5: generic rocket-motor recordings the model sound is built from (see docs/research/SIM_SOUND_SOURCES.csv). */
+export const SOUND_RECORDINGS = {
+  ground: "/simulator/sound/roar-ground-ksr3.wav",
+  onboard: "/simulator/sound/roar-onboard-nasa.wav",
+} as const;
 
 const fmtDistance = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10_000 ? 2 : 1)} km`);
 
@@ -37,6 +57,12 @@ export interface LaunchSoundOptions {
   onCaption: (text: string) => void;
   /** P2-10: an illustrative intercept; the motor falls silent there and the burst is heard. */
   intercept?: { tHit: number; hit: [number, number, number] } | null;
+  /** P2-5: this round's motor voice (motor type, sustain character, noise seed). */
+  voice?: MotorVoice | null;
+  /** P2-5: the launch method's machinery (P2-2 choreography steps) and its pre-launch length. */
+  machinery?: { steps: readonly string[]; preLaunchS: number } | null;
+  /** P2-5: the site, for its reflections. */
+  site?: SiteAcoustics;
 }
 
 /**
@@ -44,11 +70,14 @@ export interface LaunchSoundOptions {
  * simulation time (domain/launch-acoustics.ts) and hands it to the Web Audio engine. The engine
  * exists only after prepare() runs inside a click, as browsers require.
  */
-export function useLaunchSound({ flight, launchHeightM, sim, listener, active, volume, windMs, readout, onCaption, intercept = null }: LaunchSoundOptions) {
+export function useLaunchSound({ flight, launchHeightM, sim, listener, active, volume, windMs, readout, onCaption, intercept = null, voice = null, machinery = null, site = "proving_ground" }: LaunchSoundOptions) {
   const engineRef = useRef<LaunchAudioEngine | null>(null);
+  // P2-5: true once the generic motor recordings are loaded and the roar is built from them.
+  const [recordingsInUse, setRecordingsInUse] = useState(false);
   const activeRef = useRef(active);
   const volumeRef = useRef(volume);
-  const track = useMemo(() => (flight ? buildAcousticTrack(flight, launchHeightM, 0.05, intercept) : null), [flight, launchHeightM, intercept]);
+  const steps = machinery?.steps;
+  const track = useMemo(() => (flight ? buildAcousticTrack(flight, launchHeightM, 0.05, intercept, voice, steps ?? []) : null), [flight, launchHeightM, intercept, voice, steps]);
 
   useEffect(() => {
     activeRef.current = active;
@@ -65,6 +94,7 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
       engineRef.current ??= new LaunchAudioEngine();
       engineRef.current.setVolume(volumeRef.current);
       engineRef.current.resume();
+      void engineRef.current.loadRecordings(SOUND_RECORDINGS.ground, SOUND_RECORDINGS.onboard).then((ok) => setRecordingsInUse(ok));
       return true;
     } catch {
       return false;
@@ -78,7 +108,10 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
       return;
     }
     engine.resume();
+    if (voice) engine.setVoice(voice.seed);
+    engine.setSite(site);
     const scratch: Arrival[] = [];
+    let prevPre = sim.current.pre ?? 0;
     const fallback = defaultListener(track.lengthM, launchHeightM);
     let prevT = sim.current.time;
     let raf = 0;
@@ -90,7 +123,7 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
       const st = sim.current;
       const t = st.time;
       const L = listener.current ?? fallback;
-      const frame = soundFrame(track, L, t, windMs, scratch);
+      const frame = soundFrame(track, L, t, windMs, scratch, voice);
       engine.update(frame);
       engine.setActive(st.playing);
 
@@ -106,9 +139,10 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
         for (const ev of track.events) {
           const heardAt = eventArrivalTime(ev, L);
           if (prevT < heardAt && heardAt <= t) {
-            if (ev.kind !== "burnout") {
+            const kind = EVENT_SOUND[ev.kind] ?? null;
+            if (kind) {
               const lv = transientLevel(ev, L);
-              engine.trigger(ev.kind as TransientKind, lv.gain, lv.cutoffHz, lv.pan);
+              engine.trigger(kind, lv.gain, lv.cutoffHz, lv.pan);
             }
             const late = heardAt - ev.t;
             onCaption(`${ev.label}${L.attached || late < 0.05 ? "" : `, heard ${late.toFixed(1)} s after it happened`}`);
@@ -122,6 +156,24 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
         }
       }
       prevT = t;
+
+      // P2-5: the launcher's machinery as the pre-launch motion starts (hydraulics, a hatch).
+      const pre = st.pre ?? 0;
+      if (st.playing && machinery && prevPre <= 0 && pre > 0) {
+        const hydraulic = machinery.steps.includes("erect_canisters") || machinery.steps.includes("train_launcher");
+        const hatch = machinery.steps.includes("open_cell_hatch");
+        const at = { kind: "ignition" as const, t: 0, x: 0, y: launchHeightM, powerLevelDb: 112, label: "" };
+        const lv = transientLevel(at, L);
+        if (hydraulic) {
+          engine.trigger("hydraulic", lv.gain, lv.cutoffHz, lv.pan);
+          onCaption(machinery.steps.includes("erect_canisters") ? "Hydraulics raise the canisters (illustrative)" : "The launcher trains onto the bearing (illustrative)");
+        }
+        if (hatch) {
+          engine.trigger("hatch", lv.gain, lv.cutoffHz, lv.pan);
+          onCaption("The cell hatch opens (illustrative)");
+        }
+      }
+      prevPre = pre;
 
       if (now - lastReadout > 100 && readout.current) {
         lastReadout = now;
@@ -141,7 +193,7 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
       cancelAnimationFrame(raf);
       engine.setActive(false);
     };
-  }, [active, track, windMs, launchHeightM, sim, listener, readout, onCaption]);
+  }, [active, track, windMs, launchHeightM, sim, listener, readout, onCaption, voice, site, machinery]);
 
   // Stop the audio clock in background tabs.
   useEffect(() => {
@@ -163,5 +215,5 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
     []
   );
 
-  return { prepare, track };
+  return { prepare, track, recordingsInUse };
 }

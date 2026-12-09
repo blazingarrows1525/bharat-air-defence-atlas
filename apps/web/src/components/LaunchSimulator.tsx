@@ -20,6 +20,22 @@ import { describeLauncher, type LauncherView } from "@/domain/launcher-spec";
 import { platformLabel, type PlatformRecord } from "@/domain/platform-archetype";
 import { aerialTargetTests, interceptPlan, TARGET_SPEED_MS } from "@/domain/intercept-demo";
 import { biomeFromEvidence } from "@/domain/site-biome";
+import { launchChoreography } from "@/domain/launch-choreography";
+import { buildAcousticTrack } from "@/domain/launch-acoustics";
+import { fingerprintDistance, FINGERPRINT_THRESHOLD, motorVoiceFor, soundFingerprint, type MotorVoice } from "@/domain/motor-voice";
+import type { MissileTypeView as MissileView } from "@/domain/types";
+
+/** P2-5: the motor voice of a round from its own records (airframe notes, propulsion fact) and flight. */
+function voiceOf(m: MissileView | null, boosterSeparates: boolean, fallbackId: string): MotorVoice {
+  const air = m?.airframe ? [m.airframe.note ?? "", ...m.airframe.basis.map((b) => b.note ?? "")].join(" ") : null;
+  const prop = m?.facts.find((f) => f.key === "propulsion" && f.value_text);
+  return motorVoiceFor({
+    missileId: m?.missile_id ?? fallbackId,
+    airframeText: air,
+    propulsionFact: prop ? { text: prop.value_text!, sourceId: prop.source_id } : null,
+    boosterSeparates,
+  });
+}
 import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
@@ -284,6 +300,39 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     []
   );
 
+  // P2-5: this round's motor voice, the launch method's machinery and the site's reflections.
+  const choreo = useMemo(
+    () =>
+      inputs
+        ? launchChoreography({
+            platform: inputs.platform,
+            method: (missile?.airframe?.launch.method as Parameters<typeof launchChoreography>[0]["method"]) ?? null,
+            chassis: (launcher?.chassis as Parameters<typeof launchChoreography>[0]["chassis"]) ?? null,
+            reducedMotion,
+          })
+        : null,
+    [inputs, missile, launcher, reducedMotion]
+  );
+  const voice = useMemo(() => (flight ? voiceOf(missile, flight.vehicle.boosterSeparates, systemName) : null), [flight, missile, systemName]);
+  const machinery = useMemo(() => (choreo ? { steps: choreo.steps, preLaunchS: choreo.preLaunchS } : null), [choreo]);
+  // Sibling rounds of this system whose model sound comes out the same (no documented difference).
+  const soundAlikes = useMemo(() => {
+    if (!flight || !voice || !missile || !inputs) return [] as string[];
+    const mine = soundFingerprint(buildAcousticTrack(flight, launchHeightM, 0.05, null, voice, choreo?.steps ?? []), voice, choreo?.steps ?? [], environment);
+    return missiles
+      .filter((m) => m.missile_id !== missile.missile_id)
+      .flatMap((m) => {
+        const v = variants.find((x) => m.variant_ids.includes(x.variant_id));
+        if (!v) return [];
+        const inp = flightInputsFor(v, m);
+        if (inp.platform !== inputs.platform) return [];
+        const fl = buildFlight(inp);
+        const vo = voiceOf(m, fl.vehicle.boosterSeparates, m.missile_id);
+        const fp = soundFingerprint(buildAcousticTrack(fl, PLATFORM_LAUNCH_HEIGHT_M[inp.platform], 0.05, null, vo, choreo?.steps ?? []), vo, choreo?.steps ?? [], environment);
+        return fingerprintDistance(mine, fp) < FINGERPRINT_THRESHOLD ? [m.name] : [];
+      });
+  }, [flight, voice, missile, inputs, missiles, variants, launchHeightM, choreo, environment]);
+
   const audio = useLaunchSound({
     flight,
     launchHeightM,
@@ -295,6 +344,9 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     readout: soundReadout,
     onCaption: showCaption,
     intercept: plan,
+    voice,
+    machinery,
+    site: environment,
   });
 
   const onPerformanceDrop = useCallback(() => {
@@ -421,7 +473,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     : "";
   const soundNote =
     sound === "model"
-      ? "Model sound: synthesised from this flight (thrust, distance, sound travel time, air absorption, Doppler). It is not a recording."
+      ? `Model sound: synthesised from this flight (thrust, exhaust speed, nozzle size, distance, sound travel time, air absorption, Doppler)${voice ? `, with ${voice.basis.note}` : ""}. Launcher machinery follows the launch method and the echoes follow the ${ENVIRONMENT_SUMMARY[environment]} setting; both are illustrative.${soundAlikes.length > 0 ? ` It sounds the same as ${soundAlikes.join(" and ")}: the archive documents no difference between these rounds that the model could use.` : ""}${audio.recordingsInUse ? " The roar's texture is cut from two openly licensed recordings of other rockets, a KSR-III launch heard from the ground (KARI, CC BY 3.0) and on-board sounding-rocket footage (NASA Goddard, public domain), then shaped by this flight." : ""} It is not a recording of this missile.`
       : sound === "recording" && recording
         ? `Original recording: ${recording.title}. ${recording.publisher}, ${recording.rights_status}. ${attributionNote} Its launch is lined up with this one; it is a different test seen from a different camera.`
         : recording
