@@ -15,20 +15,25 @@ async function openStage(page: import("@playwright/test").Page) {
 }
 
 test.describe("P2-7: quality tiers", () => {
-  test("Ultra on desktop only, and the step-down goes one tier at a time", async ({ page }, info) => {
+  test("Ultra only where the device qualifies, and the step-down goes one tier at a time", async ({ page }, info) => {
     const sim = await openStage(page);
     const group = sim.getByRole("group", { name: "Graphics quality" });
-    if (info.project.name.includes("mobile")) {
-      await expect(group.getByRole("button", { name: "Ultra", exact: true })).toHaveCount(0);
-      return;
+    // The same rule the page uses: a fine pointer, more than four cores, a window 1024 px or wider.
+    const qualifies = await page.evaluate(() => !window.matchMedia("(pointer: coarse)").matches && (navigator.hardwareConcurrency ?? 8) > 4 && window.innerWidth >= 1024);
+    const ultra = group.getByRole("button", { name: "Ultra", exact: true });
+    if (info.project.name.includes("mobile")) expect(qualifies).toBe(false);
+    if (!qualifies) {
+      // Phones and low-core machines (such as CI runners) are not offered Ultra.
+      await expect(ultra).toHaveCount(0);
+      await group.getByRole("button", { name: "Cinematic", exact: true }).click();
+    } else {
+      await ultra.click();
+      await expect(ultra).toHaveAttribute("aria-pressed", "true");
+      await page.evaluate(() => window.dispatchEvent(new Event("atlas:sim-performance-decline")));
+      await expect(group.getByRole("button", { name: "Cinematic", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(sim.getByText("Switched to Cinematic to keep the frame rate up")).toBeVisible();
     }
-    await group.getByRole("button", { name: "Ultra", exact: true }).click();
-    await expect(group.getByRole("button", { name: "Ultra", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(sim.locator("canvas[data-engine]").first()).toBeVisible();
-
-    await page.evaluate(() => window.dispatchEvent(new Event("atlas:sim-performance-decline")));
-    await expect(group.getByRole("button", { name: "Cinematic", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(sim.getByText("Switched to Cinematic to keep the frame rate up")).toBeVisible();
 
     await page.evaluate(() => window.dispatchEvent(new Event("atlas:sim-performance-decline")));
     await expect(group.getByRole("button", { name: "Standard", exact: true })).toHaveAttribute("aria-pressed", "true");
