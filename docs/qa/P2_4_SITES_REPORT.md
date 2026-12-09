@@ -97,6 +97,28 @@ No tile repeat is visible at this distance either before or after. The anti-tili
 
 All are above the 30 fps target. In the phone CPU 4× Cinematic run the stage stepped itself down to Standard, as designed for slow devices.
 
+## Software rendering fallback
+
+The first CI run of this slice (PR #35) failed with simulator tests timing out. CI draws WebGL on the CPU (SwiftShader), and its frame rate fell so far that time-based tests could not finish.
+
+Measured locally under SwiftShader:
+- The **photographed HDR sky** was the heaviest pass: removing it lifted the ship scene from 2.3 to 12.9 fps.
+- **Resolution, ship motion and the ship model** barely mattered.
+
+A browser without graphics acceleration (SwiftShader, llvmpipe and similar) is now detected when the stage opens. The stage then:
+- draws at 0.6 resolution;
+- uses the computed sky instead of the photograph;
+- leaves out vegetation, crew, wake, dust and the ground scans;
+- says so on the page ("This browser is drawing 3D without graphics acceleration, so the scenery is simplified …").
+
+GPU visitors are unaffected.
+
+| Stage, under SwiftShader | Live site before P2-4 | P2-4 with the fallback |
+|---|---|---|
+| Ship (VL-SRSAM) | 4.1 to 4.9 fps | 11.9 fps |
+| Akash | 1.5 to 1.6 fps | 3.7 fps |
+| S-400 | | 4.8 fps |
+
 ## Evidence
 
 In `reports/p2-4/`:
