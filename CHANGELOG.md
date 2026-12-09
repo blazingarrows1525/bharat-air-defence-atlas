@@ -2,6 +2,31 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-10: illustrative intercept (2026-12-09)
+
+- **Added (simulator):** an "Intercept a target" option.
+  - A generic jet target drone, in high-visibility paint with navigation lights and a fin strobe, flies a scripted straight track to a point on the missile's own modelled fly-out.
+  - The missile's flight ends there. A flash, sparks and a dense burst cloud follow; the drone breaks into five burning pieces that fall trailing smoke, with fragments.
+  - The director camera cuts to an engagement shot from a ground observer.
+  - The drawn path stops at the intercept point instead of showing the fall back to earth.
+  - The motor sound stops at the intercept, and the burst is heard after the sound's travel time.
+- **Labelled:** no seeker, guidance law, fuze, warhead, kill probability or engagement envelope is modelled. The note cites the archive's own claims of tests against aerial targets where they exist (Akash, VL-SRSAM, QRSAM), and says so where none exist.
+- **Changed (rule, at the owner's request):** `docs/design/LAUNCH_SIMULATOR.md` replaces "no target or intercept is shown" with the illustrative-intercept rule.
+- **Fixed (simulator):** labels keep their on-screen size under long-lens cameras.
+
+## [Unreleased] - P2-3: platforms and launchers (2026-12-09)
+
+- **Added (simulator):** detailed procedural platforms.
+  - Wheeled, tracked and semi-trailer launchers: cab, frame, tyres with tread, wheel arches, jacks, lockers.
+  - Canister packs: bands, erector beams and hydraulic rams that extend as the pack rises.
+  - Ships: lofted destroyer, frigate and corvette hulls with superstructure, mast and turning radar, funnels, gun, boats, guard rails and scuttles.
+  - A shoulder-fired operator holding the tube; a fuller test rig.
+  - A generic battery site: command post, radar vehicle with a turning array, generator, guyed mast, sandbags.
+- **Added (data):** `data/seed/platforms.json` gives the 11 systems without a launcher record a platform with its basis. A ship class is used only where an archive claim names it; otherwise the ship is labelled "class not stated". The validator checks every record.
+- **Labelled:** every platform states its shape and basis on the page.
+- **Measured:** emulated phone (CPU 4x) launch Standard 77 fps, Cinematic 52 fps; every model under 22k triangles (budget 150k).
+- **Docs:** `docs/qa/P2_3_PLATFORMS_REPORT.md`, `docs/qa/P2_10_INTERCEPT_REPORT.md`; evidence in `reports/p2-3/`, `reports/p2-10/`.
+
 ## [Unreleased] - P2-2: launch choreography per method (2026-12-09)
 
 - **Added (simulator):** each launch method has its own sequence. Ship cells open a hinged hatch with an uptake efflux; ship trainable launchers swing and elevate with the round on the arm; land TELs raise their canisters; rail launchers recoil; shoulder launches throw a backblast jet that spreads along the ground.
