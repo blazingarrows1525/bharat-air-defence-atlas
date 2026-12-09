@@ -1,5 +1,6 @@
 "use client";
 
+import { isPhotoBiome, PHOTO_GROUND, PHOTO_SKY, PHOTO_SOURCE } from "@/domain/photo-environment";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowsClockwise, ArrowsOut, FilmStrip, Pause, Play, RocketLaunch, SpeakerSlash, Waveform } from "@phosphor-icons/react";
@@ -753,7 +754,13 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           )}
           <p className="text-xs leading-relaxed text-ink-3">
             Representative {ENVIRONMENT_SUMMARY[environment]} setting (illustrative — not a real site). Exhaust smoke, the
-            launch cloud and any ground cloud are modelled from the launch type, not taken from footage.{" "}
+            launch cloud and any ground cloud are modelled from the launch type, not taken from footage. The sky
+            and the ground around the launcher are generic CC0 photographs from{" "}
+            <a href={PHOTO_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              {PHOTO_SOURCE.publisher}
+            </a>
+            {" "}(a {PHOTO_SKY[timeOfDay].name} sky
+            {isPhotoBiome(environment) ? <>, {PHOTO_GROUND[environment].name} ground</> : null}), not of any launch site.{" "}
             {finish ? (
               <>
                 {describeFinish(finish)}, read from{" "}
