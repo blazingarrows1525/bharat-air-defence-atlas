@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-6: cinematography (2026-12-10)
+
+- **Added (simulator):** the director keeps to 35-600 mm lenses (35 mm equivalent), shown on the HUD, with an opening shot per launch method that widens to keep the launch point in frame.
+- **Added (simulator):** camera shake when the sound of ignition or the burst reaches the camera (distance over the speed of sound, the sound model's rule); off with reduced motion.
+- **Added (simulator, Cinematic):** thin-lens depth of field at f/2.8 on close shots, and depth-masked motion blur on the missile over a 1/48 s shutter.
+- **Changed (simulator):** labels move around their anchor to keep clear of the missile, plume, launch cloud and each other, and hide when they cannot; checked on every frame by a test hook (0 overlapping frames).
+- **Fixed (simulator):** the shoulder-launched round sat 2 m above the operator's tube; ignition no longer recompiles every shader (a long frame at launch).
+- **Docs:** `docs/qa/P2_6_CINEMATOGRAPHY_REPORT.md`; evidence in `reports/p2-6/`.
+
 ## [Unreleased] - P2-5: a sound for each missile (2026-12-10)
 
 - **Added (sound):** motor type from each round's own records: integral rocket-ramjet (Akash Mk-1, 3M9), dual pulse (PAC-3 MSE), separating booster, or a labelled class default. Ramjets sustain lower and smoother with a buzz and intake whistle; a dual-pulse motor's second ignition is heard.
