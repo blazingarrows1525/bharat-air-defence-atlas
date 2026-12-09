@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brightestDirection, groundUrls, PHOTO_GROUND, PHOTO_SKY, skyLuminance, skyUrl } from "../../src/domain/photo-environment";
+import { brightestDirection, groundUrls, photoResolutionFor, PHOTO_GROUND, PHOTO_SKY, skyLuminance, skyUrl } from "../../src/domain/photo-environment";
 
 /** A synthetic equirectangular sky: dim blue everywhere, a hot sun at a known direction. */
 function sky(width: number, height: number, sunElDeg: number, sunAzDeg: number) {
@@ -54,5 +54,11 @@ describe("Photographic environment", () => {
       expect(u.nor).toMatch(/_nor_gl_2k\.jpg$/);
       expect(u.rough).toMatch(/_rough_2k\.jpg$/);
     }
+  });
+
+  it("loads 4K only for Cinematic on a large canvas (P2-0)", () => {
+    expect(photoResolutionFor("cinematic", 1440)).toBe("4k");
+    expect(photoResolutionFor("cinematic", 393)).toBe("2k");
+    expect(photoResolutionFor("standard", 1920)).toBe("2k");
   });
 });
