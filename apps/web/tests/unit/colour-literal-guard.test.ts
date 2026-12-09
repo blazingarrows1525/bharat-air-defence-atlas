@@ -17,6 +17,8 @@ const ILLUSTRATION_EXCEPTIONS = new Set([
   "components/BrandMark.tsx",
   "components/LaunchSimulatorScene.tsx",
   "components/airframe-model.tsx",
+  // P2-3 / P2-10: launch platforms and the target drone are 3D stage artwork (scene materials).
+  "components/launch-platform-models.tsx",
   "components/AirframeProfile.tsx",
   "app/opengraph-image.tsx",
   "app/apple-icon.tsx",

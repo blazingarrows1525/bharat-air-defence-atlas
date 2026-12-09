@@ -24,8 +24,11 @@ import type { ListenerState } from "@/domain/launch-acoustics";
 import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } from "@/domain/airframe-spec";
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
+import { BatterySite, LandVehicle, OperatorModel, ShipModel, TARGET_PIECES, TargetModel, TestRigModel } from "./launch-platform-models";
+import { debrisPieces, debrisPosition, flashIntensity, targetPosition, type InterceptPlan } from "@/domain/intercept-demo";
 import { LAUNCHER_COLOUR_HEX, type ServiceFinishRecord } from "@/domain/service-finish";
 import type { LauncherRecord } from "@/domain/launcher-spec";
+import { shipArchetypeFor, type PlatformRecord, type ShipArchetype } from "@/domain/platform-archetype";
 import { playbackRate } from "@/domain/launch-playback";
 import { launchChoreography, prelaunchProgress, type LaunchChoreography } from "@/domain/launch-choreography";
 import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
@@ -102,6 +105,10 @@ export interface SceneProps {
   finish?: ServiceFinishRecord | null;
   /** Realism slice S3: the photographed chassis of the system's land launcher; null draws the generic truck. */
   launcher?: LauncherRecord | null;
+  /** P2-3: the generic ship, operator or rig archetype where no land-launcher record exists. */
+  platformRecord?: PlatformRecord | null;
+  /** P2-10: an illustrative intercept (scripted target and burst); null flies the plain fly-out. */
+  intercept?: InterceptPlan | null;
 }
 
 const PHASE_LABEL: Record<string, string> = {
@@ -241,204 +248,6 @@ function usePlatformPaint(finish: ServiceFinishRecord | null | undefined): Platf
   return { body: map ? "#ffffff" : base, map, frame, naval };
 }
 
-function Truck({ length = 10, paint = NEUTRAL_PAINT }: { length?: number; paint?: PlatformPaint }) {
-  const wheels = [-length * 0.36, -length * 0.16, length * 0.06, length * 0.32];
-  return (
-    <group>
-      <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
-        <boxGeometry args={[length, 0.7, 2.5]} />
-        <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.8} metalness={0.2} />
-      </mesh>
-      <mesh position={[length * 0.42, 2.3, 0]} castShadow>
-        <boxGeometry args={[length * 0.17, 1.9, 2.45]} />
-        <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.75} metalness={0.2} />
-      </mesh>
-      <mesh position={[length * 0.505, 2.6, 0]}>
-        <boxGeometry args={[0.05, 0.8, 2.0]} />
-        <meshStandardMaterial color="#9fb3c2" roughness={0.1} metalness={0.7} />
-      </mesh>
-      {wheels.map((x) =>
-        [-1.2, 1.2].map((z) => (
-          <mesh key={`${x}${z}`} position={[x, 0.55, z]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.55, 0.55, 0.42, 20]} />
-            <meshStandardMaterial color={DARK} roughness={0.95} />
-          </mesh>
-        ))
-      )}
-    </group>
-  );
-}
-
-const WHEEL_R = 0.55;
-
-function Wheel({ x, z, r = WHEEL_R, width = 0.42 }: { x: number; z: number; r?: number; width?: number }) {
-  return (
-    <mesh position={[x, r, z]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-      <cylinderGeometry args={[r, r, width, 20]} />
-      <meshStandardMaterial color={DARK} roughness={0.95} />
-    </mesh>
-  );
-}
-
-/** Axle positions along a vehicle: the first under the cab (+x), the rest grouped at the rear. */
-function axleStations(length: number, axles: number): number[] {
-  if (axles <= 1) return [length * 0.3];
-  const front = [length * 0.32];
-  if (axles >= 4) front.push(length * 0.18);
-  const rear = axles - front.length;
-  const from = -length * 0.38;
-  const to = rear > 1 ? -length * 0.38 + (rear - 1) * 1.45 : from;
-  return [...front, ...Array.from({ length: rear }, (_, i) => (rear === 1 ? from : from + ((to - from) * i) / (rear - 1)))];
-}
-
-/**
- * Realism slice S3: the launcher vehicle from its photographed chassis (procedural, illustrative).
- * The mount sits where the generic truck had it, so the launch point does not move.
- */
-function LauncherVehicle({ spec, length = 10, paint = NEUTRAL_PAINT }: { spec: LauncherRecord | null | undefined; length?: number; paint?: PlatformPaint }) {
-  if (!spec) return <Truck length={length} paint={paint} />;
-  const body = <meshStandardMaterial color={paint.body} map={paint.map} roughness={0.8} metalness={0.2} />;
-  if (spec.chassis === "wheeled") {
-    const axles = spec.axles ?? 3;
-    const L = Math.max(length, 6 + axles * 1.6);
-    return (
-      <group>
-        <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
-          <boxGeometry args={[L, 0.7, 2.5]} />
-          {body}
-        </mesh>
-        <mesh position={[L * 0.42, 2.3, 0]} castShadow>
-          <boxGeometry args={[L * 0.16, 1.9, 2.45]} />
-          {body}
-        </mesh>
-        <mesh position={[L * 0.502, 2.6, 0]}>
-          <boxGeometry args={[0.05, 0.8, 2.0]} />
-          <meshStandardMaterial color="#9fb3c2" roughness={0.1} metalness={0.7} />
-        </mesh>
-        {axleStations(L, axles).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`${x}${z}`} x={x} z={z} />))}
-      </group>
-    );
-  }
-  if (spec.chassis === "tracked") {
-    const n = spec.road_wheels ?? 6;
-    const L = Math.min(length, 7.2);
-    const pitch = (L * 0.82) / (n - 1);
-    return (
-      <group>
-        <mesh position={[0, 1.25, 0]} castShadow receiveShadow>
-          <boxGeometry args={[L, 1.0, 2.6]} />
-          {body}
-        </mesh>
-        <mesh position={[L * 0.47, 1.05, 0]} rotation={[0, 0, 0.5]} castShadow>
-          <boxGeometry args={[0.9, 0.7, 2.55]} />
-          {body}
-        </mesh>
-        {[-1.45, 1.45].map((z) => (
-          <group key={z}>
-            {/* Track: the upper and lower runs, with the road wheels visible between them. */}
-            {[0.06, 0.82].map((y) => (
-              <mesh key={y} position={[0, y, z]} castShadow>
-                <boxGeometry args={[L * 0.96, 0.12, 0.5]} />
-                <meshStandardMaterial color={DARK} roughness={0.95} />
-              </mesh>
-            ))}
-            {Array.from({ length: n }, (_, i) => (
-              <Wheel key={i} x={-L * 0.41 + i * pitch} z={z} r={0.36} width={0.46} />
-            ))}
-          </group>
-        ))}
-      </group>
-    );
-  }
-  if (spec.chassis === "semi_trailer") {
-    const L = Math.max(length, 9);
-    const trailerAxles = spec.axles ?? 2;
-    const tractor = spec.tractor_axles ?? 0;
-    return (
-      <group>
-        <mesh position={[0, 1.4, 0]} castShadow receiveShadow>
-          <boxGeometry args={[L, 0.55, 2.5]} />
-          {body}
-        </mesh>
-        {Array.from({ length: trailerAxles }, (_, i) => -L * 0.36 + i * 1.3).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`${x}${z}`} x={x} z={z} />))}
-        {tractor > 0 ? (
-          <group position={[L / 2 + 2.4, 0, 0]}>
-            <mesh position={[-0.4, 1.3, 0]} castShadow>
-              <boxGeometry args={[4.6, 0.6, 2.4]} />
-              {body}
-            </mesh>
-            <mesh position={[1.2, 2.3, 0]} castShadow>
-              <boxGeometry args={[1.8, 1.9, 2.45]} />
-              {body}
-            </mesh>
-            {axleStations(4.8, tractor).flatMap((x) => [-1.2, 1.2].map((z) => <Wheel key={`t${x}${z}`} x={x} z={z} />))}
-          </group>
-        ) : (
-          // Unhitched and deployed: four outrigger jacks hold the trailer level.
-          [-1, 1].flatMap((sx) =>
-            [-1, 1].map((sz) => (
-              <group key={`${sx}${sz}`}>
-                <mesh position={[sx * L * 0.42, 0.75, sz * 1.9]} castShadow>
-                  <boxGeometry args={[0.18, 1.3, 0.18]} />
-                  <meshStandardMaterial color={DARK} roughness={0.8} />
-                </mesh>
-                <mesh position={[sx * L * 0.42, 0.05, sz * 1.9]}>
-                  <cylinderGeometry args={[0.35, 0.35, 0.1, 16]} />
-                  <meshStandardMaterial color={DARK} roughness={0.8} />
-                </mesh>
-              </group>
-            ))
-          )
-        )}
-        {tractor === 0 && <mesh position={[L / 2 + 0.6, 1.4, 0]} castShadow><boxGeometry args={[1.2, 0.2, 0.3]} /><meshStandardMaterial color={DARK} roughness={0.8} /></mesh>}
-      </group>
-    );
-  }
-  // Fixed: a ground pedestal under the mount (the mount itself is drawn by the platform).
-  return (
-    <group position={[-length / 2 + 2.5, 0, 0]}>
-      {[0, Math.PI / 2].map((r) => (
-        <mesh key={r} position={[0, 0.18, 0]} rotation={[0, r, 0]} castShadow receiveShadow>
-          <boxGeometry args={[5.2, 0.36, 0.45]} />
-          {body}
-        </mesh>
-      ))}
-      <mesh position={[0, 0.95, 0]} castShadow>
-        <cylinderGeometry args={[0.55, 0.85, 1.6, 20]} />
-        {body}
-      </mesh>
-    </group>
-  );
-}
-
-function Ship({ hull = "#6d7880", upper = "#7c868d" }: { hull?: string; upper?: string }) {
-  return (
-    <group>
-      {/* Hull: about 125 m, launcher on the foredeck at the origin. */}
-      <mesh position={[-48, 3.6, 0]} castShadow receiveShadow>
-        <boxGeometry args={[110, 8.4, 14.5]} />
-        <meshStandardMaterial color={hull} roughness={0.7} metalness={0.12} />
-      </mesh>
-      <mesh position={[11, 3.2, 0]} rotation={[0, 0, -0.12]} castShadow>
-        <boxGeometry args={[16, 7, 10]} />
-        <meshStandardMaterial color={hull} roughness={0.7} metalness={0.12} />
-      </mesh>
-      <mesh position={[-34, 13, 0]} castShadow>
-        <boxGeometry args={[34, 10, 12]} />
-        <meshStandardMaterial color={upper} roughness={0.68} metalness={0.1} />
-      </mesh>
-      <mesh position={[-30, 26, 0]} castShadow>
-        <cylinderGeometry args={[0.5, 1.1, 16, 10]} />
-        <meshStandardMaterial color="#5b656b" roughness={0.6} />
-      </mesh>
-      <mesh position={[-60, 11, 0]} castShadow>
-        <boxGeometry args={[14, 6, 10]} />
-        <meshStandardMaterial color={upper} roughness={0.68} metalness={0.1} />
-      </mesh>
-    </group>
-  );
-}
-
 /**
  * Slice F12: an inclined launcher carrying `rounds` rails or canisters, laid out across the
  * launcher with the firing position on the flight line (z = 0). Rails carry static copies of the
@@ -498,7 +307,51 @@ interface PlatformAnimRefs {
   arm: React.RefObject<THREE.Group | null>;
 }
 
-function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher = null, anim }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint; launcher?: LauncherRecord | null; anim?: PlatformAnimRefs }) {
+/** P2-3: unit cylinders based at the origin for the erector rams (scaled to length each frame). */
+const RAM_BARREL = new THREE.CylinderGeometry(0.13, 0.13, 1, 12).translate(0, 0.5, 0);
+const RAM_ROD = new THREE.CylinderGeometry(0.075, 0.075, 1, 10).translate(0, 0.5, 0);
+const RAM_UP = new THREE.Vector3(0, 1, 0);
+const ramTmp = { a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3() };
+
+/**
+ * P2-3: a hydraulic erector ram from the chassis to the underside of the canister pack. It reads
+ * the pack's angle each frame, so it extends as the pack rises. Positions are in the vehicle frame.
+ */
+function ErectorRam({ pack, pivot, along, offset, z, colour }: { pack: React.RefObject<THREE.Group | null> | undefined; pivot: [number, number]; along: number; offset: number; z: number; colour: string }) {
+  const barrel = useRef<THREE.Mesh>(null);
+  const rod = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const phi = pack?.current?.rotation.z ?? 0;
+    const { a, b, d } = ramTmp;
+    a.set(pivot[0] + 1.6, 1.8, z);
+    b.set(pivot[0] + offset * Math.cos(phi) - along * Math.sin(phi), pivot[1] + offset * Math.sin(phi) + along * Math.cos(phi), z);
+    d.copy(b).sub(a);
+    const len = d.length();
+    d.divideScalar(len || 1);
+    if (barrel.current) {
+      barrel.current.position.copy(a);
+      barrel.current.quaternion.setFromUnitVectors(RAM_UP, d);
+      barrel.current.scale.set(1, len * 0.6, 1);
+    }
+    if (rod.current) {
+      rod.current.position.copy(b);
+      rod.current.quaternion.setFromUnitVectors(RAM_UP, d.negate());
+      rod.current.scale.set(1, len * 0.6, 1);
+    }
+  });
+  return (
+    <>
+      <mesh ref={barrel} geometry={RAM_BARREL} castShadow>
+        <meshStandardMaterial color={colour} roughness={0.7} metalness={0.3} />
+      </mesh>
+      <mesh ref={rod} geometry={RAM_ROD} castShadow>
+        <meshStandardMaterial color="#9aa0a2" roughness={0.3} metalness={0.85} />
+      </mesh>
+    </>
+  );
+}
+
+function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher = null, anim, ship = "warship_unspecified" }: { platform: LaunchPlatform; elevationRad: number; air: ResolvedAirframe; paint?: PlatformPaint; launcher?: LauncherRecord | null; anim?: PlatformAnimRefs; ship?: ShipArchetype }) {
   const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
   const canLen = air.L * container.length;
   const canR = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15);
@@ -510,7 +363,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
     case "inclined_land":
       return (
         <group position={[2.5, 0, 0]}>
-          <LauncherVehicle spec={launcher} paint={paint} />
+          <LandVehicle spec={launcher} paint={paint} mode="inclined" />
           <mesh position={[-2.5, 1.9, 0]} castShadow>
             <cylinderGeometry args={[1.1, 1.25, 0.5, 24]} />
             <meshStandardMaterial color={paint.frame} roughness={0.7} metalness={0.3} />
@@ -523,7 +376,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
     case "vertical_land":
       return (
         <group position={[4, 0, 0]}>
-          <LauncherVehicle spec={launcher} length={12} paint={paint} />
+          <LandVehicle spec={launcher} length={12} paint={paint} mode="vertical" />
           {/* Raised transport-launch canisters at the rear, two abreast; the round fires from the one on
               the flight line (x = -4 here, z = 0), whose cover pops at launch. */}
           {/* P2-2: the canister pack pivots at its base; lowered for travel, raised to fire. */}
@@ -536,6 +389,13 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
                   <cylinderGeometry args={[canR, canR, canLen, 28]} />
                   <meshStandardMaterial color={paint.frame} roughness={0.75} metalness={0.25} />
                 </mesh>
+                {/* P2-3: stiffening bands along the canister. */}
+                {[0.1, 0.36, 0.64, 0.9].map((f) => (
+                  <mesh key={f} position={[0, canLen * f, 0]} castShadow>
+                    <cylinderGeometry args={[canR * 1.05, canR * 1.05, 0.09, 28]} />
+                    <meshStandardMaterial color={DARK} roughness={0.8} metalness={0.3} />
+                  </mesh>
+                ))}
                 {k !== 0 && (
                   <mesh position={[0, canLen + 0.03, 0]}>
                     <cylinderGeometry args={[canR * 1.02, canR * 1.02, 0.06, 28]} />
@@ -545,7 +405,17 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
               </group>
             );
           })}
+          {/* P2-3: erector beams on the pack's underside (its +x side, which faces down when lowered). */}
+          {[-0.45, 0.45].map((dz) => (
+            <mesh key={dz} position={[canR + 0.14, canLen * 0.45, (rounds > 1 ? canR * 1.125 : 0) + dz]} castShadow>
+              <boxGeometry args={[0.2, canLen * 0.85, 0.18]} />
+              <meshStandardMaterial color={DARK} roughness={0.75} metalness={0.35} />
+            </mesh>
+          ))}
           </group>
+          {[-0.45, 0.45].map((dz) => (
+            <ErectorRam key={dz} pack={anim?.pack} pivot={[-4, canBase]} along={canLen * 0.42} offset={canR + 0.22} z={(rounds > 1 ? canR * 1.125 : 0) + dz} colour={paint.frame} />
+          ))}
           {canBase > 1.7 && (
             <mesh position={[-4 + (Math.ceil(rounds / 2) - 1) * canR * 1.125, (1.7 + canBase) / 2, canR * 1.125]} castShadow>
               <boxGeometry args={[canR * 2.25 * Math.ceil(rounds / 2), canBase - 1.7, canR * 4.4]} />
@@ -557,7 +427,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
     case "inclined_naval":
       return (
         <group>
-          <Ship hull={paint.naval ?? undefined} upper={paint.naval ?? undefined} />
+          <ShipModel arch={ship} paint={paint} />
           <mesh position={[0, 8.6, 0]} castShadow>
             <cylinderGeometry args={[1.4, 1.7, 1.2, 24]} />
             <meshStandardMaterial color="#7c868d" roughness={0.55} metalness={0.4} />
@@ -570,7 +440,7 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
     case "vertical_naval":
       return (
         <group>
-          <Ship hull={paint.naval ?? undefined} upper={paint.naval ?? undefined} />
+          <ShipModel arch={ship} paint={paint} />
           {/* P2-2: a 4 x 4 cell block centred on the firing cell (cell 5 at the launch point). */}
           {Array.from({ length: 16 }).map((_, i) =>
             i === 5 ? null : (
@@ -599,43 +469,9 @@ function Platform({ platform, elevationRad, air, paint = NEUTRAL_PAINT, launcher
         </group>
       );
     case "shoulder":
-      return (
-        <group position={[-0.6, 0, 0]}>
-          <mesh position={[0, 0.9, 0.35]} castShadow>
-            <capsuleGeometry args={[0.24, 0.9, 6, 12]} />
-            <meshStandardMaterial color="#556047" roughness={0.9} />
-          </mesh>
-          <mesh position={[0, 1.72, 0.35]} castShadow>
-            <sphereGeometry args={[0.16, 16, 12]} />
-            <meshStandardMaterial color="#4b5340" roughness={0.9} />
-          </mesh>
-          <mesh position={[0.6, 1.5, 0]} rotation={[0, 0, elevationRad - Math.PI / 2]} castShadow>
-            <cylinderGeometry args={[canR, canR, canLen, 16]} />
-            <meshStandardMaterial color="#4d5340" roughness={0.6} />
-          </mesh>
-        </group>
-      );
+      return <OperatorModel elevationRad={elevationRad} tubeR={canR} tubeLen={canLen} centre={[0, 1.5, 0]} />;
     case "test_rig":
-      return (
-        <group>
-          <mesh position={[0, 0.25, 0]} receiveShadow>
-            <boxGeometry args={[14, 0.5, 10]} />
-            <meshStandardMaterial color="#a7a197" roughness={1} />
-          </mesh>
-          <group position={[0, 1.4, 0]} rotation={[0, 0, elevationRad]}>
-            <mesh position={[2.6, 0, 0]} castShadow>
-              <boxGeometry args={[6, 0.3, 0.45]} />
-              <meshStandardMaterial color="#5c5f63" roughness={0.6} metalness={0.45} />
-            </mesh>
-          </group>
-          {[-4, 4].map((x) => (
-            <mesh key={x} position={[x, 5, -4]} castShadow>
-              <boxGeometry args={[0.4, 10, 0.4]} />
-              <meshStandardMaterial color="#8a8d91" roughness={0.6} metalness={0.5} />
-            </mesh>
-          ))}
-        </group>
-      );
+      return <TestRigModel elevationRad={elevationRad} />;
   }
 }
 
@@ -758,6 +594,7 @@ const ribbonVertex = /* glsl */ `
   uniform float uW0;
   uniform vec3 uHead;
   uniform vec3 uSunDir;
+  uniform float uEmitMax;
   varying float vAlpha;
   varying float vHeat;
   varying float vSide;
@@ -766,7 +603,9 @@ const ribbonVertex = /* glsl */ `
   void main() {
     float rawAge = uTime - aBirth;
     // Not-yet-emitted points collapse onto the missile's tail, so the trail stays attached to it.
-    bool unborn = rawAge < 0.0;
+    // P2-10: past an intercept nothing more is emitted; those points collapse onto the meeting point.
+    bool cut = aBirth > uEmitMax;
+    bool unborn = rawAge < 0.0 || cut;
     float age = max(rawAge, 0.0);
     float alive = uTime > -1e5 ? 1.0 : 0.0;
     vec3 base = unborn ? uHead : position;
@@ -776,7 +615,7 @@ const ribbonVertex = /* glsl */ `
     float width = uW0 + 3.2 * sqrt(max(age, 0.0)) + 0.06 * max(age, 0.0);
     p += side * aSide * width * 0.5;
     float altFade = clamp(1.0 - (position.y - 12000.0) / 22000.0, 0.12, 1.0);
-    vAlpha = alive * aIntensity * exp(-age / 85.0) * altFade;
+    vAlpha = (cut ? 0.0 : 1.0) * alive * aIntensity * exp(-age / 85.0) * altFade;
     vHeat = alive * (1.0 - smoothstep(0.0, 0.2, age)) * aIntensity;
     vSide = aSide;
     // Smoke looks brighter when the camera looks through it towards the sun (forward scattering).
@@ -922,6 +761,7 @@ const trailVertex = /* glsl */ `
   uniform float uScale;
   uniform float uMinPx;
   uniform vec3 uSunWorld;
+  uniform float uEmitMax;
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
@@ -929,7 +769,7 @@ const trailVertex = /* glsl */ `
   ${SMOKE_GLSL_VERTEX}
   void main() {
     float age = uTime - aBirth;
-    float alive = step(0.0, age) * step(age, aLife);
+    float alive = step(0.0, age) * step(age, aLife) * step(aBirth, uEmitMax);
     float a = max(age, 0.0);
     vec3 p = position + aVel * (1.0 - exp(-a * 1.6)) / 1.6 + vec3(0.0, 0.12 * a, 0.0) + uWind * windScaleAt(position.y) * a;
     float size = aSize * (0.8 + 0.5 * aSeed) * (1.0 + 3.6 * sqrt(a) + 0.1 * a);
@@ -1004,6 +844,7 @@ function makeTrailMaterial() {
       uScale: { value: 800 },
       uMinPx: { value: 3 },
       uSunWorld: { value: new THREE.Vector3(0, 1, 0) },
+      uEmitMax: { value: 1e9 },
       uSmoke: { value: new THREE.Color("#eef0f1") },
       uDensity: { value: 1 },
       uSunView: { value: new THREE.Vector3(0, 1, 0) },
@@ -1532,45 +1373,6 @@ function Flora({ env, quality, maxX }: { env: LandEnv; quality: GraphicsQuality;
  * Generic support structures near the launcher (two shelters, a generator, a lighting mast and a
  * low berm). Representative only: no layout of any real site or unit is depicted.
  */
-function SiteStructures({ env }: { env: LandEnv }) {
-  const y = (x: number, z: number) => terrainHeight(env, x, z);
-  const shelter = "#6c6f5c";
-  const dark = "#3b3e35";
-  return (
-    <group>
-      {[
-        [6, -40, 0.25],
-        [15, -46, 0.25],
-      ].map(([x, z, r]) => (
-        <mesh key={`${x}${z}`} position={[x!, y(x!, z!) + 1.3, z!]} rotation={[0, r!, 0]} castShadow receiveShadow>
-          <boxGeometry args={[6.1, 2.6, 2.45]} />
-          <meshStandardMaterial color={shelter} roughness={0.85} metalness={0.15} />
-        </mesh>
-      ))}
-      <mesh position={[-4, y(-4, -37) + 0.6, -37]} castShadow>
-        <boxGeometry args={[2.2, 1.2, 1.2]} />
-        <meshStandardMaterial color={dark} roughness={0.8} metalness={0.3} />
-      </mesh>
-      <group position={[26, y(26, -30), -30]}>
-        <mesh position={[0, 5, 0]} castShadow>
-          <cylinderGeometry args={[0.09, 0.14, 10, 8]} />
-          <meshStandardMaterial color="#8a8d8f" roughness={0.5} metalness={0.6} />
-        </mesh>
-        <mesh position={[0, 10.1, 0]}>
-          <boxGeometry args={[0.9, 0.35, 0.3]} />
-          <meshStandardMaterial color={dark} roughness={0.6} metalness={0.4} />
-        </mesh>
-      </group>
-      {env !== "exhibition_apron" && (
-        <mesh position={[-8, y(-8, -54) + 0.45, -54]} rotation={[0, 0.15, 0]} castShadow receiveShadow>
-          <boxGeometry args={[26, 0.9, 2.4]} />
-          <meshStandardMaterial color={ENV_GROUND_PALETTE[env].speckles[2] ?? shelter} roughness={1} />
-        </mesh>
-      )}
-    </group>
-  );
-}
-
 // The sky renders bright in HDR, so its reflections are scaled well down.
 /**
  * Sky environment light. Realism slice S4: at 0.35 the sky's diffuse light outweighed the sun and
@@ -2072,6 +1874,181 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
 }
 
 /* -------------------------------------------------------------------------------------------- */
+/* P2-10: illustrative intercept effects                                                          */
+/* -------------------------------------------------------------------------------------------- */
+
+// Hot fragments thrown out by the burst: fast, slowed by drag, falling, cooling from white to
+// orange and gone within a second. A visual effect, not a fragment pattern.
+const sparkVertex = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute vec3 aVel;
+  attribute float aSeed;
+  uniform float uTau;
+  uniform float uScale;
+  uniform float uMinPx;
+  varying float vA;
+  varying float vHot;
+  void main() {
+    float a = max(uTau, 0.0);
+    float life = 0.35 + 0.65 * aSeed;
+    float alive = step(0.0, uTau) * step(a, life);
+    vec3 p = position + aVel * (1.0 - exp(-a * 2.2)) / 2.2 + vec3(0.0, -4.9 * a * a, 0.0);
+    vec4 mv = viewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float px = (0.5 + 0.9 * aSeed) * uScale / max(0.5, -mv.z);
+    gl_PointSize = alive * max(px, uMinPx);
+    vA = alive * (1.0 - a / life);
+    vHot = 1.0 - smoothstep(0.0, 0.3, a);
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const sparkFragment = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  varying float vA;
+  varying float vHot;
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec2 c = gl_PointCoord - 0.5;
+    float r = length(c) * 2.0;
+    float core = exp(-r * r * 5.0);
+    vec3 col = mix(vec3(1.0, 0.5, 0.15), vec3(1.0, 0.95, 0.82), vHot);
+    gl_FragColor = vec4(col * core * vA * 2.2, 1.0);
+  }
+`;
+
+interface InterceptFx {
+  /** Burst smoke: dark puffs born at the meeting point (cloud shader; young puffs glow orange). */
+  burst: THREE.BufferGeometry;
+  /** Smoke and fire behind each falling airframe piece (trail shader). */
+  debrisSmoke: THREE.BufferGeometry;
+  sparks: THREE.BufferGeometry;
+  pieces: ReturnType<typeof debrisPieces>;
+  /** Burst size scale from the round's diameter (visual only). */
+  scale: number;
+}
+
+function sphereUnit(a: number, b: number): THREE.Vector3 {
+  const z = 2 * a - 1;
+  const r = Math.sqrt(Math.max(0, 1 - z * z));
+  return new THREE.Vector3(r * Math.cos(2 * Math.PI * b), z, r * Math.sin(2 * Math.PI * b));
+}
+
+function buildInterceptFx(plan: InterceptPlan, dims: MissileDims): InterceptFx {
+  const sc = THREE.MathUtils.clamp(dims.d * 5, 0.7, 2.4);
+  const hit = new THREE.Vector3(...plan.hit);
+  const tv = new THREE.Vector3(...plan.targetDir).multiplyScalar(plan.targetSpeed);
+  const pieces = debrisPieces(plan, TARGET_PIECES.length, 90);
+
+  // Burst smoke.
+  const N = 240;
+  const cp = new Float32Array(N * 3);
+  const cb = new Float32Array(N);
+  const cs = new Float32Array(N);
+  const cv = new Float32Array(N * 3);
+  const cl = new Float32Array(N);
+  const cu = new Float32Array(N);
+  const cz = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const d = sphereUnit(hash(i + 3100), hash(i + 3200));
+    const r = hash(i + 3300);
+    // A dense ball: puffs packed close and large enough to overlap into one billowing mass, with
+    // a few faster ones that push lumps out of its edge.
+    const late = i >= 200;
+    // Puffs 130-199 push out along six lobes, so the ball has an irregular, billowing outline.
+    if (i >= 130 && !late) {
+      const lobe = Math.floor(hash(i + 3600) * 6);
+      d.copy(sphereUnit(hash(lobe + 3700), hash(lobe + 3800))).add(sphereUnit(hash(i + 3900), hash(i + 4000)).multiplyScalar(0.35)).normalize();
+    }
+    cb[i] = plan.tHit + (late ? 0.1 + r * 0.6 : r * 0.05);
+    const p = hit.clone().addScaledVector(d, (late ? 4 : 1.2) * sc * Math.cbrt(hash(i + 3400)));
+    cp.set([p.x, p.y, p.z], i * 3);
+    const sp = (late ? 14 + 16 * r : i >= 130 ? 16 + 12 * r : 4 + 14 * Math.cbrt(r)) * sc;
+    const v = d.multiplyScalar(sp).addScaledVector(tv, 0.12);
+    cv.set([v.x, v.y, v.z], i * 3);
+    cs[i] = hash(i + 3500);
+    cl[i] = 26 + 24 * cs[i]!;
+    cu[i] = 0.4;
+    cz[i] = (late ? 3.2 : 4.2 + 2.2 * r) * sc;
+  }
+  const burst = new THREE.BufferGeometry();
+  burst.setAttribute("position", new THREE.BufferAttribute(cp, 3));
+  burst.setAttribute("aBirth", new THREE.BufferAttribute(cb, 1));
+  burst.setAttribute("aSeed", new THREE.BufferAttribute(cs, 1));
+  burst.setAttribute("aVel", new THREE.BufferAttribute(cv, 3));
+  burst.setAttribute("aLife", new THREE.BufferAttribute(cl, 1));
+  burst.setAttribute("aBuoy", new THREE.BufferAttribute(cu, 1));
+  burst.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
+  burst.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
+
+  // Smoke behind each burning airframe piece, emitted along its fall (14 puffs a second, 11 s).
+  const rows: number[][] = [];
+  const pos: [number, number, number] = [0, 0, 0];
+  pieces.big.forEach((piece, j) => {
+    for (let k = 0; k < 11 * 14; k++) {
+      const tau = k / 14;
+      debrisPosition(plan, piece, tau, pos);
+      if (pos[1] <= 0.4) break;
+      const seed = hash(j * 1000 + k + 4100);
+      const burn = Math.max(0.15, 1 - tau / 9);
+      const o = sphereUnit(hash(j * 1000 + k + 4200), hash(j * 1000 + k + 4300));
+      rows.push([pos[0], pos[1], pos[2], plan.tHit + tau, seed, o.x * 1.5, o.y * 1.5 + 0.5, o.z * 1.5, 16 + 12 * seed, (0.7 + 0.9 * burn) * (j < 2 ? 1.2 : 0.8), 0.9 * burn, o.x, o.y, o.z]);
+    }
+  });
+  const m = Math.max(1, rows.length);
+  const dp = new Float32Array(m * 3);
+  const db = new Float32Array(m);
+  const ds = new Float32Array(m);
+  const dv = new Float32Array(m * 3);
+  const dl = new Float32Array(m);
+  const dz = new Float32Array(m);
+  const dk = new Float32Array(m);
+  const dO = new Float32Array(m * 3);
+  rows.forEach((r, i) => {
+    dp.set([r[0]!, r[1]!, r[2]!], i * 3);
+    db[i] = r[3]!;
+    ds[i] = r[4]!;
+    dv.set([r[5]!, r[6]!, r[7]!], i * 3);
+    dl[i] = r[8]!;
+    dz[i] = r[9]!;
+    dk[i] = r[10]!;
+    dO.set([r[11]!, r[12]!, r[13]!], i * 3);
+  });
+  if (rows.length === 0) db[0] = 1e9;
+  const debrisSmoke = new THREE.BufferGeometry();
+  debrisSmoke.setAttribute("position", new THREE.BufferAttribute(dp, 3));
+  debrisSmoke.setAttribute("aBirth", new THREE.BufferAttribute(db, 1));
+  debrisSmoke.setAttribute("aSeed", new THREE.BufferAttribute(ds, 1));
+  debrisSmoke.setAttribute("aVel", new THREE.BufferAttribute(dv, 3));
+  debrisSmoke.setAttribute("aLife", new THREE.BufferAttribute(dl, 1));
+  debrisSmoke.setAttribute("aSize", new THREE.BufferAttribute(dz, 1));
+  debrisSmoke.setAttribute("aK", new THREE.BufferAttribute(dk, 1));
+  debrisSmoke.setAttribute("aOut", new THREE.BufferAttribute(dO, 3));
+  debrisSmoke.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
+
+  // Sparks.
+  const S = 240;
+  const sp = new Float32Array(S * 3);
+  const sv = new Float32Array(S * 3);
+  const ss = new Float32Array(S);
+  for (let i = 0; i < S; i++) {
+    sp.set([hit.x, hit.y, hit.z], i * 3);
+    const d = sphereUnit(hash(i + 5100), hash(i + 5200));
+    const v = d.multiplyScalar((90 + 260 * hash(i + 5300)) * sc).addScaledVector(tv, 0.3);
+    sv.set([v.x, v.y, v.z], i * 3);
+    ss[i] = hash(i + 5400);
+  }
+  const sparks = new THREE.BufferGeometry();
+  sparks.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+  sparks.setAttribute("aVel", new THREE.BufferAttribute(sv, 3));
+  sparks.setAttribute("aSeed", new THREE.BufferAttribute(ss, 1));
+  sparks.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
+
+  return { burst, debrisSmoke, sparks, pieces, scale: sc };
+}
+
+/* -------------------------------------------------------------------------------------------- */
 /* Labels and ground grid                                                                        */
 /* -------------------------------------------------------------------------------------------- */
 
@@ -2099,8 +2076,18 @@ function LabelSprite({ text, position }: { text: string; position: THREE.Vector3
   }, [text]);
   useEffect(() => () => texture.dispose(), [texture]);
   const hgt = 0.045;
+  // A non-attenuated sprite still scales with the lens: under a long lens (narrow field of view)
+  // it would fill the frame. Keep it the same size on screen as at the 42 degree default.
+  const ref = useRef<THREE.Sprite>(null);
+  useFrame(({ camera }) => {
+    const sp = ref.current;
+    const cam = camera as THREE.PerspectiveCamera;
+    if (!sp || !cam.isPerspectiveCamera) return;
+    const k = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((42 * Math.PI) / 360);
+    sp.scale.set(hgt * aspect * k, hgt * k, 1);
+  });
   return (
-    <sprite position={position} scale={[hgt * aspect, hgt, 1]} center={new THREE.Vector2(0, -0.6)}>
+    <sprite ref={ref} position={position} scale={[hgt * aspect, hgt, 1]} center={new THREE.Vector2(0, -0.6)}>
       <spriteMaterial map={texture} transparent depthTest={false} sizeAttenuation={false} />
     </sprite>
   );
@@ -2246,7 +2233,7 @@ function SceneContent(props: SceneProps) {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uW0: { value: 1 }, uSmoke: { value: new THREE.Color() }, uHead: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDensity: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uW0: { value: 1 }, uSmoke: { value: new THREE.Color() }, uHead: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDensity: { value: 1 }, uEmitMax: { value: 1e9 } },
       }),
     []
   );
@@ -2277,6 +2264,121 @@ function SceneContent(props: SceneProps) {
   const look = useRef(new THREE.Vector3(0, 5, 0));
   const tmp = useMemo(() => ({ dir: new THREE.Vector3(), pos: new THREE.Vector3(), cam: new THREE.Vector3(), target: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion() }), []);
 
+  // P2-10: illustrative intercept. The target, burst and debris are visual effects scripted onto
+  // the modelled fly-out (domain/intercept-demo.ts); no guidance or engagement is modelled.
+  const plan = props.intercept ?? null;
+  const fx = useMemo(() => (plan ? buildInterceptFx(plan, dims) : null), [plan, dims]);
+  useEffect(
+    () => () => {
+      fx?.burst.dispose();
+      fx?.debrisSmoke.dispose();
+      fx?.sparks.dispose();
+    },
+    [fx]
+  );
+  const burstMat = useMemo(() => {
+    const mat = cloudMat.clone();
+    mat.uniforms = THREE.UniformsUtils.clone(cloudMat.uniforms);
+    (mat.uniforms.uSmoke!.value as THREE.Color).set("#4a4642");
+    return mat;
+  }, [cloudMat]);
+  const debrisSmokeMat = useMemo(() => {
+    const mat = makeTrailMaterial();
+    (mat.uniforms.uSmoke!.value as THREE.Color).set("#57524c");
+    return mat;
+  }, []);
+  const sparkMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: sparkVertex,
+        fragmentShader: sparkFragment,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTau: { value: -1 }, uScale: { value: 800 }, uMinPx: { value: 2 } },
+      }),
+    []
+  );
+  const flashMat = useMemo(() => {
+    const mat = makeGlareMaterial();
+    (mat.uniforms.uColor!.value as THREE.Color).set("#ffcf8a");
+    return mat;
+  }, []);
+  const targetGlowMat = useMemo(() => {
+    const mat = makeGlareMaterial();
+    (mat.uniforms.uColor!.value as THREE.Color).set("#ff9a4a");
+    return mat;
+  }, []);
+  useEffect(
+    () => () => {
+      burstMat.dispose();
+      debrisSmokeMat.dispose();
+      sparkMat.dispose();
+      flashMat.dispose();
+      targetGlowMat.dispose();
+    },
+    [burstMat, debrisSmokeMat, sparkMat, flashMat, targetGlowMat]
+  );
+  const flashGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(plan ? plan.hit : [0, 0, 0]), 3));
+    return g;
+  }, [plan]);
+  useEffect(() => () => flashGeo.dispose(), [flashGeo]);
+  const targetRoot = useRef<THREE.Group>(null);
+  const piece0 = useRef<THREE.Group>(null);
+  const piece1 = useRef<THREE.Group>(null);
+  const piece2 = useRef<THREE.Group>(null);
+  const piece3 = useRef<THREE.Group>(null);
+  const piece4 = useRef<THREE.Group>(null);
+  const pieceRefs = useMemo(() => [piece0, piece1, piece2, piece3, piece4], []);
+  const strobeRef = useRef<THREE.Mesh>(null);
+  const targetLabelRef = useRef<THREE.Group>(null);
+  const fragRef = useRef<THREE.InstancedMesh>(null);
+  const burstLightRef = useRef<THREE.PointLight>(null);
+  const fragGeo = useMemo(() => new THREE.TetrahedronGeometry(0.16), []);
+  const fragMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6, metalness: 0.4 }), []);
+  useEffect(
+    () => () => {
+      fragGeo.dispose();
+      fragMat.dispose();
+    },
+    [fragGeo, fragMat]
+  );
+  const ix = useMemo(
+    () => ({
+      qT: new THREE.Quaternion(),
+      e: new THREE.Euler(),
+      q: new THREE.Quaternion(),
+      p: [0, 0, 0] as [number, number, number],
+      v: new THREE.Vector3(),
+      m4: new THREE.Matrix4(),
+      sc: new THREE.Vector3(),
+      x: new THREE.Vector3(1, 0, 0),
+      off: new THREE.Vector3(),
+      mid: new THREE.Vector3(),
+    }),
+    []
+  );
+  // Colours of the small fragments: mostly bare metal, some painted skin.
+  useEffect(() => {
+    const mesh = fragRef.current;
+    if (!mesh || !fx) return;
+    const c = new THREE.Color();
+    for (let i = 0; i < fx.pieces.small.length; i++) {
+      const r = hash(i + 6100);
+      mesh.setColorAt(i, c.set(r < 0.6 ? "#3b3e41" : r < 0.85 ? "#d6511f" : "#e7e5df"));
+    }
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [fx]);
+  // A fixed ground observer for the engagement shot, off to the side of both tracks.
+  const observer = useMemo(() => {
+    if (!plan) return null;
+    const v = Math.hypot(...plan.missileVel);
+    const D = THREE.MathUtils.clamp(v * 7 * 0.9, 350, 2600);
+    return new THREE.Vector3(plan.hit[0] - 0.45 * D, Math.max(4, plan.hit[1] - 0.3 * D), plan.hit[2] + 0.85 * D);
+  }, [plan]);
+
   // Free orbit: centre the controls on the missile when the mode is chosen.
   useEffect(() => {
     if (cameraMode !== "free" || !controls) return;
@@ -2301,7 +2403,7 @@ function SceneContent(props: SceneProps) {
 
   useFrame((state, delta) => {
     const st = sim.current;
-    const dur = flight.durationS;
+    const dur = plan ? plan.endT : flight.durationS;
     // P2-2: before the flight clock starts, play the pre-launch motion (hatch, training, raising).
     if (!st.playing && st.time <= 0) st.pre = 0;
     const preActive = st.playing && st.time <= 0 && (st.pre ?? 0) < choreo.preLaunchS;
@@ -2310,8 +2412,10 @@ function SceneContent(props: SceneProps) {
     const t = st.time;
     const launched = t > 0;
     const preK = launched ? 1 : prelaunchProgress(st.pre ?? 0, choreo.preLaunchS);
-    const s = sampleFlight(flight, t);
-    const powered = launched && s.thrust > 0 && t < dur;
+    // P2-10: with an intercept, the missile stops at the meeting point.
+    const hitDone = plan !== null && t >= plan.tHit;
+    const s = sampleFlight(flight, plan ? Math.min(t, plan.tHit) : t);
+    const powered = launched && s.thrust > 0 && t < dur && !hitDone;
     const thrustK = powered ? Math.min(1, s.thrust / prepared.maxThrust) : 0;
 
     // Missile pose along the velocity (flight-path angle); on the launcher before launch.
@@ -2333,7 +2437,7 @@ function SceneContent(props: SceneProps) {
       }
       // Inside a vertical cell or a closed canister until launch.
       const hiddenInCell = !launched && (platform === "vertical_naval" || platform === "vertical_land" || air.spec.launch.method === "canister");
-      m.visible = !hiddenInCell && t < dur;
+      m.visible = !hiddenInCell && t < dur && !hitDone;
     }
 
     // Folding surfaces stay stowed until the round has cleared its canister or tube, then open.
@@ -2400,6 +2504,8 @@ function SceneContent(props: SceneProps) {
     cloudMat.uniforms.uDensity!.value = density;
     trailMat.uniforms.uDensity!.value = density;
     trailMat.uniforms.uTime!.value = vis ? t : -1e6;
+    trailMat.uniforms.uEmitMax!.value = plan ? plan.tHit : 1e9;
+    ribbonMat.uniforms.uEmitMax!.value = plan ? plan.tHit : 1e9;
     trailMat.uniforms.uWind!.value.copy(windVec);
     (trailMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
 
@@ -2487,17 +2593,99 @@ function SceneContent(props: SceneProps) {
     glareMat.uniforms.uWorld!.value = Math.max(2, dims.d * 9);
     glareMat.uniforms.uMinPx!.value = 9 * (state.gl.getPixelRatio?.() ?? 1);
     glareMat.uniforms.uThrust!.value = powered ? (timeOfDay === "night" ? 1.4 : 0.9) * (0.55 + 0.45 * thrustK) : 0;
+    if (plan) {
+      for (const key of ["uTime", "uScale", "uAmbient", "uDensity"] as const) burstMat.uniforms[key]!.value = cloudMat.uniforms[key]!.value;
+      burstMat.uniforms.uDensity!.value = vis ? 1 : 0;
+      (burstMat.uniforms.uWind!.value as THREE.Vector3).copy(windVec);
+      (burstMat.uniforms.uSunView!.value as THREE.Vector3).copy(cloudMat.uniforms.uSunView!.value as THREE.Vector3);
+      for (const key of ["uTime", "uScale", "uAmbient", "uMinPx"] as const) debrisSmokeMat.uniforms[key]!.value = trailMat.uniforms[key]!.value;
+      debrisSmokeMat.uniforms.uDensity!.value = vis ? 1 : 0;
+      (debrisSmokeMat.uniforms.uWind!.value as THREE.Vector3).copy(windVec);
+      (debrisSmokeMat.uniforms.uSunWorld!.value as THREE.Vector3).copy(keyDir);
+      (debrisSmokeMat.uniforms.uSunView!.value as THREE.Vector3).copy(trailMat.uniforms.uSunView!.value as THREE.Vector3);
+    }
+
+    // P2-10: the target drone, the burst and the debris.
+    const tau = plan ? t - plan.tHit : -1;
+    if (plan && fx) {
+      const root = targetRoot.current;
+      ix.qT.setFromUnitVectors(ix.x, ix.v.set(...plan.targetDir));
+      if (root) {
+        if (!hitDone) {
+          // Before launch the target is already inbound; during the countdown it keeps flying.
+          const tT = launched ? t : -(choreo.preLaunchS - (st.pre ?? 0));
+          targetPosition(plan, tT, ix.p);
+          root.position.set(...ix.p);
+          root.quaternion.copy(ix.qT);
+          for (let i = 0; i < pieceRefs.length; i++) {
+            const g = pieceRefs[i]!.current;
+            if (!g) continue;
+            g.position.set(...TARGET_PIECES[i]!.offset);
+            g.quaternion.identity();
+          }
+        } else {
+          root.position.set(0, 0, 0);
+          root.quaternion.identity();
+          for (let i = 0; i < pieceRefs.length; i++) {
+            const g = pieceRefs[i]!.current;
+            const piece = fx.pieces.big[i];
+            if (!g || !piece) continue;
+            debrisPosition(plan, piece, tau, ix.p);
+            ix.off.set(...TARGET_PIECES[i]!.offset).applyQuaternion(ix.qT);
+            g.position.set(ix.p[0] + ix.off.x, ix.p[1] + ix.off.y, ix.p[2] + ix.off.z);
+            const spin = Math.min(tau, 30);
+            ix.e.set(piece.spin[0] * spin, piece.spin[1] * spin, piece.spin[2] * spin);
+            g.quaternion.copy(ix.qT).multiply(ix.q.setFromEuler(ix.e));
+          }
+        }
+      }
+      if (strobeRef.current) strobeRef.current.visible = !hitDone && (state.clock.elapsedTime % 1.1) < 0.07;
+      if (targetLabelRef.current) targetLabelRef.current.visible = showLabels && !hitDone;
+      targetGlowMat.uniforms.uThrust!.value = hitDone ? 0 : timeOfDay === "night" ? 1.0 : 1.4;
+      targetGlowMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+      targetGlowMat.uniforms.uWorld!.value = 1.2;
+      targetGlowMat.uniforms.uMinPx!.value = 7 * (state.gl.getPixelRatio?.() ?? 1);
+      // Small fragments.
+      const frag = fragRef.current;
+      if (frag) {
+        frag.visible = hitDone && tau < 14;
+        if (frag.visible) {
+          for (let i = 0; i < fx.pieces.small.length; i++) {
+            const piece = fx.pieces.small[i]!;
+            debrisPosition(plan, piece, tau, ix.p);
+            ix.e.set(piece.spin[0] * tau, piece.spin[1] * tau, piece.spin[2] * tau);
+            const k = 0.6 + 1.1 * hash(i + 6200);
+            ix.m4.compose(ix.v.set(...ix.p), ix.q.setFromEuler(ix.e), ix.sc.set(k, k * 0.6, k));
+            frag.setMatrixAt(i, ix.m4);
+          }
+          frag.instanceMatrix.needsUpdate = true;
+        }
+      }
+      // Flash, light, sparks, burst smoke and debris smoke.
+      const flash = flashIntensity(tau);
+      flashMat.uniforms.uThrust!.value = flash * 0.9;
+      flashMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+      flashMat.uniforms.uWorld!.value = 34 * fx.scale;
+      flashMat.uniforms.uMinPx!.value = 14 * (state.gl.getPixelRatio?.() ?? 1);
+      if (burstLightRef.current) burstLightRef.current.intensity = flash * 4e5 * fx.scale;
+      sparkMat.uniforms.uTau!.value = tau;
+      sparkMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+      sparkMat.uniforms.uMinPx!.value = 2 * (state.gl.getPixelRatio?.() ?? 1);
+    }
 
     // Cameras.
     const cam = camera as THREE.PerspectiveCamera;
     // "trail_wide" is a director-only shot (realism v2), not offered as a camera button.
-    let mode: CameraMode | "trail_wide" = cameraMode;
+    let mode: CameraMode | "trail_wide" | "engage" = cameraMode;
     if (mode === "director") {
       const sepEnd = prepared.ignitionT + 4.5;
       // Realism v2: after burnout the director cuts to a wide shot of the lingering trail, as
       // launch footage does once the motor stops, instead of tracking an unlit missile in empty sky.
       const wideFrom = Math.max(sepEnd + 7, prepared.burnEnd + 1.5);
-      mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < wideFrom ? "tracking" : t < dur * 0.86 ? "trail_wide" : "side";
+      if (plan) {
+        const engageFrom = Math.max(sepEnd + 3, plan.tHit - 7);
+        mode = t < sepEnd ? "launcher" : t < engageFrom ? "chase" : "engage";
+      } else mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < wideFrom ? "tracking" : t < dur * 0.86 ? "trail_wide" : "side";
     }
     const L = dims.L;
     let fov = 42;
@@ -2514,7 +2702,8 @@ function SceneContent(props: SceneProps) {
         const dist = tmp.cam.distanceTo(tmp.target);
         // Realism v2: frame the missile with its plume and the young trail behind it, as a
         // long-lens tracking camera does, rather than a bare dot.
-        fov = THREE.MathUtils.clamp((2 * Math.atan((L * 30) / (2 * dist)) * 180) / Math.PI, 0.35, 40);
+        const span = hitDone && fx ? Math.max(L * 30, 90 * fx.scale + 15 * Math.min(tau, 10)) : L * 30;
+        fov = THREE.MathUtils.clamp((2 * Math.atan(span / (2 * dist)) * 180) / Math.PI, 0.35, 40);
       } else if (mode === "chase") {
         // Three-quarter view from behind, beside and above so the body and fins read.
         tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, -L * 2.4).add(new THREE.Vector3(0, L * 0.9, L * 2.2));
@@ -2524,6 +2713,27 @@ function SceneContent(props: SceneProps) {
         tmp.cam.copy(tmp.pos).addScaledVector(tmp.dir, L * 0.7).add(new THREE.Vector3(0, dims.d * 1.2, dims.d * 1.6));
         tmp.target.copy(tmp.pos).addScaledVector(tmp.dir, -L * 30);
         fov = 62;
+      } else if (mode === "engage" && plan && observer && fx) {
+        // P2-10: a ground observer watching missile and target converge, then the burst and the
+        // debris falling away; the frame widens as the smoke grows.
+        tmp.cam.copy(observer);
+        if (!hitDone && targetRoot.current) {
+          // Hold the target in a tight frame; as the missile closes in, widen to take in both.
+          const sep = tmp.pos.distanceTo(targetRoot.current.position);
+          const w = THREE.MathUtils.smoothstep(sep, 900, 150);
+          ix.off.copy(tmp.pos).add(targetRoot.current.position).multiplyScalar(0.5);
+          ix.mid.copy(targetRoot.current.position).lerp(ix.off, w);
+          tmp.target.copy(ix.mid);
+          const dist = observer.distanceTo(ix.mid);
+          const frame = THREE.MathUtils.lerp(60, Math.max(sep * 1.35, 70 * fx.scale), w);
+          fov = THREE.MathUtils.clamp((2 * Math.atan(frame / (2 * dist)) * 180) / Math.PI, 0.6, 50);
+        } else {
+          const fall = Math.min(tau, 10);
+          tmp.target.set(plan.hit[0], plan.hit[1] - 1.1 * fall * fall, plan.hit[2]);
+          const dist = observer.distanceTo(tmp.target);
+          const frame = 80 * fx.scale + 16 * fall + 2.4 * fall * fall;
+          fov = THREE.MathUtils.clamp((2 * Math.atan(frame / (2 * dist)) * 180) / Math.PI, 0.6, 50);
+        }
       } else if (mode === "trail_wide") {
         // From the same ground observer as the tracking camera, framed on the whole smoke trail.
         tmp.cam.set(-1500, 4, 2600);
@@ -2536,7 +2746,7 @@ function SceneContent(props: SceneProps) {
         tmp.target.set(prepared.extent / 2, prepared.apogeeM * 0.42, 0);
         fov = 38;
       }
-      const follow = mode === "tracking" || mode === "chase" || mode === "onboard";
+      const follow = mode === "tracking" || mode === "chase" || mode === "onboard" || (mode === "engage" && !hitDone);
       const k = follow ? 1 - Math.pow(0.000001, delta) : 1 - Math.pow(0.002, delta);
       cam.position.lerp(tmp.cam, k);
       look.current.lerp(tmp.target, follow ? 1 : k);
@@ -2547,7 +2757,7 @@ function SceneContent(props: SceneProps) {
         cam.position.y += (hash(Math.floor(t * 60) + 9) - 0.5) * a;
       }
       cam.lookAt(look.current);
-      const newFov = THREE.MathUtils.lerp(cam.fov, fov, mode === "tracking" ? 1 : Math.min(1, delta * 4));
+      const newFov = THREE.MathUtils.lerp(cam.fov, fov, mode === "tracking" || (mode === "engage" && !hitDone) ? 1 : Math.min(1, delta * 4));
       if (Math.abs(newFov - cam.fov) > 1e-3) {
         cam.fov = newFov;
         cam.updateProjectionMatrix();
@@ -2579,7 +2789,7 @@ function SceneContent(props: SceneProps) {
       const rel = (v: number, ref: number) => `${Math.round((v / ref) * 100)}%`;
       const inPre = !launched && st.playing && choreo.preLaunchS > 0 && (st.pre ?? 0) < choreo.preLaunchS;
       if (hud.time.current) hud.time.current.textContent = inPre ? `T−${(choreo.preLaunchS - (st.pre ?? 0)).toFixed(1)} s` : `T+${t.toFixed(1)} s`;
-      if (hud.phase.current) hud.phase.current.textContent = inPre ? choreo.preLabel ?? "Preparing" : !launched ? "On launcher" : t >= dur ? "Segment complete" : PHASE_LABEL[s.phase] ?? s.phase;
+      if (hud.phase.current) hud.phase.current.textContent = inPre ? choreo.preLabel ?? "Preparing" : !launched ? (plan ? "Target inbound" : "On launcher") : t >= dur ? "Segment complete" : hitDone ? "Intercept (illustrative)" : PHASE_LABEL[s.phase] ?? s.phase;
       if (hud.altitude.current) hud.altitude.current.textContent = km ? `${(s.h / 1000).toFixed(s.h < 10_000 ? 2 : 1)} km` : rel(s.h, prepared.apogeeM);
       if (hud.downrange.current) hud.downrange.current.textContent = km ? `${(s.s / 1000).toFixed(s.s < 10_000 ? 2 : 1)} km` : rel(s.s, prepared.extent);
       if (hud.speed.current) hud.speed.current.textContent = km ? `M ${s.mach.toFixed(2)} · ${Math.round(s.v)} m/s` : "Not calibrated";
@@ -2588,6 +2798,22 @@ function SceneContent(props: SceneProps) {
       if (t >= dur) st.playing = false;
     }
   });
+
+  // P2-10: with an intercept the drawn path ends at the meeting point; the target's track is drawn too.
+  const pathPoints = useMemo(() => {
+    if (!plan) return prepared.path;
+    const step = Math.max(1, Math.floor(flight.samples.length / 600));
+    const pts = flight.samples.filter((p, i) => i % step === 0 && p.t <= plan.tHit).map((p) => new THREE.Vector3(p.s, p.h + prepared.launchH, 0));
+    pts.push(new THREE.Vector3(...plan.hit));
+    return pts;
+  }, [plan, prepared, flight]);
+  const targetTrack = useMemo(() => (plan ? [new THREE.Vector3(...targetPosition(plan, -choreo.preLaunchS - 4)), new THREE.Vector3(...plan.hit)] : null), [plan, choreo.preLaunchS]);
+  const targetGlowGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-2.75, -0.38, 0]), 3));
+    return g;
+  }, []);
+  useEffect(() => () => targetGlowGeo.dispose(), [targetGlowGeo]);
 
   const nozzleR = dims.d / 2;
   const plumeLen = Math.max(dims.L * 0.9, dims.d * 8);
@@ -2651,13 +2877,14 @@ function SceneContent(props: SceneProps) {
             }
           />
           <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />
-          <SiteStructures env={landEnv} />
+          {/* P2-3: generic battery site furniture (not this system's equipment, not a real site). */}
+          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} />
         </>
       )}
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
       {!openSea && <ContactShadows position={[0, 0.06, 0]} scale={60} opacity={0.45} blur={2.4} far={14} frames={1} />}
 
-      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} />
+      <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
 
       <group ref={missileRef}>
         <AirframeModel a={air} part="upper" segments={28} />
@@ -2704,14 +2931,39 @@ function SceneContent(props: SceneProps) {
       <points geometry={prepared.cloud} material={cloudMat} frustumCulled={false} renderOrder={3} />
       <points geometry={prepared.trail} material={trailMat} frustumCulled={false} renderOrder={3} />
 
-      {showTrace && prepared.path.length > 1 && (
-        <Line points={prepared.path} color={timeOfDay === "night" ? "#9fc1e6" : "#12283b"} lineWidth={1.4} dashed dashSize={Math.max(50, prepared.extent / 120)} gapSize={Math.max(30, prepared.extent / 200)} transparent opacity={0.65} />
+      {showTrace && pathPoints.length > 1 && (
+        <Line points={pathPoints} color={timeOfDay === "night" ? "#9fc1e6" : "#12283b"} lineWidth={1.4} dashed dashSize={Math.max(50, prepared.extent / 120)} gapSize={Math.max(30, prepared.extent / 200)} transparent opacity={0.65} />
+      )}
+      {showTrace && targetTrack && (
+        <Line points={targetTrack} color="#c2410c" lineWidth={1.2} dashed dashSize={40} gapSize={30} transparent opacity={0.6} />
       )}
       {showLabels && (
         <>
-          <LabelSprite text={documentedLabels.altitude ?? `Apogee ${flight.units === "km" ? `${(flight.apogeeM / 1000).toFixed(1)} km (model)` : "(relative)"}`} position={prepared.apogee} />
-          <LabelSprite text={documentedLabels.range ?? "End of modelled segment"} position={prepared.end} />
+          {plan ? (
+            <LabelSprite text="Intercept point (illustrative)" position={new THREE.Vector3(...plan.hit)} />
+          ) : (
+            <>
+              <LabelSprite text={documentedLabels.altitude ?? `Apogee ${flight.units === "km" ? `${(flight.apogeeM / 1000).toFixed(1)} km (model)` : "(relative)"}`} position={prepared.apogee} />
+              <LabelSprite text={documentedLabels.range ?? "End of modelled segment"} position={prepared.end} />
+            </>
+          )}
           <LabelSprite text="Launch point" position={new THREE.Vector3(0, prepared.launchH + 4, 0)} />
+        </>
+      )}
+      {plan && fx && (
+        <>
+          <TargetModel root={targetRoot} pieces={pieceRefs} strobe={strobeRef}>
+            <points geometry={targetGlowGeo} material={targetGlowMat} frustumCulled={false} renderOrder={5} />
+            <group ref={targetLabelRef}>
+              <LabelSprite text="Target drone (illustrative)" position={new THREE.Vector3(0, 1.4, 0)} />
+            </group>
+          </TargetModel>
+          <instancedMesh ref={fragRef} args={[fragGeo, fragMat, fx.pieces.small.length]} visible={false} castShadow frustumCulled={false} />
+          <points geometry={fx.burst} material={burstMat} frustumCulled={false} renderOrder={3} />
+          <points geometry={fx.debrisSmoke} material={debrisSmokeMat} frustumCulled={false} renderOrder={3} />
+          <points geometry={fx.sparks} material={sparkMat} frustumCulled={false} renderOrder={6} />
+          <points geometry={flashGeo} material={flashMat} frustumCulled={false} renderOrder={7} />
+          <pointLight ref={burstLightRef} position={plan.hit} color="#ffb070" intensity={0} distance={0} decay={2} />
         </>
       )}
       {cameraMode === "free" && <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={900_000} maxPolarAngle={Math.PI / 2.02} />}

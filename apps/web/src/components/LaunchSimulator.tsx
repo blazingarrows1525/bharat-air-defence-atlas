@@ -3,7 +3,7 @@
 import { isPhotoBiome, PHOTO_GROUND, PHOTO_SKY, PHOTO_SOURCE } from "@/domain/photo-environment";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { ArrowsClockwise, ArrowsOut, FilmStrip, Pause, Play, RocketLaunch, SpeakerSlash, Waveform } from "@phosphor-icons/react";
+import { ArrowsClockwise, ArrowsOut, Crosshair, FilmStrip, Pause, Play, RocketLaunch, SpeakerSlash, Waveform } from "@phosphor-icons/react";
 import { sampleFlight } from "@/domain/flight-dynamics";
 import { firstLaunchEventTime, isRoundSpecificRecording, recordingsForMissile, type ListenerState } from "@/domain/launch-acoustics";
 import { buildFlight, flightInputsFor, LAUNCH_MODE_LABEL, PLATFORM_LABEL, PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS } from "@/domain/launch-simulation";
@@ -17,6 +17,8 @@ import { LaunchRecordingPlayer } from "./LaunchRecordingPlayer";
 import { useLaunchSound, type SoundMode } from "./useLaunchSound";
 import type { CameraMode, GraphicsQuality, HudRefs, LaunchEnvironment, SimState, TimeOfDay, WindSetting } from "./LaunchSimulatorScene";
 import { describeLauncher, type LauncherView } from "@/domain/launcher-spec";
+import { platformLabel, type PlatformRecord } from "@/domain/platform-archetype";
+import { aerialTargetTests, interceptPlan, TARGET_SPEED_MS } from "@/domain/intercept-demo";
 import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
@@ -81,6 +83,7 @@ const PHASE_LABEL: Record<string, string> = { pad: "On launcher", eject: "Ejecti
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NO_RECORDINGS: LaunchRecordingView[] = [];
 const NO_FINISHES: ServiceFinishView[] = [];
+const NO_CLAIMS: Array<{ claim_id: string; object_value: unknown; review_status?: string }> = [];
 const AUDIO_VERDICT: Record<LaunchAudioKind, string> = {
   natural: "Natural sound of the launch",
   music: "Music soundtrack, not the launch sound",
@@ -136,6 +139,10 @@ export interface LaunchSimulatorProps {
   finishes?: ServiceFinishView[];
   /** Realism slice S3: the system's land-launcher chassis (data/seed/launchers.json), if recorded. */
   launcher?: LauncherView | null;
+  /** P2-3: the generic platform archetype where no land-launcher record exists (data/seed/platforms.json). */
+  platformRecord?: PlatformRecord | null;
+  /** P2-10: the system's claims, to cite recorded tests against aerial targets beside the intercept. */
+  claims?: Array<{ claim_id: string; object_value: unknown; review_status?: string }>;
   /** Controlled selection (e.g. from the missile-type exhibit). */
   selectedMissileId?: string | null;
   onSelectMissile?: (missileId: string) => void;
@@ -145,9 +152,10 @@ export interface LaunchSimulatorProps {
 /**
  * Interactive, user-operated launch fly-out (illustrative). Physics in domain/flight-dynamics.ts:
  * standard atmosphere, Mach-dependent drag, burning mass, staging, round-Earth gravity, calibrated
- * to documented figures. No target, guidance or intercept is modelled.
+ * to documented figures. No seeker, guidance law or engagement is modelled; the optional intercept
+ * (P2-10) scripts a generic target onto the fly-out as an illustration.
  */
-export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, finishes = NO_FINISHES, launcher = null, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
+export function LaunchSimulator({ systemName, variants, missiles = [], recordings = NO_RECORDINGS, finishes = NO_FINISHES, launcher = null, platformRecord = null, claims = NO_CLAIMS, selectedMissileId, onSelectMissile, headingId = "launch-simulation" }: LaunchSimulatorProps) {
   const { reducedMotion } = useMotionPreference();
   const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => true);
   const [ownMissileId, setOwnMissileId] = useState<string | null>(missiles[0]?.missile_id ?? null);
@@ -162,6 +170,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const [playing, setPlaying] = useState(false);
   const [camera, setCamera] = useState<CameraMode>("director");
   const [showTrace, setShowTrace] = useState(true);
+  // P2-10: fly the plain fly-out, or an illustrative intercept of a scripted target drone.
+  const [intercept, setIntercept] = useState(false);
   const [showSmoke, setShowSmoke] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
@@ -246,7 +256,9 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   }, [playing]);
 
   const use3d = started && hasWebgl && !failed;
-  const duration = flight?.durationS ?? 1;
+  const plan = useMemo(() => (intercept && flight ? interceptPlan(flight, launchHeightM) : null), [intercept, flight, launchHeightM]);
+  const targetTests = useMemo(() => aerialTargetTests(claims), [claims]);
+  const duration = plan ? plan.endT : flight?.durationS ?? 1;
 
   // 2D driver: advances the charts when the 3D stage is not running.
   useEffect(() => {
@@ -288,6 +300,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     windMs: WIND_SPEED_MS[wind],
     readout: soundReadout,
     onCaption: showCaption,
+    intercept: plan,
   });
 
   const onPerformanceDrop = useCallback(() => {
@@ -505,6 +518,18 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
           Reset
         </button>
+        <button
+          type="button"
+          aria-pressed={intercept}
+          onClick={() => {
+            reset();
+            setIntercept((v) => !v);
+          }}
+          className={ctlBtn}
+        >
+          <Crosshair size={14} weight="bold" aria-hidden="true" />
+          Intercept a target
+        </button>
         <button type="button" onClick={toggleFullscreen} aria-pressed={expandedStage} className={ctlBtn}>
           <ArrowsOut size={14} weight="bold" aria-hidden="true" />
           {expandedStage ? "Exit expanded" : "Fullscreen"}
@@ -592,6 +617,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             airframe={finishedAirframe}
             finish={finish}
             launcher={launcher}
+            platformRecord={platformRecord}
+            intercept={plan}
             />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
@@ -766,6 +793,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             </a>
             {" "}(a {PHOTO_SKY[timeOfDay].name} sky
             {isPhotoBiome(environment) ? <>, {PHOTO_GROUND[environment].name} ground</> : null}), not of any launch site.{" "}
+            {landLaunch ? "The command post, radar vehicle, generator and mast are generic site furniture, not this system's equipment. " : null}
             {finish ? (
               <>
                 {describeFinish(finish)}, read from{" "}
@@ -818,6 +846,18 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
               ) : (
                 " Launcher: generic vehicle (no photographed chassis recorded for this system)."
               )
+            ) : inputs ? (
+              <span data-platform-basis="">
+                {" "}Platform: {platformLabel(inputs.platform, launcher, platformRecord).shape} ({platformLabel(inputs.platform, launcher, platformRecord).basis}).
+              </span>
+            ) : null}
+            {plan ? (
+              <span data-intercept-note="">
+                {" "}Intercept (illustrative): a generic jet target drone, flown straight and level at a representative {TARGET_SPEED_MS} m/s, is scripted to meet the missile at a point on this fly-out (about 70% of the climb to its highest point). No seeker, guidance law, fuze, warhead, kill probability or engagement envelope is modelled; the burst, fragments and falling debris are visual effects, not a record of any test.{" "}
+                {targetTests.length > 0
+                  ? <>The archive records {targetTests.length > 1 ? "tests" : "a test"} of this system against aerial targets (claim{targetTests.length > 1 ? "s" : ""} {targetTests.map((c) => c.claim_id).join(", ")}).</>
+                  : "The archive holds no record of a test of this system against an aerial target."}
+              </span>
             ) : null}
             {missile?.airframe_unpublished ? ` The flying shape is class-typical, not the ${missile.name}'s: ${missile.airframe_unpublished.reason}` : ""}
             {missile?.airframe?.launch.method === "canister" && (inputs?.platform === "vertical_land" || inputs?.platform === "inclined_land")
