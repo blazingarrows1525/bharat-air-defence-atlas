@@ -710,6 +710,54 @@ export function buildOperator(p: Parts, centre: THREE.Vector3, elevationRad: num
   }
 }
 
+/** P2-4: poses for the generic crew standing at the battery site. */
+export type CrewPose = "ease" | "point" | "binoculars";
+
+/**
+ * A generic crew figure standing at its origin and facing +x: helmet, uniform, vest and boots.
+ * Arms and legs are placed by two-bone reach for the pose. Not a depiction of any real person.
+ */
+export function buildCrewFigure(p: Parts, pose: CrewPose): void {
+  const hipY = 0.95;
+  const shoulderY = 1.44;
+  for (const side of [-1, 1]) {
+    const hip = new THREE.Vector3(0, hipY, side * 0.1);
+    const foot = new THREE.Vector3(side * 0.04, 0.07, side * 0.13);
+    const { joint, end } = twoBone(hip, foot, 0.47, 0.46, new THREE.Vector3(1, 0, 0));
+    p.limb("uniform", hip, joint, 0.075);
+    p.limb("uniform", joint, end, 0.06);
+    p.box("boot", [0.28, 0.12, 0.11], [end.x + 0.05, 0.06, end.z]);
+  }
+  p.add("uniform", frustumBox(0.24, 0.32, 0.34, 1.05, 1.1), [0, hipY + 0.12, 0]);
+  p.add("uniform", frustumBox(0.27, 0.34, 0.42, 0.9, 1.05), [0.01, shoulderY - 0.18, 0]);
+  for (const dz of [-0.12, 0, 0.12]) p.box("uniformDark", [0.06, 0.12, 0.1], [0.15, hipY + 0.3, dz]);
+  p.box("uniformDark", [0.26, 0.06, 0.4], [0, hipY - 0.02, 0]);
+  const head = new THREE.Vector3(0.02, shoulderY + 0.22, 0);
+  p.cyl("uniform", 0.05, 0.055, 0.12, [0.01, shoulderY + 0.07, 0], [0, 0, 0], 10);
+  p.add("head", new THREE.SphereGeometry(0.105, 16, 12), [head.x, head.y, head.z]);
+  p.add("uniformDark", new THREE.SphereGeometry(0.13, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), [head.x - 0.01, head.y + 0.01, 0]);
+  p.cyl("uniformDark", 0.15, 0.15, 0.015, [head.x - 0.01, head.y - 0.005, 0], [0, 0, 0], 16);
+  const hands: Record<CrewPose, [THREE.Vector3, THREE.Vector3]> = {
+    ease: [new THREE.Vector3(0.04, 0.78, -0.27), new THREE.Vector3(0.04, 0.78, 0.27)],
+    point: [new THREE.Vector3(0.6, 1.5, -0.3), new THREE.Vector3(0.04, 0.78, 0.27)],
+    binoculars: [new THREE.Vector3(0.24, 1.62, -0.06), new THREE.Vector3(0.24, 1.62, 0.06)],
+  };
+  const [handR, handL] = hands[pose];
+  for (const [side, hand] of [
+    [-1, handR],
+    [1, handL],
+  ] as const) {
+    const sh = new THREE.Vector3(0.02, shoulderY, side * 0.2);
+    const { joint, end } = twoBone(sh, hand, 0.3, 0.29, new THREE.Vector3(-0.2, -1, side * 0.6));
+    p.limb("uniform", sh, joint, 0.052);
+    p.limb("uniform", joint, end, 0.045);
+    p.add("boot", new THREE.SphereGeometry(0.05, 10, 8), [end.x, end.y, end.z]);
+  }
+  if (pose === "binoculars") {
+    for (const dz of [-0.04, 0.04]) p.cyl("dark", 0.03, 0.035, 0.16, [0.22, 1.66, dz], [0, 0, Math.PI / 2], 10);
+  }
+}
+
 /* -------------------------------------------------------------------------------------------- */
 /* Test rig                                                                                      */
 /* -------------------------------------------------------------------------------------------- */
@@ -779,7 +827,7 @@ function normalTexture(size: number, height: (x: number, y: number) => number, s
 }
 
 /** Fine surface variation for painted metal (seeded value noise). */
-function getDetailNormal(): THREE.CanvasTexture | null {
+export function getDetailNormal(): THREE.CanvasTexture | null {
   if (detailNormal) return detailNormal;
   const rnd = (i: number) => {
     const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -1199,20 +1247,33 @@ export function buildSandbags(p: Parts, length: number): void {
 const SITE_PAINT_KEY = "site";
 
 /** The generic battery site, placed by the caller on the terrain (`at` gives ground height). */
+/** Crew positions: x, z, pose (0 ease, 1 point, 2 binoculars), heading. All at least 40 m from the pad. */
+export const CREW_SPOTS: Array<[number, number, number, number]> = [
+  [2, -45, 0, 1.2],
+  [4, -46, 1, 1.4],
+  [13, -46, 2, 1.9],
+  [18, -48, 0, 2.2],
+  [-3, -46, 0, 0.9],
+  [30, -43, 2, 2.3],
+];
+
 export function BatterySite({ paint, at }: { paint: PaintLike; at: (x: number, z: number) => number }) {
   const mats = usePlatformMaterials(paint);
+  const crewMats = usePlatformMaterials(OPERATOR_PAINT);
   const cp = useMemo(() => built(buildCommandPost), []);
   const radar = useMemo(() => built(buildRadarVehicle), []);
   const array = useMemo(() => built(buildRadarArray), []);
   const gen = useMemo(() => built(buildGenerator), []);
   const mast = useMemo(() => built(buildMast), []);
   const bags = useMemo(() => built((p) => buildSandbags(p, 22)), []);
+  const crew = useMemo(() => (["ease", "point", "binoculars"] as const).map((pose) => built((p) => buildCrewFigure(p, pose))), []);
   useDisposeParts(cp);
   useDisposeParts(radar);
   useDisposeParts(array);
   useDisposeParts(gen);
   useDisposeParts(mast);
   useDisposeParts(bags);
+  useEffect(() => () => crew.forEach((m) => m.forEach((g) => g.dispose())), [crew]);
   const arrayRef = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (arrayRef.current) arrayRef.current.rotation.y += dt * 0.8;
@@ -1237,6 +1298,12 @@ export function BatterySite({ paint, at }: { paint: PaintLike; at: (x: number, z
       <group position={[-8, at(-8, -54), -54]} rotation={[0, 0.15, 0]}>
         <Merged parts={bags} mats={mats} />
       </group>
+      {/* P2-4: crew at the site, 40 m or more from the launcher, facing it. */}
+      {CREW_SPOTS.map(([x, z, pose, yaw], i) => (
+        <group key={i} position={[x, at(x, z), z]} rotation={[0, yaw, 0]}>
+          <Merged parts={crew[pose]!} mats={crewMats} />
+        </group>
+      ))}
     </group>
   );
 }

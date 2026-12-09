@@ -2,6 +2,16 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-4: launch sites (2026-12-09)
+
+- **Added (simulator):** ten procedural vegetation and rock models; every natural biome has at least three plant models and all three rock models.
+- **Added (simulator):** six generic crew at the battery site, at least 40 m from the launcher.
+- **Added (simulator):** a scorch mark, ground-coloured dust and (Cinematic) heat haze where the exhaust meets the ground.
+- **Added (simulator):** ships pitch, roll and heave with the wind, with the round riding the deck until launch; a wake with Kelvin arms, bow foam and spray.
+- **Changed (simulator):** the default scenery follows the archive's own claims of where a system was fired, cited on the page, never a named place; target and threat wording is not counted. It says so when there is no record.
+- **Fixed (simulator):** the night ground is readable (centre luminance 30-63 against 3.2 before) under a darker, starry sky. Water and ground textures no longer repeat visibly.
+- **Docs:** `docs/qa/P2_4_SITES_REPORT.md`; evidence in `reports/p2-4/`.
+
 ## [Unreleased] - P2-10: illustrative intercept (2026-12-09)
 
 - **Added (simulator):** an "Intercept a target" option.
