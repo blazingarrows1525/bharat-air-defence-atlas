@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-0: simulator asset hosting (2026-12-09)
+
+- **Decided:** ADR-005 keeps simulator assets in git under budgets (<= 1 GB tracked, <= 50 MB per file, <= 25 MB per visit on Standard, <= 15 MB on phones); Git LFS rejected, bucket hosting deferred to the owner.
+- **Changed:** canvases narrower than 1024 px load 2K sky and ground at every quality (phone Cinematic 28.1 -> 9.7 MB).
+- **Docs:** realism phase 2 audit and master prompt; `docs/qa/P2_0_ASSET_HOSTING_REPORT.md`.
+
 ## [Unreleased] - Launch simulator realism, pass 3: photographed skies and scanned ground (2026-12-09)
 
 - **Added (simulator):** CC0 photographed skies (Poly Haven HDRIs) for dawn, day, dusk and night as background and image-based light, with the sun direction measured from each photograph and turned to the design bearing; CC0 scanned ground (colour, normal, roughness) for the proving ground, coastal range, scrubland and highland, blended into the far ground without a seam. Standard loads 2K, Cinematic 4K; 8K skies kept local.
