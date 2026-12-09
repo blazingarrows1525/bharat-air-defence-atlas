@@ -756,6 +756,32 @@ const ribbonFragment = /* glsl */ `
   }
 `;
 
+
+/**
+ * P2-1: shared GLSL for smoke. Wind grows with height by the neutral-atmosphere power law
+ * (v(h) = v(10 m) * (h / 10)^(1/7), capped at 3.2x near 30 km), mirrored in TS as windScaleAt()
+ * in domain/smoke-physics.ts. Sprites are pulled towards the camera by part of their radius, so
+ * their depth sits at the puff's front surface instead of its centre and they no longer cut a hard
+ * straight line where they meet the ground or a ship's deck.
+ */
+const SMOKE_GLSL_VERTEX = /* glsl */ `
+  float windScaleAt(float h) { return clamp(pow(max(h, 10.0) / 10.0, 0.142857), 1.0, 3.2); }
+  vec4 frontFacingView(vec3 worldPos, float radiusM) {
+    vec4 mv = viewMatrix * vec4(worldPos, 1.0);
+    float pull = min(radiusM * 0.85, max(0.0, -mv.z - 0.6));
+    mv.z += pull;
+    return mv;
+  }
+`;
+const SMOKE_GLSL_NOISE = /* glsl */ `
+  float smokeH2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float smokeVn(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(smokeH2(i), smokeH2(i + vec2(1.0, 0.0)), f.x), mix(smokeH2(i + vec2(0.0, 1.0)), smokeH2(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float smokeFbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * smokeVn(p); p *= 2.03; a *= 0.5; } return v; }
+`;
+
 const cloudVertex = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -770,6 +796,8 @@ const cloudVertex = /* glsl */ `
   uniform float uScale;
   varying float vAlpha;
   varying float vHeat;
+  varying float vSeed;
+  ${SMOKE_GLSL_VERTEX}
   void main() {
     float age = uTime - aBirth;
     float life = aLife;
@@ -777,11 +805,12 @@ const cloudVertex = /* glsl */ `
     float a = max(age, 0.0);
     // Velocity decays (drag on the gas), buoyancy lifts, wind carries. Slice S5: per-particle life,
     // buoyancy and size, so the ground cloud spreads low and lingers while the blast rises and thins.
-    vec3 p = position + aVel * (1.0 - exp(-a * 0.9)) / 0.9 + vec3(0.0, aBuoy * a, 0.0) + uWind * a;
-    vec4 mv = viewMatrix * vec4(p, 1.0);
-    gl_Position = projectionMatrix * mv;
+    vec3 p = position + aVel * (1.0 - exp(-a * 0.9)) / 0.9 + vec3(0.0, aBuoy * a, 0.0) + uWind * windScaleAt(position.y) * a;
     float size = (1.5 + 9.0 * sqrt(a / life)) * (0.7 + 0.6 * aSeed) * aSize;
+    vec4 mv = frontFacingView(p, size * 0.5);
+    gl_Position = projectionMatrix * mv;
     gl_PointSize = alive * size * uScale / max(0.5, -mv.z);
+    vSeed = aSeed;
     vAlpha = alive * pow(1.0 - clamp(a / life, 0.0, 1.0), 1.4) * 0.5;
     vHeat = 1.0 - smoothstep(0.0, 0.5, a);
     #include <logdepthbuf_vertex>
@@ -796,18 +825,26 @@ const cloudFragment = /* glsl */ `
   uniform float uAmbient;
   varying float vAlpha;
   varying float vHeat;
+  varying float vSeed;
+  ${SMOKE_GLSL_NOISE}
   void main() {
     #include <logdepthbuf_fragment>
     vec2 c = gl_PointCoord - 0.5;
-    float d = length(c) + 0.05 * sin(atan(c.y, c.x) * 5.0 + vHeat * 3.0);
-    float soft = smoothstep(0.5, 0.05, d);
+    // P2-1: billowing edges from seeded fractal noise. The former edge term, a 5-lobe sine of the
+    // angle, drew five-pointed "snowflake" puffs at large sizes (audit P2-01).
+    float ang = vSeed * 6.2831853;
+    vec2 r = vec2(cos(ang) * c.x - sin(ang) * c.y, sin(ang) * c.x + cos(ang) * c.y);
+    float nz = smokeFbm(r * 3.0 + vSeed * 23.0);
+    float d = length(c) * (1.0 + 0.5 * (nz - 0.5));
+    float soft = smoothstep(0.5, 0.1, d);
+    if (soft < 0.01) discard;
     // Slice S5: light each puff as a soft sphere (point-sprite y runs down, so flip it): the sun
     // side is bright, the far side falls to the sky's ambient level.
     vec2 q = vec2(c.x, -c.y) * 2.0;
     vec3 n = vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))));
     float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.2, 1.0, dot(n, uSunView));
-    vec3 col = mix(uSmoke * lit, vec3(1.0, 0.68, 0.35), vHeat * 0.8);
-    gl_FragColor = vec4(col, soft * vAlpha * uDensity);
+    vec3 col = mix(uSmoke * lit * (0.84 + 0.3 * nz), vec3(1.0, 0.68, 0.35), vHeat * 0.8);
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.75 + 0.4 * nz));
   }
 `;
 
@@ -827,21 +864,29 @@ const trailVertex = /* glsl */ `
   attribute float aLife;
   attribute float aSize;
   attribute float aK;
+  attribute vec3 aOut;
   uniform float uTime;
   uniform vec3 uWind;
   uniform float uScale;
   uniform float uMinPx;
+  uniform vec3 uSunWorld;
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
+  varying float vColumnShade;
+  ${SMOKE_GLSL_VERTEX}
   void main() {
     float age = uTime - aBirth;
     float alive = step(0.0, age) * step(age, aLife);
     float a = max(age, 0.0);
-    vec3 p = position + aVel * (1.0 - exp(-a * 1.6)) / 1.6 + vec3(0.0, 0.12 * a, 0.0) + uWind * a;
-    vec4 mv = viewMatrix * vec4(p, 1.0);
-    gl_Position = projectionMatrix * mv;
+    vec3 p = position + aVel * (1.0 - exp(-a * 1.6)) / 1.6 + vec3(0.0, 0.12 * a, 0.0) + uWind * windScaleAt(position.y) * a;
     float size = aSize * (0.8 + 0.5 * aSeed) * (1.0 + 3.6 * sqrt(a) + 0.1 * a);
+    vec4 mv = frontFacingView(p, size * 0.5);
+    gl_Position = projectionMatrix * mv;
+    // P2-1: column self-shadowing. A puff pushed out on the sun side of the trail is lit; one on the
+    // far side sits in the column's shadow (light crossing the smoke is attenuated).
+    float side = dot(aOut, normalize(uSunWorld));
+    vColumnShade = mix(0.62, 1.0, smoothstep(-0.8, 0.8, side));
     float px = size * uScale / max(0.5, -mv.z);
     // Far away a puff would shrink below a pixel and the trail would vanish; real trails stay
     // visible as a thin white line for kilometres, so keep a minimum size and thin it instead.
@@ -868,6 +913,7 @@ const trailFragment = /* glsl */ `
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
+  varying float vColumnShade;
   float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float vn(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -888,7 +934,7 @@ const trailFragment = /* glsl */ `
     vec2 q = vec2(c.x, -c.y) * 2.0;
     vec3 nrm = normalize(vec3(q + 0.35 * (vec2(vn(r * 6.0), vn(r * 6.0 + 3.1)) - 0.5), sqrt(max(0.0, 1.0 - dot(q, q))) + 0.15));
     float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.3, 1.0, dot(nrm, uSunView));
-    float shade = 0.82 + 0.3 * n;
+    float shade = (0.82 + 0.3 * n) * vColumnShade;
     vec3 col = mix(uSmoke * lit * shade, vec3(1.0, 0.62, 0.3), vHeat * 0.85);
     gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.7 + 0.45 * n));
   }
@@ -905,6 +951,7 @@ function makeTrailMaterial() {
       uWind: { value: new THREE.Vector3() },
       uScale: { value: 800 },
       uMinPx: { value: 3 },
+      uSunWorld: { value: new THREE.Vector3(0, 1, 0) },
       uSmoke: { value: new THREE.Color("#eef0f1") },
       uDensity: { value: 1 },
       uSunView: { value: new THREE.Vector3(0, 1, 0) },
@@ -1727,6 +1774,7 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
   const cl = new Float32Array(n);
   const cz = new Float32Array(n);
   const ck = new Float32Array(n);
+  const co = new Float32Array(n * 3);
   const base0 = Math.max(0.9, dims.d * 4.2);
   for (let i = 0; i < n; i++) {
     const t = times[Math.min(i, times.length - 1)]!;
@@ -1743,6 +1791,8 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
     const px = -dy;
     const py = dx;
     cv.set([px * Math.cos(ang) * out - dx * 6, py * Math.cos(ang) * out - dy * 6, Math.sin(ang) * out], i * 3);
+    // Unit direction the puff is pushed out from the trail axis (for column self-shadowing).
+    co.set([px * Math.cos(ang), py * Math.cos(ang), Math.sin(ang)], i * 3);
     cb[i] = t;
     cs[i] = hash(i + 2100);
     cl[i] = 140 + 80 * hash(i + 2500);
@@ -1758,6 +1808,7 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
   g.setAttribute("aLife", new THREE.BufferAttribute(cl, 1));
   g.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
   g.setAttribute("aK", new THREE.BufferAttribute(ck, 1));
+  g.setAttribute("aOut", new THREE.BufferAttribute(co, 3));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2e6);
   return g;
 }
@@ -2273,6 +2324,7 @@ function SceneContent(props: SceneProps) {
     (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
     cloudMat.uniforms.uAmbient!.value = sunDir.y > 0.02 ? 0.55 : 1.0;
     trailMat.uniforms.uScale!.value = cloudMat.uniforms.uScale!.value;
+    (trailMat.uniforms.uSunWorld!.value as THREE.Vector3).copy(keyDir);
     trailMat.uniforms.uMinPx!.value = 5 * (state.gl.getPixelRatio?.() ?? 1);
     (trailMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
     // The shaded side of a smoke column is clearly darker than the sky behind it.
