@@ -32,7 +32,9 @@ export const PHOTO_SOURCE = { publisher: "Poly Haven", licence: "CC0 1.0", url: 
  */
 export const PHOTO_4K_MIN_CANVAS_PX = 1024;
 
-export function photoResolutionFor(quality: "cinematic" | "standard", canvasCssWidth: number): PhotoResolution {
+export function photoResolutionFor(quality: "ultra" | "cinematic" | "standard", canvasCssWidth: number): PhotoResolution {
+  // P2-7: Ultra (desktop only) always loads 4K.
+  if (quality === "ultra") return "4k";
   return quality === "cinematic" && canvasCssWidth >= PHOTO_4K_MIN_CANVAS_PX ? "4k" : "2k";
 }
 
