@@ -54,7 +54,7 @@ export function SiteHeader() {
   }, [openGroup, mobileOpen, closeMenus]);
 
   return (
-    <header data-theme="stage" className="sticky top-0 z-40 border-b border-line bg-canvas/95 text-ink backdrop-blur-sm">
+    <header data-theme="stage" className="p28-glass sticky top-0 z-40 border-b border-line text-ink">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="shrink-0">
           <BrandLockup />

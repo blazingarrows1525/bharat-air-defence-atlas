@@ -27,6 +27,12 @@ import { selectHeroStill } from "@/domain/media-presentation";
 import { loadLaunchRecordings } from "@/infrastructure/seed/launch-audio-catalogue";
 import { buildMetadata, publisherJsonLd, websiteJsonLd } from "@/services/seo";
 import { formatTaxonomyLabel } from "@/domain/system-labels";
+import { isHeroEligibleStill } from "@/domain/media-presentation";
+import { wikimediaResponsive } from "@/domain/wikimedia-images";
+import { SunsetSky } from "@/components/landing/SunsetSky";
+import { FollowText } from "@/components/landing/FollowText";
+import { ArchivePhotoTrail, type TrailPhoto } from "@/components/landing/ArchivePhotoTrail";
+import { DecadeLedger } from "@/components/landing/DecadeLedger";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -83,25 +89,44 @@ export default function HomePage() {
   // The evidence strip states its data cut-off, read from the current published release.
   const dataCutoff = repo.listDatasetReleases()[0]?.data_cutoff ?? null;
 
+  // P2-8: the photo trail uses only the archive's own approved, attributed and licensed stills
+  // (the same rule as a hero photograph), each linked to its system and credited.
+  const trailPhotos: TrailPhoto[] = media
+    .filter((m) => isHeroEligibleStill(m) && systemsById.get(m.system_id)?.atlas_scope !== "global_comparator")
+    .slice(0, 24)
+    .flatMap((m) => {
+      const thumb = m.thumbnail_url ? sanitizeExternalUrl(m.thumbnail_url) : null;
+      const sys = systemsById.get(m.system_id);
+      if (!thumb || !sys) return [];
+      const r = wikimediaResponsive(thumb, m.image_width ?? null);
+      // The smallest archive thumbnail at least 330 px wide (trail cards are 220 px, 1.5x screens).
+      const entry = r.srcSet?.split(", ").map((e) => e.split(" ")).find(([, w]) => Number.parseInt(w ?? "", 10) >= 330);
+      const src = entry?.[0] ?? r.src;
+      return [{ id: m.media_id, src, alt: m.title, credit: m.attribution.includes(m.licence_label) ? m.attribution : `${m.attribution}, ${m.licence_label}`, href: `/systems/${sys.slug}`, systemName: sys.name }];
+    });
+
   return (
     <div data-theme="museum" className="bg-canvas text-ink">
       <JsonLdScript data={[publisherJsonLd(), websiteJsonLd()]} />
 
-      {/* 1. DOCUMENTARY OPENING HERO: image-led spread without cramped KPI wall above the fold */}
-      <section className="mx-auto max-w-[1400px] px-4 pb-12 pt-8 sm:px-6 lg:pb-16 lg:pt-12">
+      {/* 1. DOCUMENTARY OPENING HERO: image-led spread without cramped KPI wall above the fold.
+          P2-8: behind it, the launch simulator's own sky runs from dawn to night as you scroll. */}
+      <section className="relative isolate">
+      <SunsetSky />
+      <div className="mx-auto max-w-[1400px] px-4 pb-12 pt-8 sm:px-6 lg:pb-16 lg:pt-12">
         {/* Phones: headline, then the photograph, then the lede and actions (object in the first
             screen). Desktop keeps the two-column spread. */}
         <div className="grid grid-cols-1 items-start gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6">
-          <div className="space-y-6 lg:col-span-6 lg:row-start-1 lg:pt-2">
+          <div className="space-y-6 rounded-[6px] bg-canvas/90 p-5 lg:col-span-6 lg:row-start-1 lg:-m-5 lg:pt-7">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-ink">
               Independent Indian Aerospace History Archive
             </p>
             <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-tight text-ink sm:text-6xl xl:text-[4.5rem]">
-              Indian SAM history, verified claim by claim.
+              <FollowText text="Indian SAM history, verified claim by claim." />
             </h1>
           </div>
 
-          <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+          <div className="rounded-[6px] bg-canvas/90 p-3 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:-m-3">
             {heroStill ? (
               <DocumentaryFigure
                 item={heroStill}
@@ -122,7 +147,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="space-y-6 self-start lg:col-span-6 lg:row-start-2">
+          <div className="space-y-6 self-start rounded-[6px] bg-canvas/90 p-5 lg:col-span-6 lg:row-start-2 lg:-mx-5">
             <p className="max-w-[54ch] text-lg leading-relaxed text-ink-2">
               Explore six decades of primary official records, scaled exterior exhibits,
               educational launch simulations, and source conflicts—built as an independent digital
@@ -161,6 +186,7 @@ export default function HomePage() {
             </nav>
           </div>
         </div>
+      </div>
       </section>
 
       {/* 2. COLLECTION OVERVIEW: Saab-style open typographic ledger strip */}
@@ -229,7 +255,7 @@ export default function HomePage() {
               Historical Journey ({decades[0]?.decade ?? 1960}s–{(decades[decades.length - 1]?.decade ?? 2020)}s)
             </p>
             <h2 id="journey-heading" className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Six Decades of Indian Air-Defence Milestones
+              <FollowText text="Six Decades of Indian Air-Defence Milestones" />
             </h2>
           </div>
           <Link href="/timeline" className="font-mono text-xs text-accent-ink underline-offset-4 hover:underline">
@@ -237,7 +263,9 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <ol className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        {/* P2-8: a ledger with page turns on desktop; this plain list on phones and with reduced motion. */}
+        <DecadeLedger decades={decades.map((d) => ({ decade: d.decade, eventCount: d.eventCount, eventId: d.highlight.event_id, date: d.highlight.event_date, title: d.highlight.title }))} />
+        <ol className="p28-ledger-list mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           {decades.map((d) => (
             <li key={d.decade} className="flex flex-col justify-between border-t-2 border-accent-edge pt-4">
               <div>
@@ -265,6 +293,24 @@ export default function HomePage() {
         </ol>
       </section>
 
+      {/* P2-8: From the archive. A trail of the archive's own credited photographs. */}
+      {trailPhotos.length > 0 && (
+        <section aria-labelledby="archive-trail-heading" className="mx-auto max-w-[1400px] px-4 pb-14 sm:px-6">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">From the Archive</p>
+              <h2 id="archive-trail-heading" className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                <FollowText text="Photographs on the Record" />
+              </h2>
+            </div>
+            <Link href="/media" className="font-mono text-xs text-accent-ink underline-offset-4 hover:underline">
+              All {stillCount} rights-reviewed stills →
+            </Link>
+          </div>
+          <ArchivePhotoTrail photos={trailPhotos} />
+        </section>
+      )}
+
       {/* 4. FEATURED EXHIBITS: asymmetric photographic family stories */}
       {exhibits.length > 0 && (
         <section aria-labelledby="exhibits-heading" className="border-t border-line bg-surface-3/60 py-14">
@@ -275,7 +321,7 @@ export default function HomePage() {
                   Curated Gallery Dossiers
                 </p>
                 <h2 id="exhibits-heading" className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  Selected Families Across Eras
+                  <FollowText text="Selected Families Across Eras" />
                 </h2>
               </div>
               <Link href="/catalogue" className="font-mono text-xs text-accent-ink underline-offset-4 hover:underline">
