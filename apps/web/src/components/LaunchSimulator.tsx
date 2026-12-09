@@ -473,7 +473,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     : "";
   const soundNote =
     sound === "model"
-      ? `Model sound: synthesised from this flight (thrust, exhaust speed, nozzle size, distance, sound travel time, air absorption, Doppler)${voice ? `, with ${voice.basis.note}` : ""}. Launcher machinery follows the launch method and the echoes follow the ${ENVIRONMENT_SUMMARY[environment]} setting; both are illustrative.${soundAlikes.length > 0 ? ` It sounds the same as ${soundAlikes.join(" and ")}: the archive documents no difference between these rounds that the model could use.` : ""} It is not a recording.`
+      ? `Model sound: synthesised from this flight (thrust, exhaust speed, nozzle size, distance, sound travel time, air absorption, Doppler)${voice ? `, with ${voice.basis.note}` : ""}. Launcher machinery follows the launch method and the echoes follow the ${ENVIRONMENT_SUMMARY[environment]} setting; both are illustrative.${soundAlikes.length > 0 ? ` It sounds the same as ${soundAlikes.join(" and ")}: the archive documents no difference between these rounds that the model could use.` : ""}${audio.recordingsInUse ? " The roar's texture is cut from two openly licensed recordings of other rockets, a KSR-III launch heard from the ground (KARI, CC BY 3.0) and on-board sounding-rocket footage (NASA Goddard, public domain), then shaped by this flight." : ""} It is not a recording of this missile.`
       : sound === "recording" && recording
         ? `Original recording: ${recording.title}. ${recording.publisher}, ${recording.rights_status}. ${attributionNote} Its launch is lined up with this one; it is a different test seen from a different camera.`
         : recording
