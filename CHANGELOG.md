@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-7: quality tiers (2026-12-10)
+
+- **Added (simulator):** an Ultra graphics tier on desktop-class devices: 4K skies and ground on any canvas, 4096 px soft sun shadows, denser smoke and vegetation, 1.5-2x supersampling and 8x MSAA. Phones keep Standard and Cinematic.
+- **Changed (simulator):** when the frame rate falls the stage steps down one tier at a time (Ultra, Cinematic, Standard) and names the tier it switched to.
+- **Fixed (simulator):** smoke, dust and glare point sizes ignored the screen's pixel ratio, so smoke drew at half size on high-density screens.
+- **Docs:** `docs/qa/P2_7_QUALITY_TIERS_REPORT.md`; evidence in `reports/p2-7/`.
+
 ## [Unreleased] - P2-6: cinematography (2026-12-10)
 
 - **Added (simulator):** the director keeps to 35-600 mm lenses (35 mm equivalent), shown on the HUD, with an opening shot per launch method that widens to keep the launch point in frame.
