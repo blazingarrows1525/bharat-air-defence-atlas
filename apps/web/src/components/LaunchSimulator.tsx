@@ -19,6 +19,7 @@ import type { CameraMode, GraphicsQuality, HudRefs, LaunchEnvironment, SimState,
 import { describeLauncher, type LauncherView } from "@/domain/launcher-spec";
 import { platformLabel, type PlatformRecord } from "@/domain/platform-archetype";
 import { aerialTargetTests, interceptPlan, TARGET_SPEED_MS } from "@/domain/intercept-demo";
+import { biomeFromEvidence } from "@/domain/site-biome";
 import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
 const LaunchSimulatorScene = dynamic(() => import("./LaunchSimulatorScene"), {
@@ -68,17 +69,6 @@ const ENVIRONMENT_SUMMARY: Record<LaunchEnvironment, string> = {
 const NAVAL_ENVIRONMENTS: LaunchEnvironment[] = ["naval_deck", "coastal_range"];
 const isNavalPlatform = (platform: string) => platform === "inclined_naval" || platform === "vertical_naval";
 
-function defaultEnvironmentFor(platform: string, systemName: string): LaunchEnvironment {
-  if (isNavalPlatform(platform)) return "naval_deck";
-  const lower = systemName.toLowerCase();
-  if (lower.includes("vl-srsam") || lower.includes("vshorads") || lower.includes("qrsam") || lower.includes("mrsam") || lower.includes("barak")) {
-    return "coastal_range";
-  }
-  if (lower.includes("patriot") || lower.includes("s-400") || lower.includes("hq-9")) {
-    return "scrubland";
-  }
-  return "proving_ground";
-}
 const PHASE_LABEL: Record<string, string> = { pad: "On launcher", eject: "Ejection", boost: "Boost", sustain: "Sustain", coast: "Coast", glide: "Programmed glide" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NO_RECORDINGS: LaunchRecordingView[] = [];
@@ -201,8 +191,10 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const launchHeightM = inputs ? PLATFORM_LAUNCH_HEIGHT_M[inputs.platform] : 3;
   const navalLaunch = isNavalPlatform(inputs?.platform ?? "");
   const envChoices = navalLaunch ? ENVIRONMENTS.filter((e) => NAVAL_ENVIRONMENTS.includes(e.id)) : ENVIRONMENTS.filter((e) => e.id !== "naval_deck");
+  // P2-4: the default scenery follows the archive's record of where the system was fired or serves.
+  const biomeChoice = useMemo(() => biomeFromEvidence(claims, navalLaunch), [claims, navalLaunch]);
   const environment =
-    envPick && envChoices.some((e) => e.id === envPick) ? envPick : defaultEnvironmentFor(inputs?.platform ?? "fixed_land", systemName);
+    envPick && envChoices.some((e) => e.id === envPick) ? envPick : biomeChoice.biome;
   const missileRecordings = useMemo(() => recordingsForMissile(recordings, missile?.missile_id ?? null), [recordings, missile]);
   const recording = missileRecordings.find((r) => r.recording_id === recordingPick) ?? missileRecordings[0] ?? null;
   const recordingIsRoundSpecific = recording ? isRoundSpecificRecording(recording, missile?.missile_id ?? null) : false;
@@ -793,7 +785,12 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             </a>
             {" "}(a {PHOTO_SKY[timeOfDay].name} sky
             {isPhotoBiome(environment) ? <>, {PHOTO_GROUND[environment].name} ground</> : null}), not of any launch site.{" "}
-            {landLaunch ? "The command post, radar vehicle, generator and mast are generic site furniture, not this system's equipment. " : null}
+            {environment === biomeChoice.biome && !navalLaunch ? (
+              <span data-biome-basis="">
+                Default scenery chosen from {biomeChoice.claimIds.length > 0 ? <>the archive&apos;s record of {biomeChoice.why} (claim{biomeChoice.claimIds.length > 1 ? "s" : ""} {biomeChoice.claimIds.join(", ")}); the scene is generic, not that place.</> : <>{biomeChoice.why}.</>}{" "}
+              </span>
+            ) : null}
+            {landLaunch ? "The command post, radar vehicle, generator, mast and crew are generic site furniture, not this system's equipment or people; the crew stand at least 40 m from the launcher. " : null}
             {finish ? (
               <>
                 {describeFinish(finish)}, read from{" "}
