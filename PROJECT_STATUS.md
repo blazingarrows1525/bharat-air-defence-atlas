@@ -45,6 +45,7 @@
   - **Simulator realism pass 3 (merged in PR #29 as `004c1f4`):** CC0 photographed skies and scanned ground (Poly Haven), 2K/4K in site, 8K local; phone (CPU 4x) 136/78 fps. See [SIM_REALISM_V3_REPORT.md](./docs/qa/SIM_REALISM_V3_REPORT.md).
   - **P2-0 asset hosting (branch `feat/p2-0-asset-hosting`):** ADR-005 budgets; phones load 2K at every quality. See [P2_0_ASSET_HOSTING_REPORT.md](./docs/qa/P2_0_ASSET_HOSTING_REPORT.md).
   - **P2-1 smoke v3 (branch `feat/p2-1-smoke-v3`):** snowflake puffs removed, soft deck/ground meeting, column self-shadowing, wind shear; phone (CPU 4x) 77/44 fps. See [P2_1_SMOKE_V3_REPORT.md](./docs/qa/P2_1_SMOKE_V3_REPORT.md).
+  - **P2-2 launch choreography (branch `feat/p2-2-launch-choreography`):** hatch and uptake efflux, launcher training, canister raising, rail recoil, shoulder backblast, T− pre-launch phase; phone (CPU 4x) 138/78 fps. See [P2_2_LAUNCH_CHOREOGRAPHY_REPORT.md](./docs/qa/P2_2_LAUNCH_CHOREOGRAPHY_REPORT.md).
 - **Remaining Pending User Credentials (Optional Cloud Activation):**
   - Cloud LLM synthesis: Set `ATLAS_AI_PROVIDER=gemini` + `GEMINI_API_KEY` (or `anthropic` + `ANTHROPIC_API_KEY`) in Vercel Project Environment Variables. Until set, assistant cleanly runs fail-closed `ExtractiveCitationAdapter`.
   - Managed PostgreSQL + `pgvector`: Provision a Vercel Marketplace Postgres store (e.g., Neon), run `node scripts/postgres_migrate_and_seed.mjs`, and configure `DATABASE_URL` + `ATLAS_STORAGE_BACKEND=postgres`. Until set, embedded SQLite + FTS5 serves production reads seamlessly.
