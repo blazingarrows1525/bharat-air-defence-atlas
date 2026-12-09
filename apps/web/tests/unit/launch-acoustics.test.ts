@@ -53,6 +53,7 @@ function straightTrack(speedMs: number, altitudeM: number, x0: number, durationS
     q: arr(),
     ue: arr(),
     de: arr(),
+    sustain: new Uint8Array(n),
     events: [],
     durationS,
     lengthM: 5,
