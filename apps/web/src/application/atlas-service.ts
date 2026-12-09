@@ -43,12 +43,14 @@ import { loadLaunchRecordings } from "../infrastructure/seed/launch-audio-catalo
 import { loadServiceFinishes } from "../infrastructure/seed/service-finish-catalogue";
 import { loadLaunchers } from "../infrastructure/seed/launcher-catalogue";
 import type { LauncherView } from "../domain/launcher-spec";
+import { loadPlatforms } from "../infrastructure/seed/platform-catalogue";
+import type { PlatformRecord } from "../domain/platform-archetype";
 import type { ServiceFinishView } from "../domain/service-finish";
 import { loadReleaseManifests } from "../infrastructure/seed/release-manifests";
 import { resolveFrozenFiles, type ReleaseManifest } from "../domain/release-manifest";
 
 /** A dossier plus the system's documented missile types and launch recordings (data/seed). */
-export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[]; finishes: ServiceFinishView[]; launcher: LauncherView | null };
+export type SystemDossierPayload = SystemDetailPayload & { missiles: MissileTypeView[]; recordings: LaunchRecordingView[]; finishes: ServiceFinishView[]; launcher: LauncherView | null; platform: PlatformRecord | null };
 
 function csvCell(value: unknown): string {
   const s = value === null || value === undefined ? "" : String(value);
@@ -137,7 +139,19 @@ export class AtlasService {
       recordings: this.listLaunchRecordings(detail.system.system_id),
       finishes: this.listServiceFinishes(detail.system.system_id),
       launcher: this.getLauncher(detail.system.system_id),
+      platform: this.getPlatform(detail.system.system_id),
     };
+  }
+
+  /** P2-3: the generic platform archetype of a system without a land-launcher record (data/seed/platforms.json). */
+  getPlatform(systemId: string): PlatformRecord | null {
+    let root: string;
+    try {
+      root = resolveRepoRoot();
+    } catch {
+      return null;
+    }
+    return loadPlatforms(root).get(systemId) ?? null;
   }
 
   /** Realism slice S3: the system's land-launcher chassis (data/seed/launchers.json), if recorded. */

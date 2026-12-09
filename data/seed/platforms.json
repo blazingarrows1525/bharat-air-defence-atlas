@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "method": "P2-3: platform archetypes for systems without a photographed land-launcher record. A ship class is drawn only where a claim in the archive names it; otherwise the warship is generic with its class stated as unknown. Every shape is procedural and illustrative.",
+  "platforms": [
+    {
+      "system_id": "sys_sea_cat",
+      "archetype": "frigate",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_seacat_004"
+        },
+        {
+          "kind": "claim",
+          "ref": "clm_seacat_001"
+        },
+        {
+          "kind": "variant",
+          "ref": "Quad 4-Round Trainable Shipboard Launcher"
+        }
+      ],
+      "note": "Sea Cat served on Leander-class (Nilgiri) frigates",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_m1_volna",
+      "archetype": "destroyer",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_volna_001"
+        },
+        {
+          "kind": "claim",
+          "ref": "clm_volna_004"
+        },
+        {
+          "kind": "variant",
+          "ref": "ZIF-101 Twin-Rail Stabilised Launcher (16 reloads)"
+        }
+      ],
+      "note": "M-1 Volna served on Project 61ME Rajput-class destroyers",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_barak_1",
+      "archetype": "destroyer",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_barak1_001"
+        },
+        {
+          "kind": "variant",
+          "ref": "Shipborne Vertical Launch System (VLS) Cells"
+        }
+      ],
+      "note": "Barak-1 was retrofitted aft on Project 61ME Rajput-class destroyers, among other ships",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_osa_m",
+      "archetype": "frigate",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_osam_003"
+        },
+        {
+          "kind": "variant",
+          "ref": "ZIF-122 Retractable Twin-Rail Launcher (20 missiles onboard)"
+        }
+      ],
+      "note": "Osa-M was carried by Type 16 Godavari-class frigates before Barak-1",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_shtil",
+      "archetype": "warship_unspecified",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_shtil_002"
+        },
+        {
+          "kind": "variant",
+          "ref": "Naval Surface Ship Launcher"
+        }
+      ],
+      "note": "Shtil is a naval surface-ship launcher; the archive does not name the ship class",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_vlsrsam",
+      "archetype": "warship_unspecified",
+      "basis": [
+        {
+          "kind": "claim",
+          "ref": "clm_vlsrsam_002"
+        },
+        {
+          "kind": "variant",
+          "ref": "Shipborne / Static Vertical Launching System (VLS)"
+        }
+      ],
+      "note": "VL-SRSAM was flight-tested from an Indian Naval Ship whose class is not named",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_trishul",
+      "archetype": "warship_unspecified",
+      "basis": [
+        {
+          "kind": "variant",
+          "ref": "Tracked / Wheeled & Trial Naval Launcher Rigs"
+        }
+      ],
+      "note": "Trishul's naval trials used a launcher rig on a ship whose class is not named",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_kusha",
+      "archetype": "test_rig",
+      "basis": [
+        {
+          "kind": "variant",
+          "ref": "APJ Abdul Kalam Island Flight-Test Launcher Rig"
+        }
+      ],
+      "note": "Kusha is recorded on a flight-test launcher rig",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_samar",
+      "archetype": "ground_launcher_unspecified",
+      "basis": [
+        {
+          "kind": "variant",
+          "ref": "Twin-Rail Ground Launcher + Missile Supply Vehicle (MSV)"
+        }
+      ],
+      "note": "SAMAR is recorded as a twin-rail ground launcher; its vehicle is not recorded",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_vshorads",
+      "archetype": "operator",
+      "basis": [
+        {
+          "kind": "variant",
+          "ref": "Man-Portable Field-Personnel Launch Tube"
+        }
+      ],
+      "note": "VSHORADS is a man-portable launch tube",
+      "read_at": "2026-12-09"
+    },
+    {
+      "system_id": "sys_igla_family",
+      "archetype": "operator",
+      "basis": [
+        {
+          "kind": "variant",
+          "ref": "Shoulder-Launched VSHORAD Gripstock Assembly"
+        }
+      ],
+      "note": "Igla is fired from a shoulder-launched gripstock assembly",
+      "read_at": "2026-12-09"
+    }
+  ]
+}
