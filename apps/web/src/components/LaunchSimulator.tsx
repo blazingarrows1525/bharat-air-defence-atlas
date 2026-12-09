@@ -21,6 +21,7 @@ import { platformLabel, type PlatformRecord } from "@/domain/platform-archetype"
 import { aerialTargetTests, interceptPlan, TARGET_SPEED_MS } from "@/domain/intercept-demo";
 import { biomeFromEvidence } from "@/domain/site-biome";
 import { launchChoreography } from "@/domain/launch-choreography";
+import { lowerQuality, QUALITY_ORDER, ultraAvailable } from "@/domain/quality-tier";
 import { buildAcousticTrack } from "@/domain/launch-acoustics";
 import { fingerprintDistance, FINGERPRINT_THRESHOLD, motorVoiceFor, soundFingerprint, type MotorVoice } from "@/domain/motor-voice";
 import type { MissileTypeView as MissileView } from "@/domain/types";
@@ -123,7 +124,14 @@ function detectQuality(): GraphicsQuality {
   }
 }
 const serverQuality = (): GraphicsQuality => "cinematic";
-const QUALITIES: GraphicsQuality[] = ["cinematic", "standard"];
+/** P2-7: Ultra is offered only on desktop-class devices. */
+function detectUltra(): boolean {
+  try {
+    return ultraAvailable({ coarsePointer: window.matchMedia("(pointer: coarse)").matches, cores: navigator.hardwareConcurrency ?? 8, viewportCssWidth: window.innerWidth });
+  } catch {
+    return false;
+  }
+}
 
 /** One readout cell. In 3D mode the scene writes its text through spanRef; React renders nothing inside it. */
 function Readout({ label, spanRef, fallback }: { label: string; spanRef: React.RefObject<HTMLSpanElement | null> | null; fallback: string }) {
@@ -199,6 +207,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const [qualityPick, setQualityPick] = useState<GraphicsQuality | null>(null);
   const [downgraded, setDowngraded] = useState(false);
   const quality = qualityPick ?? autoQuality;
+  const canUltra = useSyncExternalStore(emptySubscribe, detectUltra, () => false);
+  const qualities = QUALITY_ORDER.filter((q) => q !== "ultra" || canUltra);
   const rootRef = useRef<HTMLDivElement>(null);
   const listenerRef = useRef<ListenerState | null>(null);
   const soundReadout = useRef<HTMLSpanElement>(null);
@@ -350,12 +360,23 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     site: environment,
   });
 
+  // P2-7: when the frame rate falls, step down one tier at a time (Ultra, Cinematic, Standard).
   const onPerformanceDrop = useCallback(() => {
     setQualityPick((q) => {
-      if (q !== "standard") setDowngraded(true);
-      return "standard";
+      const cur = q ?? autoQuality;
+      const next = lowerQuality(cur);
+      if (!next) return cur;
+      setDowngraded(true);
+      return next;
     });
-  }, []);
+  }, [autoQuality]);
+  // P2-7: a test hook. The frame-rate monitor's decline can be raised by dispatching this event, so
+  // the step-down path is tested without a slow device.
+  useEffect(() => {
+    const on = () => onPerformanceDrop();
+    window.addEventListener("atlas:sim-performance-decline", on);
+    return () => window.removeEventListener("atlas:sim-performance-decline", on);
+  }, [onPerformanceDrop]);
 
   /** A recording that fails to load gives the playback slot back, so the next request can succeed. */
   const releaseSound = soundFocus.release;
@@ -785,7 +806,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
           </div>
           <div role="group" aria-label="Graphics quality" className="flex flex-wrap items-center gap-1">
             <span className="mr-1 text-xs text-ink-3">Graphics</span>
-            {QUALITIES.map((q) => (
+            {qualities.map((q) => (
               <button
                 key={q}
                 type="button"
@@ -800,7 +821,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
                 {cap(q)}
               </button>
             ))}
-            {downgraded && <span className="text-xs text-ink-3">Switched to Standard to keep the frame rate up</span>}
+            {downgraded && <span className="text-xs text-ink-3">Switched to {cap(quality)} to keep the frame rate up</span>}
             {softwareGl && (
               <span data-software-gl="" className="text-xs text-ink-3">
                 This browser is drawing 3D without graphics acceleration, so the scenery is simplified (a computed sky instead of the photographed one; no vegetation, crew, wake or ground scans) and drawn at lower resolution.
