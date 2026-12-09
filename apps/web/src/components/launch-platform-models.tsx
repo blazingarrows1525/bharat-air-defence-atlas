@@ -1257,7 +1257,7 @@ export const CREW_SPOTS: Array<[number, number, number, number]> = [
   [30, -43, 2, 2.3],
 ];
 
-export function BatterySite({ paint, at }: { paint: PaintLike; at: (x: number, z: number) => number }) {
+export function BatterySite({ paint, at, crew: showCrew = true }: { paint: PaintLike; at: (x: number, z: number) => number; crew?: boolean }) {
   const mats = usePlatformMaterials(paint);
   const crewMats = usePlatformMaterials(OPERATOR_PAINT);
   const cp = useMemo(() => built(buildCommandPost), []);
@@ -1299,7 +1299,7 @@ export function BatterySite({ paint, at }: { paint: PaintLike; at: (x: number, z
         <Merged parts={bags} mats={mats} />
       </group>
       {/* P2-4: crew at the site, 40 m or more from the launcher, facing it. */}
-      {CREW_SPOTS.map(([x, z, pose, yaw], i) => (
+      {showCrew && CREW_SPOTS.map(([x, z, pose, yaw], i) => (
         <group key={i} position={[x, at(x, z), z]} rotation={[0, yaw, 0]}>
           <Merged parts={crew[pose]!} mats={crewMats} />
         </group>

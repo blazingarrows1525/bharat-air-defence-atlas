@@ -100,6 +100,13 @@ export interface SceneProps {
   quality: GraphicsQuality;
   /** Called when the frame rate stays low, so the shell can step down to Standard graphics. */
   onPerformanceDrop?: () => void;
+  /**
+   * P2-4: called once when the browser draws 3D without graphics acceleration (a software
+   * renderer). The stage then lowers its resolution and leaves out the heaviest scenery.
+   */
+  onSoftwareRenderer?: () => void;
+  /** Set by the canvas wrapper, not by callers. */
+  softwareRenderer?: boolean;
   /** Slice F11: the round's researched exterior; without one a class-typical airframe flies. */
   airframe?: AirframeSpec | null;
   /** Slice S1: a service finish read from a cited photograph; null keeps the neutral museum finish. */
@@ -1095,12 +1102,12 @@ type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
  * and roughness maps for the biome, works out the scan's average colour so it can be tinted
  * towards the far ground and fade into it without a seam.
  */
-function usePhotoGround(env: LandEnv, res: PhotoResolution) {
+function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
   const { gl } = useThree();
   const [maps, setMaps] = React.useState<{ key: string; diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color } | null>(null);
   const key = `${env}:${res}`;
   useEffect(() => {
-    if (!isPhotoBiome(env)) return;
+    if (!isPhotoBiome(env) || !enabled) return;
     let cancelled = false;
     const urls = groundUrls(env, res);
     const loader = new THREE.TextureLoader();
@@ -1145,17 +1152,17 @@ function usePhotoGround(env: LandEnv, res: PhotoResolution) {
       cancelled = true;
       for (const t of loaded) t.dispose();
     };
-  }, [env, res, gl, key]);
+  }, [env, res, gl, key, enabled]);
   return maps && maps.key === key ? maps : null;
 }
 
-function NearTerrain({ env, tex, plane, maxX, quality = "standard" }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality }) {
+function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround = true }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality; photoGround?: boolean }) {
   // Keyed on the plane's numbers, not the object: the parent passes a fresh object on every render,
   // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
   const { cx, w, d, repX, repZ } = plane;
   const tileM = isPhotoBiome(env) ? PHOTO_GROUND[env].tileM : 4;
   const { size: canvasSize } = useThree();
-  const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width));
+  const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width), photoGround);
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -2294,9 +2301,10 @@ function BowSpray({ arch, reducedMotion }: { arch: ShipArchetype; reducedMotion:
  * P2-4: sea surface whose normal map is sampled twice at different scales and rotations, so the
  * texture's repeat no longer shows as a grid on open water.
  */
-function useWaterMaterial(colour: string, roughness: number, normals: THREE.Texture | null): THREE.MeshStandardMaterial {
+function useWaterMaterial(colour: string, roughness: number, normals: THREE.Texture | null, noTile = true): THREE.MeshStandardMaterial {
   const mat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: colour, roughness, metalness: 0, normalMap: normals, normalScale: new THREE.Vector2(0.3, 0.3) });
+    if (!noTile) return m;
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "texture2D( normalMap, vNormalMapUv )",
@@ -2305,7 +2313,7 @@ function useWaterMaterial(colour: string, roughness: number, normals: THREE.Text
     };
     m.customProgramCacheKey = () => "water-notile-v1";
     return m;
-  }, [colour, roughness, normals]);
+  }, [colour, roughness, normals, noTile]);
   useEffect(() => () => mat.dispose(), [mat]);
   return mat;
 }
@@ -2383,6 +2391,7 @@ function GroundGrid({ extent, color }: { extent: number; color: string }) {
 
 function SceneContent(props: SceneProps) {
   const { flight, platform, sim, hud, cameraMode, showTrace, showSmoke, showLabels, timeOfDay, wind, reducedMotion, documentedLabels, onTick, listener, quality } = props;
+  const soft = props.softwareRenderer === true;
   const { camera, gl, size, controls } = useThree();
   const dims: MissileDims = useMemo(
     () => ({ L: flight.vehicle.lengthM, d: flight.vehicle.diameterM, stages: flight.vehicle.boosterSeparates ? 2 : 1 }),
@@ -2705,8 +2714,8 @@ function SceneContent(props: SceneProps) {
   }, [hazeMat]);
   const hazeGeo = useMemo(() => new THREE.CylinderGeometry(padFx.radius * 0.7, padFx.radius * 0.9, 9, 24, 1, true).translate(0, 4.5, 0), [padFx.radius]);
   useEffect(() => () => hazeGeo.dispose(), [hazeGeo]);
-  const seaMat = useWaterMaterial("#143042", 0.3, waterNormals);
-  const coastSeaMat = useWaterMaterial("#163549", 0.28, waterNormals);
+  const seaMat = useWaterMaterial("#143042", 0.3, waterNormals, !soft);
+  const coastSeaMat = useWaterMaterial("#163549", 0.28, waterNormals, !soft);
 
   // A fixed ground observer for the engagement shot, off to the side of both tracks.
   const observer = useMemo(() => {
@@ -3193,7 +3202,9 @@ function SceneContent(props: SceneProps) {
 
   return (
     <>
-      <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />
+      {/* P2-4: sampling the photographed HDR sky is the heaviest pass under a software renderer
+          (measured 2.3 against 12.9 fps), so there the procedural sky is used. */}
+      {!soft && <PhotoSky time={timeOfDay} res={photoRes} onReady={onPhoto} />}
       {!photoInfo && <Sky distance={450_000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.86} />}
       {timeOfDay === "night" && <Stars radius={300_000} depth={50_000} count={4000} factor={6000} saturation={0} fade />}
       <fog attach="fog" args={[fogColor, 6_000, Math.max(160_000, prepared.extent * 1.4)]} />
@@ -3241,6 +3252,7 @@ function SceneContent(props: SceneProps) {
             env={landEnv}
             tex={groundTex}
             quality={quality}
+            photoGround={!soft}
             maxX={env === "coastal_range" ? shore : Infinity}
             plane={
               env === "coastal_range"
@@ -3248,9 +3260,9 @@ function SceneContent(props: SceneProps) {
                 : { cx: prepared.extent / 2, w: 1_600_000, d: 1_600_000, repX: groundTex?.repeat.x ?? 4000, repZ: groundTex?.repeat.y ?? 4000 }
             }
           />
-          <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />
+          {!soft && <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />}
           {/* P2-3: generic battery site furniture (not this system's equipment, not a real site). */}
-          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} />
+          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} crew={!soft} />
         </>
       )}
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
@@ -3261,7 +3273,7 @@ function SceneContent(props: SceneProps) {
           <group ref={shipRef}>
             <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
           </group>
-          <ShipWake arch={shipArchetypeFor(props.platformRecord)} nightK={timeOfDay === "night" ? 1 : 0} reducedMotion={reducedMotion} />
+          {!soft && <ShipWake arch={shipArchetypeFor(props.platformRecord)} nightK={timeOfDay === "night" ? 1 : 0} reducedMotion={reducedMotion} />}
         </>
       ) : (
         <Platform platform={platform} elevationRad={elevationRad} air={air} paint={platformPaint} launcher={props.launcher ?? null} anim={anim} ship={shipArchetypeFor(props.platformRecord)} />
@@ -3272,7 +3284,7 @@ function SceneContent(props: SceneProps) {
           <meshStandardMaterial map={scorchTex} transparent opacity={0} depthWrite={false} roughness={1} polygonOffset polygonOffsetFactor={-2} />
         </mesh>
       )}
-      {dustGeo && <points geometry={dustGeo} material={dustMat} frustumCulled={false} renderOrder={3} />}
+      {dustGeo && !soft && <points geometry={dustGeo} material={dustMat} frustumCulled={false} renderOrder={3} />}
       {hazeMat && (
         <mesh ref={hazeRef} visible={false} material={hazeMat} position={[padFx.x, terrainHeight(landEnv, padFx.x, 0), 0]} renderOrder={4}>
           <primitive object={hazeGeo} attach="geometry" />
@@ -3366,15 +3378,33 @@ function SceneContent(props: SceneProps) {
   );
 }
 
+/** P2-4: true when WebGL is drawn on the CPU (SwiftShader, llvmpipe, Microsoft Basic Render). */
+function isSoftwareRenderer(gl: THREE.WebGLRenderer): boolean {
+  try {
+    const ctx = gl.getContext();
+    const ext = ctx.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 export default function LaunchSimulatorScene(props: SceneProps) {
+  const [soft, setSoft] = React.useState(false);
+  const { onSoftwareRenderer } = props;
   return (
     <Canvas
-      shadows={props.quality === "cinematic" ? "percentage" : false}
-      dpr={props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
+      shadows={props.quality === "cinematic" && !soft ? "percentage" : false}
+      dpr={soft ? 0.6 : props.quality === "cinematic" ? [1, 2] : [1, 1.25]}
       camera={{ position: [-40, 12, 36], fov: 42, near: 0.3, far: 3_000_000 }}
       gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
+        if (isSoftwareRenderer(gl)) {
+          setSoft(true);
+          onSoftwareRenderer?.();
+        }
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           props.onFail();
@@ -3382,7 +3412,7 @@ export default function LaunchSimulatorScene(props: SceneProps) {
       }}
     >
       <PerformanceMonitor onDecline={() => props.onPerformanceDrop?.()} />
-      <SceneContent {...props} />
+      <SceneContent {...props} softwareRenderer={soft} />
     </Canvas>
   );
 }
