@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [1.7.0 data] - P2-9: evidence expansion (2026-12-10)
+
+- **Added (data):** three GODL-India Ministry of Defence photographs from Wikimedia Commons: two of the Indian Army MRSAM flight-tests (4 Apr 2025) and a QRSAM launch from the IADWS maiden tests (23 Aug 2025), each viewed and captioned with its stated limits.
+- **Recorded (data):** a fresh Commons search found no Trishul photograph (only a user drawing, not used), no further Kusha photograph and no new launch audio.
+- **Release:** data release v1.7.0 (`rel_2026_12_v15_p29`), frozen with 36 file digests; it also collects P2-3's platform records.
+- **Docs:** `docs/qa/P2_9_EVIDENCE_REPORT.md`.
+
 ## [Unreleased] - P2-8: landing effects (2026-12-10)
 
 - **Added (home):** the hero's backdrop is the launch simulator's own sky (CC0 Poly Haven photographs), running dawn to night as you scroll; credited on the page.
