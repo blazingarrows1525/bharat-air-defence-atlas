@@ -40,15 +40,19 @@ export function cloudPuffPosition(out: [number, number, number], p: CloudPuffs, 
   return true;
 }
 
+/** Puff indices fit in 16 bits; the distance takes the bits above them (exact up to 2^53). */
+const ID_SPAN = 65536;
+const DIST_STEPS_PER_M = 64;
+
 /** Scratch space reused from frame to frame. */
 export interface SortScratch {
-  keys: Float32Array;
-  ids: Uint32Array;
-  order: Uint32Array;
+  /** Distance (in 1/64 m) and puff index packed into one number, so the native sort needs no callback. */
+  packed: Float64Array;
 }
 
 export function makeSortScratch(n: number): SortScratch {
-  return { keys: new Float32Array(n), ids: new Uint32Array(n), order: new Uint32Array(n) };
+  if (n > ID_SPAN) throw new RangeError(`at most ${ID_SPAN} puffs can be sorted, got ${n}`);
+  return { packed: new Float64Array(n) };
 }
 
 /**
@@ -63,13 +67,11 @@ export function sortPuffsBackToFront(index: Uint16Array | Uint32Array, p: CloudP
     const dx = pos[0] - cam[0];
     const dy = pos[1] - cam[1];
     const dz = pos[2] - cam[2];
-    s.keys[live] = dx * dx + dy * dy + dz * dz;
-    s.ids[live] = i;
-    s.order[live] = live;
-    live++;
+    const dist = Math.min(1e9, Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz) * DIST_STEPS_PER_M));
+    s.packed[live++] = dist * ID_SPAN + i;
   }
-  const keys = s.keys;
-  s.order.subarray(0, live).sort((a, b) => keys[b]! - keys[a]!);
-  for (let k = 0; k < live; k++) index[k] = s.ids[s.order[k]!]!;
+  const sorted = s.packed.subarray(0, live).sort();
+  // Ascending distance: write it out from the far end.
+  for (let k = 0; k < live; k++) index[k] = sorted[live - 1 - k]! % ID_SPAN;
   return live;
 }

@@ -785,6 +785,7 @@ const cloudFragment = /* glsl */ `
   uniform float uDensity;
   uniform vec3 uSunView;
   uniform float uAmbient;
+  uniform float uDetail;
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
@@ -798,8 +799,19 @@ const cloudFragment = /* glsl */ `
     float ang = vSeed * 6.2831853;
     vec2 r = vec2(cos(ang) * c.x - sin(ang) * c.y, sin(ang) * c.x + cos(ang) * c.y);
     float nz = smokeFbm(r * 3.0 + vSeed * 23.0);
-    float d = length(c) * (1.0 + 0.5 * (nz - 0.5));
-    float soft = smoothstep(0.5, 0.1, d);
+    // P2-19: large puffs drew as round soft discs (the rim moved by only a quarter of the radius).
+    // A deeper billow on the rim and a finer, patchy density inside break them into lumps.
+    // The finer octaves run in Cinematic and Ultra only (uDetail); Standard, the phone default,
+    // keeps its former cost per smoke pixel.
+    float nz2 = 0.5;
+    if (uDetail > 0.5) {
+      vec2 q2 = r * 6.0 + vSeed * 41.0;
+      nz2 = 0.65 * smokeVn(q2) + 0.35 * smokeVn(q2 * 2.03);
+    }
+    float d = length(c) * (1.0 + 0.8 * (nz - 0.5) + 0.5 * (nz2 - 0.5));
+    // The window keeps the billowed rim inside the sprite's square, which would otherwise cut it
+    // with a straight edge.
+    float soft = smoothstep(0.5, 0.3, d) * smoothstep(0.5, 0.4, length(c));
     if (soft < 0.01) discard;
     // Slice S5: light each puff as a soft sphere (point-sprite y runs down, so flip it): the sun
     // side is bright, the far side falls to the sky's ambient level.
@@ -807,7 +819,7 @@ const cloudFragment = /* glsl */ `
     vec3 n = vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))));
     float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.2, 1.0, dot(n, uSunView));
     vec3 col = mix(uSmoke * lit * (0.84 + 0.3 * nz), vec3(1.0, 0.68, 0.35), vHeat * 0.8);
-    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.75 + 0.4 * nz) * softParticleFade());
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.6 + 0.55 * nz + 0.25 * (nz2 - 0.5)) * softParticleFade());
   }
 `;
 
@@ -3039,7 +3051,7 @@ function SceneContent(props: SceneProps) {
           fragmentShader: cloudFragment,
           transparent: true,
           depthWrite: false,
-          uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 }, uSunView: { value: new THREE.Vector3(0, 1, 0) }, uAmbient: { value: 0.6 } },
+          uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 }, uSunView: { value: new THREE.Vector3(0, 1, 0) }, uAmbient: { value: 0.6 }, uDetail: { value: 1 } },
         })
       ),
     []
@@ -3560,6 +3572,7 @@ function SceneContent(props: SceneProps) {
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
     cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
     cloudMat.uniforms.uWind!.value.copy(windVec);
+    cloudMat.uniforms.uDetail!.value = quality === "standard" ? 0 : 1;
     {
       const cs = cloudSort;
       let live = 0;
