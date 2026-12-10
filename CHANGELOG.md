@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-16: abandoned skies stop downloading (2026-12-10)
+
+- **Fixed (simulator):** a sky that is no longer wanted (another time of day or quality) is aborted, so it no longer holds up the one that replaced it. At 26 Mbit/s the photographed sky now shows in 2–4 s for day (was 6–9.5 s) and in under 2 s for dusk (was 2–4 s).
+- **Docs:** `docs/qa/P2_16_SKY_ABORT_REPORT.md`; evidence in `reports/p2-16/`.
+
 ## [Unreleased] - P2-15: photographs load smallest first (2026-12-10)
 
 - **Fixed (simulator):** the photographed sky and ground show at 2K first and the 4K set replaces them when it arrives, instead of a procedural stand-in for the whole 4K download (about 50 MB). Throttled to 50 Mbit/s: the stand-in ground (6–8 s after choosing Cinematic) is gone, and a dusk switch shows the dusk photograph within 1 s instead of 4 s.
