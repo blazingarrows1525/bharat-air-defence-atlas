@@ -44,6 +44,8 @@ import { clampToLensRange, CLOSE_F_NUMBER, focalLengthMm, fovForFocalLength, lab
  * stage artwork, a documented exception in tests/unit/colour-literal-guard.test.ts.
  */
 
+/** P2-20: flights shorter than this stay on the chase camera until the closing side view. */
+export const SHORT_FLIGHT_S = 30;
 export type CameraMode = "director" | "launcher" | "tracking" | "chase" | "onboard" | "side" | "free";
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
 export type WindSetting = "calm" | "light" | "strong";
@@ -98,6 +100,8 @@ export interface SimAudit {
   /** Frames with missile motion blur, and the longest streak, px. */
   blurFrames?: number;
   blurMaxPx?: number;
+  /** P2-20: each change of the director's shot, with the sim time it began. */
+  shots?: Array<{ t: number; mode: string }>;
 }
 function simAudit(): SimAudit | null {
   if (typeof window === "undefined") return null;
@@ -3095,6 +3099,9 @@ function SceneContent(props: SceneProps) {
   const lightRef = useRef<THREE.PointLight>(null);
   const lastHud = useRef(-1);
   const look = useRef(new THREE.Vector3(0, 5, 0));
+  // P2-20: the chase and onboard cameras ease towards their place in the missile's own frame, so a
+  // fast round does not leave them behind; `rel` is the camera's offset from the missile.
+  const chaseCam = useRef({ rel: new THREE.Vector3(), active: false });
   // P2-6: labels, the lens for depth of field, motion-blur ghosts and the shake log.
   const labelSet = useMemo(() => new Set<LabelEntry>(), []);
   // P2-6: compile the shaders of everything still hidden (plume, burst, dust, cover...) once the
@@ -3729,7 +3736,18 @@ function SceneContent(props: SceneProps) {
       if (plan) {
         const engageFrom = Math.max(sepEnd + 3, plan.tHit - 7);
         mode = t < sepEnd ? "launcher" : t < engageFrom ? "chase" : "engage";
+      } else if (dur < SHORT_FLIGHT_S) {
+        // P2-20: a short flight (MANPADS, short-range rounds) stays on the chase until the closing
+        // side view; its thin trail is invisible in the wide trail shot, which only showed open ground or sea.
+        mode = t < sepEnd ? "launcher" : t < dur * 0.86 ? "chase" : "side";
       } else mode = t < sepEnd ? "launcher" : t < sepEnd + 7 ? "chase" : t < wideFrom ? "tracking" : t < dur * 0.86 ? "trail_wide" : "side";
+    }
+    {
+      const a = simAudit();
+      if (a && cameraMode === "director" && launched) {
+        a.shots ??= [];
+        if (a.shots[a.shots.length - 1]?.mode !== mode) a.shots.push({ t, mode });
+      }
     }
     const L = dims.L;
     let fov = 42;
@@ -3799,7 +3817,20 @@ function SceneContent(props: SceneProps) {
       if (cameraMode === "director") fov = clampToLensRange(fov);
       const follow = mode === "tracking" || mode === "chase" || mode === "onboard" || (mode === "engage" && !hitDone);
       const k = follow ? 1 - Math.pow(0.000001, delta) : 1 - Math.pow(0.002, delta);
-      cam.position.lerp(tmp.cam, k);
+      const cc = chaseCam.current;
+      if (mode === "chase" || mode === "onboard") {
+        if (!cc.active) {
+          cc.rel.copy(cam.position).sub(tmp.pos);
+          cc.active = true;
+        }
+        // Ease the offset, not the position: the glide in takes about a second, then the framing holds.
+        cc.rel.lerp(tmp.cam.sub(tmp.pos), 1 - Math.pow(0.001, delta));
+        tmp.cam.copy(tmp.pos).add(cc.rel);
+        cam.position.copy(tmp.cam);
+      } else {
+        cc.active = false;
+        cam.position.lerp(tmp.cam, k);
+      }
       look.current.lerp(tmp.target, follow ? 1 : k);
       cam.lookAt(look.current);
       // P2-6: the camera shakes when the sound of ignition (and of the burst) reaches it: emission
