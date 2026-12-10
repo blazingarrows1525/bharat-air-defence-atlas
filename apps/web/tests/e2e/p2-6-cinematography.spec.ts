@@ -37,13 +37,16 @@ const audit = (page: import("@playwright/test").Page) => page.evaluate(() => (wi
 test.describe("P2-6: cinematography", () => {
   for (const slug of ["akash", "barak-8", "vshorads"]) {
     test(`${slug}: shake on the sound's arrival, real lenses, labels clear of the action`, async ({ page }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(200_000);
       const sim = await launchAudited(page, slug);
       // Run until the ignition shake has been felt and the flight is well under way.
       await expect.poll(async () => (await audit(page)).shakes.length, { timeout: 60_000 }).toBeGreaterThan(0);
       await expect(sim.getByText(/^T\+([4-9]|\d{2,})\./).first()).toBeVisible({ timeout: 60_000 });
       // Slow (software) renderers draw few frames: wait for enough of them to be checked.
       await expect.poll(async () => (await audit(page)).frames, { timeout: 60_000 }).toBeGreaterThan(30);
+      // A label may stay hidden while the close opening shot leaves it no clear space; it must
+      // appear once the camera follows the flight.
+      await expect.poll(async () => (await audit(page)).labelFrames, { timeout: 90_000 }).toBeGreaterThan(0);
       const a = await audit(page);
 
       expect(a.labelFrames).toBeGreaterThan(0);
