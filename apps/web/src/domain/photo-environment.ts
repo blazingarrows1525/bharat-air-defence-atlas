@@ -17,11 +17,16 @@ export const PHOTO_SKY: Record<PhotoTimeOfDay, { id: string; name: string }> = {
   night: { id: "qwantani_night_puresky", name: "Qwantani Night (Pure Sky)" },
 };
 
-export const PHOTO_GROUND: Record<PhotoBiome, { id: string; name: string; tileM: number }> = {
-  proving_ground: { id: "dry_ground_01", name: "Dry Ground 01", tileM: 4 },
-  coastal_range: { id: "coast_sand_01", name: "Coast Sand 01", tileM: 4 },
-  scrubland: { id: "grass_ground", name: "Grass Ground", tileM: 4 },
-  highland: { id: "rocky_terrain_02", name: "Rocky Terrain 02", tileM: 6 },
+/**
+ * `mean` (P2-18) is each scan's average colour (sRGB), read from the shipped 2K colour map at the
+ * same 32 x 32 size the simulator measures it. Until the scans have downloaded, the procedural
+ * ground is tinted with it so the stand-in already has the photograph's colour.
+ */
+export const PHOTO_GROUND: Record<PhotoBiome, { id: string; name: string; tileM: number; mean: string }> = {
+  proving_ground: { id: "dry_ground_01", name: "Dry Ground 01", tileM: 4, mean: "#847969" },
+  coastal_range: { id: "coast_sand_01", name: "Coast Sand 01", tileM: 4, mean: "#82725b" },
+  scrubland: { id: "grass_ground", name: "Grass Ground", tileM: 4, mean: "#6e603e" },
+  highland: { id: "rocky_terrain_02", name: "Rocky Terrain 02", tileM: 6, mean: "#504e1c" },
 };
 
 export const PHOTO_SOURCE = { publisher: "Poly Haven", licence: "CC0 1.0", url: "https://polyhaven.com" } as const;
