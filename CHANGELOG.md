@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-19: billowed launch smoke (2026-12-10)
+
+- **Fixed (simulator, R-06):** launch-cloud puffs no longer read as round soft discs: a firmer edge, a deeper billowed rim and (Cinematic and Ultra) finer patchy detail, windowed so no puff is cut by its sprite square.
+- **Changed (simulator):** the puff sort uses a packed native sort (0.27 ms for 1,600 puffs, was 0.38 ms) and refuses more puffs than it can index.
+- **Docs:** `docs/qa/P2_19_BILLOWED_SMOKE_REPORT.md`; evidence in `reports/p2-19/`.
+
 ## [Unreleased] - P2-17 and P2-18: smoke drawn back to front; stand-in ground in the scan's colour (2026-12-10)
 
 - **Fixed (simulator, R-06):** launch-cloud puffs are sorted farthest first each frame and only live ones drawn, so near puffs no longer get painted over by far ones. Subtle, clearest at ignition.
