@@ -38,6 +38,15 @@ export function photoResolutionFor(quality: "ultra" | "cinematic" | "standard", 
   return quality === "cinematic" && canvasCssWidth >= PHOTO_4K_MIN_CANVAS_PX ? "4k" : "2k";
 }
 
+/**
+ * P2-15: the order in which to fetch a photograph set. A 4K sky and ground weigh about 50 MB, so
+ * the 2K set (about 13 MB) is fetched and shown first and the 4K set replaces it when it arrives;
+ * the procedural stand-in is on screen for the 2K download only.
+ */
+export function photoLoadLadder(res: PhotoResolution): readonly PhotoResolution[] {
+  return res === "4k" ? ["2k", "4k"] : [res];
+}
+
 export function isPhotoBiome(env: string): env is PhotoBiome {
   return env in PHOTO_GROUND;
 }

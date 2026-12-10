@@ -18,7 +18,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
+import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoLoadLadder, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
@@ -1222,12 +1222,10 @@ type LandEnv = Exclude<LaunchEnvironment, "naval_deck">;
  */
 function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
   const { gl } = useThree();
-  const [maps, setMaps] = React.useState<{ key: string; diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color } | null>(null);
-  const key = `${env}:${res}`;
+  const [maps, setMaps] = React.useState<{ env: LandEnv; res: PhotoResolution; diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color } | null>(null);
   useEffect(() => {
     if (!isPhotoBiome(env) || !enabled) return;
     let cancelled = false;
-    const urls = groundUrls(env, res);
     const loader = new THREE.TextureLoader();
     const aniso = gl.capabilities.getMaxAnisotropy();
     const prep = (t: THREE.Texture, srgb: boolean) => {
@@ -1237,11 +1235,22 @@ function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       return t;
     };
-    const loaded: THREE.Texture[] = [];
-    Promise.all([loader.loadAsync(urls.diff), loader.loadAsync(urls.nor), loader.loadAsync(urls.rough)])
-      .then(([diff, nor, rough]) => {
-        loaded.push(diff, nor, rough);
-        if (cancelled) return;
+    // P2-15: fetch the 2K scans first and show them, then the 4K scans when the quality wants them.
+    const load = async () => {
+      for (const step of photoLoadLadder(res)) {
+        const urls = groundUrls(env, step);
+        let set: THREE.Texture[];
+        try {
+          set = await Promise.all([loader.loadAsync(urls.diff), loader.loadAsync(urls.nor), loader.loadAsync(urls.rough)]);
+        } catch {
+          // Keep what is shown (the procedural ground, or the smaller scans) if a set cannot load.
+          return;
+        }
+        if (cancelled) {
+          for (const t of set) t.dispose();
+          return;
+        }
+        const [diff, nor, rough] = set as [THREE.Texture, THREE.Texture, THREE.Texture];
         // Average colour of the scan (in linear light), from a small copy of the image.
         const c = document.createElement("canvas");
         c.width = c.height = 32;
@@ -1261,17 +1270,25 @@ function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
           const n = px.length / 4;
           mean.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
         }
-        setMaps({ key, diff: prep(diff, true), nor: prep(nor, false), rough: prep(rough, false), mean });
-      })
-      .catch(() => {
-        // Keep the procedural ground if the scans cannot load.
-      });
+        setMaps({ env, res: step, diff: prep(diff, true), nor: prep(nor, false), rough: prep(rough, false), mean });
+      }
+    };
+    void load();
     return () => {
       cancelled = true;
-      for (const t of loaded) t.dispose();
     };
-  }, [env, res, gl, key, enabled]);
-  return maps && maps.key === key ? maps : null;
+  }, [env, res, gl, enabled]);
+  // A replaced set is freed after the render that swapped it out; the last one when unmounting.
+  useEffect(
+    () => () => {
+      if (!maps) return;
+      maps.diff.dispose();
+      maps.nor.dispose();
+      maps.rough.dispose();
+    },
+    [maps]
+  );
+  return maps && maps.env === env && enabled ? maps : null;
 }
 
 function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround = true, onPhotoMean, farTint }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality; photoGround?: boolean; onPhotoMean?: (mean: THREE.Color | null) => void; farTint?: THREE.Color }) {
@@ -1321,7 +1338,7 @@ function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround 
   return (
     <mesh geometry={geo} receiveShadow>
       {photo ? (
-        <PhotoGroundMaterial key={photo.key} map={map} photo={photo} tileM={tileM} farTint={farTint} />
+        <PhotoGroundMaterial key={`${photo.env}:${photo.res}`} map={map} photo={photo} tileM={tileM} farTint={farTint} />
       ) : (
         <meshStandardMaterial map={map} roughness={1} metalness={0} />
       )}
@@ -1564,73 +1581,87 @@ function PhotoSky({ time, res, onReady }: { time: TimeOfDay; res: PhotoResolutio
   const { gl, scene } = useThree();
   useEffect(() => {
     let cancelled = false;
-    let tex: THREE.DataTexture | null = null;
-    let target: THREE.WebGLRenderTarget | null = null;
+    let cur: { tex: THREE.DataTexture; target: THREE.WebGLRenderTarget } | null = null;
     const prevBg = scene.background;
     const prevEnv = scene.environment;
     const prevEnvI = scene.environmentIntensity;
     const loader = new HDRLoader();
     loader.setDataType(THREE.FloatType);
-    loader.load(
-      skyUrl(time, res),
-      (t) => {
-        if (cancelled) {
-          t.dispose();
-          return;
+    const apply = (t: THREE.DataTexture) => {
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      const img = t.image as { data: Float32Array; width: number; height: number };
+      const sun = brightestDirection(img.data, img.width, img.height, 4);
+      const lum = skyLuminance(img.data, img.width, img.height, 4);
+      const k = PHOTO_SKY_TARGET[time] / Math.max(1e-4, lum.upper);
+      // Clamp the sun disc so bloom does not wash the whole frame white when the camera looks
+      // towards it; the measured direction above was taken before clamping.
+      const cap = PHOTO_SUN_CAP / k;
+      for (let i = 0; i < img.data.length; i++) if (img.data[i]! > cap) img.data[i] = cap;
+      t.needsUpdate = true;
+      const pmrem = new THREE.PMREMGenerator(gl);
+      const target = pmrem.fromEquirectangular(t);
+      pmrem.dispose();
+      // Turn the sky so its sun sits on this time of day's design bearing, which the camera
+      // framings were composed around; the sun keeps the photograph's own height. Three samples
+      // the background at (world bearing + rotation), hence photo bearing minus design bearing.
+      const night = time === "night";
+      const theta = night ? 0 : ((sun.azimuthDeg - SKY[time].azimuth) * Math.PI) / 180;
+      scene.backgroundRotation.set(0, theta, 0);
+      scene.environmentRotation.set(0, theta, 0);
+      scene.background = t;
+      scene.backgroundIntensity = k;
+      scene.environment = target.texture;
+      scene.environmentIntensity = ENV_INTENSITY[time] * k * PHOTO_ENV_GAIN[time];
+      const fog = new THREE.Color().setRGB(
+        Math.min(1, lum.horizon[0] * k),
+        Math.min(1, lum.horizon[1] * k),
+        Math.min(1, lum.horizon[2] * k),
+        THREE.LinearSRGBColorSpace
+      );
+      const old = cur;
+      cur = { tex: t, target };
+      // P2-15: the smaller sky shown first is freed once the larger one has replaced it.
+      old?.tex.dispose();
+      old?.target.dispose();
+      onReady({ sunDir: dirFrom(Math.max(1, sun.elevationDeg), night ? sun.azimuthDeg : SKY[time].azimuth), fog });
+    };
+    // P2-15: the 2K sky first, then the 4K sky when the quality wants it.
+    const ladder = photoLoadLadder(res);
+    const step = (i: number) => {
+      loader.load(
+        skyUrl(time, ladder[i]!),
+        (t) => {
+          if (cancelled) {
+            t.dispose();
+            return;
+          }
+          apply(t);
+          if (i + 1 < ladder.length) step(i + 1);
+        },
+        undefined,
+        () => {
+          // The procedural sky stays if the photograph cannot load (offline, blocked); a larger
+          // sky that fails leaves the smaller one in place.
+          if (!cancelled && !cur) onReady(null);
         }
-        tex = t;
-        t.mapping = THREE.EquirectangularReflectionMapping;
-        const img = t.image as { data: Float32Array; width: number; height: number };
-        const sun = brightestDirection(img.data, img.width, img.height, 4);
-        const lum = skyLuminance(img.data, img.width, img.height, 4);
-        const k = PHOTO_SKY_TARGET[time] / Math.max(1e-4, lum.upper);
-        // Clamp the sun disc so bloom does not wash the whole frame white when the camera looks
-        // towards it; the measured direction above was taken before clamping.
-        const cap = PHOTO_SUN_CAP / k;
-        for (let i = 0; i < img.data.length; i++) if (img.data[i]! > cap) img.data[i] = cap;
-        t.needsUpdate = true;
-        const pmrem = new THREE.PMREMGenerator(gl);
-        target = pmrem.fromEquirectangular(t);
-        pmrem.dispose();
-        // Turn the sky so its sun sits on this time of day's design bearing, which the camera
-        // framings were composed around; the sun keeps the photograph's own height. Three samples
-        // the background at (world bearing + rotation), hence photo bearing minus design bearing.
-        const night = time === "night";
-        const theta = night ? 0 : ((sun.azimuthDeg - SKY[time].azimuth) * Math.PI) / 180;
-        scene.backgroundRotation.set(0, theta, 0);
-        scene.environmentRotation.set(0, theta, 0);
-        scene.background = t;
-        scene.backgroundIntensity = k;
-        scene.environment = target.texture;
-        scene.environmentIntensity = ENV_INTENSITY[time] * k * PHOTO_ENV_GAIN[time];
-        const fog = new THREE.Color().setRGB(
-          Math.min(1, lum.horizon[0] * k),
-          Math.min(1, lum.horizon[1] * k),
-          Math.min(1, lum.horizon[2] * k),
-          THREE.LinearSRGBColorSpace
-        );
-        onReady({ sunDir: dirFrom(Math.max(1, sun.elevationDeg), night ? sun.azimuthDeg : SKY[time].azimuth), fog });
-      },
-      undefined,
-      () => {
-        // The procedural sky stays if the photograph cannot load (offline, blocked).
-        if (!cancelled) onReady(null);
-      }
-    );
+      );
+    };
+    step(0);
     return () => {
       cancelled = true;
-      if (tex && scene.background === tex) {
+      if (cur && scene.background === cur.tex) {
         scene.background = prevBg;
         scene.backgroundIntensity = 1;
         scene.backgroundRotation.set(0, 0, 0);
         scene.environmentRotation.set(0, 0, 0);
       }
-      if (target && scene.environment === target.texture) {
+      if (cur && scene.environment === cur.target.texture) {
         scene.environment = prevEnv;
         scene.environmentIntensity = prevEnvI;
       }
-      tex?.dispose();
-      target?.dispose();
+      cur?.tex.dispose();
+      cur?.target.dispose();
+      cur = null;
     };
   }, [gl, scene, time, res, onReady]);
   return null;
