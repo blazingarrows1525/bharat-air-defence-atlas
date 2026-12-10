@@ -222,16 +222,22 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(14);
+    expect(releases).toHaveLength(15);
     // Slice F9 (B-08): the newest release shows the digests frozen at publication.
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v14_s7");
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v15_p29");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.6.0");
+    expect(latestRelease!.version).toBe("1.7.0");
     expect(latestRelease!.freeze_status).toBe("frozen");
-    expect(latestRelease!.frozen_at).toBe("2026-12-07");
+    expect(latestRelease!.frozen_at).toBe("2026-12-09");
     expect(latestRelease!.files).toHaveLength(36);
-    // v1.6.0 was frozen from the current data, so every download still matches its published digest.
+    // v1.7.0 was frozen from the current data, so every download still matches its published digest.
     expect(latestRelease!.files!.every((f) => f.matches_release)).toBe(true);
+    // P2-9 added three photographs and their sources: v1.6.0 keeps its published digests and reports
+    // exactly which downloads changed since.
+    const s7 = service.getDatasetReleaseDetail("rel_2026_12_v14_s7")!;
+    expect(s7.version).toBe("1.6.0");
+    expect(s7.frozen_at).toBe("2026-12-07");
+    expect([...new Set(s7.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
     // Realism slices S6 and S7 added Commons recordings and photographs (sources and media; coverage counts
     // media): v1.5.0 keeps its published digests and reports exactly which downloads changed since.
     const f12 = service.getDatasetReleaseDetail("rel_2026_12_v13_f12")!;
@@ -315,7 +321,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(13);
+    expect(labPayload.releaseDiffs).toHaveLength(14);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 

@@ -339,11 +339,11 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(14);
+    expect(dsListJson.releases).toHaveLength(15);
 
     const dsDetailRes = await getDatasetById(
-      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_12_v14_s7"),
-      { params: Promise.resolve({ releaseId: "rel_2026_12_v14_s7" }) }
+      new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_12_v15_p29"),
+      { params: Promise.resolve({ releaseId: "rel_2026_12_v15_p29" }) }
     );
     expect(dsDetailRes.status).toBe(200);
     const dsDetailJson = await dsDetailRes.json();
@@ -544,7 +544,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(13);
+    expect(labJson.releaseDiffs).toHaveLength(14);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
     const indiaScopeRes = await getSystems(
@@ -685,8 +685,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(healthJson.globalComparators).toBe(3);
     expect(healthJson.totalPublishedDossiers).toBe(25);
     expect(healthJson.latestApprovedRelease).toMatchObject({
-      releaseId: "rel_2026_12_v14_s7",
-      version: "1.6.0",
+      releaseId: "rel_2026_12_v15_p29",
+      version: "1.7.0",
       freezeStatus: "frozen",
     });
     expect(healthJson.storageBackend.mode).toBe("sqlite");
@@ -716,8 +716,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(feedRes.headers.get("content-type")).toContain("application/rss+xml");
     const feedXml = await feedRes.text();
     expect(feedXml).toContain("<rss version=\"2.0\"");
-    expect(feedXml).toContain("rel_2026_12_v14_s7");
-    expect(feedXml).toContain("1.6.0");
+    expect(feedXml).toContain("rel_2026_12_v15_p29");
+    expect(feedXml).toContain("1.7.0");
   });
 });
 
