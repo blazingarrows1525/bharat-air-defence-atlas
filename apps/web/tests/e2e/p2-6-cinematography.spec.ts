@@ -69,7 +69,12 @@ test.describe("P2-6: cinematography", () => {
         expect(mm).toBeGreaterThanOrEqual(35 - 0.5);
         expect(mm).toBeLessThanOrEqual(600 + 0.5);
       }
-      await expect(sim.getByText(/^\d+ mm$/).first()).toBeVisible();
+      // The lens readout updates on every viewport; on a phone (below the sm breakpoint) it is one
+      // of the secondary readouts kept off the stage (P2-14).
+      const lensReadout = sim.locator("[data-sim-hud]").getByText(/^\d+ mm$/).first();
+      await expect(lensReadout).toHaveText(/^\d+ mm$/);
+      if ((page.viewportSize()?.width ?? 1024) >= 640) await expect(lensReadout).toBeVisible();
+      else await expect(lensReadout).toBeHidden();
       // Motion blur on the missile from the fixed opening camera (not drawn by a software renderer).
       if ((await sim.locator("[data-software-gl]").count()) === 0) {
         expect(a.blurFrames ?? 0).toBeGreaterThan(0);
