@@ -34,7 +34,7 @@ import { shipArchetypeFor, type PlatformRecord, type ShipArchetype } from "@/dom
 import { playbackRate } from "@/domain/launch-playback";
 import { launchChoreography, prelaunchProgress, type LaunchChoreography } from "@/domain/launch-choreography";
 import { groundCloudApplies, PAD_FLAT_R, PATCH_HALF, terrainHeight } from "@/domain/launch-scenery";
-import { clampToLensRange, CLOSE_F_NUMBER, focalLengthMm, labelRect, MAX_COC_FRACTION, placeLabel, rectsOverlap, SENSOR_HEIGHT_MM, shakeAmplitudeRad, shakeAngles, SHUTTER_S, soundArrivalTime, type Rect, type ShakeSource } from "@/domain/cinematography";
+import { clampToLensRange, CLOSE_F_NUMBER, focalLengthMm, fovForFocalLength, labelRect, MAX_COC_FRACTION, placeLabel, rectsOverlap, SENSOR_HEIGHT_MM, shakeAmplitudeRad, shakeAngles, SHUTTER_S, soundArrivalTime, type Rect, type ShakeSource } from "@/domain/cinematography";
 
 /**
  * Real-time 3D launch scene in true metres (illustrative). A logarithmic depth buffer lets one
@@ -1115,42 +1115,90 @@ function makeWaterNormals(): THREE.CanvasTexture {
   return tex;
 }
 
-/** A ring of low ridges on the horizon matched to the representative scenery biome. */
-function Hills({ radius, env }: { radius: number; env: Exclude<LaunchEnvironment, "naval_deck"> }) {
+/**
+ * The far horizon (R-05): three ranges of hills at increasing distance, matched to the biome. Each
+ * range has an irregular, sharp-crested profile (ridged harmonics with seeded phases, periodic
+ * around the circle so there is no seam), rises from a foothill to its crest over four rows, and is
+ * coloured from the ground at its foot to rock at its crest; the scene's fog then lays the ranges
+ * back in depth. The former single smooth sine ring in one grey read as a band.
+ */
+function ridgeProfile(th: number, seed: number): number {
+  const hash = (n: number) => {
+    const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const harmonics = [3, 5, 9, 14, 23, 37, 61, 97];
+  let h = 0;
+  let norm = 0;
+  harmonics.forEach((n, k) => {
+    const amp = Math.pow(0.62, k);
+    const ph = hash(k + 1) * Math.PI * 2;
+    // Ridged term: sharp crests, rounded valleys.
+    const r = 1 - Math.abs(Math.sin(n * th * 0.5 + ph));
+    h += amp * r * r;
+    norm += amp;
+  });
+  return h / norm;
+}
+
+function Hills({ radius, env, haze }: { radius: number; env: Exclude<LaunchEnvironment, "naval_deck">; haze: THREE.ColorRepresentation }) {
   const palette = ENV_GROUND_PALETTE[env];
   const geo = useMemo(() => {
-    const seg = 240;
+    const seg = 720;
     const pos: number[] = [];
+    const col: number[] = [];
     const idx: number[] = [];
-    for (let i = 0; i <= seg; i++) {
-      const th = (i / seg) * Math.PI * 2;
-      // Coastal ranges drop cleanly seawards (+X direction, |th| < PI/2.3) so water horizon reads clear.
-      const seaGap = env === "coastal_range" ? THREE.MathUtils.smoothstep(Math.abs(Math.atan2(Math.sin(th), Math.cos(th))), 0.65, 1.35) : 1;
-      const hgt =
-        (palette.ridgeBase +
-          palette.ridgeAmp *
-            (0.5 + 0.5 * Math.sin(3 * th + 1.3)) *
-            (0.6 + 0.4 * Math.sin(7 * th + 0.4)) *
-            (0.72 + 0.28 * Math.sin(17 * th + 2.1))) *
-        seaGap;
-      const r0 = radius;
-      const r1 = radius + 2600 + hgt * 1.5;
-      pos.push(Math.cos(th) * r0, 0, Math.sin(th) * r0, Math.cos(th) * r1, hgt, Math.sin(th) * r1);
-      if (i < seg) {
-        const a = i * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    const foot = new THREE.Color(palette.base).lerp(new THREE.Color(palette.hazeBias), 0.35);
+    const crest = new THREE.Color(palette.ridgeColor);
+    const c = new THREE.Color();
+    const hazeC = new THREE.Color(haze);
+    // Rows across a range: distance fraction and height fraction (foothill to crest).
+    const rows: Array<[number, number]> = [
+      [0, 0],
+      [0.35, 0.22],
+      [0.7, 0.72],
+      [1, 1],
+    ];
+    const ranges = [
+      { r: radius, depth: 4200, scale: 0.55, seed: 1, dark: 1.0, hazeK: 0.25 },
+      { r: radius * 1.45, depth: 6500, scale: 1.0, seed: 2, dark: 0.92, hazeK: 0.4 },
+      { r: radius * 2.1, depth: 9000, scale: 1.55, seed: 3, dark: 0.85, hazeK: 0.55 },
+    ];
+    for (const rg of ranges) {
+      const base = pos.length / 3;
+      for (let i = 0; i <= seg; i++) {
+        const th = (i / seg) * Math.PI * 2;
+        // Coastal ranges drop away seawards (+X) so the sea horizon reads clear.
+        const seaGap = env === "coastal_range" ? THREE.MathUtils.smoothstep(Math.abs(Math.atan2(Math.sin(th), Math.cos(th))), 0.65, 1.35) : 1;
+        const p = ridgeProfile(th, rg.seed);
+        const h = (palette.ridgeBase + palette.ridgeAmp * Math.pow(p, 1.35)) * rg.scale * seaGap;
+        for (const [fr, fh] of rows) {
+          const rr = rg.r + rg.depth * fr + h * 1.2 * fr;
+          pos.push(Math.cos(th) * rr, h * fh, Math.sin(th) * rr);
+          // Foot to crest, with a little seeded variation so slopes are not uniform.
+          const v = 0.9 + 0.2 * ridgeProfile(th * 3.0, rg.seed + 7);
+          // Aerial perspective by range (the scene fog is off for the hills; it flattened them grey).
+          c.copy(foot).lerp(crest, Math.min(1, fh * 1.15)).multiplyScalar(rg.dark * v).lerp(hazeC, rg.hazeK + 0.12 * fh);
+          col.push(c.r, c.g, c.b);
+        }
+        if (i < seg) {
+          const a = base + i * rows.length;
+          const n = rows.length;
+          for (let k = 0; k < n - 1; k++) idx.push(a + k, a + k + 1, a + n + k, a + k + 1, a + n + k + 1, a + n + k);
+        }
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
-  }, [radius, env, palette.ridgeAmp, palette.ridgeBase]);
+  }, [radius, env, haze, palette.ridgeAmp, palette.ridgeBase, palette.base, palette.hazeBias, palette.ridgeColor]);
   useEffect(() => () => geo.dispose(), [geo]);
   return (
     <mesh geometry={geo}>
-      <meshStandardMaterial color={palette.ridgeColor} roughness={1} flatShading side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} fog={false} />
     </mesh>
   );
 }
@@ -2758,17 +2806,28 @@ function launcherShot(platform: LaunchPlatform, L: number, launchH: number, grou
       // Off the ship's beam, a little above the deck, holding the cell and the column above it.
       out.set(-70, launchH + 9, 150);
       return 75;
+    case "inclined_naval":
+      // As for a vertical cell: off the beam, holding the launcher and the ship around it.
+      out.set(-55, launchH + 7, 115);
+      return 45;
     case "vertical_land":
       // Low on the ground near the launcher, looking up the column.
-      out.set(-24, ground(-24, 20) + 1.5, 20);
-      return L * 4.5 + 16;
+      out.set(-18, ground(-18, 15) + 1.5, 15);
+      return L * 3 + 10;
     case "test_rig":
       // Square to the rail from the side.
       out.set(-4, launchH + 1.5, 26);
       return L * 3 + 8;
-    default:
-      out.set(-Math.max(28, L * 6), launchH + 6, Math.max(26, L * 5));
-      return L * 4.5 + 12;
+    default: {
+      // NP-20: a three-quarter rear view through a 50 mm lens, close enough that the launcher and
+      // its load fill the frame (a wide shot made the detailed vehicles read as small boxes).
+      const frame = Math.max(12, L * 2 + 7);
+      const dist = frame / (2 * Math.tan((fovForFocalLength(50) * Math.PI) / 360));
+      out.set(-0.72, 0.2, 0.66).normalize().multiplyScalar(dist);
+      out.y += launchH;
+      out.y = Math.max(out.y, ground(out.x, out.z) + 1.6);
+      return frame;
+    }
   }
 }
 
@@ -3853,7 +3912,7 @@ function SceneContent(props: SceneProps) {
           <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
         </mesh>
       )}
-      {!openSea && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} env={landEnv} />}
+      {!openSea && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} env={landEnv} haze={fogColor} />}
       {nearField && (
         <>
           <NearTerrain
