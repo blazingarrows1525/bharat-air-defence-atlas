@@ -134,9 +134,11 @@ function detectUltra(): boolean {
 }
 
 /** One readout cell. In 3D mode the scene writes its text through spanRef; React renders nothing inside it. */
-function Readout({ label, spanRef, fallback }: { label: string; spanRef: React.RefObject<HTMLSpanElement | null> | null; fallback: string }) {
+// P2-14: on a phone the seven readouts filled the top third of the stage; secondary ones are
+// shown from the sm breakpoint up so the launcher and the flight stay in view.
+function Readout({ label, spanRef, fallback, secondary = false }: { label: string; spanRef: React.RefObject<HTMLSpanElement | null> | null; fallback: string; secondary?: boolean }) {
   return (
-    <div className="bg-canvas/90 px-2.5 py-1.5">
+    <div className={`${secondary ? "hidden sm:block " : ""}bg-canvas/90 px-2 py-1 sm:px-2.5 sm:py-1.5`}>
       <div className="text-xs text-ink-3">{label}</div>
       {spanRef ? <span key="3d" ref={spanRef} className="tabular-nums text-ink" /> : <span key="2d" className="tabular-nums text-ink">{fallback}</span>}
     </div>
@@ -712,14 +714,14 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             )}
           </div>
         )}
-        <div className="pointer-events-none absolute left-3 top-3 grid grid-cols-2 gap-px border border-line bg-line font-mono text-[12px] sm:grid-cols-4 xl:grid-cols-7" aria-live="off">
+        <div data-sim-hud className="pointer-events-none absolute left-2 top-2 grid grid-cols-2 gap-px sm:left-3 sm:top-3 border border-line bg-line font-mono text-[12px] sm:grid-cols-4 xl:grid-cols-7" aria-live="off">
           <Readout label="Time" spanRef={use3d ? hudTime : null} fallback={`T+${time.toFixed(1)} s`} />
           <Readout label="Phase" spanRef={use3d ? hudPhase : null} fallback={time <= 0 ? "On launcher" : time >= duration ? "Segment complete" : PHASE_LABEL[cur.phase] ?? cur.phase} />
           <Readout label="Altitude" spanRef={use3d ? hudAltitude : null} fallback={km ? `${(cur.h / 1000).toFixed(2)} km` : `${Math.round((cur.h / Math.max(1, flight.apogeeM)) * 100)}%`} />
-          <Readout label="Ground distance" spanRef={use3d ? hudDownrange : null} fallback={km ? `${(cur.s / 1000).toFixed(2)} km` : `${Math.round((cur.s / Math.max(1, flight.endRangeM)) * 100)}%`} />
+          <Readout secondary label="Ground distance" spanRef={use3d ? hudDownrange : null} fallback={km ? `${(cur.s / 1000).toFixed(2)} km` : `${Math.round((cur.s / Math.max(1, flight.endRangeM)) * 100)}%`} />
           <Readout label="Speed" spanRef={use3d ? hudSpeed : null} fallback={km ? `M ${cur.mach.toFixed(2)} · ${Math.round(cur.v)} m/s` : "Not calibrated"} />
-          <Readout label="Dynamic pressure" spanRef={use3d ? hudQ : null} fallback={km ? `${(cur.q / 1000).toFixed(0)} kPa` : "Not calibrated"} />
-          {use3d && <Readout label="Lens (35 mm equiv.)" spanRef={hudLens} fallback="" />}
+          <Readout secondary label="Dynamic pressure" spanRef={use3d ? hudQ : null} fallback={km ? `${(cur.q / 1000).toFixed(0)} kPa` : "Not calibrated"} />
+          {use3d && <Readout secondary label="Lens (35 mm equiv.)" spanRef={hudLens} fallback="" />}
         </div>
         {/* The status line is always mounted so every sound message is announced, including ones
             raised when the sound is (or has just gone) Off. */}
