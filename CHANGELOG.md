@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-13: dawn, dusk and night light (2026-12-10)
+
+- **Fixed (simulator):** dawn and dusk ground no longer reads darker than the moonlit night (stronger sky fill when the sun is a few degrees up): night 27.9, dusk 31.8, dawn 33.6, day 50.8 ground luminance.
+- **Fixed (simulator):** at night only the exhaust blooms; stars no longer swell into soft blobs and labels stay crisp (bloom threshold 1.2).
+- **Docs:** `docs/qa/P2_13_LIGHT_REPORT.md`; evidence in `reports/p2-13/`.
+
 ## [Unreleased] - P2-11: realism pass (2026-12-10)
 
 - **Added (simulator, Cinematic and Ultra):** soft smoke: a depth pre-pass lets every puff fade where it meets the ground, deck or sea instead of ending in a cut line (P2-07); no measurable frame-rate cost.
