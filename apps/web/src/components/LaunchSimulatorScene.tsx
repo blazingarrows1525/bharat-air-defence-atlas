@@ -3057,9 +3057,39 @@ function SceneContent(props: SceneProps) {
       prevValid: false,
       prevT: 0,
       shakeSeen: new Set<string>(),
+      hud: null as Rect | null,
     }),
     []
   );
+  // P2-14: the HTML readout panel sits over the canvas, so labels keep clear of it as well. Its
+  // rectangle is measured when either element resizes, never inside the frame loop.
+  useEffect(() => {
+    const canvas = glr.domElement;
+    const hud = canvas.closest("section")?.querySelector<HTMLElement>("[data-sim-hud]");
+    if (!hud || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const c = canvas.getBoundingClientRect();
+      const h = hud.getBoundingClientRect();
+      if (c.width < 1 || c.height < 1 || h.width < 1) {
+        cine.hud = null;
+        return;
+      }
+      cine.hud = {
+        x0: ((h.left - c.left) / c.width) * 2 - 1,
+        x1: ((h.right - c.left) / c.width) * 2 - 1,
+        y0: 1 - ((h.bottom - c.top) / c.height) * 2,
+        y1: 1 - ((h.top - c.top) / c.height) * 2,
+      };
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(canvas);
+    ro.observe(hud);
+    measure();
+    return () => {
+      ro.disconnect();
+      cine.hud = null;
+    };
+  }, [glr, cine]);
   const tmp = useMemo(() => ({ dir: new THREE.Vector3(), pos: new THREE.Vector3(), cam: new THREE.Vector3(), target: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion() }), []);
 
   // P2-10: illustrative intercept. The target, burst and debris are visual effects scripted onto
@@ -3725,6 +3755,7 @@ function SceneContent(props: SceneProps) {
       const truth = cine.truth;
       blockers.length = 0;
       truth.length = 0;
+      if (cine.hud) blockers.push(cine.hud);
       const minPad = 0.035;
       if (m && m.visible) {
         cine.nose.copy(tmp.pos).addScaledVector(tmp.dir, dims.L * 0.9);
