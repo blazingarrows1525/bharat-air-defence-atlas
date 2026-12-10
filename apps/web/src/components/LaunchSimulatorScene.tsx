@@ -18,6 +18,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { makeSortScratch, sortPuffsBackToFront } from "@/domain/smoke-sort";
 import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoLoadLadder, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
@@ -1340,7 +1341,8 @@ function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround 
       {photo ? (
         <PhotoGroundMaterial key={`${photo.env}:${photo.res}`} map={map} photo={photo} tileM={tileM} farTint={farTint} />
       ) : (
-        <meshStandardMaterial map={map} roughness={1} metalness={0} />
+        // P2-18: the stand-in takes the far ground's tint, so both have the scan's colour before it loads.
+        <meshStandardMaterial map={map} color={farTint} roughness={1} metalness={0} />
       )}
     </mesh>
   );
@@ -2981,11 +2983,15 @@ function SceneContent(props: SceneProps) {
   // P2-11: the near scan is tinted halfway towards the far ground; tint the far ground the other
   // half towards the scan (geometric mean) so they meet without the darker strip below the hills.
   const [photoMean, setPhotoMean] = React.useState<THREE.Color | null>(null);
+  // P2-18: until the scans arrive, use the scan's recorded average colour, so the stand-in ground
+  // already has the photograph's colour instead of a pale grey.
+  const expectedMean = useMemo(() => (!soft && !openSea && isPhotoBiome(landEnv) ? new THREE.Color(PHOTO_GROUND[landEnv].mean) : null), [soft, openSea, landEnv]);
+  const meanNow = photoMean ?? expectedMean;
   const farTint = useMemo(() => {
-    if (!photoMean || !groundTex) return new THREE.Color(1, 1, 1);
+    if (!meanNow || !groundTex) return new THREE.Color(1, 1, 1);
     const far = textureMean(groundTex);
-    return new THREE.Color(Math.sqrt(photoMean.r / Math.max(0.02, far.r)), Math.sqrt(photoMean.g / Math.max(0.02, far.g)), Math.sqrt(photoMean.b / Math.max(0.02, far.b)));
-  }, [photoMean, groundTex]);
+    return new THREE.Color(Math.sqrt(meanNow.r / Math.max(0.02, far.r)), Math.sqrt(meanNow.g / Math.max(0.02, far.g)), Math.sqrt(meanNow.b / Math.max(0.02, far.b)));
+  }, [meanNow, groundTex]);
   const waterNormals = useMemo(() => (hasWater ? makeWaterNormals() : null), [hasWater]);
   useEffect(
     () => () => {
@@ -3042,6 +3048,31 @@ function SceneContent(props: SceneProps) {
     ribbonMat.dispose();
     cloudMat.dispose();
   }, [ribbonMat, cloudMat]);
+  // P2-17 (audit R-06): the launch-cloud puffs are drawn farthest first through an index buffer
+  // re-sorted every frame, and only the live ones are drawn.
+  const cloudSort = useMemo(() => {
+    const g = prepared.cloud;
+    const pos = g.getAttribute("position");
+    const n = pos.count;
+    const idx = new THREE.BufferAttribute(n < 65535 ? new Uint16Array(n) : new Uint32Array(n), 1);
+    idx.setUsage(THREE.DynamicDrawUsage);
+    g.setIndex(idx);
+    g.setDrawRange(0, 0);
+    return {
+      n,
+      idx,
+      scratch: makeSortScratch(n),
+      puffs: {
+        position: pos.array,
+        vel: g.getAttribute("aVel").array,
+        birth: g.getAttribute("aBirth").array,
+        life: g.getAttribute("aLife").array,
+        buoy: g.getAttribute("aBuoy").array,
+      },
+      wind: [0, 0, 0] as [number, number, number],
+      cam: [0, 0, 0] as [number, number, number],
+    };
+  }, [prepared.cloud]);
 
   const missileRef = useRef<THREE.Group>(null);
   const boosterRef = useRef<THREE.Group>(null);
@@ -3529,6 +3560,23 @@ function SceneContent(props: SceneProps) {
     if (waterNormals) waterNormals.offset.set(state.clock.elapsedTime * 0.0021, state.clock.elapsedTime * 0.0013);
     cloudMat.uniforms.uTime!.value = vis ? t : -1e6;
     cloudMat.uniforms.uWind!.value.copy(windVec);
+    {
+      const cs = cloudSort;
+      let live = 0;
+      if (vis) {
+        cs.wind[0] = windVec.x;
+        cs.wind[1] = windVec.y;
+        cs.wind[2] = windVec.z;
+        cs.cam[0] = camera.position.x;
+        cs.cam[1] = camera.position.y;
+        cs.cam[2] = camera.position.z;
+        live = sortPuffsBackToFront(cs.idx.array as Uint16Array | Uint32Array, cs.puffs, cs.n, t, cs.wind, cs.cam, cs.scratch);
+        cs.idx.clearUpdateRanges();
+        cs.idx.addUpdateRange(0, live);
+        cs.idx.needsUpdate = true;
+      }
+      prepared.cloud.setDrawRange(0, live);
+    }
     // P2-7: point sizes are in drawing-buffer pixels, so scale by the pixel ratio; without it smoke
     // drew at half size on high-density screens and at two-thirds in Ultra (1.5x supersampling).
     cloudMat.uniforms.uScale!.value = (size.height * state.gl.getPixelRatio()) / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
