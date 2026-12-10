@@ -106,8 +106,8 @@ test.describe("Slice F9: image-led catalogue and site search", () => {
 
 test.describe("Slice F9: frozen release checksums (B-08) and new launch recordings", () => {
   test("the newest release shows digests frozen at publication; older ones say none were stored", async ({ page }) => {
-    await page.goto("/datasets/rel_2026_12_v14_s7");
-    await expect(page.getByText(/frozen on 2026-12-07, when the release was published/)).toBeVisible();
+    await page.goto("/datasets/rel_2026_12_v15_p29");
+    await expect(page.getByText(/frozen on 2026-12-09, when the release was published/)).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Published SHA-256" })).toBeVisible();
     await expect(page.getByText("Identical to the release").first()).toBeVisible();
     await page.goto("/datasets/rel_2026_11_v9_slice9");
