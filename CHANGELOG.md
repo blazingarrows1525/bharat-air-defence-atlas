@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-17 and P2-18: smoke drawn back to front; stand-in ground in the scan's colour (2026-12-10)
+
+- **Fixed (simulator, R-06):** launch-cloud puffs are sorted farthest first each frame and only live ones drawn, so near puffs no longer get painted over by far ones. Subtle, clearest at ignition.
+- **Fixed (simulator):** until the ground scans download (up to 19 s on a slow line), the stand-in ground is tinted with the scan's recorded average colour. Highland reads olive at luminance 60, not pale grey at 79; the loaded photograph is 51.
+- **Docs:** `docs/qa/P2_17_SMOKE_SORT_REPORT.md`, `docs/qa/P2_18_STANDIN_GROUND_REPORT.md`; R-05 and R-06 register rows updated.
+
 ## [Unreleased] - P2-16: abandoned skies stop downloading (2026-12-10)
 
 - **Fixed (simulator):** a sky that is no longer wanted (another time of day or quality) is aborted, so it no longer holds up the one that replaced it. At 26 Mbit/s the photographed sky now shows in 2–4 s for day (was 6–9.5 s) and in under 2 s for dusk (was 2–4 s).
