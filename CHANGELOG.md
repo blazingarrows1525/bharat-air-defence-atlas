@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-15: photographs load smallest first (2026-12-10)
+
+- **Fixed (simulator):** the photographed sky and ground show at 2K first and the 4K set replaces them when it arrives, instead of a procedural stand-in for the whole 4K download (about 50 MB). Throttled to 50 Mbit/s: the stand-in ground (6–8 s after choosing Cinematic) is gone, and a dusk switch shows the dusk photograph within 1 s instead of 4 s.
+- **Fixed (simulator):** scans already on screen stay until the next set has loaded.
+- **Docs:** `docs/qa/P2_15_PHOTO_LOADING_REPORT.md`; evidence in `reports/p2-15/`.
+
 ## [Unreleased] - P2-14: the phone stage (2026-12-10)
 
 - **Fixed (simulator):** on a phone the readout panel no longer covers the top third of the 3D stage; below the `sm` breakpoint it shows Time, Phase, Altitude and Speed in two rows, and Ground distance, Dynamic pressure and Lens show from `sm` up.
