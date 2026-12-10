@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-11: realism pass (2026-12-10)
+
+- **Added (simulator, Cinematic and Ultra):** soft smoke: a depth pre-pass lets every puff fade where it meets the ground, deck or sea instead of ending in a cut line (P2-07); no measurable frame-rate cost.
+- **Changed (simulator):** the opening shot of land launchers is a closer three-quarter view through a 50 mm lens, so the detailed launchers fill the frame (NP-20); inclined ship launchers get the beam shot.
+- **Changed (simulator):** the horizon is three layered ranges with irregular crests, foot-to-crest colour and per-range haze, instead of one grey band (R-05, partial).
+- **Docs:** `docs/qa/P2_11_REALISM_PASS_REPORT.md`; evidence in `reports/p2-11/`.
+
 ## [1.7.0 data] - P2-9: evidence expansion (2026-12-10)
 
 - **Added (data):** three GODL-India Ministry of Defence photographs from Wikimedia Commons: two of the Indian Army MRSAM flight-tests (4 Apr 2025) and a QRSAM launch from the IADWS maiden tests (23 Aug 2025), each viewed and captioned with its stated limits.
