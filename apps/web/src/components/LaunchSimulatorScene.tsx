@@ -1585,7 +1585,10 @@ function PhotoSky({ time, res, onReady }: { time: TimeOfDay; res: PhotoResolutio
     const prevBg = scene.background;
     const prevEnv = scene.environment;
     const prevEnvI = scene.environmentIntensity;
-    const loader = new HDRLoader();
+    // P2-16: a sky that is no longer wanted (another time of day, another quality) is aborted, so
+    // its 4-21 MB download does not hold up the one that replaced it.
+    const manager = new THREE.LoadingManager();
+    const loader = new HDRLoader(manager);
     loader.setDataType(THREE.FloatType);
     const apply = (t: THREE.DataTexture) => {
       t.mapping = THREE.EquirectangularReflectionMapping;
@@ -1649,6 +1652,7 @@ function PhotoSky({ time, res, onReady }: { time: TimeOfDay; res: PhotoResolutio
     step(0);
     return () => {
       cancelled = true;
+      manager.abort();
       if (cur && scene.background === cur.tex) {
         scene.background = prevBg;
         scene.backgroundIntensity = 1;
