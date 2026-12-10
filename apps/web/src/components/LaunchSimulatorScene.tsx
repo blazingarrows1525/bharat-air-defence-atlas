@@ -163,9 +163,9 @@ const WIND_MS: Record<WindSetting, number> = WIND_SPEED_MS;
  * The night key is a representative moonlight, not an ephemeris position.
  */
 const SKY: Record<TimeOfDay, { elevation: number; azimuth: number; turbidity: number; rayleigh: number; sun: string; sunI: number; hemiSky: string; hemiI: number; fog: string; smoke: string; exposure: number; key?: { elevation: number; azimuth: number } }> = {
-  dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.55, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
+  dawn: { elevation: 6, azimuth: 120, turbidity: 8, rayleigh: 2.4, sun: "#ffc28a", sunI: 1.4, hemiSky: "#ffd9b8", hemiI: 0.9, fog: "#d8b9a2", smoke: "#e9ddd2", exposure: 0.85 },
   day: { elevation: 48, azimuth: 160, turbidity: 5, rayleigh: 1.1, sun: "#fff4e2", sunI: 1.6, hemiSky: "#dfeaf3", hemiI: 0.5, fog: "#c3d3df", smoke: "#eef0f1", exposure: 0.95 },
-  dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.45, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
+  dusk: { elevation: 2.5, azimuth: 250, turbidity: 10, rayleigh: 3.2, sun: "#ff9b5c", sunI: 1.1, hemiSky: "#ffcaa6", hemiI: 0.9, fog: "#b98d77", smoke: "#d8c3b6", exposure: 0.8 },
   night: { elevation: -12, azimuth: 250, turbidity: 2, rayleigh: 0.4, sun: "#9db4d6", sunI: 3.0, hemiSky: "#5a6f96", hemiI: 2.9, fog: "#0d1524", smoke: "#6f7887", exposure: 0.8, key: { elevation: 32, azimuth: 70 } },
 };
 
@@ -1549,7 +1549,9 @@ const PHOTO_SKY_TARGET: Record<TimeOfDay, number> = { dawn: 0.6, day: 1.05, dusk
 /** Image-based light relative to the sky's brightness; night needs more to keep the launcher readable. */
 // P2-4: the night sky is drawn darker (target 0.016) with a matching gain, so the image-based light
 // on the ground is unchanged while the sky reads as night.
-const PHOTO_ENV_GAIN: Record<TimeOfDay, number> = { dawn: 1.4, day: 1.4, dusk: 1.4, night: 16.9 };
+// P2-12: with the sun a few degrees up, dawn and dusk ground got almost no direct light and read
+// darker than the moonlit night; a stronger sky fill keeps them between night and day.
+const PHOTO_ENV_GAIN: Record<TimeOfDay, number> = { dawn: 2.0, day: 1.4, dusk: 2.2, night: 16.9 };
 /** Brightest value the sun disc may keep after scaling: the directional light already carries the sun. */
 const PHOTO_SUN_CAP = 14;
 
@@ -1640,7 +1642,9 @@ const BLOOM: Record<TimeOfDay, { threshold: number; strength: number; radius: nu
   dawn: { threshold: 2.4, strength: 0.7, radius: 0.5 },
   day: { threshold: 3.6, strength: 0.55, radius: 0.5 },
   dusk: { threshold: 2.4, strength: 0.75, radius: 0.5 },
-  night: { threshold: 0.85, strength: 0.85, radius: 0.42 },
+  // P2-12: above the stars' and labels' brightness, so only the exhaust blooms at night (0.85 made
+  // stars into soft blobs and labels into a glare).
+  night: { threshold: 1.2, strength: 0.85, radius: 0.42 },
 };
 
 /** P2-6: longest missile motion-blur streak drawn, px. */
