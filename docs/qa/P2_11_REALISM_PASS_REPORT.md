@@ -46,7 +46,7 @@ The far horizon was one ring of smooth sine waves in a single grey, so it read a
 
 - **What it gained:** the ranges now layer back with irregular crests (`reports/p2-11/horizon-highland-before-top-after-bottom.png`).
 - **Honest limit:** from the low opening camera they sit only a few degrees above the horizon and stay pale, so the gain is modest.
-- **Still open:** the darker strip of far ground just below them.
+- **Follow-up (P2-12):** the darker strip just below the hills was the far ground plane, not the hills. The photographed ground near the pad is tinted only halfway toward the far ground's colour, so the two met as a strip. The far plane (and the far-texture edge of the near patch) is now tinted the other half toward the scan's average colour, so both meet at their geometric mean once the scan loads (`reports/p2-11/far-ground-tint-before-after.png`: Highland and Scrubland, before above after).
 
 ## Test change
 

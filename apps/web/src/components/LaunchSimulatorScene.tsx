@@ -1148,7 +1148,9 @@ function Hills({ radius, env, haze }: { radius: number; env: Exclude<LaunchEnvir
     const pos: number[] = [];
     const col: number[] = [];
     const idx: number[] = [];
-    const foot = new THREE.Color(palette.base).lerp(new THREE.Color(palette.hazeBias), 0.35);
+    // The foot matches the lit far ground it rises from (steep faces catch less sky light than the
+    // flat ground, so they are lifted), otherwise a dark strip separates ground and hills.
+    const foot = new THREE.Color(palette.base).multiplyScalar(1.35);
     const crest = new THREE.Color(palette.ridgeColor);
     const c = new THREE.Color();
     const hazeC = new THREE.Color(haze);
@@ -1194,7 +1196,7 @@ function Hills({ radius, env, haze }: { radius: number; env: Exclude<LaunchEnvir
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
-  }, [radius, env, haze, palette.ridgeAmp, palette.ridgeBase, palette.base, palette.hazeBias, palette.ridgeColor]);
+  }, [radius, env, haze, palette.ridgeAmp, palette.ridgeBase, palette.base, palette.ridgeColor]);
   useEffect(() => () => geo.dispose(), [geo]);
   return (
     <mesh geometry={geo}>
@@ -1272,13 +1274,18 @@ function usePhotoGround(env: LandEnv, res: PhotoResolution, enabled = true) {
   return maps && maps.key === key ? maps : null;
 }
 
-function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround = true }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality; photoGround?: boolean }) {
+function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround = true, onPhotoMean, farTint }: { env: LandEnv; tex: THREE.Texture | null; plane: { cx: number; w: number; d: number; repX: number; repZ: number }; maxX: number; quality?: GraphicsQuality; photoGround?: boolean; onPhotoMean?: (mean: THREE.Color | null) => void; farTint?: THREE.Color }) {
   // Keyed on the plane's numbers, not the object: the parent passes a fresh object on every render,
   // and rebuilding this 12k-vertex patch (noise + normals) each render cost a third of the CPU in a launch.
   const { cx, w, d, repX, repZ } = plane;
   const tileM = isPhotoBiome(env) ? PHOTO_GROUND[env].tileM : 4;
   const { size: canvasSize } = useThree();
   const photo = usePhotoGround(env, photoResolutionFor(quality, canvasSize.width), photoGround);
+  // P2-11: report the scan's average colour so the far ground can be tinted to meet it.
+  const photoMean = photo?.mean ?? null;
+  useEffect(() => {
+    onPhotoMean?.(photoMean);
+  }, [onPhotoMean, photoMean]);
   const geo = useMemo(() => {
     const x0 = -PATCH_HALF;
     const x1 = Math.min(PATCH_HALF, maxX);
@@ -1314,7 +1321,7 @@ function NearTerrain({ env, tex, plane, maxX, quality = "standard", photoGround 
   return (
     <mesh geometry={geo} receiveShadow>
       {photo ? (
-        <PhotoGroundMaterial key={photo.key} map={map} photo={photo} tileM={tileM} />
+        <PhotoGroundMaterial key={photo.key} map={map} photo={photo} tileM={tileM} farTint={farTint} />
       ) : (
         <meshStandardMaterial map={map} roughness={1} metalness={0} />
       )}
@@ -1374,9 +1381,10 @@ function textureMean(tex: THREE.Texture | null): THREE.Color {
  * mixed in at two scales to hide tiling; the scan fades into the far ground's own texture
  * between 350 m and 600 m so the near patch meets the far plane without a seam.
  */
-function PhotoGroundMaterial({ map, photo, tileM }: { map: THREE.Texture | null; photo: { diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color }; tileM: number }) {
+function PhotoGroundMaterial({ map, photo, tileM, farTint }: { map: THREE.Texture | null; photo: { diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; mean: THREE.Color }; tileM: number; farTint?: THREE.Color }) {
   const mat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ map, normalMap: photo.nor, roughnessMap: photo.rough, roughness: 1, metalness: 0 });
+    // P2-11: the far texture this patch fades into carries the same tint as the far plane.
+    const m = new THREE.MeshStandardMaterial({ map, color: farTint ?? 0xffffff, normalMap: photo.nor, roughnessMap: photo.rough, roughness: 1, metalness: 0 });
     m.normalScale.set(1, 1);
     const far = textureMean(map);
     // Tint the scan halfway towards the far ground's colour so the two read as one surface.
@@ -1410,7 +1418,7 @@ function PhotoGroundMaterial({ map, photo, tileM }: { map: THREE.Texture | null;
     };
     m.customProgramCacheKey = () => "photo-ground-v2-notile";
     return m;
-  }, [map, photo, tileM]);
+  }, [map, photo, tileM, farTint]);
   useEffect(() => () => mat.dispose(), [mat]);
   return <primitive object={mat} attach="material" />;
 }
@@ -2931,6 +2939,14 @@ function SceneContent(props: SceneProps) {
   const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
   const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
   const groundTex = useMemo(() => (openSea ? null : makeGroundTexture(landEnv)), [openSea, landEnv]);
+  // P2-11: the near scan is tinted halfway towards the far ground; tint the far ground the other
+  // half towards the scan (geometric mean) so they meet without the darker strip below the hills.
+  const [photoMean, setPhotoMean] = React.useState<THREE.Color | null>(null);
+  const farTint = useMemo(() => {
+    if (!photoMean || !groundTex) return new THREE.Color(1, 1, 1);
+    const far = textureMean(groundTex);
+    return new THREE.Color(Math.sqrt(photoMean.r / Math.max(0.02, far.r)), Math.sqrt(photoMean.g / Math.max(0.02, far.g)), Math.sqrt(photoMean.b / Math.max(0.02, far.b)));
+  }, [photoMean, groundTex]);
   const waterNormals = useMemo(() => (hasWater ? makeWaterNormals() : null), [hasWater]);
   useEffect(
     () => () => {
@@ -3899,7 +3915,7 @@ function SceneContent(props: SceneProps) {
         <>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-400_000 + shore, 0, 0]} receiveShadow>
             <planeGeometry args={[800_000, 1_600_000]} />
-            <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
+            <meshStandardMaterial map={groundTex} color={farTint} roughness={1} metalness={0} />
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[400_000 + shore, -0.02, 0]} receiveShadow>
             <planeGeometry args={[800_000, 1_600_000]} />
@@ -3909,7 +3925,7 @@ function SceneContent(props: SceneProps) {
       ) : (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[prepared.extent / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[1_600_000, 1_600_000]} />
-          <meshStandardMaterial map={groundTex} roughness={1} metalness={0} />
+          <meshStandardMaterial map={groundTex} color={farTint} roughness={1} metalness={0} />
         </mesh>
       )}
       {!openSea && <Hills radius={Math.max(40_000, prepared.extent * 1.25)} env={landEnv} haze={fogColor} />}
@@ -3920,6 +3936,8 @@ function SceneContent(props: SceneProps) {
             tex={groundTex}
             quality={quality}
             photoGround={!soft}
+            onPhotoMean={setPhotoMean}
+            farTint={farTint}
             maxX={env === "coastal_range" ? shore : Infinity}
             plane={
               env === "coastal_range"
