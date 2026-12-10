@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-14: the phone stage (2026-12-10)
+
+- **Fixed (simulator):** on a phone the readout panel no longer covers the top third of the 3D stage; below the `sm` breakpoint it shows Time, Phase, Altitude and Speed in two rows, and Ground distance, Dynamic pressure and Lens show from `sm` up.
+- **Fixed (simulator):** labels keep clear of the readout panel (its rectangle is a label blocker, measured on resize).
+- **Docs:** `docs/qa/P2_14_PHONE_STAGE_REPORT.md`; evidence in `reports/p2-14/`.
+
 ## [Unreleased] - P2-13: dawn, dusk and night light (2026-12-10)
 
 - **Fixed (simulator):** dawn and dusk ground no longer reads darker than the moonlit night (stronger sky fill when the sun is a few degrees up): night 27.9, dusk 31.8, dawn 33.6, day 50.8 ground luminance.
