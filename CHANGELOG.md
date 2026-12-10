@@ -2,6 +2,12 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P2-20: short flights stay on the missile (2026-12-10)
+
+- **Fixed (simulator, audit P2-14):** the chase and onboard cameras ease in the missile's own frame, so a fast round no longer leaves them about 100 m behind; flights under 30 s (MANPADS, Seacat, Trishul and other short-range rounds) stay on the chase until the closing side view instead of a wide trail shot of open sea.
+- **Added (tests):** the audit hook logs each director shot; `p2-20-short-flight-camera.spec.ts` checks the VSHORADS and Akash shot order.
+- **Docs:** `docs/qa/P2_20_SHORT_FLIGHT_CAMERA_REPORT.md`; evidence in `reports/p2-20/`; register row P2-14 added.
+
 ## [Unreleased] - P2-19: billowed launch smoke (2026-12-10)
 
 - **Fixed (simulator, R-06):** launch-cloud puffs no longer read as round soft discs: a firmer edge, a deeper billowed rim and (Cinematic and Ultra) finer patchy detail, windowed so no puff is cut by its sprite square.
