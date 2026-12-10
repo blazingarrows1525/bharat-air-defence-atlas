@@ -707,6 +707,38 @@ const SMOKE_GLSL_NOISE = /* glsl */ `
   float smokeFbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * smokeVn(p); p *= 2.03; a *= 0.5; } return v; }
 `;
 
+/**
+ * P2-11 (audit P2-07): soft particles. In Cinematic and Ultra a half-resolution depth pre-pass
+ * records the solid scene (ground, launcher, ship, sea) each frame; every smoke puff fades out as it
+ * meets it, so smoke settles on the ground and deck instead of ending in hard cut lines. The fade
+ * distance scales with the puff's own size. In Standard the pre-pass is off and puffs are unchanged.
+ */
+const SOFT_UNIFORMS = {
+  tSceneDepth: { value: null as THREE.Texture | null },
+  uSoftOn: { value: 0 },
+  uDepthRes: { value: new THREE.Vector2(1, 1) },
+  uSoftLogFar: { value: 1 },
+};
+function linkSoftUniforms(mat: THREE.ShaderMaterial): THREE.ShaderMaterial {
+  Object.assign(mat.uniforms, SOFT_UNIFORMS);
+  return mat;
+}
+const SOFT_PARTICLE_GLSL = /* glsl */ `
+  uniform sampler2D tSceneDepth;
+  uniform float uSoftOn;
+  uniform vec2 uDepthRes;
+  uniform float uSoftLogFar;
+  varying float vViewZ;
+  varying float vSizeM;
+  float softParticleFade() {
+    if (uSoftOn < 0.5) return 1.0;
+    float d = texture2D(tSceneDepth, gl_FragCoord.xy / uDepthRes).x;
+    if (d >= 0.99999) return 1.0;
+    float sceneZ = exp2(d * uSoftLogFar) - 1.0;
+    return clamp((sceneZ - vViewZ) / max(0.3, vSizeM * 0.6), 0.0, 1.0);
+  }
+`;
+
 const cloudVertex = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -722,6 +754,8 @@ const cloudVertex = /* glsl */ `
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
+  varying float vViewZ;
+  varying float vSizeM;
   ${SMOKE_GLSL_VERTEX}
   void main() {
     float age = uTime - aBirth;
@@ -735,6 +769,8 @@ const cloudVertex = /* glsl */ `
     vec4 mv = frontFacingView(p, size * 0.5);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = alive * size * uScale / max(0.5, -mv.z);
+    vViewZ = -mv.z;
+    vSizeM = size;
     vSeed = aSeed;
     vAlpha = alive * pow(1.0 - clamp(a / life, 0.0, 1.0), 1.4) * 0.5;
     vHeat = 1.0 - smoothstep(0.0, 0.5, a);
@@ -752,6 +788,7 @@ const cloudFragment = /* glsl */ `
   varying float vHeat;
   varying float vSeed;
   ${SMOKE_GLSL_NOISE}
+  ${SOFT_PARTICLE_GLSL}
   void main() {
     #include <logdepthbuf_fragment>
     vec2 c = gl_PointCoord - 0.5;
@@ -769,7 +806,7 @@ const cloudFragment = /* glsl */ `
     vec3 n = vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))));
     float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.2, 1.0, dot(n, uSunView));
     vec3 col = mix(uSmoke * lit * (0.84 + 0.3 * nz), vec3(1.0, 0.68, 0.35), vHeat * 0.8);
-    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.75 + 0.4 * nz));
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.75 + 0.4 * nz) * softParticleFade());
   }
 `;
 
@@ -800,6 +837,8 @@ const trailVertex = /* glsl */ `
   varying float vHeat;
   varying float vSeed;
   varying float vColumnShade;
+  varying float vViewZ;
+  varying float vSizeM;
   ${SMOKE_GLSL_VERTEX}
   void main() {
     float age = uTime - aBirth;
@@ -818,6 +857,8 @@ const trailVertex = /* glsl */ `
     // visible as a thin white line for kilometres, so keep a minimum size and thin it instead.
     float minPx = uMinPx;
     gl_PointSize = alive * max(px, minPx);
+    vViewZ = -mv.z;
+    vSizeM = size;
     // Many tiny puffs overlap along a distant trail, so each keeps most of its opacity.
     float farThin = px < minPx ? 1.15 : 1.0;
     // Thin air at altitude carries less visible smoke; old smoke thins out.
@@ -846,6 +887,7 @@ const trailFragment = /* glsl */ `
     return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
   }
   float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * vn(p); p *= 2.03; a *= 0.5; } return v; }
+  ${SOFT_PARTICLE_GLSL}
   void main() {
     #include <logdepthbuf_fragment>
     vec2 c = gl_PointCoord - 0.5;
@@ -862,12 +904,12 @@ const trailFragment = /* glsl */ `
     float lit = uAmbient + (1.0 - uAmbient) * smoothstep(-0.3, 1.0, dot(nrm, uSunView));
     float shade = (0.82 + 0.3 * n) * vColumnShade;
     vec3 col = mix(uSmoke * lit * shade, vec3(1.0, 0.62, 0.3), vHeat * 0.85);
-    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.7 + 0.45 * n));
+    gl_FragColor = vec4(col, soft * vAlpha * uDensity * (0.7 + 0.45 * n) * softParticleFade());
   }
 `;
 
 function makeTrailMaterial() {
-  return new THREE.ShaderMaterial({
+  return linkSoftUniforms(new THREE.ShaderMaterial({
     vertexShader: trailVertex,
     fragmentShader: trailFragment,
     transparent: true,
@@ -884,7 +926,7 @@ function makeTrailMaterial() {
       uSunView: { value: new THREE.Vector3(0, 1, 0) },
       uAmbient: { value: 0.55 },
     },
-  });
+  }));
 }
 
 // The motor seen from afar: a hot point with a soft halo and faint horizontal streak. Its size
@@ -1763,9 +1805,61 @@ function CinematicEffects({ timeOfDay, lens, msaa = 4 }: { timeOfDay: TimeOfDay;
     },
     [fx]
   );
+  // P2-11: the depth pre-pass for soft smoke (solid geometry only, half resolution).
+  const soft = useMemo(() => {
+    const rt = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
+    rt.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
+    const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
+    return { rt, mat, hidden: [] as THREE.Object3D[] };
+  }, []);
+  useEffect(() => {
+    const pr = gl.getPixelRatio();
+    soft.rt.setSize(Math.max(1, Math.round((size.width * pr) / 2)), Math.max(1, Math.round((size.height * pr) / 2)));
+  }, [soft, gl, size.width, size.height]);
+  useEffect(
+    () => () => {
+      SOFT_UNIFORMS.uSoftOn.value = 0;
+      SOFT_UNIFORMS.tSceneDepth.value = null;
+      soft.rt.depthTexture?.dispose();
+      soft.rt.dispose();
+      soft.mat.dispose();
+    },
+    [soft]
+  );
   useFrame((_, delta) => {
     const l = lens.current;
     const cam = camera as THREE.PerspectiveCamera;
+    {
+      // Hide everything that does not write depth (smoke, glare, labels, lines, plume, foam), render
+      // the rest depth-only, then restore. Shadows are not re-rendered for this pass.
+      const hidden = soft.hidden;
+      hidden.length = 0;
+      scene.traverseVisible((o) => {
+        const any = o as THREE.Object3D & { isPoints?: boolean; isSprite?: boolean; isLine?: boolean; isLine2?: boolean; isLineSegments2?: boolean; material?: THREE.Material | THREE.Material[] };
+        const m = any.material;
+        const noDepth = Array.isArray(m) ? m.every((x) => !x.depthWrite) : m ? !m.depthWrite : false;
+        if (any.isPoints || any.isSprite || any.isLine || any.isLine2 || any.isLineSegments2 || noDepth) hidden.push(o);
+      });
+      for (const o of hidden) o.visible = false;
+      const prevOverride = scene.overrideMaterial;
+      const prevBg = scene.background;
+      const prevShadow = gl.shadowMap.autoUpdate;
+      scene.overrideMaterial = soft.mat;
+      scene.background = null;
+      gl.shadowMap.autoUpdate = false;
+      gl.setRenderTarget(soft.rt);
+      gl.clear(true, true, false);
+      gl.render(scene, cam);
+      gl.setRenderTarget(null);
+      gl.shadowMap.autoUpdate = prevShadow;
+      scene.background = prevBg;
+      scene.overrideMaterial = prevOverride;
+      for (const o of hidden) o.visible = true;
+      SOFT_UNIFORMS.tSceneDepth.value = soft.rt.depthTexture;
+      SOFT_UNIFORMS.uDepthRes.value.set(size.width * gl.getPixelRatio(), size.height * gl.getPixelRatio());
+      SOFT_UNIFORMS.uSoftLogFar.value = Math.log2(cam.far + 1);
+      SOFT_UNIFORMS.uSoftOn.value = 1;
+    }
     fx.dof.enabled = l.enabled;
     const u = fx.dof.material.uniforms;
     u.focusM!.value = l.focusM;
@@ -2819,13 +2913,15 @@ function SceneContent(props: SceneProps) {
   );
   const cloudMat = useMemo(
     () =>
-      new THREE.ShaderMaterial({
-        vertexShader: cloudVertex,
-        fragmentShader: cloudFragment,
-        transparent: true,
-        depthWrite: false,
-        uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 }, uSunView: { value: new THREE.Vector3(0, 1, 0) }, uAmbient: { value: 0.6 } },
-      }),
+      linkSoftUniforms(
+        new THREE.ShaderMaterial({
+          vertexShader: cloudVertex,
+          fragmentShader: cloudFragment,
+          transparent: true,
+          depthWrite: false,
+          uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uScale: { value: 1 }, uSmoke: { value: new THREE.Color() }, uDensity: { value: 1 }, uSunView: { value: new THREE.Vector3(0, 1, 0) }, uAmbient: { value: 0.6 } },
+        })
+      ),
     []
   );
   useEffect(() => () => {
@@ -2902,6 +2998,7 @@ function SceneContent(props: SceneProps) {
   const burstMat = useMemo(() => {
     const mat = cloudMat.clone();
     mat.uniforms = THREE.UniformsUtils.clone(cloudMat.uniforms);
+    linkSoftUniforms(mat);
     (mat.uniforms.uSmoke!.value as THREE.Color).set("#4a4642");
     return mat;
   }, [cloudMat]);
@@ -3013,6 +3110,7 @@ function SceneContent(props: SceneProps) {
   const dustMat = useMemo(() => {
     const mat = cloudMat.clone();
     mat.uniforms = THREE.UniformsUtils.clone(cloudMat.uniforms);
+    linkSoftUniforms(mat);
     return mat;
   }, [cloudMat]);
   useEffect(() => () => dustMat.dispose(), [dustMat]);
