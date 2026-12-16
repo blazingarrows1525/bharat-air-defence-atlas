@@ -198,6 +198,8 @@ describe("Slice 5 Golden Fixtures & Security Gates (Sections 13.3, 17.2B, 23.7, 
     expect(retracted.missing_reference_ids).toContain("clm_akash_001");
   });
 
+  // Three Python starts in a row, each limited to 15 s by the worker itself. On a busy machine they
+  // can pass vitest's default 5 s together, so this test's limit covers the worker's own.
   it("Fixture 3: Isolated Python pypdf quarantine worker extracts valid PDF and rejects spoofed MZ / XSS files", async () => {
     const validPdf = buildMinimalValidPdf("DRDO Akash primary PIB verification excerpt");
     const validScan = await runIsolatedQuarantineScan({
@@ -235,7 +237,7 @@ describe("Slice 5 Golden Fixtures & Security Gates (Sections 13.3, 17.2B, 23.7, 
     });
     expect(xssSpoof.result.ok).toBe(false);
     expect(xssSpoof.result.scan_status).toBe("rejected_unsafe");
-  });
+  }, 60_000);
 
   it("Fixture 4: RBAC fail-closed env check, HMAC token verification, and role permission boundaries", () => {
     const unconfigured = authenticateEditorialCredentials("admin", "secret", {});
