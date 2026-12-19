@@ -21,6 +21,7 @@ export function PhoneFirstSet({
   firstSet,
   noun,
   forceOpen = false,
+  ariaLabel,
   children,
 }: {
   as?: ContainerTag;
@@ -31,6 +32,8 @@ export function PhoneFirstSet({
   noun: string;
   /** Open regardless of the reader's choice, e.g. when a highlighted item is inside. */
   forceOpen?: boolean;
+  /** Accessible name for the list container (e.g. a <ul>'s aria-label). */
+  ariaLabel?: string;
   children: React.ReactNode;
 }) {
   const id = useId();
@@ -80,6 +83,7 @@ export function PhoneFirstSet({
         {
           id,
           className,
+          "aria-label": ariaLabel,
           "data-phone-collapsed": collapsed ? "true" : undefined,
         },
         children

@@ -16,7 +16,8 @@ async function modelSound(page: import("@playwright/test").Page, slug: string) {
 test.describe("P2-5: a sound for each round", () => {
   test("Akash Mk-1's sound follows its ramjet record", async ({ page }) => {
     const sim = await modelSound(page, "akash");
-    await expect(sim.getByText(/integral rocket-ramjet, per its airframe record/)).toBeVisible();
+    // P3: the launch-signature note cites the same record, so match the sound sentence itself.
+    await expect(sim.getByText(/with integral rocket-ramjet, per its airframe record/)).toBeVisible();
     await expect(sim.getByText(/the echoes follow the .+ setting; both are illustrative/)).toBeVisible();
   });
 
@@ -32,8 +33,10 @@ test.describe("P2-5: a sound for each round", () => {
     await expect(sim.getByText(/It is not a recording of this missile\./)).toBeVisible();
   });
 
-  test("rounds with no documented difference say they sound the same", async ({ page }) => {
-    const sim = await modelSound(page, "spyder");
-    await expect(sim.getByText(/sounds the same as Derby|sounds the same as .*Python-5/)).toBeVisible();
+  test("rounds with no documented difference say only an illustrative character sets them apart", async ({ page }) => {
+    // P3: every round now has a sound of its own; where the records match (9M33M2 and 9M33M3),
+    // the page says the difference is an illustrative character, not evidence.
+    const sim = await modelSound(page, "9k33-osa");
+    await expect(sim.getByText(/records document no difference between this round and 9M33M/)).toBeVisible();
   });
 });
