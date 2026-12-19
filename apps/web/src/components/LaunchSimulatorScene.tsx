@@ -21,11 +21,15 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { makeSortScratch, sortPuffsBackToFront } from "@/domain/smoke-sort";
 import { brightestDirection, groundUrls, isPhotoBiome, PHOTO_GROUND, photoLoadLadder, photoResolutionFor, skyLuminance, skyUrl, type PhotoResolution } from "@/domain/photo-environment";
 import { sampleFlight, standardAtmosphere, type FlightSolution } from "@/domain/flight-dynamics";
+import { smokeRatio, type LaunchSignature } from "@/domain/launch-signature";
 import { PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS, type LaunchPlatform } from "@/domain/launch-simulation";
 import type { ListenerState } from "@/domain/launch-acoustics";
 import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } from "@/domain/airframe-spec";
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
+import { LaunchSiteLife } from "./launch-crew";
+import { ForceRigObject, updateForceRig, useForceRig } from "./flight-forces";
+import { forcesAt } from "@/domain/launch-story";
 import { BIOME_FLORA, buildFloraModel } from "./site-flora";
 import { BatterySite, getDetailNormal, hullForm, LandVehicle, OperatorModel, ShipModel, TARGET_PIECES, TargetModel, TestRigModel } from "./launch-platform-models";
 import { debrisPieces, debrisPosition, flashIntensity, targetPosition, type InterceptPlan } from "@/domain/intercept-demo";
@@ -102,6 +106,9 @@ export interface SimAudit {
   blurMaxPx?: number;
   /** P2-20: each change of the director's shot, with the sim time it began. */
   shots?: Array<{ t: number; mode: string }>;
+  /** P3: the launch signature in use and how far its flame has moved into the sustain look (0..1). */
+  signature?: string;
+  sustainMix?: number;
 }
 function simAudit(): SimAudit | null {
   if (typeof window === "undefined") return null;
@@ -148,6 +155,10 @@ export interface SceneProps {
   platformRecord?: PlatformRecord | null;
   /** P2-10: an illustrative intercept (scripted target and burst); null flies the plain fly-out. */
   intercept?: InterceptPlan | null;
+  /** P3: the round's launch signature (motor family from its records); null keeps the class flame. */
+  signature?: LaunchSignature | null;
+  /** P3: draw the live forces on the round (thrust, drag, weight) and its shock cone above Mach 1. */
+  showForces?: boolean;
 }
 
 const PHASE_LABEL: Record<string, string> = {
@@ -590,6 +601,14 @@ const plumeFragment = /* glsl */ `
     gl_FragColor = vec4(col * a * uIntensity * (1.0 + 2.5 * diamonds), 1.0);
   }
 `;
+
+/** P3: the pale tan that airborne dust lightens towards. */
+const DUST_LIGHT = new THREE.Color("#c9b894");
+
+/** The class flame's colours, used when a round has no launch signature. */
+const DEFAULT_OUTER = ["#fff3d6", "#ff9a3c", "#e0521a"] as const;
+const DEFAULT_CORE = ["#ffffff", "#fff0c8", "#ffb35c"] as const;
+const DEFAULT_EXHAUST_LIGHT = "#ff9b45";
 
 function makePlumeMaterial(hot: string, mid: string, cool: string) {
   return new THREE.ShaderMaterial({
@@ -2020,7 +2039,7 @@ const TRAIL_RATE: Record<GraphicsQuality, { perS: number; spacingD: number; minS
   standard: TIERS.standard.trail,
 };
 
-function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, ignitionT: number, burnEnd: number, maxThrust: number, quality: GraphicsQuality): THREE.BufferGeometry {
+function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, ignitionT: number, burnEnd: number, maxThrust: number, quality: GraphicsQuality, sig: LaunchSignature | null = null): THREE.BufferGeometry {
   const rate = TRAIL_RATE[quality];
   // Emission times: a puff whenever the missile has moved `ds` metres or `1/perS` seconds passed.
   const posAt = (t: number) => {
@@ -2091,7 +2110,8 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
     cs[i] = hash(i + 2100);
     cl[i] = 140 + 80 * hash(i + 2500);
     const k = s.thrust > 0 ? 0.62 + 0.38 * Math.min(1, s.thrust / maxThrust) : 0;
-    ck[i] = k;
+    // P3: the sustain phase's smoke relative to the boost (a ramjet's faint haze, an upper stage).
+    ck[i] = k * (sig ? smokeRatio(sig, s.phase, "trailK") : 1);
     cz[i] = base0 * (0.7 + 0.6 * k);
   }
   const g = new THREE.BufferGeometry();
@@ -2107,7 +2127,7 @@ function buildTrail(flight: FlightSolution, launchH: number, dims: MissileDims, 
   return g;
 }
 
-function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims, quality: GraphicsQuality = "standard"): Prepared {
+function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: MissileDims, quality: GraphicsQuality = "standard", sig: LaunchSignature | null = null): Prepared {
   const samples = flight.samples;
   // The flight model starts 2 m above its launch point. Other launchers are built around that; the
   // shoulder operator's tube is not, so the round would float 2 m above it (P2-6, seen in the new
@@ -2123,7 +2143,7 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
   const burnEnd = samples.reduce((m, s) => (s.thrust > 0 ? s.t : m), 0);
   for (let t = ignitionT; t <= burnEnd + 0.4; t += 0.02) {
     const s = sampleFlight(flight, t);
-    const k = s.thrust > 0 ? 0.55 + 0.45 * Math.min(1, s.thrust / maxThrust) : 0;
+    const k = (s.thrust > 0 ? 0.55 + 0.45 * Math.min(1, s.thrust / maxThrust) : 0) * (sig ? smokeRatio(sig, s.phase, "ribbonK") : 1);
     pts.push({ p: pos(s), t, k });
   }
   const n = Math.max(2, pts.length);
@@ -2297,7 +2317,7 @@ function prepare(flight: FlightSolution, platform: LaunchPlatform, dims: Missile
     launchH,
     ribbon,
     cloud,
-    trail: buildTrail(flight, launchH, dims, ignitionT, burnEnd, maxThrust, quality),
+    trail: buildTrail(flight, launchH, dims, ignitionT, burnEnd, maxThrust, quality, sig),
     burnEnd,
     ...(() => {
       const box = new THREE.Box3();
@@ -2924,7 +2944,10 @@ function SceneContent(props: SceneProps) {
     () => ({ L: flight.vehicle.lengthM, d: flight.vehicle.diameterM, stages: flight.vehicle.boosterSeparates ? 2 : 1 }),
     [flight]
   );
-  const prepared = useMemo(() => prepare(flight, platform, dims, quality), [flight, platform, dims, quality]);
+  const signature = props.signature ?? null;
+  const forceRig = useForceRig();
+  const forceNose = useMemo(() => new THREE.Vector3(), []);
+  const prepared = useMemo(() => prepare(flight, platform, dims, quality, signature), [flight, platform, dims, quality, signature]);
   // Slice F11: the round's own exterior. A researched spec without a booster cannot shed one, so a
   // separating round with such a spec falls back to the class-typical two-stage airframe.
   const air = useMemo(() => {
@@ -2955,7 +2978,10 @@ function SceneContent(props: SceneProps) {
   // Illustrative dust where the cover lands: a short, deterministic puff driven by simulation time.
   const coverDustRef = useRef<THREE.Mesh>(null);
   const cover = useMemo(() => {
-    const show = air.spec.launch.method === "canister" && (platform === "vertical_land" || platform === "inclined_land");
+    // P3: every round launched from a closed container blows its cover: canisters on land and at
+    // sea, vertical canisters and shoulder tubes (a deck cell's hatch opens instead).
+    const method = air.spec.launch.method;
+    const show = (method === "canister" || method === "tube" || method === "vertical") && platform !== "test_rig";
     const container = air.spec.launch.container ?? { length: 1.08, diameter: 1.9 };
     const r = Math.max((air.d * container.diameter) / 2, air.maxRadius * 1.15) * 1.02;
     const el = (flight.controls.vertical ? 90 : flight.controls.elevationDeg) * (Math.PI / 180);
@@ -2995,6 +3021,21 @@ function SceneContent(props: SceneProps) {
   const windVec = useMemo(() => new THREE.Vector3(0.6, 0, -0.8).normalize().multiplyScalar(WIND_MS[wind]), [wind]);
   const plumeOuter = useMemo(() => makePlumeMaterial("#fff3d6", "#ff9a3c", "#e0521a"), []);
   const plumeCore = useMemo(() => makePlumeMaterial("#ffffff", "#fff0c8", "#ffb35c"), []);
+  // P3: the round's launch signature as colours for its boost and sustain looks, and the moment
+  // its flight enters the sustain phase (where a ramjet lights or a second pulse fires).
+  const sigFx = useMemo(() => {
+    const boost = signature?.boost.plume;
+    const sus = signature?.sustain?.plume ?? boost;
+    const pair = (a: string | undefined, b: string | undefined, fallback: string): [THREE.Color, THREE.Color] => [new THREE.Color(a ?? fallback), new THREE.Color(b ?? a ?? fallback)];
+    return {
+      outer: [0, 1, 2].map((i) => pair(boost?.outer[i], sus?.outer[i], DEFAULT_OUTER[i]!)),
+      core: [0, 1, 2].map((i) => pair(boost?.core[i], sus?.core[i], DEFAULT_CORE[i]!)),
+      light: pair(boost?.light, sus?.light, DEFAULT_EXHAUST_LIGHT),
+      sustainT: signature?.sustain ? (flight.samples.find((x) => x.phase === "sustain")?.t ?? null) : null,
+      smokeTint: new THREE.Color(signature?.boost.smoke.tint ?? "#ffffff"),
+      tintW: signature?.boost.smoke.tintWeight ?? 0,
+    };
+  }, [signature, flight]);
   const groundTex = useMemo(() => (openSea ? null : makeGroundTexture(landEnv)), [openSea, landEnv]);
   // P2-11: the near scan is tinted halfway towards the far ground; tint the far ground the other
   // half towards the scan (geometric mean) so they meet without the darker strip below the hills.
@@ -3297,7 +3338,9 @@ function SceneContent(props: SceneProps) {
     // Where the exhaust (or a shoulder backblast) meets the ground.
     const x = platform === "vertical_land" || platform === "test_rig" ? 0 : -THREE.MathUtils.clamp(prepared.launchH / Math.tan(Math.max(0.2, elevationRad)), 0, 10);
     const radius = platform === "shoulder" ? 2.2 : Math.max(4, dims.d * 14);
-    return { on, x, radius };
+    // P3: every land launch raises dust: the exhaust's blast, or for a cold or eject start the
+    // ejection's (scorch and heat haze stay with a motor that lights near the ground).
+    return { on, dust: land, x, radius };
   }, [flight, prepared, platform, elevationRad, dims.d]);
   const scorchTex = useMemo(() => (padFx.on ? makeScorchTexture() : null), [padFx.on]);
   useEffect(() => () => scorchTex?.dispose(), [scorchTex]);
@@ -3309,8 +3352,9 @@ function SceneContent(props: SceneProps) {
   }, [cloudMat]);
   useEffect(() => () => dustMat.dispose(), [dustMat]);
   const dustGeo = useMemo(() => {
-    if (!padFx.on) return null;
-    const n = 260;
+    if (!padFx.dust) return null;
+    const n = 340;
+    const t0 = flight.vehicle.launchMode === "hot" ? prepared.ignitionT : 0;
     const cp = new Float32Array(n * 3);
     const cb = new Float32Array(n);
     const cs = new Float32Array(n);
@@ -3323,13 +3367,15 @@ function SceneContent(props: SceneProps) {
       const a = hash(i + 9100) * Math.PI * 2;
       const r = padFx.radius * (0.3 + 0.7 * hash(i + 9200));
       cp.set([padFx.x + Math.cos(a) * r, 0.4, Math.sin(a) * r], i * 3);
-      cb[i] = prepared.ignitionT + hash(i + 9300) * 1.2;
-      const sp = (6 + 14 * hash(i + 9400)) * sc;
-      cv.set([Math.cos(a) * sp, 0.8 + 2.2 * hash(i + 9500), Math.sin(a) * sp], i * 3);
+      cb[i] = t0 + hash(i + 9300) * 1.2;
+      // One in four is grit and pebbles thrown up and falling back; the rest is billowing dust.
+      const grit = i % 4 === 0;
+      const sp = (grit ? 9 + 12 * hash(i + 9400) : 6 + 14 * hash(i + 9400)) * sc;
+      cv.set([Math.cos(a) * sp, grit ? 5 + 7 * hash(i + 9500) : 0.8 + 2.2 * hash(i + 9500), Math.sin(a) * sp], i * 3);
       cs[i] = hash(i + 9600);
-      cl[i] = 14 + 12 * cs[i]!;
-      cu[i] = 0.15;
-      cz[i] = (1.4 + 1.2 * hash(i + 9700)) * sc;
+      cl[i] = grit ? 3 + 2 * cs[i]! : 14 + 12 * cs[i]!;
+      cu[i] = grit ? -2.4 : 0.15;
+      cz[i] = (grit ? 0.35 + 0.3 * hash(i + 9700) : 1.4 + 1.2 * hash(i + 9700)) * sc;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(cp, 3));
@@ -3341,7 +3387,7 @@ function SceneContent(props: SceneProps) {
     g.setAttribute("aSize", new THREE.BufferAttribute(cz, 1));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2e6);
     return g;
-  }, [padFx, prepared.ignitionT, platform, dims.L]);
+  }, [padFx, prepared.ignitionT, platform, dims.L, flight.vehicle.launchMode]);
   useEffect(() => () => dustGeo?.dispose(), [dustGeo]);
   const hazeMat = useMemo(() => {
     if (!padFx.on || !TIERS[quality].effects) return null;
@@ -3436,6 +3482,12 @@ function SceneContent(props: SceneProps) {
       m.visible = !hiddenInCell && t < dur && !hitDone;
     }
 
+    // P3: the forces on the round, from the flight model, while it flies.
+    if (props.showForces && m && launched && !hitDone && t < dur) {
+      forceNose.copy(m.position).addScaledVector(tmp.dir, air.L);
+      updateForceRig(forceRig, { centre: tmp.pos, body: tmp.dir, velocity: tmp.dir, nose: forceNose, forces: forcesAt(s, dims.d), baseLength: air.L * 0.6, width: Math.max(0.07, air.d * 0.32), visibility: 1 });
+    } else forceRig.group.visible = false;
+
     // Folding surfaces stay stowed until the round has cleared its canister or tube, then open.
     if (m && air.spec.launch.folding) {
       const cleared = Math.hypot(s.s, s.h);
@@ -3472,19 +3524,42 @@ function SceneContent(props: SceneProps) {
       const p = standardAtmosphere(s.h).pressurePa;
       const expand = 1 + 2.6 * Math.pow(1 - Math.min(1, p / 101325), 1.5);
       const clock = state.clock.elapsedTime;
-      const flicker = 0.9 + 0.12 * Math.sin(clock * 53) * Math.sin(clock * 17.3);
-      const lenK = (0.7 + 1.5 * thrustK) * flicker;
-      flameRef.current.scale.set(expand, lenK * (1 + 0.6 * (expand - 1)), expand);
-      coreRef.current.scale.set(1, lenK, 1);
+      // P3: this round's own flicker, flame size and colour, blended into its sustain look (a
+      // ramjet lighting, a second pulse, the upper stage) and flared where its records say so.
+      // The blend and flares are functions of simulation time, so pausing or scrubbing holds them.
+      const fk = signature?.flicker;
+      const flicker = fk ? 1 - fk.depth + fk.depth * 1.2 * Math.sin(clock * fk.fastHz) * Math.sin(clock * fk.slowHz) : 0.9 + 0.12 * Math.sin(clock * 53) * Math.sin(clock * 17.3);
+      const mix = sigFx.sustainT !== null ? THREE.MathUtils.smoothstep(t, sigFx.sustainT, sigFx.sustainT + 0.25) : 0;
+      const bLook = signature?.boost.plume;
+      const sLook = signature?.sustain?.plume ?? bLook;
+      const lookK = (key: "lengthK" | "widthK" | "diamondsK" | "intensityK") => (bLook && sLook ? bLook[key] + (sLook[key] - bLook[key]) * mix : 1);
+      const decayFrom = (t0: number | null, tau: number) => (t0 !== null && tau > 0 && t >= t0 ? Math.exp(-(t - t0) / tau) : 0);
+      const flare = decayFrom(sigFx.sustainT, signature?.transitionFlashS ?? 0) + decayFrom(prepared.ignitionT, signature?.ignitionFlashS ?? 0);
+      const widthK = lookK("widthK");
+      const lenK = (0.7 + 1.5 * thrustK) * flicker * lookK("lengthK") * (1 + 0.35 * flare);
+      flameRef.current.scale.set(expand * widthK, lenK * (1 + 0.6 * (expand - 1)), expand * widthK);
+      coreRef.current.scale.set(widthK, lenK, widthK);
       // Shock diamonds show while ambient pressure is high (low altitude).
-      const diamonds = THREE.MathUtils.smoothstep(p, 20_000, 60_000);
+      const diamonds = Math.min(1.6, THREE.MathUtils.smoothstep(p, 20_000, 60_000) * lookK("diamondsK"));
+      const glow = lookK("intensityK") * (1 + 2.2 * flare);
+      const uKeys = ["uHot", "uMid", "uCool"] as const;
+      for (let i = 0; i < 3; i++) {
+        (plumeOuter.uniforms[uKeys[i]!]!.value as THREE.Color).lerpColors(sigFx.outer[i]![0], sigFx.outer[i]![1], mix);
+        (plumeCore.uniforms[uKeys[i]!]!.value as THREE.Color).lerpColors(sigFx.core[i]![0], sigFx.core[i]![1], mix);
+      }
       plumeOuter.uniforms.uTime!.value = clock;
-      plumeOuter.uniforms.uIntensity!.value = (1.2 + 1.8 * thrustK) * flicker;
+      plumeOuter.uniforms.uIntensity!.value = (1.2 + 1.8 * thrustK) * flicker * glow;
       plumeOuter.uniforms.uCore!.value = 0.35;
       plumeCore.uniforms.uTime!.value = clock;
-      plumeCore.uniforms.uIntensity!.value = (3.0 + 4.2 * thrustK) * flicker;
+      plumeCore.uniforms.uIntensity!.value = (3.0 + 4.2 * thrustK) * flicker * glow;
       plumeCore.uniforms.uDiamonds!.value = diamonds;
-      lightRef.current.intensity = powered ? (timeOfDay === "night" ? 9000 : 2600) * thrustK * flicker * Math.max(1, dims.d * 3) : 0;
+      lightRef.current.color.lerpColors(sigFx.light[0], sigFx.light[1], mix);
+      lightRef.current.intensity = powered ? (timeOfDay === "night" ? 9000 : 2600) * thrustK * flicker * glow * Math.max(1, dims.d * 3) : 0;
+      const sigAudit = simAudit();
+      if (sigAudit && signature) {
+        sigAudit.signature = signature.family;
+        sigAudit.sustainMix = mix;
+      }
       // P2-6: the light lives outside the plume group so the scene's light count never changes
       // (a change recompiles every shader, a long frame at ignition); follow the nozzle instead.
       if (powered && m) {
@@ -3499,17 +3574,20 @@ function SceneContent(props: SceneProps) {
     ribbonMat.uniforms.uWind!.value.copy(windVec);
     ribbonMat.uniforms.uW0!.value = Math.max(0.6, dims.d * 2.2);
     if (m) (ribbonMat.uniforms.uHead!.value as THREE.Vector3).copy(m.position);
-    (ribbonMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
-    // Slice F12: a source describing reduced-smoke propellant thins the trail and launch cloud.
-    const density = air.spec.launch.smoke === "reduced" ? 0.35 : 1;
-    ribbonMat.uniforms.uDensity!.value = density * 0.55;
-    cloudMat.uniforms.uDensity!.value = density;
-    trailMat.uniforms.uDensity!.value = density;
+    // P3: the smoke takes the round's signature tint over its sky-lit colour.
+    (ribbonMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke).lerp(sigFx.smokeTint, sigFx.tintW);
+    // Slice F12 / P3: densities follow the round's launch signature (reduced-smoke propellant, a
+    // heavy booster, a ramjet's thin trail); without one, a reduced-smoke record still thins them.
+    const fallbackDensity = air.spec.launch.smoke === "reduced" ? 0.35 : 1;
+    const smokeLook = signature?.boost.smoke;
+    ribbonMat.uniforms.uDensity!.value = (smokeLook ? smokeLook.ribbonK : fallbackDensity) * 0.55;
+    cloudMat.uniforms.uDensity!.value = smokeLook ? smokeLook.cloudK : fallbackDensity;
+    trailMat.uniforms.uDensity!.value = smokeLook ? smokeLook.trailK : fallbackDensity;
     trailMat.uniforms.uTime!.value = vis ? t : -1e6;
     trailMat.uniforms.uEmitMax!.value = plan ? plan.tHit : 1e9;
     ribbonMat.uniforms.uEmitMax!.value = plan ? plan.tHit : 1e9;
     trailMat.uniforms.uWind!.value.copy(windVec);
-    (trailMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+    (trailMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke).lerp(sigFx.smokeTint, sigFx.tintW);
 
     // P2-2: pre-launch motion and launch reactions.
     if (packRef.current) {
@@ -3600,7 +3678,7 @@ function SceneContent(props: SceneProps) {
     // P2-7: point sizes are in drawing-buffer pixels, so scale by the pixel ratio; without it smoke
     // drew at half size on high-density screens and at two-thirds in Ultra (1.5x supersampling).
     cloudMat.uniforms.uScale!.value = (size.height * state.gl.getPixelRatio()) / (2 * Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360));
-    (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke);
+    (cloudMat.uniforms.uSmoke!.value as THREE.Color).set(sky.smoke).lerp(sigFx.smokeTint, sigFx.tintW);
     // Slice S5: the sun direction in view space lights each puff; at night the sun is below the
     // horizon, so puffs are lit evenly by the sky.
     (cloudMat.uniforms.uSunView!.value as THREE.Vector3).copy(keyDir).transformDirection(camera.matrixWorldInverse);
@@ -3653,7 +3731,8 @@ function SceneContent(props: SceneProps) {
       dustMat.uniforms.uDensity!.value = vis ? 0.9 : 0;
       (dustMat.uniforms.uWind!.value as THREE.Vector3).copy(windVec);
       (dustMat.uniforms.uSunView!.value as THREE.Vector3).copy(cloudMat.uniforms.uSunView!.value as THREE.Vector3);
-      (dustMat.uniforms.uSmoke!.value as THREE.Color).set(ENV_GROUND_PALETTE[landEnv].speckles[0] ?? "#8f8063");
+      // P3: raised dust is lighter than the soil it comes from (sun-bleached, airborne fines).
+      (dustMat.uniforms.uSmoke!.value as THREE.Color).set(ENV_GROUND_PALETTE[landEnv].speckles[0] ?? "#8f8063").lerp(DUST_LIGHT, 0.5);
     }
 
     // P2-10: the target drone, the burst and the debris.
@@ -4032,6 +4111,24 @@ function SceneContent(props: SceneProps) {
     pts.push(new THREE.Vector3(...plan.hit));
     return pts;
   }, [plan, prepared, flight]);
+  // P3: the trace is coloured by flight phase in the round's signature colours (boost, sustain,
+  // coast), toned down against bright skies so it stays readable.
+  const pathColors = useMemo(() => {
+    if (!signature) return null;
+    const step = Math.max(1, Math.floor(flight.samples.length / 600));
+    const picked = flight.samples.filter((x, i) => i % step === 0 && (!plan || x.t <= plan.tHit));
+    const k = timeOfDay === "night" ? 1 : timeOfDay === "day" ? 0.55 : 0.75;
+    const tone = (hex: string): [number, number, number] => {
+      const c = new THREE.Color(hex).multiplyScalar(k);
+      return [c.r, c.g, c.b];
+    };
+    const boost = tone(signature.trace.boost);
+    const sustain = tone(signature.trace.sustain);
+    const coast = tone(signature.trace.coast);
+    const cols = picked.map((x) => (x.thrust > 0 ? (x.phase === "sustain" ? sustain : boost) : coast));
+    if (plan) cols.push(cols[cols.length - 1] ?? coast);
+    return cols.length === pathPoints.length ? cols : null;
+  }, [signature, flight, plan, timeOfDay, pathPoints.length]);
   const targetTrack = useMemo(() => (plan ? [new THREE.Vector3(...targetPosition(plan, -choreo.preLaunchS - 4)), new THREE.Vector3(...plan.hit)] : null), [plan, choreo.preLaunchS]);
   const targetGlowGeo = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -4109,7 +4206,12 @@ function SceneContent(props: SceneProps) {
           />
           {!soft && <Flora env={landEnv} quality={quality} maxX={env === "coastal_range" ? shore : Infinity} />}
           {/* P2-3: generic battery site furniture (not this system's equipment, not a real site). */}
-          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} crew={!soft} />
+          <BatterySite paint={platformPaint} at={(x, z) => terrainHeight(landEnv, x, z)} crew={false} />
+          {/* P3: live crew who flinch at ignition and follow the round, a viewing stand of observers,
+              a camouflage net over the post and a tracking camera (fewer figures at Standard). */}
+          {!soft && (
+            <LaunchSiteLife at={(x, z) => terrainHeight(landEnv, x, z)} sim={sim} missile={missileRef} ignitionT={prepared.ignitionT} reducedMotion={reducedMotion} dense={quality !== "standard"} />
+          )}
         </>
       )}
       <GroundGrid extent={prepared.extent} color={openSea ? "#4f7a96" : ENV_GROUND_PALETTE[landEnv].ridgeColor} />
@@ -4161,6 +4263,7 @@ function SceneContent(props: SceneProps) {
         </group>
       </group>
       <pointLight ref={lightRef} color="#ff9b45" intensity={0} distance={Math.max(120, dims.L * 40)} decay={2} />
+      <ForceRigObject rig={forceRig} />
       {cover.show && (
         <mesh ref={coverRef} position={cover.mouth} castShadow>
           <cylinderGeometry args={[cover.r, cover.r * 0.96, 0.12, 28]} />
@@ -4170,7 +4273,7 @@ function SceneContent(props: SceneProps) {
       {cover.show && (
         <mesh ref={coverDustRef} visible={false} renderOrder={4}>
           <sphereGeometry args={[1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshBasicMaterial color="#8f8063" transparent opacity={0} depthWrite={false} />
+          <meshBasicMaterial color={naval ? "#e9eef2" : "#8f8063"} transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
       {air.boosterEnd !== null && (
@@ -4184,7 +4287,18 @@ function SceneContent(props: SceneProps) {
       <points geometry={prepared.trail} material={trailMat} frustumCulled={false} renderOrder={3} />
 
       {showTrace && pathPoints.length > 1 && (
-        <Line points={pathPoints} color={timeOfDay === "night" ? "#9fc1e6" : "#12283b"} lineWidth={1.4} dashed dashSize={Math.max(50, prepared.extent / 120)} gapSize={Math.max(30, prepared.extent / 200)} transparent opacity={0.65} />
+        <Line
+          key={pathColors ? "phase-trace" : "plain-trace"}
+          points={pathPoints}
+          color={pathColors ? "#ffffff" : timeOfDay === "night" ? "#9fc1e6" : "#12283b"}
+          vertexColors={pathColors ?? undefined}
+          lineWidth={pathColors ? 1.8 : 1.4}
+          dashed
+          dashSize={Math.max(50, prepared.extent / 120)}
+          gapSize={Math.max(30, prepared.extent / 200)}
+          transparent
+          opacity={0.7}
+        />
       )}
       {showTrace && targetTrack && (
         <Line points={targetTrack} color="#c2410c" lineWidth={1.2} dashed dashSize={40} gapSize={30} transparent opacity={0.6} />

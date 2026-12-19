@@ -23,6 +23,7 @@ export function PhoneFold({
   title,
   summary,
   openLabel,
+  below = "lg",
   children,
 }: {
   /** Section name shown on the folded card. */
@@ -31,6 +32,8 @@ export function PhoneFold({
   summary: string;
   /** Button text, e.g. "Open the launch simulator". */
   openLabel: string;
+  /** P3: fold below the lg breakpoint (default) or only on true phones (below sm, 640 px). */
+  below?: "lg" | "sm";
   children: React.ReactNode;
 }) {
   const id = useId();
@@ -76,11 +79,11 @@ export function PhoneFold({
   };
 
   return (
-    <div data-phone-fold-state={open ? "open" : "folded"}>
+    <div data-phone-fold-state={open ? "open" : "folded"} data-fold-below={below === "sm" ? "sm" : undefined}>
       {!open && (
         <div
           id={`${id}-card`}
-          className="space-y-3 rounded-[4px] border border-line bg-surface p-4 lg:hidden"
+          className={`space-y-3 rounded-[4px] border border-line bg-surface p-4 ${below === "sm" ? "sm:hidden" : "lg:hidden"}`}
         >
           <p className="font-display text-lg font-bold text-ink">{title}</p>
           <p className="text-sm leading-relaxed text-ink-2">{summary}</p>
@@ -105,7 +108,7 @@ export function PhoneFold({
           aria-expanded={true}
           aria-controls={id}
           onClick={close}
-          className="mt-3 w-full rounded-[4px] border border-line-strong bg-canvas px-4 py-2.5 text-sm font-medium text-accent-ink hover:border-accent-line lg:hidden"
+          className={`mt-3 w-full rounded-[4px] border border-line-strong bg-canvas px-4 py-2.5 text-sm font-medium text-accent-ink hover:border-accent-line ${below === "sm" ? "sm:hidden" : "lg:hidden"}`}
         >
           Fold {title.toLowerCase()} away
         </button>

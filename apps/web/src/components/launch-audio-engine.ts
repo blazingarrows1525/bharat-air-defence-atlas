@@ -1,4 +1,5 @@
 import type { SoundFrame } from "@/domain/launch-acoustics";
+import type { VoiceTimbre } from "@/domain/motor-voice";
 
 /**
  * Web Audio renderer for the launch simulator's model sound. Browser-only: construct it inside a
@@ -329,6 +330,16 @@ export class LaunchAudioEngine {
   private readonly whistleGain: GainNode;
   private voiceSeed = 0;
   private site: SiteAcoustics | null = null;
+  // P3: this round's timbre (documented size and launch, plus an illustrative character).
+  private readonly lowShelf: BiquadFilterNode;
+  private readonly highShelf: BiquadFilterNode;
+  private readonly ringPeak: BiquadFilterNode;
+  private readonly lengthPeak: BiquadFilterNode;
+  private readonly launcherPeak: BiquadFilterNode;
+  private readonly flutterDepth: GainNode;
+  private flutterSrc: AudioBufferSourceNode | null = null;
+  private pitchK = 1;
+  private transientRate = 1;
   private readonly rumbleIn: BiquadFilterNode;
   private rumbleSrc: AudioBufferSourceNode | null = null;
   private recordings: { ground: AudioBuffer; onboard: AudioBuffer } | null = null;
@@ -370,7 +381,19 @@ export class LaunchAudioEngine {
 
     this.absorb = this.filter("lowpass", 16_000, 0.5);
     this.bus = this.gain(1);
-    this.bus.connect(this.absorb);
+    // P3: the round's timbre sits between the mix and air absorption: low and high shelves for its
+    // weight and brightness, then the body ring, the body's length mode and the launcher's resonance.
+    this.lowShelf = this.filter("lowshelf", 120, 0.7, 0);
+    this.highShelf = this.filter("highshelf", 3500, 0.7, 0);
+    this.ringPeak = this.filter("peaking", 600, 6, 0);
+    this.lengthPeak = this.filter("peaking", 150, 4, 0);
+    this.launcherPeak = this.filter("peaking", 500, 9, 0);
+    this.bus.connect(this.lowShelf);
+    this.lowShelf.connect(this.highShelf);
+    this.highShelf.connect(this.ringPeak);
+    this.ringPeak.connect(this.lengthPeak);
+    this.lengthPeak.connect(this.launcherPeak);
+    this.launcherPeak.connect(this.absorb);
     this.absorb.connect(this.panner);
 
     // Motor roar: pink noise shaped into a broad hump around the spectral peak, with flutter.
@@ -379,7 +402,9 @@ export class LaunchAudioEngine {
     this.roarLp = this.filter("lowpass", 4000, 0.5);
     const flutter = this.gain(1);
     const depth = this.gain(0.22);
-    this.loop(flutterBuffer(ctx, 6, 2)).connect(depth);
+    this.flutterDepth = depth;
+    this.flutterSrc = this.loop(flutterBuffer(ctx, 6, 2));
+    this.flutterSrc.connect(depth);
     depth.connect(flutter.gain);
     this.roarGain = this.gain(0);
     this.roarIn = this.roarHp;
@@ -470,7 +495,7 @@ export class LaunchAudioEngine {
     if (this.disposed) return;
     const now = this.ctx.currentTime;
     const set = (p: AudioParam, v: number, tc = 0.045) => p.setTargetAtTime(v, now, tc);
-    const hz = clamp(f.roarHz, 30, 9000);
+    const hz = clamp(f.roarHz * this.pitchK, 30, 9000);
     set(this.roarGain.gain, clamp(f.roarGain, 0, 1) * 0.9);
     set(this.roarPeak.frequency, hz);
     set(this.roarHp.frequency, clamp(hz * 0.22, 20, 2000));
@@ -488,6 +513,28 @@ export class LaunchAudioEngine {
     set(this.whistleGain.gain, clamp(f.whistleGain, 0, 1) * 0.6);
     set(this.whistleBp.frequency, clamp(f.whistleHz, 200, 12_000), 0.1);
     set(this.dry.gain, 1 - clamp(f.wet, 0, 1) * 0.6, 0.2);
+  }
+
+  /**
+   * P3: this round's timbre. Shelves, resonances and flutter glide to the new values so switching
+   * rounds mid-flight does not click; without a timbre the chain is flat.
+   */
+  setTimbre(t: VoiceTimbre | null | undefined) {
+    if (this.disposed) return;
+    const now = this.ctx.currentTime;
+    const set = (p: AudioParam, v: number) => p.setTargetAtTime(v, now, 0.08);
+    set(this.lowShelf.gain, t ? clamp(t.lowShelfDb, -12, 12) : 0);
+    set(this.highShelf.gain, t ? clamp(t.highShelfDb, -12, 12) : 0);
+    set(this.ringPeak.frequency, t ? clamp(t.ringHz, 60, 6000) : 600);
+    set(this.ringPeak.gain, t ? clamp(t.ringDb, 0, 12) : 0);
+    set(this.lengthPeak.frequency, t ? clamp(t.lengthModeHz, 30, 2000) : 150);
+    set(this.lengthPeak.gain, t ? clamp(t.lengthModeDb, 0, 12) : 0);
+    set(this.launcherPeak.frequency, t ? clamp(t.launcherHz, 60, 6000) : 500);
+    set(this.launcherPeak.gain, t ? clamp(t.launcherDb, 0, 12) : 0);
+    set(this.flutterDepth.gain, t ? clamp(t.flutterDepth, 0, 0.6) : 0.22);
+    if (this.flutterSrc) this.flutterSrc.playbackRate.setTargetAtTime(t ? clamp(t.flutterRate, 0.25, 4) : 1, now, 0.08);
+    this.pitchK = t ? clamp(t.characterK, 0.5, 2) : 1;
+    this.transientRate = t ? clamp(t.transientRate, 0.5, 2) : 1;
   }
 
   /**
@@ -566,6 +613,8 @@ export class LaunchAudioEngine {
     }
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
+    // P3: small rounds crack higher, big boosters thump lower (and each round has its own pitch).
+    src.playbackRate.value = this.transientRate;
     const lp = this.filter("lowpass", clamp(cutoffHz, 100, 18_000), 0.5);
     const g = this.gain(clamp(gain, 0, 1.2));
     const p = this.ctx.createStereoPanner();

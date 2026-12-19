@@ -20,6 +20,13 @@ const ILLUSTRATION_EXCEPTIONS = new Set([
   // P2-3 / P2-10: launch platforms and the target drone are 3D stage artwork (scene materials).
   "components/launch-platform-models.tsx",
   "components/AirframeProfile.tsx",
+  // P3: the home page's exhibit hero is a 3D stage (lights, plinth, scan ring, floor).
+  "components/landing/ExhibitHeroScene.tsx",
+  // P3: live crew, viewing stand, camouflage net and tracking camera around a launch (3D stage).
+  "components/launch-crew.tsx",
+  // P3: the scroll-driven launch story's world and the flight-force arrows (3D stage artwork).
+  "components/landing/LaunchStoryScene.tsx",
+  "components/flight-forces.tsx",
   "app/opengraph-image.tsx",
   "app/apple-icon.tsx",
 ]);
