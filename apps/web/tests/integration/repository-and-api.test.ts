@@ -15,7 +15,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
-    expect(catalog.systems).toHaveLength(25);
+    expect(catalog.systems).toHaveLength(33);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
@@ -188,7 +188,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(25);
+    expect(coverage.snapshots).toHaveLength(33);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
@@ -222,43 +222,49 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(15);
+    expect(releases).toHaveLength(16);
     // Slice F9 (B-08): the newest release shows the digests frozen at publication.
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v15_p29");
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v16_p4");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.7.0");
+    expect(latestRelease!.version).toBe("1.8.0");
     expect(latestRelease!.freeze_status).toBe("frozen");
-    expect(latestRelease!.frozen_at).toBe("2026-12-09");
+    expect(latestRelease!.frozen_at).toBe("2026-12-19");
     expect(latestRelease!.files).toHaveLength(36);
-    // v1.7.0 was frozen from the current data, so every download still matches its published digest.
+    // v1.8.0 was frozen from the current data, so every download still matches its published digest.
     expect(latestRelease!.files!.every((f) => f.matches_release)).toBe(true);
+    // P4 added eight systems with their sources, claims, events and rounds: v1.7.0 keeps its published
+    // digests and reports exactly which downloads changed since.
+    const p29 = service.getDatasetReleaseDetail("rel_2026_12_v15_p29")!;
+    expect(p29.version).toBe("1.7.0");
+    expect(p29.frozen_at).toBe("2026-12-09");
+    expect([...new Set(p29.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "sources", "systems", "timeline"]);
     // P2-9 added three photographs and their sources: v1.6.0 keeps its published digests and reports
     // exactly which downloads changed since.
     const s7 = service.getDatasetReleaseDetail("rel_2026_12_v14_s7")!;
     expect(s7.version).toBe("1.6.0");
     expect(s7.frozen_at).toBe("2026-12-07");
-    expect([...new Set(s7.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    expect([...new Set(s7.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // Realism slices S6 and S7 added Commons recordings and photographs (sources and media; coverage counts
     // media): v1.5.0 keeps its published digests and reports exactly which downloads changed since.
     const f12 = service.getDatasetReleaseDetail("rel_2026_12_v13_f12")!;
     expect(f12.version).toBe("1.5.0");
     expect(f12.frozen_at).toBe("2026-12-03");
-    expect([...new Set(f12.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    expect([...new Set(f12.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // Slice F12 added sources (and S6 media): v1.4.0 keeps its published digests and reports exactly what changed.
     const f11 = service.getDatasetReleaseDetail("rel_2026_12_v12_f11")!;
     expect(f11.freeze_status).toBe("frozen");
-    expect([...new Set(f11.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    expect([...new Set(f11.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // Slice F11 added sources and missile dimensions (and S6 media): v1.3.0 keeps its published digests and reports exactly what changed.
     const f10 = service.getDatasetReleaseDetail("rel_2026_12_v11_f10")!;
     expect(f10.freeze_status).toBe("frozen");
-    expect([...new Set(f10.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    expect([...new Set(f10.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // v1.2.0 still reports the F10 photographs as well (sources were already listed as changed).
     const f9 = service.getDatasetReleaseDetail("rel_2026_12_v10_f9")!;
     expect(f9.freeze_status).toBe("frozen");
     const changed = f9.files!.filter((f) => !f.matches_release).map((f) => f.dataset);
     // The coverage export counts media per system, so it changes with them.
-    expect([...new Set(changed)].sort()).toEqual(["coverage", "media", "sources"]);
-    expect(f9.files!.filter((f) => f.matches_release).length).toBe(27);
+    expect([...new Set(changed)].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
+    expect(f9.files!.filter((f) => f.matches_release).length).toBe(18);
     // Releases published before F9 have no stored digests and say so.
     const previous = service.getDatasetReleaseDetail("rel_2026_11_v9_slice9");
     expect(previous!.freeze_status).toBe("not_recorded");
@@ -321,7 +327,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(14);
+    expect(labPayload.releaseDiffs).toHaveLength(15);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 
@@ -349,8 +355,8 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     // Slice 8-9: Batch 08-09 (Kvadrat, Strela-10, 4K33 Osa-M -> 22/22 India), Global Comparator Scope Isolation & Consent Quarantine
     const indiaScoped = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
     const cmpScoped = service.listSystemsCatalog({ page: 1, pageSize: 20, scope: "global_comparator" });
-    expect(indiaScoped.systems).toHaveLength(22);
-    expect(cmpScoped.systems).toHaveLength(3);
+    expect(indiaScoped.systems).toHaveLength(23);
+    expect(cmpScoped.systems).toHaveLength(10);
 
     const contrib = service.submitArchiveContribution({
       contributorName: "Private Veteran Oral Witness",

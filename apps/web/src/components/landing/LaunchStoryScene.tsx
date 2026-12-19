@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- three.js objects, uniforms and the camera are updated in useFrame by design (as in LaunchSimulatorScene). */
 
+import { SceneGrade } from "@/components/scene-grade";
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -703,8 +704,8 @@ function World({ flight, platform, missile, variants, launcher, signature, condu
         color="#ffb27a"
         intensity={2.4}
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={dense ? 2048 : 1024}
+        shadow-mapSize-height={dense ? 2048 : 1024}
         shadow-camera-left={-45}
         shadow-camera-right={45}
         shadow-camera-top={45}
@@ -779,10 +780,11 @@ function World({ flight, platform, missile, variants, launcher, signature, condu
 
 export default function LaunchStoryScene(props: LaunchStorySceneProps) {
   const { visible, reducedMotion } = props;
+  const [gradeOn] = React.useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 40rem)").matches);
   return (
     <Canvas
       shadows
-      dpr={[1, props.dense ? 1.75 : 1.4]}
+      dpr={[1, props.dense ? 1.5 : 1.25]}
       frameloop={!visible ? "never" : reducedMotion ? "demand" : "always"}
       camera={{ position: [-46, 11, 42], fov: 38, near: 0.5, far: 220_000 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -792,6 +794,8 @@ export default function LaunchStoryScene(props: LaunchStorySceneProps) {
       }}
     >
       <World {...props} />
+      {/* P4: lens grade (plume bloom, filmic roll-off, vignette, grain) from tablet width up. */}
+      {gradeOn && <SceneGrade level={props.dense ? "full" : "light"} />}
     </Canvas>
   );
 }

@@ -56,7 +56,7 @@ export default async function SystemDetailPage({
   const pageUrl = canonicalUrl(`/systems/${dossier.system.slug}`);
 
   return (
-    <div data-theme="twilight" className="bg-canvas text-ink">
+    <div data-theme="range" className="bg-canvas text-ink">
       <JsonLdScript
         data={[
           systemDossierJsonLd({ system: dossier.system, url: pageUrl }),

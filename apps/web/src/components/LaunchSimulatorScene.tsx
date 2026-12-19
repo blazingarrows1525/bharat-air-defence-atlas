@@ -7,6 +7,7 @@
  */
 /* eslint-disable react-hooks/immutability */
 
+import { SceneGrade } from "@/components/scene-grade";
 import React, { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Line, OrbitControls, PerformanceMonitor, Sky, Stars } from "@react-three/drei";
@@ -4374,6 +4375,8 @@ export default function LaunchSimulatorScene(props: SceneProps) {
     >
       <PerformanceMonitor onDecline={() => props.onPerformanceDrop?.()} />
       <SceneContent {...props} softwareRenderer={soft} />
+      {/* P4: lens grade on the tiers that already afford effects; never on a software renderer. */}
+      {TIERS[props.quality].effects && !soft && <SceneGrade level={props.quality === "ultra" ? "full" : "light"} />}
     </Canvas>
   );
 }
