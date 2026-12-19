@@ -2220,6 +2220,576 @@
         "med_osam_popup_usn1985",
         "med_osam_cutaway_neukrotimy"
       ]
+    },
+    {
+      "missile_id": "msl_pdv",
+      "system_id": "sys_indian_bmd",
+      "variant_ids": [
+        "var_bmd_pdv"
+      ],
+      "name": "PDV (exo-atmospheric interceptor)",
+      "designation": "PDV",
+      "status": "indian_trials",
+      "class_hint": "long",
+      "stages": null,
+      "summary": "The exo-atmospheric layer of India's Phase I ballistic missile defence.",
+      "facts": [
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "Intercepted a ballistic missile target outside the atmosphere off the Bay of Bengal, 11 Feb 2017.",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_bmd_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_aad",
+      "system_id": "sys_indian_bmd",
+      "variant_ids": [
+        "var_bmd_aad"
+      ],
+      "name": "AAD (Advanced Area Defence)",
+      "designation": "AAD",
+      "status": "indian_trials",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "The endo-atmospheric interceptor of India's Phase I ballistic missile defence.",
+      "facts": [
+        {
+          "key": "altitude_km_max",
+          "value": 25,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_bmd_002",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Single-stage, solid-fuelled",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_indian_bmd",
+          "locator": "Advanced Air Defence section: 'a single-stage, solid-fuelled missile'"
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_ad1",
+      "system_id": "sys_indian_bmd",
+      "variant_ids": [
+        "var_bmd_ad1"
+      ],
+      "name": "AD-1 (Phase-II interceptor)",
+      "designation": "AD-1",
+      "status": "indian_trials",
+      "class_hint": "long",
+      "stages": 2,
+      "summary": "DRDO's Phase-II long-range interceptor, first flown in November 2022.",
+      "facts": [
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage solid motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_bmd_005",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Two-stage solid motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_bmd_005",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_5v55r",
+      "variant_ids": [
+        "var_s300pmu_cmp"
+      ],
+      "name": "5V55R",
+      "designation": "5V55R",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "The S-300P's track-via-missile round, cold-launched from a vertical tube.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 75,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_s300_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 7250,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s300",
+          "locator": "Missile table, 5V55R row: length 7.25 m (Zaloga 2023, p. 21)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 514,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s300",
+          "locator": "Missile table, 5V55R row: diameter 514 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 1665,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s300",
+          "locator": "Missile table, 5V55R row: weight 1665 kg"
+        },
+        {
+          "key": "warhead_kg",
+          "value": 130,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s300",
+          "locator": "Missile table, 5V55R row: warhead 130 kg"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Track-via-missile",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_s300",
+          "locator": "Missile table, 5V55R row"
+        }
+      ],
+      "system_id": "sys_s300_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_9m38m1",
+      "variant_ids": [
+        "var_buk_m1_cmp"
+      ],
+      "name": "9M38M1",
+      "designation": "9M38M1",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The Buk-M1's semi-active radar homing round.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 5550,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: length 5,550 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 400,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: diameter 400 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 690,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: weight 690 kg"
+        },
+        {
+          "key": "range_km_max",
+          "value": 30,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: operational range 30 km"
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 14,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: flight altitude 14,000 m"
+        },
+        {
+          "key": "speed_mach",
+          "value": 3,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox: speed Mach 3"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Semi-active radar homing",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid-propellant rocket",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_buk",
+          "locator": "Infobox"
+        }
+      ],
+      "system_id": "sys_buk_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_aim120_sl",
+      "variant_ids": [
+        "var_nasams_cmp"
+      ],
+      "name": "AIM-120 AMRAAM (ground-launched)",
+      "designation": "AIM-120",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The US active radar air-to-air missile, ground-launched by NASAMS.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 25,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_nasams_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "length_mm",
+          "value": 3650,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox: length 3.65 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 178,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox: diameter 178 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 161.5,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox: mass 161.5 kg"
+        },
+        {
+          "key": "speed_mach",
+          "value": 4,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox: speed Mach 4"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Active radar homing",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid-fuel rocket motor, reduced-smoke HTPB propellant",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aim120",
+          "locator": "Infobox: engine, propellant"
+        }
+      ],
+      "system_id": "sys_nasams_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_iris_t_sl",
+      "variant_ids": [
+        "var_iris_t_slm_cmp"
+      ],
+      "name": "IRIS-T SL",
+      "designation": "IRIS-T SL",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The surface-launched IRIS-T round of IRIS-T SLM.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 40,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_iris_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 20,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_iris_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "system_id": "sys_iris_t_slm_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_tamir",
+      "variant_ids": [
+        "var_iron_dome_cmp"
+      ],
+      "name": "Tamir",
+      "designation": "Tamir",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Iron Dome's interceptor.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 3000,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_iron_dome",
+          "locator": "Infobox: length 3 m (Jane's, Mar 2008)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 160,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_iron_dome",
+          "locator": "Infobox: diameter 160 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 90,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_iron_dome",
+          "locator": "Infobox: weight 90 kg"
+        },
+        {
+          "key": "speed_mach",
+          "value": 2.2,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_iron_dome",
+          "locator": "Infobox: speed Mach 2.2"
+        }
+      ],
+      "system_id": "sys_iron_dome_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_thaad",
+      "variant_ids": [
+        "var_thaad_cmp"
+      ],
+      "name": "THAAD interceptor",
+      "designation": "THAAD",
+      "class_hint": "long",
+      "stages": 1,
+      "summary": "A hit-to-kill interceptor with no warhead.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 6170,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: length 6.17 m (Astronautix)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 340,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: diameter 340 mm booster, 370 mm kill vehicle"
+        },
+        {
+          "key": "mass_kg",
+          "value": 900,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: weight 900 kg"
+        },
+        {
+          "key": "range_km_max",
+          "value": 200,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: operational range 200 km"
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 150,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: flight ceiling 150 km"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Single-stage solid rocket",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_thaad",
+          "locator": "Infobox: engine, propellant"
+        },
+        {
+          "key": "note",
+          "value": null,
+          "value_text": "No warhead: kinetic-energy kill",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_thaad_001",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "system_id": "sys_thaad_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_hq16",
+      "variant_ids": [
+        "var_hq16_cmp"
+      ],
+      "name": "HQ-16 / LY-80 round",
+      "designation": "HQ-16",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The vertical-launch round of the HQ-16 / LY-80.",
+      "facts": [
+        {
+          "key": "range_km_max",
+          "value": 40,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_hq16_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid fuel rocket motor",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq16",
+          "locator": "Infobox: engine, propellant"
+        }
+      ],
+      "system_id": "sys_hq16_cmp",
+      "status": "global_comparator",
+      "media_ids": []
     }
   ]
 }

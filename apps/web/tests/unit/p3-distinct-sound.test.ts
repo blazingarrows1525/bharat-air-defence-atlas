@@ -48,7 +48,7 @@ describe("P3: a distinct sound for every round", () => {
   const byId = new Map(all.map((r) => [r.id, r]));
 
   it("no two of the atlas's rounds sound alike", () => {
-    expect(all.length).toBe(39);
+    expect(all.length).toBe(49);
     const close: string[] = [];
     for (let i = 0; i < all.length; i++)
       for (let j = i + 1; j < all.length; j++)
@@ -59,7 +59,7 @@ describe("P3: a distinct sound for every round", () => {
   it("on documented evidence alone, only rounds with matching records still collide", () => {
     // Identical or near-identical records, and two rounds with no published size at all (both fall
     // back to the same class-typical figures and canister launch).
-    const SAME_RECORDS = new Set(["msl_9m33m2|msl_9m33m3", "msl_9m313|msl_9m39", "msl_9m313|msl_igla_s", "msl_9m39|msl_igla_s", "msl_akash_ng|msl_pac3_cri"]);
+    const SAME_RECORDS = new Set(["msl_9m33m2|msl_9m33m3", "msl_9m313|msl_9m39", "msl_9m313|msl_igla_s", "msl_9m39|msl_igla_s", "msl_akash_ng|msl_pac3_cri", "msl_aad|msl_pdv", "msl_hq16|msl_iris_t_sl"]);
     const collisions: string[] = [];
     for (let i = 0; i < all.length; i++)
       for (let j = i + 1; j < all.length; j++)

@@ -66,10 +66,17 @@ describe("RAG Evaluation Benchmark Suite (EVAL-01 through EVAL-18)", () => {
 
   it("EVAL-07: Out-of-corpus query & undisclosed comparator unit cost abstain cleanly", async () => {
     const oocRes = await runFailClosedAssistantQuery(repo, provider, {
-      question: "What is the unit cost of the Norwegian NASAMS AMRAAM-ER launcher?",
+      question: "What is the unit cost of the Swedish RBS 70 NG launcher?",
     });
     expect(oocRes.status).toBe("abstained");
     expect(oocRes.citations).toHaveLength(0);
+
+    // P4: NASAMS is now an in-corpus comparator, so its unit cost must still abstain rather than borrow Indian contract values.
+    const nasamsRes = await runFailClosedAssistantQuery(repo, provider, {
+      question: "What is the unit cost of the Norwegian NASAMS AMRAAM-ER launcher?",
+    });
+    expect(nasamsRes.status).toBe("abstained");
+    expect(nasamsRes.answer).not.toMatch(/crore/i);
 
     const patRes = await runFailClosedAssistantQuery(repo, provider, {
       question: "What is the unit cost of the Patriot PAC-3 MSE interceptor?",

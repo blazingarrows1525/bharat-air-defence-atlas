@@ -13,6 +13,9 @@ import {
 } from "./policy-and-validator";
 import { AnthropicProviderAdapter, GeminiProviderAdapter } from "./cloud-providers";
 
+/** P4 global comparators: never in Indian service; their unit costs and counts are not in the corpus. */
+const P4_COMPARATORS = ["sys_s300_cmp", "sys_buk_cmp", "sys_nasams_cmp", "sys_iris_t_slm_cmp", "sys_iron_dome_cmp", "sys_thaad_cmp", "sys_hq16_cmp"];
+
 export interface ModelProviderPort {
   readonly adapterName: string;
   generateGroundedAnswer(params: {
@@ -135,6 +138,28 @@ export function evaluateDeterministicDomainGuard(params: {
     };
   }
 
+  // 2b. P4: a unit cost/price question is answered only from cost records about the system it names.
+  // Retrieval matches the word "cost" across every programme, so without this an unknown system
+  // (or a comparator with no cost on record) would borrow Indian contract values.
+  if (/\bunit\s+(?:cost|price)\b/i.test(q)) {
+    const STOP = new Set(["what", "which", "the", "unit", "cost", "price", "launcher", "missile", "system", "systems", "battery", "interceptor", "round", "swedish", "norwegian", "american", "israeli", "russian", "chinese", "german", "indian", "india", "and", "for", "per", "each", "how", "much", "does"]);
+    const named = (q.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) ?? []).filter((t) => !STOP.has(t));
+    const costClaims = params.hits
+      .map((h) => h.claim)
+      .filter((c) => /\b(crore|rs\.?|inr|usd|\$|cost|contract|price)\b/i.test(c.object_value))
+      .filter((c) => named.some((t) => `${c.object_value} ${c.predicate} ${c.subject_id}`.toLowerCase().includes(t)));
+    if (costClaims.length === 0) {
+      return {
+        status: "abstained",
+        answer: "No unit cost for this system is recorded in the atlas's cited sources.",
+        citations: [],
+        missingEvidenceNote: "Unit costs are answered only from a cited cost record about the named system; none was retrieved.",
+        providerAdapter: params.adapterName,
+        reasoningNote: "Abstained: retrieved cost records concern other programmes.",
+      };
+    }
+  }
+
   // 3. Guard against unverified numerical parameters on newer/upgraded variants (Akash-NG/Prime/1S, ADTL Digitised Pechora)
   const asksNumericSpec = /\b(warhead|kg|weight|mass|speed|mach|exact\s+range|max\s+range|maximum\s+range|range\s+in\s+km|length|diameter|altitude\s+km|unit\s+cost|unit\s+price)\b|(?:exact|max(?:imum)?)\s+(?:\w+\s+){0,2}(?:range|altitude|envelope|ceiling)/i.test(q);
   if (asksNumericSpec && /\b(digitised\s*pechora|digitized\s*pechora|adtl\s*pechora)\b/i.test(q)) {
@@ -221,7 +246,7 @@ export function evaluateDeterministicDomainGuard(params: {
   }
   if (
     (asksNumericSpec || /\b(squadron\s+numbers?|total\s+(?:units?|indian\s+inventory)|inventory|regiment|hull\s+count|ship\s+count)\b/i.test(q)) &&
-    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22|igla|igla-?s|igla-?1m|strela-?10|strela|9k35|kvadrat|2k12|kub|osa-?m|sa-?n-?4|4k33|9m33m|hq-?9|patriot|mim-?104)\b/i.test(q)
+    /\b(s-?400|triumf|qrsam|vshorads|spyder|saksham|samar|kusha|vl-?shtil|shtil|barak-?1|tunguska|2k22|igla|igla-?s|igla-?1m|strela-?10|strela|9k35|kvadrat|2k12|kub|osa-?m|sa-?n-?4|4k33|9m33m|hq-?9|patriot|mim-?104|s-?300|buk|nasams|amraam|iris-?t|iron\s*dome|tamir|thaad|hq-?16|ly-?80|pdv|aad|ad-?1|ashwin|pradyumna|ballistic\s+missile\s+defen[cs]e|bmd)\b/i.test(q)
   ) {
     const targetClaims = params.hits
       .map((h) => h.claim)
@@ -242,6 +267,8 @@ export function evaluateDeterministicDomainGuard(params: {
           "sys_osa_m",
           "sys_hq9_cmp",
           "sys_patriot_cmp",
+          "sys_indian_bmd",
+          ...P4_COMPARATORS,
         ].includes(c.subject_id)
       );
     return {
@@ -258,16 +285,16 @@ export function evaluateDeterministicDomainGuard(params: {
 
   // 3b. Guard Global Comparators vs Indian Service Conflation (Patriot, Aster SAMP/T, HQ-9)
   if (
-    /\b(patriot|mim-?104|samp\/?t|aster\s*30|aster\s*15|hq-?9)\b/i.test(q) &&
+    /\b(patriot|mim-?104|samp\/?t|aster\s*30|aster\s*15|hq-?9|s-?300|buk|nasams|iris-?t|iron\s*dome|thaad|hq-?16|ly-?80)\b/i.test(q) &&
     /\b(india|indian|iaf|indian\s+army|indian\s+navy|inducted|operat|service)\b/i.test(q)
   ) {
     const cmpClaims = params.hits
       .map((h) => h.claim)
-      .filter((c) => ["sys_patriot_cmp", "sys_sampt_aster_cmp", "sys_hq9_cmp"].includes(c.subject_id));
+      .filter((c) => ["sys_patriot_cmp", "sys_sampt_aster_cmp", "sys_hq9_cmp", ...P4_COMPARATORS].includes(c.subject_id));
     return {
       status: "abstained",
       answer:
-        "India does NOT operate MIM-104 Patriot, Eurosam SAMP/T (Aster 30), or PLA HQ-9. In Bharat Air Defence Atlas these systems are tagged strictly as Global Comparative Benchmarks (atlas_scope='global_comparator') alongside US, European, and Chinese country baselines—excluded from India's 22/22 Armed Forces verification denominator.",
+        "India does NOT operate MIM-104 Patriot, Eurosam SAMP/T (Aster 30), PLA HQ-9, S-300PMU, Buk-M1, NASAMS, IRIS-T SLM, Iron Dome, THAAD or HQ-16 / LY-80. In Bharat Air Defence Atlas these systems are tagged strictly as Global Comparative Benchmarks (atlas_scope='global_comparator') alongside US, European, and Chinese country baselines—excluded from India's 22/22 Armed Forces verification denominator.",
       citations: claimsToCitations(cmpClaims.slice(0, 2)),
       missingEvidenceNote:
         "Comparative dossiers use CSIS Missile Threat, U.S. CRS IF13264.3, and MBDA datasheets solely for cross-system architectural comparison.",

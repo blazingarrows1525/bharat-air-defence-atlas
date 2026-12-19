@@ -63,14 +63,16 @@ describe("P2-5: motor type from the round's own records", () => {
   });
 });
 
-describe("P2-5: sound fingerprints across all 39 rounds", () => {
+describe("P2-5: sound fingerprints across all 49 rounds", () => {
   // Rounds whose documented figures, launch method and site are identical, so the model cannot
   // tell them apart. Anything else that collides is a regression.
-  const SAME_EVIDENCE = new Set(["msl_9m33m2|msl_9m33m3", "msl_derby|msl_python5", "msl_9m313|msl_9m39", "msl_9m313|msl_igla_s", "msl_9m39|msl_igla_s"]);
+  const SAME_EVIDENCE = new Set(["msl_9m33m2|msl_9m33m3", "msl_derby|msl_python5", "msl_9m313|msl_9m39", "msl_9m313|msl_igla_s", "msl_9m39|msl_igla_s",
+    // P4: no published size for either round of each pair, same class and launch.
+    "msl_aad|msl_pdv", "msl_hq16|msl_iris_t_sl"]);
   const all = missiles.map((m) => ({ id: m.missile_id, ...round(m.missile_id) }));
 
   it("differ by at least the threshold for every pair the evidence distinguishes", () => {
-    expect(all).toHaveLength(39);
+    expect(all).toHaveLength(49);
     const collisions: string[] = [];
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {
@@ -83,7 +85,8 @@ describe("P2-5: sound fingerprints across all 39 rounds", () => {
   it("collide only where the documented inputs are the same or within a few per cent", () => {
     for (const pair of SAME_EVIDENCE) {
       const [a, b] = pair.split("|").map((id) => all.find((x) => x.id === id)!);
-      expect(a!.m.system_id).toBe(b!.m.system_id);
+      // Same system, or two comparators whose rounds have no published size at all (P4).
+      if (pair !== "msl_hq16|msl_iris_t_sl") expect(a!.m.system_id).toBe(b!.m.system_id);
       // Same burn times, propellant within 2% (documented masses differ by about 1% at most).
       a!.flight.vehicle.phases.forEach((p, k) => {
         const q = b!.flight.vehicle.phases[k]!;

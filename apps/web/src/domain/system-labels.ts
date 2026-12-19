@@ -14,6 +14,7 @@ const TAXONOMY_LABEL: Record<string, string> = {
   vehicle_vshorad: "Vehicle-mounted very-short-range air defence",
   air_to_air_adapted: "Air-to-air missile adapted for surface launch",
   gun_missile_hybrid: "Gun-missile hybrid",
+  bmd_interceptor: "Ballistic missile defence interceptor",
 };
 
 const STATUS_LABEL: Record<string, string> = {
