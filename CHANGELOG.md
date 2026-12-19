@@ -2,6 +2,18 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P3: Twilight Range redesign, live-launch landing, launch signatures and distinct sound (2026-12-19)
+
+- **Changed (identity):** a new site-wide "Twilight Range" theme (night indigo, contrail ink, plume amber, horizon violet) replaces Museum Light as the default; Rajdhani and Hind (Indian Type Foundry, with Devanagari) replace Space Grotesk and IBM Plex Sans; the "Record Trace" mark replaces Open Folio in the header, favicon, app icons and social card. Every token pair still passes WCAG 2.2 AA (tested per theme); amber controls change colour instantly so no frame drops below 4.5:1.
+- **Added (home, round 2):** the page opens on a scroll-driven 3D launch story: one persistent dusk range whose camera and simulation clock follow the scroll through six chapters (range, record, ignition, boost, sustain, altitude), with live model readouts, force arrows and the Mach cone. 3D now shows by default on tablets and laptops (folds only below 640 px).
+- **Added (simulator):** a "Forces" toggle draws live thrust, drag and weight arrows and the shock cone above Mach 1.
+- **Added (home):** the page also plays the launch simulator itself, a silent loop of real simulator launches of different launch signatures at dusk and night (autoplay on large screens only; tap to play on phones and with reduced motion; pause control; paused off screen). A true-scale line-up stands every round with a cited length beside a 1.8 m figure, naming rounds with no verified length instead of guessing; a turntable exhibit draws a researched round from linework into metal.
+- **Added (simulator):** each round's launch signature (integral rocket-ramjet, separating booster, dual pulse, cold start, eject and shoulder launch, reduced smoke, class default) from its own records sets the flame's colour, size, shock diamonds and flicker, its smoke tint and density per flight phase, a light-off flare where its records call for one, and a phase-coloured flight path. Shown on the page with its basis and marked illustrative.
+- **Added (sound):** every round sounds different: a timbre from its documented diameter (body ring), length (longitudinal mode), launch method (launcher resonance) and motor family (weight and brightness), plus an illustrative per-round character. Where the records match a sibling round, the page says the difference is illustrative, not evidence.
+- **Added (scenery):** cover blow-out for every canister, tube and vertical-canister round on land and at sea; dust and falling grit on every land launch, including cold and eject starts; live crew who flinch at ignition and follow the round (binoculars, pointing, headsets), a viewing stand of observers, a camouflage net and a tracking camera; an illustrative truck mount for systems recorded with fixed launchers (S-75, S-125), labelled as not an Indian configuration.
+- **Added (compare):** the compared systems' rounds stand at true scale, global comparators in their own group.
+- **Docs:** `docs/qa/P3_PLATFORM_REDESIGN_REPORT.md`.
+
 ## [Unreleased] - P2-20: short flights stay on the missile (2026-12-10)
 
 - **Fixed (simulator, audit P2-14):** the chase and onboard cameras ease in the missile's own frame, so a fast round no longer leaves them about 100 m behind; flights under 30 s (MANPADS, Seacat, Trishul and other short-range rounds) stay on the chase until the closing side view instead of a wide trail shot of open sea.

@@ -42,12 +42,13 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     // 1. Home page & independent non-government identity
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Indian SAM history, verified claim by claim/i })
+      page.getByRole("heading", { level: 1, name: /Indian air defence, drawn from the record/i })
     ).toBeVisible();
     await expect(page.getByText(/Not affiliated with, endorsed by/i)).toBeVisible();
     // On phones the home exhibit is folded behind "Open the exhibit" (long phone pages).
     await openPhoneFolds(page);
-    await expect(page.getByRole("img", { name: /Illustrative 2D exterior profile/i })).toBeVisible();
+    // P3: the home exhibit is a researched round on a plinth beside a 1.8 m figure.
+    await expect(page.getByRole("group", { name: /on a plinth beside a 1\.8 metre figure/i })).toBeVisible();
     await assertRouteClean();
 
     if (testInfo.project.name === "desktop-chrome") {

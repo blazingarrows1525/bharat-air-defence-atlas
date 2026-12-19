@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 /*
- * Semantic colour tokens (Frontend Slice F2).
+ * Semantic colour tokens.
  *
  * Utilities (bg-surface, text-ink, border-line, ...) resolve to runtime CSS variables
  * (`--t-*`), so a subtree can switch theme with a `data-theme` attribute:
- *   - :root and [data-theme="museum"] → "Museum Light" archival editorial theme
- *                              (docs/brand/DESIGN_TOKENS.md); the legacy dark fallback was removed in F10
- *   - [data-theme="stage"]   → midnight navy stage for header, footer, photo and 3D exhibits
+ *   - :root and [data-theme="twilight"] → "Twilight Range" (P3): night-indigo canvas, contrail
+ *                              ink and plume-amber actions, taken from dusk launch photography
+ *   - [data-theme="stage"]   → the deeper night behind 3D exhibits, photographs and the simulator
+ *   - [data-theme="museum"]  → the earlier "Museum Light" paper theme, kept for printed/light reading
  *
  * Contrast for every text/background pair is enforced by tests/unit/design-tokens.test.ts,
  * which parses this file. Do not add colour literals to components; add a token here.
  */
 @theme inline {
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rajdhani), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: var(--t-canvas);
@@ -50,9 +51,90 @@
   --color-info-line: var(--t-info-line);
 }
 
-/* Museum Light: archival paper canvas with deep navy ink (docs/brand/DESIGN_TOKENS.md).
- * Also the root default since Slice F10 removed the legacy dark graphite fallback. */
+/* Twilight Range (P3): the root default. Night indigo, contrail ink, plume amber, horizon violet. */
 :root,
+[data-theme="twilight"] {
+  color-scheme: dark;
+  --t-canvas: #0d1024;
+  --t-surface: #161b37;
+  --t-surface-2: #1c2245;
+  --t-surface-3: #12162e;
+  --t-surface-4: #181d3b;
+  --t-surface-5: #0a0d1d;
+  --t-ink: #f3f1f8;
+  --t-ink-2: #cdcbe0;
+  --t-ink-3: #aeacca;
+  --t-ink-4: #aeacca;
+  --t-on-accent: #1c1203;
+  --t-accent: #ffb547;
+  --t-accent-hover: #ffc771;
+  --t-accent-ink: #ffc771;
+  --t-accent-line: #ffb547;
+  --t-accent-edge: #ffb547;
+  --t-accent-tint: #2a2238;
+  --t-accent-tint-2: #1f1b30;
+  --t-accent-tint-3: #2a2238;
+  --t-line: #2b3163;
+  --t-line-strong: #7880b8;
+  --t-line-soft: #20264c;
+  --t-ok-ink: #8ce3b5;
+  --t-ok-tint: #10292c;
+  --t-ok-line: #3fbf86;
+  --t-danger-ink: #ffaaaa;
+  --t-danger-tint: #2e1830;
+  --t-danger-line: #f06a6a;
+  --t-info-ink: #b6c3ff;
+  --t-info-tint: #182044;
+  --t-info-line: #7d8cf0;
+  --t-grid-line: rgba(182, 195, 255, 0.07);
+  --t-focus: #ffc771;
+  --t-glow: rgba(255, 181, 71, 0.32);
+  --t-horizon: rgba(255, 150, 92, 0.22);
+  --t-violet-haze: rgba(125, 140, 240, 0.18);
+}
+
+/* The deeper night behind 3D exhibits, documentary photographs and the launch simulator. */
+[data-theme="stage"] {
+  color-scheme: dark;
+  --t-canvas: #080b1a;
+  --t-surface: #121735;
+  --t-surface-2: #0f1430;
+  --t-surface-3: #0b0f24;
+  --t-surface-4: #0b0f24;
+  --t-surface-5: #05070f;
+  --t-ink: #ffffff;
+  --t-ink-2: #cfd3e6;
+  --t-ink-3: #a9aecb;
+  --t-ink-4: #a9aecb;
+  --t-on-accent: #1c1203;
+  --t-accent: #ffb547;
+  --t-accent-hover: #ffc771;
+  --t-accent-ink: #ffc771;
+  --t-accent-line: #ffb547;
+  --t-accent-edge: #ffb547;
+  --t-accent-tint: #241d2c;
+  --t-accent-tint-2: #1a1726;
+  --t-accent-tint-3: #241d2c;
+  --t-line: #232a55;
+  --t-line-strong: #6f78b0;
+  --t-line-soft: #181e42;
+  --t-ok-ink: #8ce3b5;
+  --t-ok-tint: #0e2427;
+  --t-ok-line: #3fbf86;
+  --t-danger-ink: #ffaaaa;
+  --t-danger-tint: #2a1529;
+  --t-danger-line: #f06a6a;
+  --t-info-ink: #b6c3ff;
+  --t-info-tint: #141b3d;
+  --t-info-line: #7d8cf0;
+  --t-grid-line: rgba(169, 174, 203, 0.1);
+  --t-focus: #ffc771;
+  --t-glow: rgba(255, 181, 71, 0.3);
+  --t-horizon: rgba(255, 150, 92, 0.2);
+  --t-violet-haze: rgba(125, 140, 240, 0.16);
+}
+
+/* Museum Light: the earlier archival paper theme (docs/brand/DESIGN_TOKENS.md), kept for light reading. */
 [data-theme="museum"] {
   color-scheme: light;
   --t-canvas: #f3f0e7;
@@ -88,44 +170,9 @@
   --t-info-line: #2f7fb3;
   --t-grid-line: rgba(18, 40, 59, 0.08);
   --t-focus: #9a4d0b;
-}
-
-/* Midnight navy stage: header, footer, documentary photo and 3D exhibit stages. */
-[data-theme="stage"] {
-  color-scheme: dark;
-  --t-canvas: #071a2b;
-  --t-surface: #0d3048;
-  --t-surface-2: #10283b;
-  --t-surface-3: #0b2236;
-  --t-surface-4: #0b2236;
-  --t-surface-5: #061624;
-  --t-ink: #ffffff;
-  --t-ink-2: #c9d3db;
-  --t-ink-3: #a3b1bc;
-  --t-ink-4: #a3b1bc;
-  --t-on-accent: #071a2b;
-  --t-accent: #f28c28;
-  --t-accent-hover: #f5a04b;
-  --t-accent-ink: #f5a04b;
-  --t-accent-line: #f28c28;
-  --t-accent-edge: #f28c28;
-  --t-accent-tint: #2a2416;
-  --t-accent-tint-2: #1c1a14;
-  --t-accent-tint-3: #2a2416;
-  --t-line: #1f3b52;
-  --t-line-strong: #6a88a2;
-  --t-line-soft: #163248;
-  --t-ok-ink: #6ee7b7;
-  --t-ok-tint: #0e2a2a;
-  --t-ok-line: #10b981;
-  --t-danger-ink: #fca5a5;
-  --t-danger-tint: #2b1a24;
-  --t-danger-line: #ef4444;
-  --t-info-ink: #7dd3fc;
-  --t-info-tint: #0e2a3e;
-  --t-info-line: #38bdf8;
-  --t-grid-line: rgba(163, 177, 188, 0.12);
-  --t-focus: #f5a04b;
+  --t-glow: rgba(18, 40, 59, 0.18);
+  --t-horizon: rgba(242, 140, 40, 0.12);
+  --t-violet-haze: rgba(29, 95, 138, 0.1);
 }
 
 html {
@@ -145,11 +192,16 @@ html,
 body {
   background-color: var(--t-canvas);
   color: var(--t-ink);
-  font-family: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
 }
 
-/* Precision engineering grid backdrop for hero & technical profile panels */
+/* Numbers that sit in columns (figures, counts, measurements) keep their width. */
+.atlas-figures {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Engineering-drawing grid behind technical panels: faint, so it reads as paper, not pattern. */
 .atlas-grid-bg {
   background-image:
     linear-gradient(to right, var(--t-grid-line) 1px, transparent 1px),
@@ -158,8 +210,36 @@ body {
 }
 
 /*
+ * P3 Twilight Range: sections step from dusk into night as the page goes down, the way a launch
+ * evening does. Each is a gradient of the canvas itself, so text contrast never changes.
+ */
+.atlas-dusk {
+  background-image:
+    radial-gradient(120% 60% at 70% 0%, var(--t-horizon), transparent 60%),
+    radial-gradient(90% 50% at 10% 10%, var(--t-violet-haze), transparent 70%);
+}
+.atlas-night {
+  background-image: radial-gradient(100% 60% at 50% 0%, var(--t-violet-haze), transparent 70%);
+}
+
+/* Dark glass for reading panels laid over photographs and 3D stages. */
+.atlas-glass {
+  background-color: color-mix(in srgb, var(--t-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 24px 48px -32px rgb(0 0 0 / 0.8);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .atlas-glass {
+    background-color: var(--t-canvas);
+  }
+}
+
+/*
  * Links inside running text must not rely on colour alone (WCAG 1.4.1 / axe link-in-text-block):
- * on the paper canvas the link ink and body ink are both dark, so inline links are underlined.
+ * inline links are underlined.
  */
 :where(p, dd, figcaption) a {
   text-decoration-line: underline;
@@ -167,10 +247,9 @@ body {
 }
 
 /*
- * Industrial interaction states (Swiss Industrial Print direction, docs/design/LAUNCH_SIMULATOR.md).
- * Every control reads as a physical part: a pointer cursor, a hard offset shadow on hover for
- * solid primary actions, and a 1px mechanical press while held. Rules sit in @layer base so
- * Tailwind utilities (later cascade layer) always win; reduced-motion users get instant state changes (see below).
+ * Interaction states. Every control reads as a physical part: a pointer cursor, a lift with an
+ * amber edge-glow on hover for solid primary actions, and a 1px press while held. Rules sit in
+ * @layer base so Tailwind utilities always win; reduced-motion users get instant state changes.
  */
 @layer base {
   :where(button, [role="button"], [role="tab"], summary, select, label[for]):not(:disabled, [aria-disabled="true"]) {
@@ -180,13 +259,17 @@ body {
   :where([aria-disabled="true"]) {
     cursor: not-allowed;
   }
+  /* Only the lift animates: fading colour from a dark control to amber would pass through a
+     moment where text and fill are both mid-tones (below 4.5:1). Colour changes are instant. */
   :where(a.bg-accent, button.bg-accent) {
-    transition-property: color, background-color, border-color, box-shadow, translate;
-    transition-duration: 120ms;
+    transition-property: box-shadow, translate;
+    transition-duration: 140ms;
   }
   :where(a.bg-accent, button.bg-accent:not(:disabled)):hover {
     translate: -1px -1px;
-    box-shadow: 3px 3px 0 var(--t-ink);
+    box-shadow:
+      0 0 0 1px var(--t-accent-hover),
+      0 10px 28px -10px var(--t-glow);
   }
   :where(button:not(:disabled), [role="button"], [role="tab"], a.bg-accent):active {
     translate: 0 1px;
@@ -197,6 +280,12 @@ body {
   }
 }
 
+/* P3: anything that turns amber changes colour at once, even under Tailwind's `transition`
+   utility (unlayered, so it wins): a fade from a dark control would cross a low-contrast moment. */
+.bg-accent {
+  transition-property: box-shadow, translate, transform, opacity;
+}
+
 /*
  * Phone-only progressive disclosure (PhoneFirstSet.tsx, NP-13). Below the lg breakpoint the
  * items marked data-phone-extra stay hidden until the reader presses "Show all", and a media
@@ -205,7 +294,13 @@ body {
 @media (width < 64rem) {
   [data-phone-collapsed="true"] > [data-phone-extra],
   [data-phone-folded="true"] [data-phone-fold],
-  [data-phone-fold-state="folded"] > [data-phone-fold-body] {
+  [data-phone-fold-state="folded"]:not([data-fold-below="sm"]) > [data-phone-fold-body] {
+    display: none;
+  }
+}
+/* P3: folds marked below="sm" stay open on tablets and laptops, folding only on true phones. */
+@media (width < 40rem) {
+  [data-fold-below="sm"][data-phone-fold-state="folded"] > [data-phone-fold-body] {
     display: none;
   }
 }
@@ -213,29 +308,33 @@ body {
 /*
  * Slice S8: hover, press and focus for cards, gallery tiles, timeline rows and swimlane cards.
  * Unlayered on purpose so they beat the Tailwind border/background utilities on the same element.
- * Hover darkens the edge and adds the same hard offset shadow as primary actions (120 ms);
- * pressing a link or button inside settles the card 1px; keyboard focus inside marks the edge.
- * Pointer hover only applies on devices that can hover, so taps on phones leave no stuck state.
+ * Hover brightens the edge and adds an edge-glow (140 ms); pressing a link or button inside
+ * settles the card 1px; keyboard focus inside marks the edge. Pointer hover only applies on
+ * devices that can hover, so taps on phones leave no stuck state.
  */
 .atlas-hover-card {
   transition-property: border-color, box-shadow, translate;
-  transition-duration: 120ms;
+  transition-duration: 140ms;
   transition-timing-function: ease-out;
 }
 .atlas-hover-row {
   transition-property: background-color;
-  transition-duration: 120ms;
+  transition-duration: 140ms;
   transition-timing-function: ease-out;
 }
 @media (hover: hover) {
   .atlas-hover-card:hover {
     border-color: var(--t-line-strong);
-    box-shadow: 3px 3px 0 var(--t-line-strong);
+    box-shadow:
+      0 0 0 1px var(--t-line-strong),
+      0 16px 36px -22px var(--t-glow);
     translate: -1px -1px;
   }
   .atlas-hover-tile:hover > .atlas-tile-frame {
     border-color: var(--t-line-strong);
-    box-shadow: 3px 3px 0 var(--t-line-strong);
+    box-shadow:
+      0 0 0 1px var(--t-line-strong),
+      0 16px 36px -22px var(--t-glow);
     translate: -1px -1px;
   }
   .atlas-hover-row:hover {
@@ -260,6 +359,33 @@ body {
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--t-focus);
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* P3 exhibit hero and scale line-up                                                          */
+/* ------------------------------------------------------------------------------------------ */
+
+/* The exhibit caption settles in once per exhibit change: it answers the reader's action. */
+.p3-caption-in {
+  animation: p3-caption-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes p3-caption-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Line-up rounds: the picked round lifts its outline to amber; the rest dim slightly. */
+.p3-lineup [data-round] {
+  transition: opacity 160ms ease-out;
+}
+.p3-lineup:has([data-round][data-active="true"]) [data-round]:not([data-active="true"]) {
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: reduce) {

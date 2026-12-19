@@ -4,7 +4,7 @@ import { isPhotoBiome, PHOTO_GROUND, PHOTO_SKY, PHOTO_SOURCE } from "@/domain/ph
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowsClockwise, ArrowsOut, Crosshair, FilmStrip, Pause, Play, RocketLaunch, SpeakerSlash, Waveform } from "@phosphor-icons/react";
-import { sampleFlight } from "@/domain/flight-dynamics";
+import { sampleFlight, type FlightSolution as SimFlight } from "@/domain/flight-dynamics";
 import { firstLaunchEventTime, isRoundSpecificRecording, recordingsForMissile, type ListenerState } from "@/domain/launch-acoustics";
 import { buildFlight, flightInputsFor, LAUNCH_MODE_LABEL, PLATFORM_LABEL, PLATFORM_LAUNCH_HEIGHT_M, WIND_SPEED_MS } from "@/domain/launch-simulation";
 import type { LaunchAudioKind, LaunchRecordingView, MissileTypeView, VariantRecord } from "@/domain/types";
@@ -23,19 +23,13 @@ import { biomeFromEvidence } from "@/domain/site-biome";
 import { launchChoreography } from "@/domain/launch-choreography";
 import { lowerQuality, QUALITY_ORDER, ultraAvailable } from "@/domain/quality-tier";
 import { buildAcousticTrack } from "@/domain/launch-acoustics";
-import { fingerprintDistance, FINGERPRINT_THRESHOLD, motorVoiceFor, soundFingerprint, type MotorVoice } from "@/domain/motor-voice";
+import { fingerprintDistance, FINGERPRINT_THRESHOLD, soundFingerprint, voiceForRound, type MotorVoice } from "@/domain/motor-voice";
+import { signatureForFlight } from "@/domain/launch-signature";
 import type { MissileTypeView as MissileView } from "@/domain/types";
 
 /** P2-5: the motor voice of a round from its own records (airframe notes, propulsion fact) and flight. */
-function voiceOf(m: MissileView | null, boosterSeparates: boolean, fallbackId: string): MotorVoice {
-  const air = m?.airframe ? [m.airframe.note ?? "", ...m.airframe.basis.map((b) => b.note ?? "")].join(" ") : null;
-  const prop = m?.facts.find((f) => f.key === "propulsion" && f.value_text);
-  return motorVoiceFor({
-    missileId: m?.missile_id ?? fallbackId,
-    airframeText: air,
-    propulsionFact: prop ? { text: prop.value_text!, sourceId: prop.source_id } : null,
-    boosterSeparates,
-  });
+function voiceOf(m: MissileView | null, flight: SimFlight, fallbackId: string): MotorVoice {
+  return voiceForRound(m, flight, fallbackId);
 }
 import { applyMissileFinish, describeFinish, finishFitsPlatform, NEUTRAL_FINISH_NOTE, SERVICE_LABEL, type ServiceFinishView } from "@/domain/service-finish";
 
@@ -192,12 +186,16 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
   const [softwareGl, setSoftwareGl] = useState(false);
   const [showSmoke, setShowSmoke] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
+  // P3: live thrust, drag and weight arrows on the round, and its shock cone when supersonic.
+  const [showForces, setShowForces] = useState(false);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
   const [wind, setWind] = useState<WindSetting>("light");
   const [envPick, setEnvPick] = useState<LaunchEnvironment | null>(null);
   const [recordingPick, setRecordingPick] = useState<string | null>(null);
   // Slice S1: "neutral" or a finish_id; null follows the default (the first cited finish).
   const [finishPick, setFinishPick] = useState<string | null>(null);
+  // P3: systems recorded with a fixed launcher can also be shown on an illustrative truck mount.
+  const [mountPick, setMountPick] = useState<"recorded" | "vehicle">("recorded");
   const [expandedStage, setExpandedStage] = useState(false);
   const [time, setTime] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
@@ -239,6 +237,11 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
         (f) => (!f.missile || (missile !== null && f.missile_ids.includes(missile.missile_id))) && finishFitsPlatform(f, finishPlatform)
       ),
     [finishes, missile, finishPlatform]
+  );
+  const canVehicleMount = launcher?.chassis === "fixed";
+  const sceneLauncher = useMemo(
+    () => (launcher && canVehicleMount && mountPick === "vehicle" ? { ...launcher, chassis: "wheeled" as const, axles: 4, axles_documented: false } : launcher),
+    [launcher, canVehicleMount, mountPick]
   );
   const finish = finishPick === "neutral" ? null : (finishChoices.find((f) => f.finish_id === finishPick) ?? finishChoices[0] ?? null);
   const finishedAirframe = useMemo(() => (missile?.airframe ? applyMissileFinish(missile.airframe, finish) : null), [missile, finish]);
@@ -320,18 +323,24 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
         ? launchChoreography({
             platform: inputs.platform,
             method: (missile?.airframe?.launch.method as Parameters<typeof launchChoreography>[0]["method"]) ?? null,
-            chassis: (launcher?.chassis as Parameters<typeof launchChoreography>[0]["chassis"]) ?? null,
+            chassis: (sceneLauncher?.chassis as Parameters<typeof launchChoreography>[0]["chassis"]) ?? null,
             reducedMotion,
           })
         : null,
-    [inputs, missile, launcher, reducedMotion]
+    [inputs, missile, sceneLauncher, reducedMotion]
   );
-  const voice = useMemo(() => (flight ? voiceOf(missile, flight.vehicle.boosterSeparates, systemName) : null), [flight, missile, systemName]);
+  const voice = useMemo(() => (flight ? voiceOf(missile, flight, systemName) : null), [flight, missile, systemName]);
+  // P3: the round's launch signature (flame, smoke and trace look) from the same records.
+  const signature = useMemo(
+    () => (flight && voice && inputs ? signatureForFlight({ missileId: missile?.missile_id ?? systemName, voice, platform: inputs.platform, flight, airframe: missile?.airframe ?? null }) : null),
+    [flight, voice, inputs, missile, systemName]
+  );
   const machinery = useMemo(() => (choreo ? { steps: choreo.steps, preLaunchS: choreo.preLaunchS } : null), [choreo]);
   // Sibling rounds of this system whose model sound comes out the same (no documented difference).
   const soundAlikes = useMemo(() => {
     if (!flight || !voice || !missile || !inputs) return [] as string[];
-    const mine = soundFingerprint(buildAcousticTrack(flight, launchHeightM, 0.05, null, voice, choreo?.steps ?? []), voice, choreo?.steps ?? [], environment);
+    // P3: compared on what the records distinguish only (the illustrative character left out).
+    const mine = soundFingerprint(buildAcousticTrack(flight, launchHeightM, 0.05, null, voice, choreo?.steps ?? []), voice, choreo?.steps ?? [], environment, { character: false });
     return missiles
       .filter((m) => m.missile_id !== missile.missile_id)
       .flatMap((m) => {
@@ -340,8 +349,8 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
         const inp = flightInputsFor(v, m);
         if (inp.platform !== inputs.platform) return [];
         const fl = buildFlight(inp);
-        const vo = voiceOf(m, fl.vehicle.boosterSeparates, m.missile_id);
-        const fp = soundFingerprint(buildAcousticTrack(fl, PLATFORM_LAUNCH_HEIGHT_M[inp.platform], 0.05, null, vo, choreo?.steps ?? []), vo, choreo?.steps ?? [], environment);
+        const vo = voiceOf(m, fl, m.missile_id);
+        const fp = soundFingerprint(buildAcousticTrack(fl, PLATFORM_LAUNCH_HEIGHT_M[inp.platform], 0.05, null, vo, choreo?.steps ?? []), vo, choreo?.steps ?? [], environment, { character: false });
         return fingerprintDistance(mine, fp) < FINGERPRINT_THRESHOLD ? [m.name] : [];
       });
   }, [flight, voice, missile, inputs, missiles, variants, launchHeightM, choreo, environment]);
@@ -497,7 +506,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
     : "";
   const soundNote =
     sound === "model"
-      ? `Model sound: synthesised from this flight (thrust, exhaust speed, nozzle size, distance, sound travel time, air absorption, Doppler)${voice ? `, with ${voice.basis.note}` : ""}. Launcher machinery follows the launch method and the echoes follow the ${ENVIRONMENT_SUMMARY[environment]} setting; both are illustrative.${soundAlikes.length > 0 ? ` It sounds the same as ${soundAlikes.join(" and ")}: the archive documents no difference between these rounds that the model could use.` : ""}${audio.recordingsInUse ? " The roar's texture is cut from two openly licensed recordings of other rockets, a KSR-III launch heard from the ground (KARI, CC BY 3.0) and on-board sounding-rocket footage (NASA Goddard, public domain), then shaped by this flight." : ""} It is not a recording of this missile.`
+      ? `Model sound: synthesised from this flight (thrust, exhaust speed, nozzle size, distance, sound travel time, air absorption, Doppler)${voice ? `, with ${voice.basis.note}` : ""}. Launcher machinery follows the launch method and the echoes follow the ${ENVIRONMENT_SUMMARY[environment]} setting; both are illustrative.${soundAlikes.length > 0 ? ` The records document no difference between this round and ${soundAlikes.join(" and ")}; what sets their sounds apart is an illustrative character (pitch and flutter), not evidence.` : " Its documented size, launch method and motor family give it a timbre of its own (a body ring, length mode and launcher resonance), with an illustrative character on top, so no two rounds sound alike."}${audio.recordingsInUse ? " The roar's texture is cut from two openly licensed recordings of other rockets, a KSR-III launch heard from the ground (KARI, CC BY 3.0) and on-board sounding-rocket footage (NASA Goddard, public domain), then shaped by this flight." : ""} It is not a recording of this missile.`
       : sound === "recording" && recording
         ? `Original recording: ${recording.title}. ${recording.publisher}, ${recording.rights_status}. ${attributionNote} Its launch is lined up with this one; it is a different test seen from a different camera.`
         : recording
@@ -673,6 +682,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             showTrace={showTrace}
             showSmoke={showSmoke}
             showLabels={showLabels}
+            showForces={showForces}
             timeOfDay={timeOfDay}
             wind={wind}
             environment={environment}
@@ -686,9 +696,10 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             onPerformanceDrop={onPerformanceDrop}
             airframe={finishedAirframe}
             finish={finish}
-            launcher={launcher}
+            launcher={sceneLauncher}
             platformRecord={platformRecord}
             intercept={plan}
+            signature={signature}
             onSoftwareRenderer={() => setSoftwareGl(true)}
             />
         ) : (
@@ -798,6 +809,7 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
             <button type="button" aria-pressed={showTrace} onClick={() => setShowTrace((v) => !v)} className={ctlBtn}>Path</button>
             <button type="button" aria-pressed={showSmoke} disabled={!use3d} onClick={() => setShowSmoke((v) => !v)} className={ctlBtn}>Smoke</button>
             <button type="button" aria-pressed={showLabels} disabled={!use3d} onClick={() => setShowLabels((v) => !v)} className={ctlBtn}>Labels</button>
+            <button type="button" aria-pressed={showForces} disabled={!use3d} onClick={() => setShowForces((v) => !v)} className={ctlBtn} title="Thrust (amber), drag (violet) and weight (white) on the round, and its shock cone above Mach 1">Forces</button>
           </div>
           <div role="group" aria-label="Time of day" className="flex flex-wrap gap-1">
             {TIMES.map((t) => (
@@ -857,6 +869,36 @@ export function LaunchSimulator({ systemName, variants, missiles = [], recording
               <button type="button" aria-pressed={finish === null} disabled={!use3d} onClick={() => setFinishPick("neutral")} className={ctlBtn}>
                 Neutral museum finish
               </button>
+            </div>
+          )}
+          {canVehicleMount && (
+            <div className="space-y-2">
+              <div role="group" aria-label="Launcher mount" className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-ink-3">Launcher mount</span>
+                <button type="button" aria-pressed={mountPick === "recorded"} disabled={!use3d} onClick={() => setMountPick("recorded")} className={ctlBtn}>
+                  Fixed, as recorded
+                </button>
+                <button type="button" aria-pressed={mountPick === "vehicle"} disabled={!use3d} onClick={() => setMountPick("vehicle")} className={ctlBtn}>
+                  Truck-mounted (illustrative)
+                </button>
+              </div>
+              {mountPick === "vehicle" && (
+                <p data-mount-note="" className="text-xs leading-relaxed text-ink-3">
+                  An illustrative truck mount of the kind used by later mobile modernisations of this missile family. The archive
+                  records only the fixed launcher for this system, so this view is not a record of an Indian configuration.
+                </p>
+              )}
+            </div>
+          )}
+          {signature && (
+            <div data-launch-signature={signature.family} className="rounded-[8px] border border-line bg-surface-3 p-3">
+              <p className="text-sm font-semibold text-ink">Launch signature: {signature.label}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{signature.description}</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-3">
+                {signature.classDefault ? "No record names this round's motor type, so the class default is shown." : `Based on: ${signature.basis}.`} Flame colours, shapes
+                and smoke density are an illustrative rendering of that difference, not measurements of this missile&apos;s exhaust. The
+                flight-path trace is coloured by phase: boost, sustain, then coast.
+              </p>
             </div>
           )}
           <p className="text-xs leading-relaxed text-ink-3">

@@ -85,7 +85,7 @@ test.describe("Slice F2: grouped navigation, source deep links and internal link
     const failures: string[] = [];
     for (const route of routes) {
       await page.goto(route);
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "museum");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "twilight");
       const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       for (const v of axe.violations) failures.push(`${route}: ${v.id} (${v.nodes.length})`);
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
