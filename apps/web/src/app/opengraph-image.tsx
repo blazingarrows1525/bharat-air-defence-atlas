@@ -19,33 +19,37 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#071A2B",
-          color: "#FFFFFF",
+          background: "#0D1024",
+          color: "#F3F1F8",
           padding: "72px 80px",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
           <svg width="96" height="96" viewBox="0 0 64 64">
-            <path d="M6 20 L30 24 L30 56 L6 52 Z" fill="#FFFFFF" />
-            <path d="M34 24 L58 20 L58 52 L34 56 Z" fill="none" stroke="#FFFFFF" strokeWidth="3.5" />
-            <path d="M32 50 C36 36 44 22 58 8" fill="none" stroke="#F28C28" strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M6 50 H58" stroke="#F3F1F8" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="17" cy="41.5" r="1.8" fill="#8F9CFF" />
+            <circle cx="21.8" cy="33.8" r="2.2" fill="#A8A0E4" />
+            <circle cx="27.8" cy="27" r="2.6" fill="#C7A6BE" />
+            <circle cx="34.8" cy="21.6" r="3" fill="#E8AE86" />
+            <circle cx="42.4" cy="17.6" r="3.3" fill="#FFB547" />
+            <path d="M51.5 4.5 L53.7 10.8 L60 13 L53.7 15.2 L51.5 21.5 L49.3 15.2 L43 13 L49.3 10.8 Z" fill="#FFC771" />
           </svg>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 44, fontWeight: 700 }}>Bharat Air Defence Atlas</div>
-            <div style={{ fontSize: 20, letterSpacing: 6, color: "#A3B1BC", marginTop: 6 }}>INDEPENDENT ARCHIVE</div>
+            <div style={{ fontSize: 20, letterSpacing: 6, color: "#AEACCA", marginTop: 6 }}>INDEPENDENT ARCHIVE</div>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, maxWidth: 980 }}>
             Indian SAM history, verified claim by claim.
           </div>
-          <div style={{ fontSize: 26, color: "#C9D3DB", maxWidth: 980 }}>
+          <div style={{ fontSize: 26, color: "#CDCBE0", maxWidth: 980 }}>
             Primary records, documentary media and source conflicts, presented as an independent
             public-history archive. Not affiliated with the Government of India.
           </div>
         </div>
-        <div style={{ display: "flex", height: 6, width: 220, background: "#F28C28" }} />
+        <div style={{ display: "flex", height: 6, width: 220, background: "#FFB547" }} />
       </div>
     ),
     size

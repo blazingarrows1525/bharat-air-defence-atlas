@@ -4,9 +4,24 @@ export type BrandVariant = "horizontal" | "stacked" | "symbol";
 export type BrandTone = "stage" | "museum" | "mono";
 
 /**
- * Open Folio mark — opened archival dossier spine paired with a clean trajectory arc.
- * Independent non-governmental visual mark (never reproduces Indian state emblems, flags, or service crests).
+ * Record Trace mark (P3): a trajectory rising from the horizon, drawn as a trail of points that
+ * grow from horizon violet to plume amber and end in a spark: the atlas's "drawn from the record",
+ * each point a cited fact. Independent and non-governmental: it never reproduces Indian state
+ * emblems, flags or service crests.
  */
+const TRACE_POINTS: Array<[number, number, number]> = [
+  [17, 41.5, 1.8],
+  [21.8, 33.8, 2.2],
+  [27.8, 27, 2.6],
+  [34.8, 21.6, 3],
+  [42.4, 17.6, 3.3],
+];
+const TONES: Record<BrandTone, { horizon: string; points: string[]; spark: string }> = {
+  stage: { horizon: "#F3F1F8", points: ["#8F9CFF", "#A8A0E4", "#C7A6BE", "#E8AE86", "#FFB547"], spark: "#FFC771" },
+  museum: { horizon: "#12283B", points: ["#1D5F8A", "#3D5C7E", "#6A5466", "#8A5232", "#9A4D0B"], spark: "#9A4D0B" },
+  mono: { horizon: "currentColor", points: Array(5).fill("currentColor"), spark: "currentColor" },
+};
+
 export function BrandMark({
   className = "h-8 w-8",
   tone = "stage",
@@ -16,39 +31,28 @@ export function BrandMark({
   tone?: BrandTone;
   decorative?: boolean;
 }) {
-  const isMono = tone === "mono";
-  const pageFill = isMono ? "currentColor" : tone === "museum" ? "#12283B" : "#FFFFFF";
-  const pageStroke = pageFill;
-  const arcStroke = isMono ? "currentColor" : tone === "museum" ? "#9A4D0B" : "#F28C28";
-
+  const t = TONES[tone];
   return (
     <svg
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden={decorative ? "true" : undefined}
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "Bharat Air Defence Atlas Open Folio emblem"}
+      aria-label={decorative ? undefined : "Bharat Air Defence Atlas Record Trace emblem"}
       className={className}
     >
-      <path d="M6 20 L30 24 L30 56 L6 52 Z" fill={pageFill} />
-      <path
-        d="M34 24 L58 20 L58 52 L34 56 Z"
-        stroke={pageStroke}
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 50 C36 36 44 22 58 8"
-        stroke={arcStroke}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
+      <path d="M6 50 H58" stroke={t.horizon} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M13 50 V45.5" stroke={t.horizon} strokeWidth="3" strokeLinecap="round" />
+      {TRACE_POINTS.map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill={t.points[i]} />
+      ))}
+      <path d="M51.5 4.5 L53.7 10.8 L60 13 L53.7 15.2 L51.5 21.5 L49.3 15.2 L43 13 L49.3 10.8 Z" fill={t.spark} />
     </svg>
   );
 }
 
 /**
- * Complete Open Folio lockup supporting horizontal (header/footer), stacked (brand sheet/cards),
+ * Complete Record Trace lockup supporting horizontal (header/footer), stacked (brand sheet/cards),
  * and symbol-only variants across dark stage, museum light paper, and monochrome contexts.
  */
 export function BrandLockup({

@@ -176,6 +176,8 @@ test.describe("Slice F14: one documentary player at a time", () => {
   test("homepage Film Room clips share the same slot, started with the Space key", async ({ page }) => {
     await stubPlayers(page);
     await page.goto("/");
+    // P3: on phones the home film room folds behind a card.
+    await openPhoneFolds(page);
     const film = page.locator("article[data-playback-state]");
     const count = await film.count();
     test.skip(count < 2, "Film Room needs at least two clips");

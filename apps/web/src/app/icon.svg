@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Bharat Air Defence Atlas</title>
-  <rect width="32" height="32" rx="5" fill="#071A2B" />
-  <path d="M5 10 L15 12 L15 27 L5 25 Z" fill="#FFFFFF" />
-  <path d="M18 12 L27 10 L27 25 L18 27 Z" fill="none" stroke="#FFFFFF" stroke-width="2" />
-  <path d="M16 24 C18 18 22 11 28.5 5" fill="none" stroke="#F28C28" stroke-width="2.6" stroke-linecap="round" />
+  <rect width="64" height="64" rx="14" fill="#0D1024" />
+  <path d="M8 49 H56" stroke="#F3F1F8" stroke-width="4" stroke-linecap="round" />
+  <circle cx="17" cy="41.5" r="2.2" fill="#8F9CFF" />
+  <circle cx="22" cy="33.6" r="2.6" fill="#A8A0E4" />
+  <circle cx="28" cy="26.8" r="3" fill="#C7A6BE" />
+  <circle cx="35" cy="21.4" r="3.4" fill="#E8AE86" />
+  <circle cx="42.6" cy="17.4" r="3.7" fill="#FFB547" />
+  <path d="M51 5.5 L53.3 11.7 L59.5 14 L53.3 16.3 L51 22.5 L48.7 16.3 L42.5 14 L48.7 11.7 Z" fill="#FFC771" />
 </svg>

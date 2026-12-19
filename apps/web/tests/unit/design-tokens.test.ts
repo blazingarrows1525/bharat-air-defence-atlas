@@ -39,6 +39,7 @@ function contrast(a: string, b: string): number {
 const TEXT_TOKENS = ["ink", "ink-2", "ink-3", "accent-ink", "ok-ink", "danger-ink", "info-ink"];
 
 describe.each([
+  ["twilight", '[data-theme="twilight"]', ["canvas", "surface", "surface-2", "accent-tint"]],
   ["museum", '[data-theme="museum"]', ["canvas", "surface", "surface-2", "accent-tint"]],
   ["stage", '[data-theme="stage"]', ["canvas", "surface", "surface-2"]],
 ])("%s theme tokens meet WCAG 2.2 AA", (_name, selector, backgrounds) => {

@@ -71,6 +71,6 @@ test.describe("Long phone pages", () => {
     }
     await expect(open).toBeVisible();
     await open.click();
-    await expect(page.getByRole("button", { name: "Launch 3D View" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next exhibit" })).toBeVisible();
   });
 });

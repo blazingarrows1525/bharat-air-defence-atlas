@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { Hind, IBM_Plex_Mono, Rajdhani } from "next/font/google";
 import { RouteBreadcrumbs } from "@/components/Breadcrumbs";
 import { MotionPreferenceProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -21,17 +21,19 @@ import {
 import { canonicalUrl } from "@/services/seo";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+// P3 Twilight Range type: Rajdhani (display) and Hind (body) are both Indian Type Foundry faces with
+// Devanagari, which the EN/HI glossary needs; only Latin is preloaded, Devanagari loads when used.
+const rajdhani = Rajdhani({
   subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["500", "600", "700"],
+  variable: "--font-rajdhani",
   display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const hind = Hind({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-sans",
+  variable: "--font-hind",
   display: "swap",
 });
 
@@ -112,8 +114,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="museum"
-      className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+      data-theme="twilight"
+      className={`${rajdhani.variable} ${hind.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-canvas text-ink antialiased">
         <a

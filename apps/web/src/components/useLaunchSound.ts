@@ -109,6 +109,7 @@ export function useLaunchSound({ flight, launchHeightM, sim, listener, active, v
     }
     engine.resume();
     if (voice) engine.setVoice(voice.seed);
+    engine.setTimbre(voice?.timbre ?? null);
     engine.setSite(site);
     const scratch: Arrival[] = [];
     let prevPre = sim.current.pre ?? 0;
