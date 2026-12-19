@@ -54,7 +54,7 @@ const RESEARCH_TOOLS = [
 /**
  * P3: the launches the home page opens on, each a different launch signature (ramjet, cold start,
  * separating booster, shoulder launch, reduced smoke, canister), alternating dusk and night: the
- * twilight of the identity, and two photographed skies to download instead of four.
+ * graphite of the identity, and two photographed skies to download instead of four.
  */
 const SHOWCASES: Array<{ slug: string; missileId: string; environment: LaunchEnvironment; timeOfDay: TimeOfDay }> = [
   { slug: "akash", missileId: "msl_akash_mk1", environment: "proving_ground", timeOfDay: "dusk" },
@@ -160,7 +160,7 @@ export default function HomePage() {
     });
 
   return (
-    <div data-theme="twilight" className="bg-canvas text-ink">
+    <div data-theme="range" className="bg-canvas text-ink">
       <JsonLdScript data={[publisherJsonLd(), websiteJsonLd()]} />
 
       {/* 1. The launch story: one sticky 3D world driven by scroll, six chapters of real text above

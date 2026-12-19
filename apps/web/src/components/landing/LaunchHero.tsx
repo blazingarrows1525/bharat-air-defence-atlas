@@ -74,7 +74,7 @@ export function LaunchHero({ showcases, layout = "hero" }: { showcases: LaunchSh
   const [requested, setRequested] = useState(false);
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const sim = useRef<SimState>({ time: 0, playing: false, speed: 1.6, rampLaunch: true, pre: 0 });
@@ -104,13 +104,15 @@ export function LaunchHero({ showcases, layout = "hero" }: { showcases: LaunchSh
       : show.environment === "naval_deck" ? "scrubland" : show.environment
     : undefined;
 
-  const autoplay = wide && !reducedMotion;
-  const running = hasWebgl && !failed && Boolean(flight) && (autoplay || requested);
+  // P4: the photoreal launches are heavy (photographed skies and ground, tens of MB): they never
+  // start on their own. The reader presses play, and the scene unmounts when scrolled away.
+  const autoplay = false && wide && !reducedMotion;
+  const running = hasWebgl && !failed && Boolean(flight) && (autoplay || requested) && visible;
 
   useEffect(() => {
     const el = rootRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setVisible(Boolean(e?.isIntersecting)), { threshold: 0.05 });
+    const io = new IntersectionObserver(([e]) => setVisible(Boolean(e?.isIntersecting)), { rootMargin: "100px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);

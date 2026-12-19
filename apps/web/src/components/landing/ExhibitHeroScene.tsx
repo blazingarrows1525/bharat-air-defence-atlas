@@ -65,17 +65,17 @@ const REVEAL_DELAY_S = 0.35;
 const CAMERA_BASE = new THREE.Vector3(0.4, DISPLAY_H * 0.56, 10.2);
 const LOOK_AT = new THREE.Vector3(0, DISPLAY_H * 0.47, 0);
 
-const LINE_INK = "#8f9cff";
-const SCAN_INK = "#ffb547";
+const LINE_INK = "#7fa6c2";
+const SCAN_INK = "#e3a83e";
 const PLINTH = "#1a1e3a";
 const FIGURE = "#2b3154";
 
 /** Light per sky time, blended by the same weights as the photographed sky. */
 const LIGHT: Record<SkyTime, { key: string; keyI: number; keyDir: [number, number, number]; rim: string; rimI: number; sky: string; ground: string; hemiI: number }> = {
-  dawn: { key: "#ffc796", keyI: 2.8, keyDir: [4.5, 2.4, 3.2], rim: "#8f9cff", rimI: 1.4, sky: "#6d72a8", ground: "#2a2230", hemiI: 0.7 },
+  dawn: { key: "#ffc796", keyI: 2.8, keyDir: [4.5, 2.4, 3.2], rim: "#7fa6c2", rimI: 1.4, sky: "#6d72a8", ground: "#2a2230", hemiI: 0.7 },
   day: { key: "#fff3e4", keyI: 3.2, keyDir: [2.6, 6, 3.6], rim: "#c3ccff", rimI: 0.9, sky: "#8fa3c8", ground: "#3a3a42", hemiI: 0.85 },
-  dusk: { key: "#ff9a5c", keyI: 2.6, keyDir: [-4.6, 1.8, 3.2], rim: "#7d8cf0", rimI: 1.7, sky: "#4c3f72", ground: "#2a1d26", hemiI: 0.6 },
-  night: { key: "#9fb2e0", keyI: 1.4, keyDir: [-2.6, 4.4, 2.8], rim: "#7d8cf0", rimI: 2.2, sky: "#1f2550", ground: "#0c0e1c", hemiI: 0.5 },
+  dusk: { key: "#ff9a5c", keyI: 2.6, keyDir: [-4.6, 1.8, 3.2], rim: "#5b8db0", rimI: 1.7, sky: "#4c3f72", ground: "#2a1d26", hemiI: 0.6 },
+  night: { key: "#9fb2e0", keyI: 1.4, keyDir: [-2.6, 4.4, 2.8], rim: "#5b8db0", rimI: 2.2, sky: "#1f2550", ground: "#0c0e1c", hemiI: 0.5 },
 };
 
 function smoothstep(t: number): number {
@@ -387,7 +387,7 @@ export default function ExhibitHeroScene({ exhibit, revealKey, reducedMotion, vi
       }}
     >
       <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={1.4} color="#7d8cf0" scale={[14, 6, 1]} position={[0, 7, -5]} />
+        <Lightformer form="rect" intensity={1.4} color="#5b8db0" scale={[14, 6, 1]} position={[0, 7, -5]} />
         <Lightformer form="rect" intensity={2.2} color="#ffb06a" scale={[16, 1.4, 1]} position={[0, 0.8, -7]} />
         <Lightformer form="rect" intensity={1.1} color="#d4dbff" scale={[3, 7, 1]} position={[7, 3, 2]} rotation={[0, -Math.PI / 2, 0]} />
         <Lightformer form="circle" intensity={0.9} color="#ffffff" scale={2.4} position={[-6, 5, 4]} />

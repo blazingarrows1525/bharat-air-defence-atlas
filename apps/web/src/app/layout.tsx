@@ -114,7 +114,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="twilight"
+      data-theme="range"
       className={`${rajdhani.variable} ${hind.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-canvas text-ink antialiased">

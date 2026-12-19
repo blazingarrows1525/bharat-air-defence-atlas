@@ -35,7 +35,7 @@ export const REPOSITORY_URL =
 export const OG_IMAGE_PATH = "/opengraph-image";
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const THEME_COLOR = "#0d1024";
+export const THEME_COLOR = "#0b0d10";
 export const BACKGROUND_COLOR = "#f3f0e7";
 
 export const STATIC_ROUTE_METADATA = {

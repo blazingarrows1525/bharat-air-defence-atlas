@@ -17,7 +17,7 @@ const TRACE_POINTS: Array<[number, number, number]> = [
   [42.4, 17.6, 3.3],
 ];
 const TONES: Record<BrandTone, { horizon: string; points: string[]; spark: string }> = {
-  stage: { horizon: "#F3F1F8", points: ["#8F9CFF", "#A8A0E4", "#C7A6BE", "#E8AE86", "#FFB547"], spark: "#FFC771" },
+  stage: { horizon: "#e7eaee", points: ["#7fa6c2", "#A8A0E4", "#C7A6BE", "#E8AE86", "#e3a83e"], spark: "#efbd62" },
   museum: { horizon: "#12283B", points: ["#1D5F8A", "#3D5C7E", "#6A5466", "#8A5232", "#9A4D0B"], spark: "#9A4D0B" },
   mono: { horizon: "currentColor", points: Array(5).fill("currentColor"), spark: "currentColor" },
 };
