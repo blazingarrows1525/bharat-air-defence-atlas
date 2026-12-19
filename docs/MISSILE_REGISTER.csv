@@ -38,3 +38,13 @@ msl_aster15,sys_sampt_aster_cmp,Aster 15,Aster 15,global_comparator,short,2,var_
 msl_hq9,sys_hq9_cmp,HQ-9,HQ-9,global_comparator,long,,var_hq9_base_cmp,2,200,,3
 msl_hq9b,sys_hq9_cmp,HQ-9B,HQ-9B,global_comparator,long,,var_hq9b_cmp,1,,,1
 msl_9m33_naval,sys_osa_m,9M33 / 9M33M (Osa-M),9M33M,retired_from_indian_service,short,1,var_osam_durg; var_osam_godavari,8,15,3.048,3
+msl_pdv,sys_indian_bmd,PDV (exo-atmospheric interceptor),PDV,indian_trials,long,,var_bmd_pdv,1,,,0
+msl_aad,sys_indian_bmd,AAD (Advanced Area Defence),AAD,indian_trials,long,1,var_bmd_aad,2,,25,0
+msl_ad1,sys_indian_bmd,AD-1 (Phase-II interceptor),AD-1,indian_trials,long,2,var_bmd_ad1,2,,,0
+msl_5v55r,sys_s300_cmp,5V55R,5V55R,global_comparator,long,1,var_s300pmu_cmp,6,75,,0
+msl_9m38m1,sys_buk_cmp,9M38M1,9M38M1,global_comparator,medium,1,var_buk_m1_cmp,8,30,14,0
+msl_aim120_sl,sys_nasams_cmp,AIM-120 AMRAAM (ground-launched),AIM-120,global_comparator,medium,1,var_nasams_cmp,7,25,,0
+msl_iris_t_sl,sys_iris_t_slm_cmp,IRIS-T SL,IRIS-T SL,global_comparator,medium,1,var_iris_t_slm_cmp,2,40,20,0
+msl_tamir,sys_iron_dome_cmp,Tamir,Tamir,global_comparator,short,1,var_iron_dome_cmp,4,,,0
+msl_thaad,sys_thaad_cmp,THAAD interceptor,THAAD,global_comparator,long,1,var_thaad_cmp,7,200,150,0
+msl_hq16,sys_hq16_cmp,HQ-16 / LY-80 round,HQ-16,global_comparator,medium,1,var_hq16_cmp,2,40,,0

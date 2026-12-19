@@ -61,7 +61,9 @@ export function ExhibitHero({ rounds }: { rounds: LineupRound[] }) {
   const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => true);
   const [index, setIndex] = useState(0);
   const [revealKey, setRevealKey] = useState(0);
-  const [visible, setVisible] = useState(true);
+  // P4: no canvas until the stage is near the viewport; drawing stops when it leaves.
+  const [visible, setVisible] = useState(false);
+  const [seen, setSeen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -75,7 +77,14 @@ export function ExhibitHero({ rounds }: { rounds: LineupRound[] }) {
   useEffect(() => {
     const el = stageRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setVisible(Boolean(e?.isIntersecting)), { rootMargin: "80px" });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const on = Boolean(e?.isIntersecting);
+        setVisible(on);
+        if (on) setSeen(true);
+      },
+      { rootMargin: "300px" }
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -193,7 +202,7 @@ export function ExhibitHero({ rounds }: { rounds: LineupRound[] }) {
         <div className={`absolute inset-0 flex items-end justify-center pb-10 transition-opacity duration-700 ${use3d && sceneReady ? "opacity-0" : "opacity-60"}`} aria-hidden="true">
           <StillDrawing round={round} />
         </div>
-        {use3d && (
+        {use3d && seen && (
           <div className="absolute inset-0">
             <ExhibitHeroScene
               exhibit={round}

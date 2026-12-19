@@ -5,8 +5,8 @@
  *
  * Utilities (bg-surface, text-ink, border-line, ...) resolve to runtime CSS variables
  * (`--t-*`), so a subtree can switch theme with a `data-theme` attribute:
- *   - :root and [data-theme="twilight"] → "Twilight Range" (P3): night-indigo canvas, contrail
- *                              ink and plume-amber actions, taken from dusk launch photography
+ *   - :root and [data-theme="range"] → "Range Instrumentation" (P4): gunmetal graphite, steel
+ *                              hairlines and amber as the single live signal, after test-range telemetry
  *   - [data-theme="stage"]   → the deeper night behind 3D exhibits, photographs and the simulator
  *   - [data-theme="museum"]  → the earlier "Museum Light" paper theme, kept for printed/light reading
  *
@@ -17,6 +17,15 @@
   --font-display: var(--font-rajdhani), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* P4: instrument corners. Panels are machined, not pillowed; rounded-full stays for dots and pills. */
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 5px;
 
   --color-canvas: var(--t-canvas);
   --color-surface: var(--t-surface);
@@ -51,87 +60,87 @@
   --color-info-line: var(--t-info-line);
 }
 
-/* Twilight Range (P3): the root default. Night indigo, contrail ink, plume amber, horizon violet. */
+/* Range Instrumentation (P4): the root default. Gunmetal graphite, steel hairlines, one live signal colour (amber). */
 :root,
-[data-theme="twilight"] {
+[data-theme="range"] {
   color-scheme: dark;
-  --t-canvas: #0d1024;
-  --t-surface: #161b37;
-  --t-surface-2: #1c2245;
-  --t-surface-3: #12162e;
-  --t-surface-4: #181d3b;
-  --t-surface-5: #0a0d1d;
-  --t-ink: #f3f1f8;
-  --t-ink-2: #cdcbe0;
-  --t-ink-3: #aeacca;
-  --t-ink-4: #aeacca;
-  --t-on-accent: #1c1203;
-  --t-accent: #ffb547;
-  --t-accent-hover: #ffc771;
-  --t-accent-ink: #ffc771;
-  --t-accent-line: #ffb547;
-  --t-accent-edge: #ffb547;
-  --t-accent-tint: #2a2238;
-  --t-accent-tint-2: #1f1b30;
-  --t-accent-tint-3: #2a2238;
-  --t-line: #2b3163;
-  --t-line-strong: #7880b8;
-  --t-line-soft: #20264c;
-  --t-ok-ink: #8ce3b5;
-  --t-ok-tint: #10292c;
-  --t-ok-line: #3fbf86;
-  --t-danger-ink: #ffaaaa;
-  --t-danger-tint: #2e1830;
-  --t-danger-line: #f06a6a;
-  --t-info-ink: #b6c3ff;
-  --t-info-tint: #182044;
-  --t-info-line: #7d8cf0;
-  --t-grid-line: rgba(182, 195, 255, 0.07);
-  --t-focus: #ffc771;
-  --t-glow: rgba(255, 181, 71, 0.32);
-  --t-horizon: rgba(255, 150, 92, 0.22);
-  --t-violet-haze: rgba(125, 140, 240, 0.18);
+  --t-canvas: #0b0d10;
+  --t-surface: #12161b;
+  --t-surface-2: #181d23;
+  --t-surface-3: #0e1115;
+  --t-surface-4: #14181d;
+  --t-surface-5: #07080a;
+  --t-ink: #e7eaee;
+  --t-ink-2: #b8c0c8;
+  --t-ink-3: #929ca7;
+  --t-ink-4: #929ca7;
+  --t-on-accent: #15100a;
+  --t-accent: #e3a83e;
+  --t-accent-hover: #efbd62;
+  --t-accent-ink: #efbd62;
+  --t-accent-line: #e3a83e;
+  --t-accent-edge: #e3a83e;
+  --t-accent-tint: #231d12;
+  --t-accent-tint-2: #1a1610;
+  --t-accent-tint-3: #231d12;
+  --t-line: #252c34;
+  --t-line-strong: #66717c;
+  --t-line-soft: #1a1f25;
+  --t-ok-ink: #8fd1a8;
+  --t-ok-tint: #0f2019;
+  --t-ok-line: #3fa46f;
+  --t-danger-ink: #f09a9a;
+  --t-danger-tint: #2a1515;
+  --t-danger-line: #d25a5a;
+  --t-info-ink: #9cc3de;
+  --t-info-tint: #12202b;
+  --t-info-line: #5b8db0;
+  --t-grid-line: rgba(156, 195, 222, 0.06);
+  --t-focus: #efbd62;
+  --t-glow: rgba(227, 168, 62, 0.28);
+  --t-horizon: rgba(227, 140, 62, 0.14);
+  --t-violet-haze: rgba(91, 141, 176, 0.1);
 }
 
 /* The deeper night behind 3D exhibits, documentary photographs and the launch simulator. */
 [data-theme="stage"] {
   color-scheme: dark;
-  --t-canvas: #080b1a;
-  --t-surface: #121735;
-  --t-surface-2: #0f1430;
-  --t-surface-3: #0b0f24;
-  --t-surface-4: #0b0f24;
-  --t-surface-5: #05070f;
+  --t-canvas: #070809;
+  --t-surface: #101317;
+  --t-surface-2: #0d1013;
+  --t-surface-3: #0a0c0f;
+  --t-surface-4: #0a0c0f;
+  --t-surface-5: #040506;
   --t-ink: #ffffff;
-  --t-ink-2: #cfd3e6;
-  --t-ink-3: #a9aecb;
-  --t-ink-4: #a9aecb;
-  --t-on-accent: #1c1203;
-  --t-accent: #ffb547;
-  --t-accent-hover: #ffc771;
-  --t-accent-ink: #ffc771;
-  --t-accent-line: #ffb547;
-  --t-accent-edge: #ffb547;
-  --t-accent-tint: #241d2c;
-  --t-accent-tint-2: #1a1726;
-  --t-accent-tint-3: #241d2c;
-  --t-line: #232a55;
-  --t-line-strong: #6f78b0;
-  --t-line-soft: #181e42;
-  --t-ok-ink: #8ce3b5;
-  --t-ok-tint: #0e2427;
-  --t-ok-line: #3fbf86;
-  --t-danger-ink: #ffaaaa;
-  --t-danger-tint: #2a1529;
-  --t-danger-line: #f06a6a;
-  --t-info-ink: #b6c3ff;
-  --t-info-tint: #141b3d;
-  --t-info-line: #7d8cf0;
-  --t-grid-line: rgba(169, 174, 203, 0.1);
-  --t-focus: #ffc771;
-  --t-glow: rgba(255, 181, 71, 0.3);
-  --t-horizon: rgba(255, 150, 92, 0.2);
-  --t-violet-haze: rgba(125, 140, 240, 0.16);
+  --t-ink-2: #c4cbd2;
+  --t-ink-3: #9aa4ae;
+  --t-ink-4: #9aa4ae;
+  --t-on-accent: #15100a;
+  --t-accent: #e3a83e;
+  --t-accent-hover: #efbd62;
+  --t-accent-ink: #efbd62;
+  --t-accent-line: #e3a83e;
+  --t-accent-edge: #e3a83e;
+  --t-accent-tint: #1f1a10;
+  --t-accent-tint-2: #16130d;
+  --t-accent-tint-3: #1f1a10;
+  --t-line: #1f252c;
+  --t-line-strong: #5f6a75;
+  --t-line-soft: #151a1f;
+  --t-ok-ink: #8fd1a8;
+  --t-ok-tint: #0c1b15;
+  --t-ok-line: #3fa46f;
+  --t-danger-ink: #f09a9a;
+  --t-danger-tint: #241212;
+  --t-danger-line: #d25a5a;
+  --t-info-ink: #9cc3de;
+  --t-info-tint: #0f1b24;
+  --t-info-line: #5b8db0;
+  --t-grid-line: rgba(154, 164, 174, 0.08);
+  --t-focus: #efbd62;
+  --t-glow: rgba(227, 168, 62, 0.28);
+  --t-horizon: rgba(227, 140, 62, 0.14);
+  --t-violet-haze: rgba(91, 141, 176, 0.1);
 }
 
 /* Museum Light: the earlier archival paper theme (docs/brand/DESIGN_TOKENS.md), kept for light reading. */
@@ -210,26 +219,37 @@ body {
 }
 
 /*
- * P3 Twilight Range: sections step from dusk into night as the page goes down, the way a launch
- * evening does. Each is a gradient of the canvas itself, so text contrast never changes.
+ * P4 Range Instrumentation: section grounds are graphite with a faint steel survey grid; only the
+ * hero keeps a low amber horizon. Each is a gradient of the canvas itself, so text contrast never changes.
  */
 .atlas-dusk {
   background-image:
-    radial-gradient(120% 60% at 70% 0%, var(--t-horizon), transparent 60%),
-    radial-gradient(90% 50% at 10% 10%, var(--t-violet-haze), transparent 70%);
+    radial-gradient(120% 55% at 70% 0%, var(--t-horizon), transparent 60%),
+    linear-gradient(to right, var(--t-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--t-grid-line) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
 }
 .atlas-night {
-  background-image: radial-gradient(100% 60% at 50% 0%, var(--t-violet-haze), transparent 70%);
+  background-image: radial-gradient(100% 50% at 50% 0%, var(--t-violet-haze), transparent 70%);
 }
 
-/* Dark glass for reading panels laid over photographs and 3D stages. */
+/* Dark glass for reading panels laid over photographs and 3D stages, framed by instrument corner brackets. */
 .atlas-glass {
-  background-color: color-mix(in srgb, var(--t-canvas) 82%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  --bracket: var(--t-line-strong);
+  background-color: color-mix(in srgb, var(--t-canvas) 84%, transparent);
+  background-image:
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket));
+  background-repeat: no-repeat;
+  background-size: 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px;
+  background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right;
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 24px 48px -32px rgb(0 0 0 / 0.8);
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 24px 48px -32px rgb(0 0 0 / 0.85);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .atlas-glass {

@@ -140,6 +140,62 @@
       "name": "4K33 Osa-M / SA-N-4 Gecko",
       "origin_country": "Soviet Union (USSR)",
       "notes": "Naval point-defence surface-to-air missile family inducted aboard Project 1234E Durg corvettes (1976) and Type 16 Godavari frigates (1983)."
+    },
+    {
+      "family_id": "fam_indian_bmd",
+      "name": "Indian Ballistic Missile Defence Interceptors Family",
+      "origin_type": "indigenous",
+      "country_of_origin": "India",
+      "summary": "DRDO's two-layer ballistic missile defence: exo-atmospheric (PDV) and endo-atmospheric (AAD) interceptors of Phase I, and the Phase-II AD-1 long-range interceptor first flown from APJ Abdul Kalam Island on 2 November 2022 (PRID=1873179)."
+    },
+    {
+      "family_id": "fam_s300_cmp",
+      "name": "S-300PMU Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Russia",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): the Soviet/Russian long-range family that preceded the S-400 Triumf in Indian service; the export S-300PMU fired 5V55K and 5V55R missiles."
+    },
+    {
+      "family_id": "fam_buk_cmp",
+      "name": "Buk-M1 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Russia",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): the Kub/Kvadrat successor family; the 9M38M1 missile is shown beside India's retired Kvadrat 3M9."
+    },
+    {
+      "family_id": "fam_nasams_cmp",
+      "name": "NASAMS Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Norway / United States",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a ground-launched AMRAAM system, the closest Western parallel to India's air-to-air-derived SAMAR."
+    },
+    {
+      "family_id": "fam_iris_t_slm_cmp",
+      "name": "IRIS-T SLM Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Germany",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a medium-range system built around a surface-launched development of the IRIS-T air-to-air missile."
+    },
+    {
+      "family_id": "fam_iron_dome_cmp",
+      "name": "Iron Dome Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Israel",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a short-range system against rockets and artillery shells, from Rafael, the maker of India's SPYDER."
+    },
+    {
+      "family_id": "fam_thaad_cmp",
+      "name": "THAAD Family",
+      "origin_type": "foreign",
+      "country_of_origin": "United States",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a US hit-to-kill ballistic missile interceptor, shown beside India's PDV, AAD and AD-1."
+    },
+    {
+      "family_id": "fam_hq16_cmp",
+      "name": "HQ-16 / LY-80 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "China",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a Chinese medium-range vertical-launch system; its LY-80 export version is operated by the Pakistan Army."
     }
   ],
   "systems": [
@@ -1757,6 +1813,497 @@
       },
       "atlas_scope": "india_focus",
       "country_of_origin": "Soviet Union (USSR)"
+    },
+    {
+      "system_id": "sys_indian_bmd",
+      "slug": "indian-bmd",
+      "family_id": "fam_indian_bmd",
+      "name": "Indian Ballistic Missile Defence Interceptors (PDV / AAD / AD-1)",
+      "aliases": [
+        "BMD Programme",
+        "Prithvi Defence Vehicle",
+        "PDV",
+        "Advanced Area Defence",
+        "AAD",
+        "Ashwin",
+        "AD-1",
+        "Phase-II BMD"
+      ],
+      "taxonomy_category": "bmd_interceptor",
+      "secondary_taxonomy": "lr_area_sam",
+      "programme_status": "under_development_trial",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "DRDO's two-layer ballistic missile defence: exo-atmospheric (PDV) and endo-atmospheric (AAD) interceptors of Phase I, and the Phase-II AD-1 long-range interceptor first flown from APJ Abdul Kalam Island on 2 November 2022 (PRID=1873179).",
+      "known_highlights": [
+        "AAD endo-atmospheric interceptor test on 01 Mar 2017 intercepted a target 'at an altitude of 15 to 25 kms' (PIB relid=158774).",
+        "AAD engaged one of multiple simulated 1500 km class ballistic missile targets on 02 Aug 2018 (PIB PRID=1541431).",
+        "Phase-II AD-1: two-stage solid motor, low exo- and endo-atmospheric interception, maiden flight 02 Nov 2022 (PIB PRID=1873179)."
+      ],
+      "evidence_gaps": [
+        "Interceptor lengths, diameters, masses and speeds are not given in the PIB releases retrieved; the true-scale line-up lists these rounds by name only.",
+        "Deployment status, sites and radar parameters are deliberately excluded."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Interceptor dimensions not published in retrieved PIB releases",
+        "guidance_label": "Indigenous Control, Navigation and Guidance (PIB 2022)",
+        "propulsion_label": "Solid Motor (AD-1: two-stage solid, PIB 2022)",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "AD-1 uses 'indigenously-developed advanced control system, navigation and guidance algorithm' (PIB 2022).",
+            "source_ref": "src_pib_1873179"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "AAD described by DRDO as an endo-atmospheric interceptor (PIB 2017).",
+            "source_ref": "src_pib_158774"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "AD-1 'is propelled by a two-stage solid motor' (PIB 2022).",
+            "source_ref": "src_pib_1873179"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical: no published external configuration.",
+            "source_ref": "src_wp_indian_bmd"
+          }
+        ]
+      },
+      "atlas_scope": "india_focus",
+      "country_of_origin": "India"
+    },
+    {
+      "system_id": "sys_s300_cmp",
+      "slug": "s-300pmu",
+      "family_id": "fam_s300_cmp",
+      "name": "S-300PMU (Russian Comparative Benchmark)",
+      "aliases": [
+        "S-300",
+        "S-300PMU",
+        "SA-10 Grumble",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "lr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): the Soviet/Russian long-range family that preceded the S-400 Triumf in Indian service; the export S-300PMU fired 5V55K and 5V55R missiles.",
+      "known_highlights": [
+        "Shown as the S-400's predecessor: its 5V55R fires from the same kind of vertical transport-launch tube.",
+        "5V55R: 7.25 m long, 514 mm diameter, 1,665 kg (Wikipedia missile table, citing Zaloga 2023)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "5V55R: 7.25 m / 514 mm / 1,665 kg (cited)",
+        "guidance_label": "Track-via-Missile Guidance (5V55R)",
+        "propulsion_label": "Single-Stage Solid Motor, Vertical Cold Launch",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "5V55R guidance: track-via-missile (missile table).",
+            "source_ref": "src_wp_s300"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "7.25 m body, 514 mm diameter.",
+            "source_ref": "src_wp_s300"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid motor; vertical tube launch.",
+            "source_ref": "src_wp_s300"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_s300"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Russia"
+    },
+    {
+      "system_id": "sys_buk_cmp",
+      "slug": "buk-m1",
+      "family_id": "fam_buk_cmp",
+      "name": "Buk-M1 (Russian Comparative Benchmark)",
+      "aliases": [
+        "Buk",
+        "9K37 Buk",
+        "SA-11 Gadfly",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): the Kub/Kvadrat successor family; the 9M38M1 missile is shown beside India's retired Kvadrat 3M9.",
+      "known_highlights": [
+        "Successor to the 2K12 Kub (Kvadrat) family that India operated.",
+        "9M38M1: 5.55 m, 400 mm, 690 kg, Mach 3, semi-active radar homing (Wikipedia infobox)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "9M38M1: 5.55 m / 400 mm / 690 kg (cited)",
+        "guidance_label": "Semi-Active Radar Homing",
+        "propulsion_label": "Solid-Propellant Rocket",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Semi-active radar homing seeker.",
+            "source_ref": "src_wp_buk"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "5.55 m body, 400 mm diameter.",
+            "source_ref": "src_wp_buk"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid-propellant rocket.",
+            "source_ref": "src_wp_buk"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_buk"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Russia"
+    },
+    {
+      "system_id": "sys_nasams_cmp",
+      "slug": "nasams",
+      "family_id": "fam_nasams_cmp",
+      "name": "NASAMS (Norwegian-US Comparative Benchmark)",
+      "aliases": [
+        "NASAMS",
+        "NASAMS 2",
+        "AMRAAM ground-launched",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": "air_to_air_adapted",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a ground-launched AMRAAM system, the closest Western parallel to India's air-to-air-derived SAMAR.",
+      "known_highlights": [
+        "Fires the AIM-120 AMRAAM air-to-air missile from a towed six-canister launcher.",
+        "AIM-120: 3.65 m, 178 mm, 161.5 kg, Mach 4 (Wikipedia infobox)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "manpads_tube",
+        "dimension_callout": "AIM-120: 3.65 m / 178 mm (cited)",
+        "guidance_label": "Active Radar Homing (AMRAAM)",
+        "propulsion_label": "Solid-Fuel Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "AMRAAM active radar seeker.",
+            "source_ref": "src_wp_aim120"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3.65 m body, 178 mm diameter.",
+            "source_ref": "src_wp_aim120"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid-fuel rocket motor.",
+            "source_ref": "src_wp_aim120"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_aim120"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Norway / United States"
+    },
+    {
+      "system_id": "sys_iris_t_slm_cmp",
+      "slug": "iris-t-slm",
+      "family_id": "fam_iris_t_slm_cmp",
+      "name": "IRIS-T SLM (German Comparative Benchmark)",
+      "aliases": [
+        "IRIS-T SLM",
+        "IRIS-T SL",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": "air_to_air_adapted",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a medium-range system built around a surface-launched development of the IRIS-T air-to-air missile.",
+      "known_highlights": [
+        "IRIS-T SLM: 40 km range, 20 km maximum altitude (Wikipedia, IRIS-T article).",
+        "The SL round's dimensions are not given in the article; it is listed by name only."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "manpads_tube",
+        "dimension_callout": "IRIS-T SL dimensions not given in the cited revision",
+        "guidance_label": "Infrared Imaging Seeker (IRIS-T family)",
+        "propulsion_label": "Solid Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "IRIS-T family imaging infrared seeker.",
+            "source_ref": "src_wp_iris_t"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "SL round dimensions not stated.",
+            "source_ref": "src_wp_iris_t"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid rocket motor.",
+            "source_ref": "src_wp_iris_t"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_iris_t"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Germany"
+    },
+    {
+      "system_id": "sys_iron_dome_cmp",
+      "slug": "iron-dome",
+      "family_id": "fam_iron_dome_cmp",
+      "name": "Iron Dome (Israeli Comparative Benchmark)",
+      "aliases": [
+        "Iron Dome",
+        "Tamir",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a short-range system against rockets and artillery shells, from Rafael, the maker of India's SPYDER.",
+      "known_highlights": [
+        "Designed against short-range rockets and 155 mm shells with a range of up to 70 km (Wikipedia).",
+        "Tamir: 3 m, 160 mm, 90 kg, Mach 2.2 (Wikipedia infobox, citing Jane's)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "manpads_tube",
+        "dimension_callout": "Tamir: 3 m / 160 mm / 90 kg (cited)",
+        "guidance_label": "Radar-Guided Interceptor",
+        "propulsion_label": "Solid Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Tamir interceptor seeker section.",
+            "source_ref": "src_wp_iron_dome"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3 m body, 160 mm diameter.",
+            "source_ref": "src_wp_iron_dome"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid rocket motor.",
+            "source_ref": "src_wp_iron_dome"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_iron_dome"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Israel"
+    },
+    {
+      "system_id": "sys_thaad_cmp",
+      "slug": "thaad",
+      "family_id": "fam_thaad_cmp",
+      "name": "THAAD (US Comparative Benchmark)",
+      "aliases": [
+        "THAAD",
+        "Terminal High Altitude Area Defense",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "bmd_interceptor",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a US hit-to-kill ballistic missile interceptor, shown beside India's PDV, AAD and AD-1.",
+      "known_highlights": [
+        "Carries no warhead: destroys its target by the kinetic energy of impact.",
+        "Interceptor: 6.17 m, 340 mm booster, 900 kg; 200 km range, 150 km ceiling (Wikipedia infobox, citing Astronautix)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Interceptor: 6.17 m / 340 mm / 900 kg (cited)",
+        "guidance_label": "Hit-to-Kill Kill Vehicle",
+        "propulsion_label": "Single-Stage Solid Rocket",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Kill vehicle (370 mm) with no warhead.",
+            "source_ref": "src_wp_thaad"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "6.17 m body, 340 mm booster.",
+            "source_ref": "src_wp_thaad"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Single-stage solid rocket.",
+            "source_ref": "src_wp_thaad"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_thaad"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "United States"
+    },
+    {
+      "system_id": "sys_hq16_cmp",
+      "slug": "hq-16-ly-80",
+      "family_id": "fam_hq16_cmp",
+      "name": "HQ-16 / LY-80 (PLA and Pakistan Army Comparative Benchmark)",
+      "aliases": [
+        "HQ-16",
+        "LY-80",
+        "HQ-16FE",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a Chinese medium-range vertical-launch system; its LY-80 export version is operated by the Pakistan Army.",
+      "known_highlights": [
+        "HQ-16A land variant: 40 km range; HQ-16B/C: slant range exceeding 70 km (Wikipedia).",
+        "LY-80 entered Pakistan Army service in March 2017 (Wikipedia, citing Dawn)."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-19",
+      "reviewer": "Source-Verification Editor (P4)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "Round dimensions not given in the cited revision",
+        "guidance_label": "Semi-Active Radar Homing",
+        "propulsion_label": "Solid Fuel Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Radar-guided round (dimensions not stated).",
+            "source_ref": "src_wp_hq16"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "Vertical canister launch.",
+            "source_ref": "src_wp_hq16"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid fuel rocket motor.",
+            "source_ref": "src_wp_hq16"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_hq16"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "China"
     }
   ],
   "variants": [
@@ -3855,6 +4402,523 @@
           "claim_id": "clm_osam_002"
         }
       }
+    },
+    {
+      "variant_id": "var_bmd_pdv",
+      "system_id": "sys_indian_bmd",
+      "name": "Prithvi Defence Vehicle (PDV, exo-atmospheric)",
+      "guidance_type": "Exo-atmospheric interceptor",
+      "launcher_type": "Land launcher (configuration not published)",
+      "status": "under_development_trial",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "PDV upper altitude not stated in retrieved PIB releases"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_bmd_aad",
+      "system_id": "sys_indian_bmd",
+      "name": "Advanced Area Defence (AAD, endo-atmospheric)",
+      "guidance_type": "Endo-atmospheric interceptor",
+      "launcher_type": "Land launcher (configuration not published)",
+      "status": "under_development_trial",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 25,
+          "unit": "km",
+          "status_note": "Upper bound of the 15-25 km intercept altitude stated by PIB (01 Mar 2017)",
+          "claim_id": "clm_bmd_002"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_bmd_ad1",
+      "system_id": "sys_indian_bmd",
+      "name": "AD-1 (Phase-II long-range interceptor)",
+      "guidance_type": "Low exo- and endo-atmospheric interceptor",
+      "launcher_type": "Land launcher (configuration not published)",
+      "status": "under_development_trial",
+      "services": [],
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      }
+    },
+    {
+      "variant_id": "var_s300pmu_cmp",
+      "name": "S-300PMU (export, 5V55K / 5V55R)",
+      "guidance_type": "Command / track-via-missile",
+      "launcher_type": "Wheeled 4-tube vertical TEL",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 75,
+          "unit": "km",
+          "status_note": "Lower bound of the cited 75-90 km 5V55R range",
+          "claim_id": "clm_s300_001"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 7250,
+          "unit": "mm",
+          "status_note": "5V55R row, missile table (Zaloga 2023)"
+        },
+        "weight_kg": {
+          "value": 1665,
+          "unit": "kg",
+          "status_note": "5V55R row, missile table (Zaloga 2023)"
+        },
+        "warhead_kg": {
+          "value": 130,
+          "unit": "kg",
+          "status_note": "5V55R row, missile table (Zaloga 2023)"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_s300_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_buk_m1_cmp",
+      "name": "Buk-M1 (9M38M1)",
+      "guidance_type": "Semi-active radar homing",
+      "launcher_type": "Tracked TELAR",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 30,
+          "unit": "km",
+          "status_note": "Infobox operational range 30 km"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 14,
+          "unit": "km",
+          "status_note": "Infobox flight altitude 14,000 m"
+        },
+        "length_mm": {
+          "value": 5550,
+          "unit": "mm",
+          "status_note": "Infobox length 5,550 mm"
+        },
+        "weight_kg": {
+          "value": 690,
+          "unit": "kg",
+          "status_note": "Infobox weight 690 kg"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 3,
+          "unit": "Mach",
+          "status_note": "Infobox speed Mach 3"
+        }
+      },
+      "system_id": "sys_buk_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_nasams_cmp",
+      "name": "NASAMS (AIM-120 AMRAAM)",
+      "guidance_type": "Active radar homing",
+      "launcher_type": "Towed six-canister launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 25,
+          "unit": "km",
+          "status_note": "Standard AMRAAM horizontal range cited in the NASAMS article",
+          "claim_id": "clm_nasams_001"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 3650,
+          "unit": "mm",
+          "status_note": "AIM-120 infobox"
+        },
+        "weight_kg": {
+          "value": 161.5,
+          "unit": "kg",
+          "status_note": "AIM-120 infobox"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 4,
+          "unit": "Mach",
+          "status_note": "AIM-120 infobox"
+        }
+      },
+      "system_id": "sys_nasams_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_iris_t_slm_cmp",
+      "name": "IRIS-T SLM",
+      "guidance_type": "Infrared imaging (IRIS-T family)",
+      "launcher_type": "Truck-mounted vertical launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 40,
+          "unit": "km",
+          "status_note": "Cited 40 km range",
+          "claim_id": "clm_iris_001"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 20,
+          "unit": "km",
+          "status_note": "Cited 20 km maximum altitude",
+          "claim_id": "clm_iris_001"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_iris_t_slm_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_iron_dome_cmp",
+      "name": "Iron Dome (Tamir)",
+      "guidance_type": "Radar-guided interceptor",
+      "launcher_type": "20-round launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 3000,
+          "unit": "mm",
+          "status_note": "Tamir infobox (Jane's)"
+        },
+        "weight_kg": {
+          "value": 90,
+          "unit": "kg",
+          "status_note": "Tamir infobox (Jane's)"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 2.2,
+          "unit": "Mach",
+          "status_note": "Tamir infobox"
+        }
+      },
+      "system_id": "sys_iron_dome_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_thaad_cmp",
+      "name": "THAAD interceptor",
+      "guidance_type": "Hit-to-kill",
+      "launcher_type": "Truck-mounted eight-round launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 200,
+          "unit": "km",
+          "status_note": "Infobox operational range (Astronautix)"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 150,
+          "unit": "km",
+          "status_note": "Infobox flight ceiling (Astronautix)"
+        },
+        "length_mm": {
+          "value": 6170,
+          "unit": "mm",
+          "status_note": "Infobox (Astronautix)"
+        },
+        "weight_kg": {
+          "value": 900,
+          "unit": "kg",
+          "status_note": "Infobox (Astronautix)"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "No warhead: kinetic kill",
+          "claim_id": "clm_thaad_001"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_thaad_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_hq16_cmp",
+      "name": "HQ-16A / LY-80",
+      "guidance_type": "Radar-guided",
+      "launcher_type": "Truck-mounted vertical canisters",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 40,
+          "unit": "km",
+          "status_note": "HQ-16A land variant range",
+          "claim_id": "clm_hq16_001"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": null,
+          "unit": "mm",
+          "status_note": "Not publicly verified"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_hq16_cmp",
+      "status": "global_comparator",
+      "services": []
     }
   ],
   "services": [

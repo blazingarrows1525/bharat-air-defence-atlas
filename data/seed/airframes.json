@@ -3414,6 +3414,86 @@
         "Wikimedia Commons: 'HQ-9B' incl. 'HQ-9B surface-to-air missile 20250921.jpg' and 'HQ-9B Missile 70th Anniversary.png' (canisters only)"
       ],
       "checked_on": "2026-12-06"
+    },
+    {
+      "missile_id": "msl_pdv",
+      "reason": "No published external configuration or openly licensed close photograph of the PDV round was reviewed; drawn class-typical.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_aad",
+      "reason": "No published external configuration of the AAD round was reviewed (PIB releases give roles and altitudes only); drawn class-typical.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_ad1",
+      "reason": "No published external configuration of the AD-1 round was reviewed; PIB gives a two-stage solid motor only; drawn class-typical.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_5v55r",
+      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_9m38m1",
+      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_aim120_sl",
+      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_iris_t_sl",
+      "reason": "The cited revision gives no dimensions for the IRIS-T SL round; drawn class-typical and listed unmeasured.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_tamir",
+      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_thaad",
+      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_hq16",
+      "reason": "The cited revision gives no dimensions for the HQ-16 / LY-80 round; drawn class-typical and listed unmeasured.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-19"
     }
   ]
 }

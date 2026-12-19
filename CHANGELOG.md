@@ -2,6 +2,14 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P4: Range Instrumentation identity, eight more systems, lens grade, faster home (2026-12-19)
+
+- **Added (data, release v1.8.0):** eight systems, 33 in all. India's ballistic missile defence interceptors (PDV, AAD and the Phase-II AD-1) from four Ministry of Defence PIB releases; seven global comparators pinned to single Wikipedia revisions: S-300PMU (5V55R), Buk-M1 (9M38M1), NASAMS (AIM-120), IRIS-T SLM, Iron Dome (Tamir), THAAD and HQ-16 / LY-80. Ten new round fact sheets (49 rounds); rounds without a published size are listed unmeasured and drawn class-typical. New category "Ballistic missile defence interceptor".
+- **Changed (identity):** "Range Instrumentation" replaces Twilight Range: gunmetal graphite surfaces, steel hairlines, amber as the single live signal, near-square machined corners, corner-bracket instrument panels and a faint survey grid. Brand mark, favicon, app icons and social card recoloured. Every token pair still passes WCAG 2.2 AA.
+- **Added (3D):** a lens grade for the launch story and the simulator's effects tiers: plume bloom above the HDR sky, ACES filmic roll-off, vignette and faint sensor grain (`components/scene-grade.tsx`, `@react-three/postprocessing`).
+- **Fixed (performance):** the home page no longer downloads ~50 MB on load. The six-launch showcase waits for a press and unmounts when scrolled away (it was autoplaying with 2K and 4K skies and ground textures); the turntable exhibit mounts only near the viewport; the story scene's shadow map and pixel ratio are capped below laptops. Three WebGL contexts at once become one.
+- **Fixed (assistant):** a unit-cost question is answered only from a cost record about the system it names; before, an unknown or comparator system could borrow Indian contract values. Comparator guards cover the seven new comparators.
+
 ## [Unreleased] - P3: Twilight Range redesign, live-launch landing, launch signatures and distinct sound (2026-12-19)
 
 - **Changed (identity):** a new site-wide "Twilight Range" theme (night indigo, contrail ink, plume amber, horizon violet) replaces Museum Light as the default; Rajdhani and Hind (Indian Type Foundry, with Devanagari) replace Space Grotesk and IBM Plex Sans; the "Record Trace" mark replaces Open Folio in the header, favicon, app icons and social card. Every token pair still passes WCAG 2.2 AA (tested per theme); amber controls change colour instantly so no frame drops below 4.5:1.
