@@ -2,6 +2,13 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P6: eight more systems and launch realism (2026-12-21)
+
+- **Added (data, release v1.10.0):** eight global comparators (41 systems, 57 rounds), each pinned to one Wikipedia revision and placed beside its Indian peer or regional context: Tor-M1 (9M330, peer to QRSAM), Pantsir-S1 (57E6, successor in role to Tunguska), Crotale (R440; Pakistan Air Force operator), HQ-7 / FM-90, Spada 2000 / Aspide 2000 (Pakistan's 2007 order), CAMM / Sky Sabre (cold soft-vertical-launch peer to VL-SRSAM), Arrow 2 and David's Sling / Stunner (BMD peers to PDV, AAD and AD-1). Source caveats are kept: the Pantsir round's diameter is left out (uncited in the source) and David's Sling figures are marked as estimates. Twenty rights-cleared Commons photographs come with them (five systems meet three; Spada and David's Sling have two, Crotale one).
+- **Added (simulator):** heat shimmer: the image bends along the exhaust behind a burning motor, strongest at the nozzle and scaled by live thrust; with a lens vignette and faint sensor grain, as the final pass of the simulator's own effects pipeline.
+- **Fixed (performance):** P4 had added a second post-processing composer on top of the simulator's existing one (bloom, depth of field, motion blur), rendering the scene twice on the effects tiers; it is removed and its lens work folded into the existing pipeline.
+- **Fixed (images):** forty Commons thumbnail URLs added in P5 and P6 carried a tracking query string that stopped responsive `srcset` images on small originals; they are clean Commons paths again.
+
 ## [Unreleased] - P5: photographs for the new systems (2026-12-21)
 
 - **Added (data, release v1.9.0):** twenty rights-cleared Wikimedia Commons photographs (GODL-India, public domain, CC BY, CC BY-SA; each licence read from the file's metadata and each picture checked before captioning). The Indian BMD interceptors, S-300PMU, Buk-M1, NASAMS, Iron Dome and THAAD now meet three photographs each; HQ-16 / LY-80 has two and IRIS-T SLM none located (recorded in the photo register).
