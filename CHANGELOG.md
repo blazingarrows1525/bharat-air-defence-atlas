@@ -2,6 +2,11 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P5: photographs for the new systems (2026-12-21)
+
+- **Added (data, release v1.9.0):** twenty rights-cleared Wikimedia Commons photographs (GODL-India, public domain, CC BY, CC BY-SA; each licence read from the file's metadata and each picture checked before captioning). The Indian BMD interceptors, S-300PMU, Buk-M1, NASAMS, Iron Dome and THAAD now meet three photographs each; HQ-16 / LY-80 has two and IRIS-T SLM none located (recorded in the photo register).
+- **Added (3D):** the 9M38M1 (Buk-M1) exterior, read from a side-on museum photograph with its cited 860 mm wingspan, replaces the class-typical shape.
+
 ## [Unreleased] - P4: Range Instrumentation identity, eight more systems, lens grade, faster home (2026-12-19)
 
 - **Added (data, release v1.8.0):** eight systems, 33 in all. India's ballistic missile defence interceptors (PDV, AAD and the Phase-II AD-1) from four Ministry of Defence PIB releases; seven global comparators pinned to single Wikipedia revisions: S-300PMU (5V55R), Buk-M1 (9M38M1), NASAMS (AIM-120), IRIS-T SLM, Iron Dome (Tamir), THAAD and HQ-16 / LY-80. Ten new round fact sheets (49 rounds); rounds without a published size are listed unmeasured and drawn class-typical. New category "Ballistic missile defence interceptor".
