@@ -258,7 +258,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(covRes.status).toBe(200);
     const covJson = await covRes.json();
     expect(covJson.rubric.rubric_version).toBe("2026.11.v1");
-    expect(covJson.snapshots).toHaveLength(33);
+    expect(covJson.snapshots).toHaveLength(41);
 
     const covBad = await getEvidenceCoverage(
       new NextRequest("http://localhost:3000/api/v1/evidence/coverage?band=invalid_band")
@@ -339,7 +339,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(17);
+    expect(dsListJson.releases).toHaveLength(18);
 
     const dsDetailRes = await getDatasetById(
       new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_12_v15_p29"),
@@ -544,7 +544,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(16);
+    expect(labJson.releaseDiffs).toHaveLength(17);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
     const indiaScopeRes = await getSystems(
@@ -555,7 +555,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const cmpScopeRes = await getSystems(
       new NextRequest("http://localhost:3000/api/v1/systems?scope=global_comparator&pageSize=50")
     );
-    expect((await cmpScopeRes.json()).pagination.totalItems).toBe(10);
+    expect((await cmpScopeRes.json()).pagination.totalItems).toBe(18);
 
     for (const slug of [
       "vl-shtil",
@@ -676,17 +676,17 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(postLabBody).not.toContain("Route Handler Donor PII");
   });
 
-  it("GET /api/v1/health, sitemap.xml, robots.txt, manifest, and feed.xml report 23/23 + 10 verified runtime metadata without exposing secrets", async () => {
+  it("GET /api/v1/health, sitemap.xml, robots.txt, manifest, and feed.xml report 23/23 + 18 verified runtime metadata without exposing secrets", async () => {
     const healthRes = await getHealth();
     expect(healthRes.status).toBe(200);
     const healthJson = await healthRes.json();
     expect(healthJson.status).toBe("ok");
     expect(healthJson.indiaSystemsVerified).toBe(23);
-    expect(healthJson.globalComparators).toBe(10);
-    expect(healthJson.totalPublishedDossiers).toBe(33);
+    expect(healthJson.globalComparators).toBe(18);
+    expect(healthJson.totalPublishedDossiers).toBe(41);
     expect(healthJson.latestApprovedRelease).toMatchObject({
-      releaseId: "rel_2026_12_v17_p5",
-      version: "1.9.0",
+      releaseId: "rel_2026_12_v18_p6",
+      version: "1.10.0",
       freezeStatus: "frozen",
     });
     expect(healthJson.storageBackend.mode).toBe("sqlite");

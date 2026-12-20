@@ -3582,6 +3582,70 @@
         "Cited sources for this round (see missiles.json facts)"
       ],
       "checked_on": "2026-12-19"
+    },
+    {
+      "missile_id": "msl_9m330",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_57e6",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_r440",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_hq7",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_aspide2000",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_camm",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_arrow2",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
+    },
+    {
+      "missile_id": "msl_stunner",
+      "reason": "Comparator added in P6 from an encyclopedic reference; no photograph has been read for its surfaces yet, so its cited dimensions are drawn on a class-typical shape.",
+      "searched": [
+        "Cited sources for this round (see missiles.json facts)"
+      ],
+      "checked_on": "2026-12-21"
     }
   ]
 }

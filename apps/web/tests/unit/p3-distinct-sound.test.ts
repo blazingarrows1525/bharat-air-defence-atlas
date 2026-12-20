@@ -48,7 +48,7 @@ describe("P3: a distinct sound for every round", () => {
   const byId = new Map(all.map((r) => [r.id, r]));
 
   it("no two of the atlas's rounds sound alike", () => {
-    expect(all.length).toBe(49);
+    expect(all.length).toBe(57);
     const close: string[] = [];
     for (let i = 0; i < all.length; i++)
       for (let j = i + 1; j < all.length; j++)
