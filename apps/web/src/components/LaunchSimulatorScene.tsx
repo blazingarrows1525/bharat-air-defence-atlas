@@ -7,7 +7,6 @@
  */
 /* eslint-disable react-hooks/immutability */
 
-import { SceneGrade } from "@/components/scene-grade";
 import React, { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Line, OrbitControls, PerformanceMonitor, Sky, Stars } from "@react-three/drei";
@@ -1735,6 +1734,76 @@ interface LensState {
   focusM: number;
   /** Focal length, mm (35 mm equivalent). */
   focalMm: number;
+  /**
+   * P6: heat shimmer behind the nozzle. The exhaust axis on screen from the nozzle (hazeA, UV) to a
+   * point several body lengths back (hazeB, UV), its half-width (UV) and strength (0..1, from thrust).
+   */
+  hazeK: number;
+  hazeA: THREE.Vector2;
+  hazeB: THREE.Vector2;
+  hazeW: number;
+}
+
+/**
+ * P6: the last lens pass, in display space. Heat shimmer bends the image along the exhaust behind a
+ * burning motor (hot gas refracts the background; strongest at the nozzle and fading downstream),
+ * then a lens vignette and faint sensor grain. Shimmer amplitude is a few pixels at most.
+ */
+class LensFinishPass extends Pass {
+  material: THREE.ShaderMaterial;
+  quad: FullScreenQuad;
+  constructor() {
+    super();
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uTime: { value: 0 },
+        uA: { value: new THREE.Vector2() },
+        uB: { value: new THREE.Vector2() },
+        uW: { value: 0 },
+        uK: { value: 0 },
+        uAspect: { value: 1 },
+        uVig: { value: 0.5 },
+        uGrain: { value: 0.035 },
+      },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `
+        uniform sampler2D tDiffuse; uniform float uTime, uW, uK, uAspect, uVig, uGrain; uniform vec2 uA, uB;
+        varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        void main(){
+          vec2 uv = vUv;
+          if (uK > 0.001) {
+            vec2 a = uA * vec2(uAspect, 1.0), b = uB * vec2(uAspect, 1.0), p = uv * vec2(uAspect, 1.0);
+            vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+            float d = length(p - (a + ab * t));
+            float w = uW * (1.0 + 1.6 * t);
+            float m = smoothstep(w, 0.0, d) * (1.0 - 0.75 * t) * uK;
+            vec2 q = uv * vec2(uAspect, 1.0) * 140.0;
+            vec2 off = vec2(sin(q.y * 1.7 + uTime * 31.0 + sin(q.x * 0.9 + uTime * 7.0)), cos(q.x * 1.3 - uTime * 27.0)) * 0.0016 * m;
+            uv += off;
+          }
+          vec4 c = texture2D(tDiffuse, uv);
+          vec2 v = vUv - 0.5; float vig = 1.0 - uVig * smoothstep(0.32, 0.86, length(v * vec2(uAspect * 0.85, 1.0)));
+          c.rgb *= vig;
+          c.rgb += (h(vUv * 991.0 + fract(uTime)) - 0.5) * uGrain;
+          gl_FragColor = c;
+        }
+      `,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.quad = new FullScreenQuad(this.material);
+  }
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget) {
+    this.material.uniforms.tDiffuse!.value = readBuffer.texture;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    this.quad.render(renderer);
+  }
+  override dispose() {
+    this.material.dispose();
+    this.quad.dispose();
+  }
 }
 
 /**
@@ -1917,7 +1986,9 @@ function CinematicEffects({ timeOfDay, lens, msaa = 4 }: { timeOfDay: TimeOfDay;
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.55, 1.1);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
-    return { composer, bloom, dof, mblur };
+    const finish = new LensFinishPass();
+    composer.addPass(finish);
+    return { composer, bloom, dof, mblur, finish };
   }, [gl, scene, camera, msaa]);
   useEffect(() => {
     fx.composer.setPixelRatio(gl.getPixelRatio());
@@ -1934,6 +2005,7 @@ function CinematicEffects({ timeOfDay, lens, msaa = 4 }: { timeOfDay: TimeOfDay;
       fx.bloom.dispose();
       fx.dof.dispose();
       fx.mblur.dispose();
+      fx.finish.dispose();
       fx.composer.dispose();
     },
     [fx]
@@ -2004,6 +2076,14 @@ function CinematicEffects({ timeOfDay, lens, msaa = 4 }: { timeOfDay: TimeOfDay;
     b.rect!.value.copy(l.blurRect);
     b.zRange!.value.copy(l.blurDepth);
     b.logFar!.value = u.logFar!.value;
+    const f = fx.finish.material.uniforms;
+    f.uTime!.value += delta;
+    f.uAspect!.value = size.width / Math.max(1, size.height);
+    f.uK!.value = l.hazeK;
+    f.uA!.value.copy(l.hazeA);
+    f.uB!.value.copy(l.hazeB);
+    f.uW!.value = l.hazeW;
+    f.uVig!.value = timeOfDay === "night" ? 0.42 : 0.5;
     fx.composer.render(delta);
   }, 1);
   return null;
@@ -3170,7 +3250,7 @@ function SceneContent(props: SceneProps) {
       window.clearTimeout(id);
     };
   }, [glr, sceneR, camR, flight, platform]);
-  const lensRef = useRef<LensState>({ enabled: false, focusM: 50, focalMm: 50, blurOn: false, blurUv: new THREE.Vector2(), blurRect: new THREE.Vector4(), blurDepth: new THREE.Vector2() });
+  const lensRef = useRef<LensState>({ enabled: false, focusM: 50, focalMm: 50, blurOn: false, blurUv: new THREE.Vector2(), blurRect: new THREE.Vector4(), blurDepth: new THREE.Vector2(), hazeK: 0, hazeA: new THREE.Vector2(), hazeB: new THREE.Vector2(), hazeW: 0 });
   const cine = useMemo(
     () => ({
       va: new THREE.Vector3(),
@@ -4027,6 +4107,25 @@ function SceneContent(props: SceneProps) {
     // P2-6: motion blur on the missile, drawn by the Cinematic depth-masked blur pass: the
     // missile's motion relative to the camera over a 180-degree shutter (1/48 s), so a tracking
     // shot keeps it sharp and a fixed camera sees it streak. A cut is not blurred.
+    // P6: heat shimmer along the exhaust while the motor burns: the nozzle and a point six body
+    // lengths downstream, projected to the screen; strength follows thrust and fades with distance.
+    {
+      const lens = lensRef.current;
+      lens.hazeK = 0;
+      if (m && m.visible && powered && !soft && !reducedMotion && cameraMode !== "onboard") {
+        const nA = cine.va.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 0.1).project(cam);
+        const ax = nA.x, ay = nA.y, az = nA.z;
+        const nB = cine.vb.copy(tmp.pos).addScaledVector(tmp.dir, -dims.L * 6).project(cam);
+        if (az < 1 && Math.abs(ax) < 1.3 && Math.abs(ay) < 1.3) {
+          const dist = cam.position.distanceTo(tmp.pos);
+          const pxPerM = size.height / (2 * dist * Math.tan(((cam.fov * Math.PI) / 180) / 2));
+          lens.hazeA.set(ax * 0.5 + 0.5, ay * 0.5 + 0.5);
+          lens.hazeB.set(nB.x * 0.5 + 0.5, nB.y * 0.5 + 0.5);
+          lens.hazeW = Math.min(0.08, Math.max(0.006, (dims.d * 3 * pxPerM) / size.height));
+          lens.hazeK = thrustK * Math.min(1, (dims.d * 40 * pxPerM) / size.height);
+        }
+      }
+    }
     {
       const lens = lensRef.current;
       lens.blurOn = false;
@@ -4375,8 +4474,6 @@ export default function LaunchSimulatorScene(props: SceneProps) {
     >
       <PerformanceMonitor onDecline={() => props.onPerformanceDrop?.()} />
       <SceneContent {...props} softwareRenderer={soft} />
-      {/* P4: lens grade on the tiers that already afford effects; never on a software renderer. */}
-      {TIERS[props.quality].effects && !soft && <SceneGrade level={props.quality === "ultra" ? "full" : "light"} />}
     </Canvas>
   );
 }

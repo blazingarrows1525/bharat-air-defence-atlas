@@ -15,7 +15,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const service = new AtlasService(repo);
 
     const catalog = service.listSystemsCatalog({ page: 1, pageSize: 50 });
-    expect(catalog.systems).toHaveLength(33);
+    expect(catalog.systems).toHaveLength(41);
     expect(catalog.systems.map((s) => s.slug)).toEqual(
       expect.arrayContaining([
         "9k33-osa",
@@ -188,7 +188,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
 
     const coverage = service.listEvidenceCoverage({});
     expect(coverage.rubric.rubric_version).toBe("2026.11.v1");
-    expect(coverage.snapshots).toHaveLength(33);
+    expect(coverage.snapshots).toHaveLength(41);
     const trishulSnap = coverage.snapshots.find((s) => s.subject_id === "sys_trishul");
     expect(trishulSnap?.dimension_results.find((d) => d.dimension === "operators")?.status).toBe("not_applicable");
     expect(coverage.snapshots.find((s) => s.subject_id === "sys_s75_dvina")?.hard_stops.length).toBeGreaterThan(0);
@@ -222,20 +222,24 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(17);
+    expect(releases).toHaveLength(18);
     // Slice F9 (B-08): the newest release shows the digests frozen at publication.
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v17_p5");
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v18_p6");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.9.0");
+    expect(latestRelease!.version).toBe("1.10.0");
     expect(latestRelease!.freeze_status).toBe("frozen");
     expect(latestRelease!.frozen_at).toBe("2026-12-20");
     expect(latestRelease!.files).toHaveLength(36);
     // v1.9.0 was frozen from the current data, so every download still matches its published digest.
     expect(latestRelease!.files!.every((f) => f.matches_release)).toBe(true);
+    // P6 added systems, claims, events, sources and photographs: v1.9.0 keeps its published digests and reports exactly what changed.
+    const p5 = service.getDatasetReleaseDetail("rel_2026_12_v17_p5")!;
+    expect(p5.version).toBe("1.9.0");
+    expect([...new Set(p5.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // P5 added photographs and their sources: v1.8.0 keeps its published digests and reports exactly what changed.
     const p4 = service.getDatasetReleaseDetail("rel_2026_12_v16_p4")!;
     expect(p4.version).toBe("1.8.0");
-    expect([...new Set(p4.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
+    expect([...new Set(p4.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // P4 added eight systems with their sources, claims, events and rounds: v1.7.0 keeps its published
     // digests and reports exactly which downloads changed since.
     const p29 = service.getDatasetReleaseDetail("rel_2026_12_v15_p29")!;
@@ -331,7 +335,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(16);
+    expect(labPayload.releaseDiffs).toHaveLength(17);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 
@@ -360,7 +364,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const indiaScoped = service.listSystemsCatalog({ page: 1, pageSize: 50, scope: "india_focus" });
     const cmpScoped = service.listSystemsCatalog({ page: 1, pageSize: 20, scope: "global_comparator" });
     expect(indiaScoped.systems).toHaveLength(23);
-    expect(cmpScoped.systems).toHaveLength(10);
+    expect(cmpScoped.systems).toHaveLength(18);
 
     const contrib = service.submitArchiveContribution({
       contributorName: "Private Veteran Oral Witness",
