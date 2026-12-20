@@ -196,6 +196,62 @@
       "origin_type": "foreign",
       "country_of_origin": "China",
       "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a Chinese medium-range vertical-launch system; its LY-80 export version is operated by the Pakistan Army."
+    },
+    {
+      "family_id": "fam_tor_cmp",
+      "name": "Tor-M1 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Russia",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a tracked short-range quick-reaction system with vertically launched missiles, the Russian peer to India's QRSAM."
+    },
+    {
+      "family_id": "fam_pantsir_cmp",
+      "name": "Pantsir-S1 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Russia",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a truck-mounted gun-missile system, the successor in role to the 2K22 Tunguska that India operates."
+    },
+    {
+      "family_id": "fam_crotale_cmp",
+      "name": "Crotale Family",
+      "origin_type": "foreign",
+      "country_of_origin": "France",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a French short-range system operated by the Pakistan Air Force; its R440 round is a Mach 2.3 boost-glide missile."
+    },
+    {
+      "family_id": "fam_hq7_cmp",
+      "name": "HQ-7 / FM-90 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "China",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a Chinese short-range command-guided system developed from Crotale; FM-90 is the export HQ-7B."
+    },
+    {
+      "family_id": "fam_spada_cmp",
+      "name": "Spada 2000 / Aspide 2000 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Italy",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): an Italian system firing the semi-active radar homing Aspide 2000; Pakistan ordered 750 Aspide 2000 for ten Spada 2000 batteries."
+    },
+    {
+      "family_id": "fam_camm_cmp",
+      "name": "CAMM / Sky Sabre Family",
+      "origin_type": "foreign",
+      "country_of_origin": "United Kingdom",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a British soft-vertical-launch missile, the closest Western parallel to India's vertically launched VL-SRSAM."
+    },
+    {
+      "family_id": "fam_arrow_cmp",
+      "name": "Arrow 2 Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Israel",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a two-stage Israeli endo-exo-atmospheric ballistic missile interceptor, shown beside India's AAD and AD-1."
+    },
+    {
+      "family_id": "fam_davids_sling_cmp",
+      "name": "David's Sling / Stunner Family",
+      "origin_type": "foreign",
+      "country_of_origin": "Israel",
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): an Israeli two-stage interceptor against medium- and long-range rockets, between Iron Dome and Arrow."
     }
   ],
   "systems": [
@@ -2304,6 +2360,499 @@
       },
       "atlas_scope": "global_comparator",
       "country_of_origin": "China"
+    },
+    {
+      "system_id": "sys_tor_cmp",
+      "slug": "tor-m1",
+      "family_id": "fam_tor_cmp",
+      "name": "Tor-M1 (Russian Comparative Benchmark)",
+      "aliases": [
+        "Tor",
+        "9K330 Tor",
+        "9K331 Tor-M1",
+        "SA-15 Gauntlet",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "sr_mobile_qrsam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a tracked short-range quick-reaction system with vertically launched missiles, the Russian peer to India's QRSAM.",
+      "known_highlights": [
+        "9M330: 2.9 m, 235 mm, 167 kg, 650 mm wingspan, radio command guidance (Wikipedia infobox).",
+        "Tor-M1 engages two targets while guiding up to four missiles."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "9M330: 2.9 m / 235 mm / 167 kg (cited)",
+        "guidance_label": "Radio Command Guidance",
+        "propulsion_label": "Solid-Fuel Rocket, Vertical Launch",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Radio command guided from the launch vehicle's radar.",
+            "source_ref": "src_wp_tor"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "2.9 m body, 235 mm diameter.",
+            "source_ref": "src_wp_tor"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid-fuel rocket motor.",
+            "source_ref": "src_wp_tor"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_tor"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Russia"
+    },
+    {
+      "system_id": "sys_pantsir_cmp",
+      "slug": "pantsir-s1",
+      "family_id": "fam_pantsir_cmp",
+      "name": "Pantsir-S1 (Russian Comparative Benchmark)",
+      "aliases": [
+        "Pantsir",
+        "Pantsir-S1",
+        "SA-22 Greyhound",
+        "57E6",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "gun_missile_hybrid",
+      "secondary_taxonomy": "sr_mobile_qrsam",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a truck-mounted gun-missile system, the successor in role to the 2K22 Tunguska that India operates.",
+      "known_highlights": [
+        "57E6 two-stage round: 3.16 m long; 18 km range, 15 km altitude; radio/optical command guidance (Wikipedia infobox).",
+        "Shown beside India's 2K22 Tunguska, the tracked gun-missile system it succeeds in role."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "57E6: 3.16 m (cited); diameter flagged uncited in source",
+        "guidance_label": "Radio / Optical Command Guidance",
+        "propulsion_label": "Solid-Fuel Booster and Sustainer",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Radio/optical command guidance.",
+            "source_ref": "src_wp_pantsir"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3.16 m two-stage round.",
+            "source_ref": "src_wp_pantsir"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid-fuel booster and sustainer.",
+            "source_ref": "src_wp_pantsir"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_pantsir"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Russia"
+    },
+    {
+      "system_id": "sys_crotale_cmp",
+      "slug": "crotale",
+      "family_id": "fam_crotale_cmp",
+      "name": "Crotale (French Comparative Benchmark)",
+      "aliases": [
+        "Crotale",
+        "R440",
+        "Crotale NG",
+        "VT-1",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a French short-range system operated by the Pakistan Air Force; its R440 round is a Mach 2.3 boost-glide missile.",
+      "known_highlights": [
+        "R440: 2.89 m, 150 mm, 80 kg, Mach 2.3, automatic command to line of sight (Wikipedia infobox).",
+        "Operators list includes the Pakistan Air Force."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "R440: 2.89 m / 150 mm / 80 kg (cited)",
+        "guidance_label": "Automatic Command to Line of Sight",
+        "propulsion_label": "Solid-Fuel Boost-Glide",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Command to line of sight.",
+            "source_ref": "src_wp_crotale"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "2.89 m body, 150 mm diameter.",
+            "source_ref": "src_wp_crotale"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid-fuel boost-glide motor.",
+            "source_ref": "src_wp_crotale"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_crotale"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "France"
+    },
+    {
+      "system_id": "sys_hq7_cmp",
+      "slug": "hq-7-fm-90",
+      "family_id": "fam_hq7_cmp",
+      "name": "HQ-7 / FM-90 (Chinese Comparative Benchmark)",
+      "aliases": [
+        "HQ-7",
+        "FM-80",
+        "FM-90",
+        "HQ-7B",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "sr_point_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a Chinese short-range command-guided system developed from Crotale; FM-90 is the export HQ-7B.",
+      "known_highlights": [
+        "Round: 3 m, 156 mm, 84.5 kg; 8 km slant range against fast targets (Wikipedia infobox).",
+        "HQ-7 (FM-80) rode a reverse-engineered P4R armoured car; HQ-7B (FM-90) a 4x4 launcher."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Round: 3 m / 156 mm / 84.5 kg (cited)",
+        "guidance_label": "Command Guidance",
+        "propulsion_label": "Solid-Fuel Rocket",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Command guided.",
+            "source_ref": "src_wp_hq7"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3 m body, 156 mm diameter.",
+            "source_ref": "src_wp_hq7"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid fuel rocket.",
+            "source_ref": "src_wp_hq7"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_hq7"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "China"
+    },
+    {
+      "system_id": "sys_spada_cmp",
+      "slug": "spada-2000",
+      "family_id": "fam_spada_cmp",
+      "name": "Spada 2000 / Aspide 2000 (Italian Comparative Benchmark)",
+      "aliases": [
+        "Spada 2000",
+        "Aspide 2000",
+        "Aspide",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): an Italian system firing the semi-active radar homing Aspide 2000; Pakistan ordered 750 Aspide 2000 for ten Spada 2000 batteries.",
+      "known_highlights": [
+        "Aspide 2000: 3.7 m, 234 mm, 240 kg, semi-active radar homing (Wikipedia infobox).",
+        "Pakistan: 750 Aspide 2000 for 10 Spada 2000 batteries, ordered 2007, delivered 2010-2013."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Aspide 2000: 3.7 m / 234 mm / 240 kg (cited)",
+        "guidance_label": "Semi-Active Radar Homing",
+        "propulsion_label": "Solid Rocket Motor",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Semi-active radar homing seeker.",
+            "source_ref": "src_wp_aspide"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3.7 m body, 234 mm diameter (Aspide 2000).",
+            "source_ref": "src_wp_aspide"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid rocket motor.",
+            "source_ref": "src_wp_aspide"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_aspide"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Italy"
+    },
+    {
+      "system_id": "sys_camm_cmp",
+      "slug": "camm-sky-sabre",
+      "family_id": "fam_camm_cmp",
+      "name": "CAMM / Sky Sabre (British Comparative Benchmark)",
+      "aliases": [
+        "CAMM",
+        "Sky Sabre",
+        "Land Ceptor",
+        "Sea Ceptor",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "sr_mobile_qrsam",
+      "secondary_taxonomy": "naval_point_sam",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a British soft-vertical-launch missile, the closest Western parallel to India's vertically launched VL-SRSAM.",
+      "known_highlights": [
+        "CAMM: 3.2 m, 166 mm, 99 kg; >25 km range, Mach 3, 10 km altitude (Wikipedia infobox).",
+        "Cold 'Soft Vertical Launch'; Sky Sabre replaced Rapier in the British Army from 2021."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "vertical_launch_naval",
+        "dimension_callout": "CAMM: 3.2 m / 166 mm / 99 kg (cited)",
+        "guidance_label": "Inertial with Mid-Course Update, Active Radar Terminal",
+        "propulsion_label": "Solid Rocket, Soft Vertical (Cold) Launch",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Active radar terminal homing.",
+            "source_ref": "src_wp_camm"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "3.2 m body, 166 mm diameter.",
+            "source_ref": "src_wp_camm"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Solid rocket motor, ejected before ignition (SVL).",
+            "source_ref": "src_wp_camm"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_camm"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "United Kingdom"
+    },
+    {
+      "system_id": "sys_arrow_cmp",
+      "slug": "arrow-2",
+      "family_id": "fam_arrow_cmp",
+      "name": "Arrow 2 (Israeli Comparative Benchmark)",
+      "aliases": [
+        "Arrow",
+        "Arrow 2",
+        "Hetz",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "bmd_interceptor",
+      "secondary_taxonomy": null,
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): a two-stage Israeli endo-exo-atmospheric ballistic missile interceptor, shown beside India's AAD and AD-1.",
+      "known_highlights": [
+        "Arrow 2: 6.8 m, 1,300 kg, 800 mm first stage, two stages, 90 km range (Wikipedia infobox).",
+        "First operational Arrow 2 delivered 29 November 1998."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Arrow 2: 6.8 m / 800 mm first stage / 1,300 kg (cited)",
+        "guidance_label": "Dual-Mode Infrared and Active Radar Seeker",
+        "propulsion_label": "Two-Stage Solid Propellant",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Dual-mode passive infrared and active radar seeker.",
+            "source_ref": "src_wp_arrow"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "6.8 m, 800 mm first stage, 500 mm second stage.",
+            "source_ref": "src_wp_arrow"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Two-stage solid propellant.",
+            "source_ref": "src_wp_arrow"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_arrow"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Israel"
+    },
+    {
+      "system_id": "sys_davids_sling_cmp",
+      "slug": "davids-sling",
+      "family_id": "fam_davids_sling_cmp",
+      "name": "David's Sling / Stunner (Israeli Comparative Benchmark)",
+      "aliases": [
+        "David's Sling",
+        "Stunner",
+        "Magic Wand",
+        "Global Comparator"
+      ],
+      "taxonomy_category": "mr_area_sam",
+      "secondary_taxonomy": "bmd_interceptor",
+      "programme_status": "global_comparator",
+      "verification_status": "verified_published",
+      "lead_services": [],
+      "summary": "Global comparative benchmark profile (NOT in Indian Armed Forces service): an Israeli two-stage interceptor against medium- and long-range rockets, between Iron Dome and Arrow.",
+      "known_highlights": [
+        "Stunner with booster: about 4.95 m, 305 mm booster (marked as estimates in the source).",
+        "Stunner interceptor first successfully tested 25 November 2012."
+      ],
+      "evidence_gaps": [
+        "Figures come from an encyclopedic reference pinned to one revision; manufacturer data sheets were not retrieved."
+      ],
+      "last_reviewed_at": "2026-12-21",
+      "reviewer": "Source-Verification Editor (P6)",
+      "schematic_profile": {
+        "silhouette_type": "two_stage_command",
+        "dimension_callout": "Stunner: ~4.95 m with booster (source estimate)",
+        "guidance_label": "Dual Seeker (Radar and Electro-Optical)",
+        "propulsion_label": "Two-Stage Solid",
+        "zones": [
+          {
+            "id": "guidance",
+            "label": "1. Guidance Section",
+            "summary": "Dual seeker nose.",
+            "source_ref": "src_wp_davids_sling"
+          },
+          {
+            "id": "midbody",
+            "label": "2. Airframe Body",
+            "summary": "About 4.95 m with booster (estimate).",
+            "source_ref": "src_wp_davids_sling"
+          },
+          {
+            "id": "propulsion",
+            "label": "3. Motor Section",
+            "summary": "Two-stage solid motor.",
+            "source_ref": "src_wp_davids_sling"
+          },
+          {
+            "id": "fins",
+            "label": "4. Tail and Control Surfaces",
+            "summary": "Shape drawn class-typical.",
+            "source_ref": "src_wp_davids_sling"
+          }
+        ]
+      },
+      "atlas_scope": "global_comparator",
+      "country_of_origin": "Israel"
     }
   ],
   "variants": [
@@ -4917,6 +5466,416 @@
         }
       },
       "system_id": "sys_hq16_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_tor_m1_cmp",
+      "name": "Tor-M1 (9M330 / 9M331)",
+      "guidance_type": "Radio command",
+      "launcher_type": "Tracked vehicle, vertical launch",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 6,
+          "unit": "km",
+          "status_note": "Infobox flight ceiling 6,000 m"
+        },
+        "length_mm": {
+          "value": 2900,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": 167,
+          "unit": "kg",
+          "status_note": "Infobox"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_tor_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_pantsir_s1_cmp",
+      "name": "Pantsir-S1 (57E6)",
+      "guidance_type": "Radio / optical command",
+      "launcher_type": "Truck-mounted gun-missile turret",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 18,
+          "unit": "km",
+          "status_note": "Infobox operational range",
+          "claim_id": "clm_pantsir_001"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 15,
+          "unit": "km",
+          "status_note": "Infobox flight altitude",
+          "claim_id": "clm_pantsir_001"
+        },
+        "length_mm": {
+          "value": 3160,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_pantsir_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_crotale_cmp",
+      "name": "Crotale (R440)",
+      "guidance_type": "Automatic command to line of sight",
+      "launcher_type": "Wheeled vehicle, box launchers",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 2890,
+          "unit": "mm",
+          "status_note": "Infobox R440"
+        },
+        "weight_kg": {
+          "value": 80,
+          "unit": "kg",
+          "status_note": "Infobox R440"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 2.3,
+          "unit": "Mach",
+          "status_note": "Infobox R440"
+        }
+      },
+      "system_id": "sys_crotale_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_hq7_cmp",
+      "name": "HQ-7B / FM-90",
+      "guidance_type": "Command",
+      "launcher_type": "4x4 transporter-erector-launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 8,
+          "unit": "km",
+          "status_note": "Infobox slant range against fast targets"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 3000,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": 84.5,
+          "unit": "kg",
+          "status_note": "Infobox"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_hq7_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_spada_cmp",
+      "name": "Spada 2000 (Aspide 2000)",
+      "guidance_type": "Semi-active radar homing",
+      "launcher_type": "Towed six-round launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 3700,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": 240,
+          "unit": "kg",
+          "status_note": "Infobox (Aspide 2000)"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_spada_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_camm_cmp",
+      "name": "CAMM (Sky Sabre / Land Ceptor)",
+      "guidance_type": "Inertial, mid-course update, active radar terminal",
+      "launcher_type": "Truck-mounted vertical canisters",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 25,
+          "unit": "km",
+          "status_note": "Infobox: greater than 25 km"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": 10,
+          "unit": "km",
+          "status_note": "Infobox"
+        },
+        "length_mm": {
+          "value": 3200,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": 99,
+          "unit": "kg",
+          "status_note": "Infobox"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 3,
+          "unit": "Mach",
+          "status_note": "Infobox"
+        }
+      },
+      "system_id": "sys_camm_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_arrow2_cmp",
+      "name": "Arrow 2",
+      "guidance_type": "Dual-mode infrared / active radar",
+      "launcher_type": "Trailer-mounted six-canister launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": 90,
+          "unit": "km",
+          "status_note": "Infobox"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 6800,
+          "unit": "mm",
+          "status_note": "Infobox"
+        },
+        "weight_kg": {
+          "value": 1300,
+          "unit": "kg",
+          "status_note": "Infobox"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": 9,
+          "unit": "Mach",
+          "status_note": "Infobox (Arrow 2)"
+        }
+      },
+      "system_id": "sys_arrow_cmp",
+      "status": "global_comparator",
+      "services": []
+    },
+    {
+      "variant_id": "var_davids_sling_cmp",
+      "name": "David's Sling (Stunner)",
+      "guidance_type": "Dual-mode seeker",
+      "launcher_type": "Truck-mounted vertical launcher",
+      "specs": {
+        "range_km_min": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "range_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_m_min": {
+          "value": null,
+          "unit": "m",
+          "status_note": "Not publicly verified"
+        },
+        "altitude_km_max": {
+          "value": null,
+          "unit": "km",
+          "status_note": "Not publicly verified"
+        },
+        "length_mm": {
+          "value": 4950,
+          "unit": "mm",
+          "status_note": "Estimate in the source: with booster"
+        },
+        "weight_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "warhead_kg": {
+          "value": null,
+          "unit": "kg",
+          "status_note": "Not publicly verified"
+        },
+        "speed_mach": {
+          "value": null,
+          "unit": "Mach",
+          "status_note": "Not publicly verified"
+        }
+      },
+      "system_id": "sys_davids_sling_cmp",
       "status": "global_comparator",
       "services": []
     }

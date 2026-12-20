@@ -48,3 +48,11 @@ msl_iris_t_sl,sys_iris_t_slm_cmp,IRIS-T SL,IRIS-T SL,global_comparator,medium,1,
 msl_tamir,sys_iron_dome_cmp,Tamir,Tamir,global_comparator,short,1,var_iron_dome_cmp,4,,,0
 msl_thaad,sys_thaad_cmp,THAAD interceptor,THAAD,global_comparator,long,1,var_thaad_cmp,7,200,150,0
 msl_hq16,sys_hq16_cmp,HQ-16 / LY-80 round,HQ-16,global_comparator,medium,1,var_hq16_cmp,2,40,,0
+msl_9m330,sys_tor_cmp,9M330,9M330,global_comparator,short,1,var_tor_m1_cmp,6,,6,0
+msl_57e6,sys_pantsir_cmp,57E6,57E6,global_comparator,short,2,var_pantsir_s1_cmp,5,18,15,0
+msl_r440,sys_crotale_cmp,R440,R440,global_comparator,short,1,var_crotale_cmp,6,,,0
+msl_hq7,sys_hq7_cmp,HQ-7 round,HQ-7,global_comparator,short,1,var_hq7_cmp,6,8,,0
+msl_aspide2000,sys_spada_cmp,Aspide 2000,Aspide 2000,global_comparator,medium,1,var_spada_cmp,4,,,0
+msl_camm,sys_camm_cmp,CAMM,CAMM,global_comparator,medium,1,var_camm_cmp,7,25,10,0
+msl_arrow2,sys_arrow_cmp,Arrow 2,Arrow 2,global_comparator,long,2,var_arrow2_cmp,6,90,,0
+msl_stunner,sys_davids_sling_cmp,Stunner,Stunner,global_comparator,long,2,var_davids_sling_cmp,3,,,0

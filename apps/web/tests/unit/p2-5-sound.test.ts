@@ -63,7 +63,7 @@ describe("P2-5: motor type from the round's own records", () => {
   });
 });
 
-describe("P2-5: sound fingerprints across all 49 rounds", () => {
+describe("P2-5: sound fingerprints across all 57 rounds", () => {
   // Rounds whose documented figures, launch method and site are identical, so the model cannot
   // tell them apart. Anything else that collides is a regression.
   const SAME_EVIDENCE = new Set(["msl_9m33m2|msl_9m33m3", "msl_derby|msl_python5", "msl_9m313|msl_9m39", "msl_9m313|msl_igla_s", "msl_9m39|msl_igla_s",
@@ -72,7 +72,7 @@ describe("P2-5: sound fingerprints across all 49 rounds", () => {
   const all = missiles.map((m) => ({ id: m.missile_id, ...round(m.missile_id) }));
 
   it("differ by at least the threshold for every pair the evidence distinguishes", () => {
-    expect(all).toHaveLength(49);
+    expect(all).toHaveLength(57);
     const collisions: string[] = [];
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {

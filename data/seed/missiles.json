@@ -2790,6 +2790,564 @@
       "system_id": "sys_hq16_cmp",
       "status": "global_comparator",
       "media_ids": []
+    },
+    {
+      "missile_id": "msl_9m330",
+      "variant_ids": [
+        "var_tor_m1_cmp"
+      ],
+      "name": "9M330",
+      "designation": "9M330",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Tor's vertically launched, command-guided round.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 2900,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox: length 2,900 mm"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 235,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox: diameter 235 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 167,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox: weight 167 kg"
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 6,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox: flight ceiling 6,000 m"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Radio command",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid-fuel rocket",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_tor",
+          "locator": "9M330 infobox"
+        }
+      ],
+      "system_id": "sys_tor_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_57e6",
+      "variant_ids": [
+        "var_pantsir_s1_cmp"
+      ],
+      "name": "57E6",
+      "designation": "57E6",
+      "class_hint": "short",
+      "stages": 2,
+      "summary": "Pantsir's two-stage command-guided round.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 3160,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_pantsir",
+          "locator": "57E6 infobox: length 3,160 mm"
+        },
+        {
+          "key": "range_km_max",
+          "value": 18,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_pantsir_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 15,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": "clm_pantsir_001",
+          "source_id": null,
+          "locator": null
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Radio / optical command",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_pantsir",
+          "locator": "57E6 infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid-fuel booster and sustainer",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_pantsir",
+          "locator": "57E6 infobox"
+        }
+      ],
+      "system_id": "sys_pantsir_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_r440",
+      "variant_ids": [
+        "var_crotale_cmp"
+      ],
+      "name": "R440",
+      "designation": "R440",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "Crotale's boost-glide command-guided round.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 2890,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox: R440 length 2.89 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 150,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox: R440 diameter 15 cm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 80,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox: R440 weight 80 kg"
+        },
+        {
+          "key": "speed_mach",
+          "value": 2.3,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox: R440 800 m/s (Mach 2.3)"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Automatic command to line of sight",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid-fuel boost-glide (Lens 3)",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_crotale",
+          "locator": "Infobox"
+        }
+      ],
+      "system_id": "sys_crotale_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_hq7",
+      "variant_ids": [
+        "var_hq7_cmp"
+      ],
+      "name": "HQ-7 round",
+      "designation": "HQ-7",
+      "class_hint": "short",
+      "stages": 1,
+      "summary": "The HQ-7 / FM-90 command-guided round.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 3000,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox: length 3 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 156,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox: diameter 0.156 m"
+        },
+        {
+          "key": "mass_kg",
+          "value": 84.5,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox: weight 84.5 kg"
+        },
+        {
+          "key": "range_km_max",
+          "value": 8,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox: 8 km slant range, fast target"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Command",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid fuel rocket",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_hq7",
+          "locator": "Infobox"
+        }
+      ],
+      "system_id": "sys_hq7_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_aspide2000",
+      "variant_ids": [
+        "var_spada_cmp"
+      ],
+      "name": "Aspide 2000",
+      "designation": "Aspide 2000",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "The semi-active radar homing round of Spada 2000.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 3700,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aspide",
+          "locator": "Infobox: length 3.7 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 234,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aspide",
+          "locator": "Infobox: Aspide 2000 diameter 234 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 240,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aspide",
+          "locator": "Infobox: Aspide 2000 weight 240 kg"
+        },
+        {
+          "key": "guidance",
+          "value": null,
+          "value_text": "Semi-active radar homing",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_aspide",
+          "locator": "Infobox"
+        }
+      ],
+      "system_id": "sys_spada_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_camm",
+      "variant_ids": [
+        "var_camm_cmp"
+      ],
+      "name": "CAMM",
+      "designation": "CAMM",
+      "class_hint": "medium",
+      "stages": 1,
+      "summary": "A cold-launched active radar homing round derived from ASRAAM.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 3200,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: missile length 3.2 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 166,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: missile diameter 166 mm"
+        },
+        {
+          "key": "mass_kg",
+          "value": 99,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: missile 99 kg"
+        },
+        {
+          "key": "range_km_max",
+          "value": 25,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: greater than 25 km"
+        },
+        {
+          "key": "speed_mach",
+          "value": 3,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: Mach 3"
+        },
+        {
+          "key": "altitude_km_max",
+          "value": 10,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_camm",
+          "locator": "Infobox: 10,000 m"
+        },
+        {
+          "key": "propulsion",
+          "value": null,
+          "value_text": "Solid rocket; cold Soft Vertical Launch",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": "clm_camm_002",
+          "source_id": null,
+          "locator": null
+        }
+      ],
+      "system_id": "sys_camm_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_arrow2",
+      "variant_ids": [
+        "var_arrow2_cmp"
+      ],
+      "name": "Arrow 2",
+      "designation": "Arrow 2",
+      "class_hint": "long",
+      "stages": 2,
+      "summary": "A two-stage ballistic missile interceptor.",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 6800,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: length 6.8 m"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 800,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: 800 mm first stage (500 mm second)"
+        },
+        {
+          "key": "mass_kg",
+          "value": 1300,
+          "value_text": null,
+          "unit": "kg",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: mass 1,300 kg"
+        },
+        {
+          "key": "range_km_max",
+          "value": 90,
+          "value_text": null,
+          "unit": "km",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: operational range 90 km"
+        },
+        {
+          "key": "speed_mach",
+          "value": 9,
+          "value_text": null,
+          "unit": "Mach",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: Arrow 2 Mach 9"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage solid propellant",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_arrow",
+          "locator": "Infobox: engine"
+        }
+      ],
+      "system_id": "sys_arrow_cmp",
+      "status": "global_comparator",
+      "media_ids": []
+    },
+    {
+      "missile_id": "msl_stunner",
+      "variant_ids": [
+        "var_davids_sling_cmp"
+      ],
+      "name": "Stunner",
+      "designation": "Stunner",
+      "class_hint": "long",
+      "stages": 2,
+      "summary": "David's Sling's two-stage interceptor (size figures are estimates in the source).",
+      "facts": [
+        {
+          "key": "length_mm",
+          "value": 4950,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_davids_sling",
+          "locator": "Infobox: est. 4.95 m with booster (estimate)"
+        },
+        {
+          "key": "diameter_mm",
+          "value": 305,
+          "value_text": null,
+          "unit": "mm",
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_davids_sling",
+          "locator": "Infobox: est. 305 mm booster (estimate)"
+        },
+        {
+          "key": "stages",
+          "value": null,
+          "value_text": "Two-stage solid",
+          "unit": null,
+          "evidence_status": "reported",
+          "claim_id": null,
+          "source_id": "src_wp_davids_sling",
+          "locator": "Infobox: propellant"
+        }
+      ],
+      "system_id": "sys_davids_sling_cmp",
+      "status": "global_comparator",
+      "media_ids": []
     }
   ]
 }
