@@ -339,7 +339,7 @@ describe("Next.js Route Handler API Contracts", () => {
     const dsListRes = await getDatasets();
     expect(dsListRes.status).toBe(200);
     const dsListJson = await dsListRes.json();
-    expect(dsListJson.releases).toHaveLength(16);
+    expect(dsListJson.releases).toHaveLength(17);
 
     const dsDetailRes = await getDatasetById(
       new NextRequest("http://localhost:3000/api/v1/datasets/rel_2026_12_v15_p29"),
@@ -544,7 +544,7 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(labRes.status).toBe(200);
     const labJson = await labRes.json();
     expect(labJson.mlLabReport.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
-    expect(labJson.releaseDiffs).toHaveLength(15);
+    expect(labJson.releaseDiffs).toHaveLength(16);
     expect(labJson.timelineAnomalies.length).toBeGreaterThan(5);
 
     const indiaScopeRes = await getSystems(
@@ -685,8 +685,8 @@ describe("Next.js Route Handler API Contracts", () => {
     expect(healthJson.globalComparators).toBe(10);
     expect(healthJson.totalPublishedDossiers).toBe(33);
     expect(healthJson.latestApprovedRelease).toMatchObject({
-      releaseId: "rel_2026_12_v16_p4",
-      version: "1.8.0",
+      releaseId: "rel_2026_12_v17_p5",
+      version: "1.9.0",
       freezeStatus: "frozen",
     });
     expect(healthJson.storageBackend.mode).toBe("sqlite");

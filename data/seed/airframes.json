@@ -3376,6 +3376,102 @@
       ],
       "confidence": "photo_read",
       "note": "Drawn as an R-27R: the R-27 variant SAMAR-2 fires is not settled. Read from an oblique exhibition photograph, so surface positions are approximate; the mid-body control fins widen towards their tips."
+    },
+    {
+      "missile_id": "msl_9m38m1",
+      "profile": [
+        [
+          0,
+          1
+        ],
+        [
+          0.77,
+          1
+        ]
+      ],
+      "nose": {
+        "kind": "ogive"
+      },
+      "surfaces": [
+        {
+          "kind": "tail",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.0,
+          "root": 0.06,
+          "taper": 0.5,
+          "span": 0.62,
+          "sweepDeg": 40,
+          "rollAssumed": true
+        },
+        {
+          "kind": "wing",
+          "count": 4,
+          "rollDeg": 45,
+          "at": 0.08,
+          "root": 0.33,
+          "taper": 0.75,
+          "span": 0.58,
+          "sweepDeg": 15,
+          "rollAssumed": true
+        }
+      ],
+      "nozzle": {
+        "exit": 0.6,
+        "length": 0.05
+      },
+      "paint": {
+        "body": "green_grey",
+        "nose": "white",
+        "surfaces": "green_grey"
+      },
+      "launch": {
+        "method": "rail",
+        "ignition": "unstated",
+        "rounds": 4
+      },
+      "basis": [
+        {
+          "part": "dimensions",
+          "kind": "source",
+          "ref": "src_wp_buk"
+        },
+        {
+          "part": "surfaces",
+          "kind": "source",
+          "ref": "src_wp_buk",
+          "note": "Wingspan 860 mm on a 400 mm body: exposed half-span 0.58 diameters"
+        },
+        {
+          "part": "profile",
+          "kind": "photo",
+          "ref": "med_buk_m1_museum"
+        },
+        {
+          "part": "surfaces",
+          "kind": "photo",
+          "ref": "med_buk_m1_museum",
+          "note": "Long-chord, low-span wings along the rear body; small tail control fins"
+        },
+        {
+          "part": "nose",
+          "kind": "photo",
+          "ref": "med_buk_m1_museum"
+        },
+        {
+          "part": "paint",
+          "kind": "photo",
+          "ref": "med_buk_m1_museum"
+        },
+        {
+          "part": "launch",
+          "kind": "photo",
+          "ref": "med_buk_9a310m1_2",
+          "note": "Four rounds on the launcher's turntable rails (rounds not identified as 9M38M1)"
+        }
+      ],
+      "confidence": "photo_read",
+      "note": "Read from a side-on museum photograph (P5). Wing and fin stations are approximate; the wingspan is from the cited figure. The tail fin span is read from the photograph only."
     }
   ],
   "not_published": [
@@ -3441,14 +3537,6 @@
     },
     {
       "missile_id": "msl_5v55r",
-      "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
-      "searched": [
-        "Cited sources for this round (see missiles.json facts)"
-      ],
-      "checked_on": "2026-12-19"
-    },
-    {
-      "missile_id": "msl_9m38m1",
       "reason": "Comparator added in P4 from an encyclopedic reference; no photograph was read for surfaces, so the cited length and diameter are drawn on a class-typical shape.",
       "searched": [
         "Cited sources for this round (see missiles.json facts)"
