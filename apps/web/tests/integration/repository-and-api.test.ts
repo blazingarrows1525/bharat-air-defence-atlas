@@ -222,22 +222,26 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     expect(gapsRes.countryByDecade.some((c) => c.row_key === "country_chn" && c.cell_state === "verified")).toBe(true);
 
     const releases = service.listDatasetReleases();
-    expect(releases).toHaveLength(16);
+    expect(releases).toHaveLength(17);
     // Slice F9 (B-08): the newest release shows the digests frozen at publication.
-    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v16_p4");
+    const latestRelease = service.getDatasetReleaseDetail("rel_2026_12_v17_p5");
     expect(latestRelease).not.toBeNull();
-    expect(latestRelease!.version).toBe("1.8.0");
+    expect(latestRelease!.version).toBe("1.9.0");
     expect(latestRelease!.freeze_status).toBe("frozen");
-    expect(latestRelease!.frozen_at).toBe("2026-12-19");
+    expect(latestRelease!.frozen_at).toBe("2026-12-20");
     expect(latestRelease!.files).toHaveLength(36);
-    // v1.8.0 was frozen from the current data, so every download still matches its published digest.
+    // v1.9.0 was frozen from the current data, so every download still matches its published digest.
     expect(latestRelease!.files!.every((f) => f.matches_release)).toBe(true);
+    // P5 added photographs and their sources: v1.8.0 keeps its published digests and reports exactly what changed.
+    const p4 = service.getDatasetReleaseDetail("rel_2026_12_v16_p4")!;
+    expect(p4.version).toBe("1.8.0");
+    expect([...new Set(p4.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["coverage", "media", "sources"]);
     // P4 added eight systems with their sources, claims, events and rounds: v1.7.0 keeps its published
     // digests and reports exactly which downloads changed since.
     const p29 = service.getDatasetReleaseDetail("rel_2026_12_v15_p29")!;
     expect(p29.version).toBe("1.7.0");
     expect(p29.frozen_at).toBe("2026-12-09");
-    expect([...new Set(p29.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "sources", "systems", "timeline"]);
+    expect([...new Set(p29.files!.filter((f) => !f.matches_release).map((f) => f.dataset))].sort()).toEqual(["claims", "coverage", "media", "sources", "systems", "timeline"]);
     // P2-9 added three photographs and their sources: v1.6.0 keeps its published digests and reports
     // exactly which downloads changed since.
     const s7 = service.getDatasetReleaseDetail("rel_2026_12_v14_s7")!;
@@ -327,7 +331,7 @@ describe("SqliteAtlasRepository & AtlasService Integration", () => {
     const labPayload = service.getResearchLabPayload(repoRoot);
     expect(labPayload.mlLabReport?.model_card.model_id).toBe("atlas-procedural-silhouette-mlp-v1");
     expect(labPayload.timelineAnomalies.length).toBeGreaterThan(5);
-    expect(labPayload.releaseDiffs).toHaveLength(15);
+    expect(labPayload.releaseDiffs).toHaveLength(16);
     expect(labPayload.linkHealth?.counts.total_checked).toBeGreaterThanOrEqual(15);
     expect(JSON.stringify(labPayload.publicCorrectionLog)).not.toContain("contact_note");
 

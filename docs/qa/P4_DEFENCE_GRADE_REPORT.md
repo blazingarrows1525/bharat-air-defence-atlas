@@ -50,7 +50,10 @@ Unit-cost guard; comparator and BMD names added to the numeric and service-confl
 | `vitest run` | 401 / 401 |
 | Playwright (full) | see the pull request |
 
-## 4. Not done
-- Researched exteriors and Commons photographs for the eight new systems.
+## 4. Follow-up done in P5 (release v1.9.0)
+- Twenty Commons photographs for the new systems; six of the eight meet three. HQ-16 / LY-80 has two (a likely scale model was rejected), IRIS-T SLM none located.
+- 9M38M1 exterior read from a side-on museum photograph. The AMRAAM photo is too oblique to read stations honestly, so the remaining new rounds stay class-typical.
+
+## 5. Not done
 - Kashtan (Indian Navy Talwar class) was considered and left out: its missile is the 9M311 already covered by Tunguska.
 - HawkScan: no hawk CLI or StackHawk key on this machine.
