@@ -28,6 +28,7 @@ import { resolveAirframe, specFor, type AirframeSpec, type ResolvedAirframe } fr
 import type { SilhouetteType } from "@/domain/types";
 import { AirframeModel } from "./airframe-model";
 import { LaunchSiteLife } from "./launch-crew";
+import { isSoftwareContext } from "./webgl-support";
 import { ForceRigObject, updateForceRig, useForceRig } from "./flight-forces";
 import { forcesAt } from "@/domain/launch-story";
 import { BIOME_FLORA, buildFloraModel } from "./site-flora";
@@ -4439,18 +4440,6 @@ function SceneContent(props: SceneProps) {
   );
 }
 
-/** P2-4: true when WebGL is drawn on the CPU (SwiftShader, llvmpipe, Microsoft Basic Render). */
-function isSoftwareRenderer(gl: THREE.WebGLRenderer): boolean {
-  try {
-    const ctx = gl.getContext();
-    const ext = ctx.getExtension("WEBGL_debug_renderer_info");
-    const name = String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
-    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-  } catch {
-    return false;
-  }
-}
-
 export default function LaunchSimulatorScene(props: SceneProps) {
   const [soft, setSoft] = React.useState(false);
   const { onSoftwareRenderer } = props;
@@ -4462,7 +4451,7 @@ export default function LaunchSimulatorScene(props: SceneProps) {
       gl={{ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        if (isSoftwareRenderer(gl)) {
+        if (isSoftwareContext(gl.getContext())) {
           setSoft(true);
           onSoftwareRenderer?.();
         }

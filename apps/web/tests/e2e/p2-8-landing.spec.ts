@@ -20,6 +20,28 @@ test.describe("P2-8: landing effects", () => {
     await expect(sky).toHaveAttribute("data-sky-time", "night");
   });
 
+  test("without a graphics card the home page stays on its still sky, and every chapter still reads", async ({ page }) => {
+    // Report a processor-drawn renderer. The opening scene once ran at 2 frames a second on one.
+    await page.addInitScript(() => {
+      for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+        const original = proto.getParameter;
+        proto.getParameter = function (this: WebGLRenderingContext, name: number) {
+          return name === 0x9246 || name === this.RENDERER ? "Google SwiftShader" : original.call(this, name);
+        } as typeof original;
+      }
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const story = page.locator("[data-launch-story]");
+    const height = await story.evaluate((el) => (el as HTMLElement).offsetHeight);
+    for (const at of [0.2, 0.4, 0.6, 0.8]) {
+      await page.evaluate((y) => window.scrollTo(0, y), height * at);
+      await expect(story.locator("article:visible h2").first()).toBeVisible();
+    }
+    await expect(page.locator("[data-sunset-sky]")).toBeVisible();
+    await expect(page.locator("main canvas")).toHaveCount(0);
+  });
+
   test("the launch picker shows each missile at true scale and loads no 3D until asked", async ({ page }) => {
     await page.goto("/");
     const open = page.getByRole("button", { name: /Open the live launches/ });
