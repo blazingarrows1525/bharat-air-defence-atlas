@@ -32,14 +32,14 @@ const STATUS_LABEL: Record<string, string> = {
   global_comparator: "Global comparator, not in Indian service",
 };
 
-interface Drawn {
+export interface Drawn {
   round: LineupRound;
   a: ResolvedAirframe;
   side: ReturnType<typeof sideProfile>;
   halfSpanM: number;
 }
 
-function drawn(round: LineupRound): Drawn {
+export function drawn(round: LineupRound): Drawn {
   const spec = specFor(round.missileId, round.silhouette, round.airframe ? [round.airframe] : []);
   const a = resolveAirframe(spec, round.lengthM, round.diameterM);
   const side = sideProfile(a);
@@ -89,15 +89,15 @@ const GAP = 18;
 const PERSON_M = 1.8;
 
 /** A standing 1.8 m figure for scale, feet on the baseline. */
-function Person({ x, scale }: { x: number; scale: number }) {
+export function Person({ x, scale, baseY = BASE }: { x: number; scale: number; baseY?: number }) {
   const h = PERSON_M * scale;
-  const y = (f: number) => BASE - f * h;
+  const y = (f: number) => baseY - f * h;
   const w = h * 0.26;
   return (
     <g className="fill-ink-3" aria-hidden="true">
       <circle cx={x} cy={y(0.935)} r={h * 0.065} />
       <path
-        d={`M ${x - w / 2} ${y(0.83)} Q ${x} ${y(0.86)} ${x + w / 2} ${y(0.83)} L ${x + w * 0.42} ${y(0.5)} L ${x + w * 0.2} ${y(0.5)} L ${x + w * 0.22} ${BASE} L ${x + w * 0.04} ${BASE} L ${x} ${y(0.47)} L ${x - w * 0.04} ${BASE} L ${x - w * 0.22} ${BASE} L ${x - w * 0.2} ${y(0.5)} L ${x - w * 0.42} ${y(0.5)} Z`}
+        d={`M ${x - w / 2} ${y(0.83)} Q ${x} ${y(0.86)} ${x + w / 2} ${y(0.83)} L ${x + w * 0.42} ${y(0.5)} L ${x + w * 0.2} ${y(0.5)} L ${x + w * 0.22} ${baseY} L ${x + w * 0.04} ${baseY} L ${x} ${y(0.47)} L ${x - w * 0.04} ${baseY} L ${x - w * 0.22} ${baseY} L ${x - w * 0.2} ${y(0.5)} L ${x - w * 0.42} ${y(0.5)} Z`}
       />
     </g>
   );

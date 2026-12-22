@@ -48,9 +48,9 @@ export const STATIC_ROUTE_METADATA = {
   },
   catalogue: {
     path: "/catalogue",
-    title: "System Catalogue & Candidate Scope Register",
+    title: "System Catalogue",
     description:
-      "Browse all 25 verified surface-to-air missile dossiers (22 Indian families and 3 isolated global comparative benchmarks) alongside documented scope transparency.",
+      "Every surface-to-air missile system in the atlas: India's own, imported and co-developed systems first, then foreign systems kept for comparison, with cited figures and photographs.",
   },
   search: {
     path: "/search",

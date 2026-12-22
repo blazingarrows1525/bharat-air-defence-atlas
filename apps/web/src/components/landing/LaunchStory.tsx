@@ -186,7 +186,7 @@ export function LaunchStory({ data, children }: { data: StoryData; children: Rea
           </div>
         )}
         {/* Scrims keep each chapter's text readable over any frame of the world. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas/95 via-canvas/30 to-transparent lg:bg-gradient-to-r lg:from-canvas/85 lg:via-canvas/25 lg:to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas/95 via-canvas/70 to-transparent lg:bg-gradient-to-r lg:from-canvas/90 lg:via-canvas/75 lg:via-35% lg:to-transparent lg:to-60%" />
 
         <div className="pointer-events-none absolute inset-0">
           {/* Chapter 1: the page's headline and the atlas in brief. */}

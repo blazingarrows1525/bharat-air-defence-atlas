@@ -2,6 +2,15 @@
 
 All notable changes to **Bharat Air Defence Atlas** are documented in this file following semantic versioning and human-impact grouping.
 
+## [Unreleased] - P7: landing page, system pages and catalogue (2026-12-22)
+
+- **Changed (home):** the six launches are now named buttons. Each shows its missile at true scale beside a person, and the 3D launch loads only when played. Two overlapping system lists became one index, "How India came by each system", with a photograph that follows the pointer or keyboard focus. The opening copy sits on a stronger scrim so it is readable before the 3D sky loads.
+- **Changed (system pages):** each opens with six key figures (length, diameter, launch weight, top speed, published range and altitude), every one linked to its source or marked "Not published". "At a glance" draws the system's measured missiles to scale beside a person. Section names are plainer, and each page links to the previous and next system.
+- **Changed (catalogue):** a compact register with a photograph, a short summary and cited figures from one named missile per system. India's systems come first; comparators sit under "For comparison, not in Indian service".
+- **Fixed (home):** Trishul, a cancelled Indian design, was filed under systems bought from other countries.
+- **Removed:** the unused era picker, and the launch panel's unused full-page layout and autoplay switch.
+- **Changed (tests):** `E2E_PORT` moves the browser tests off port 3005 when another program holds it.
+
 ## [Unreleased] - P6: eight more systems and launch realism (2026-12-21)
 
 - **Added (data, release v1.10.0):** eight global comparators (41 systems, 57 rounds), each pinned to one Wikipedia revision and placed beside its Indian peer or regional context: Tor-M1 (9M330, peer to QRSAM), Pantsir-S1 (57E6, successor in role to Tunguska), Crotale (R440; Pakistan Air Force operator), HQ-7 / FM-90, Spada 2000 / Aspide 2000 (Pakistan's 2007 order), CAMM / Sky Sabre (cold soft-vertical-launch peer to VL-SRSAM), Arrow 2 and David's Sling / Stunner (BMD peers to PDV, AAD and AD-1). Source caveats are kept: the Pantsir round's diameter is left out (uncited in the source) and David's Sling figures are marked as estimates. Twenty rights-cleared Commons photographs come with them (five systems meet three; Spada and David's Sling have two, Crotale one).

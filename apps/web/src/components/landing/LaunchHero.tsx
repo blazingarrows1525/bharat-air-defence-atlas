@@ -3,8 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
+import { Pause, Play } from "@phosphor-icons/react";
 import { useMotionPreference } from "../MotionProvider";
+import { Person, RoundSilhouette, drawn } from "../ScaleLineup";
+import { formatMetres, type LineupRound } from "@/domain/exhibit-lineup";
 import type { HudRefs, LaunchEnvironment, SimState, TimeOfDay } from "../LaunchSimulatorScene";
 import { buildFlight, flightInputsFor } from "@/domain/launch-simulation";
 import { signatureForFlight } from "@/domain/launch-signature";
@@ -17,12 +19,10 @@ import type { MissileTypeView, VariantRecord } from "@/domain/types";
 const LaunchSimulatorScene = dynamic(() => import("../LaunchSimulatorScene"), { ssr: false, loading: () => null });
 
 /**
- * P3: the home page opens on the launch simulator itself. A short, silent loop of real simulator
- * launches plays behind the headline, each a different launch signature (ramjet, separating
- * booster, cold start, shoulder launch, reduced smoke), in the simulator's photographed skies.
- * It autoplays from tablet width up (640 px) without reduced motion; phones and reduced-motion readers
- * start it with a button. It pauses when scrolled away and has its own pause control (WCAG 2.2.2).
- * The scenery is generic and illustrative, as in the simulator.
+ * Six launches from the simulator, one per launch signature (ramjet, cold start, separating
+ * booster, shoulder launch, reduced smoke, canister). The reader picks a missile, sees it at true
+ * scale beside a person, and presses play; nothing heavy loads before that. The 3D scene unmounts
+ * when it scrolls away and has its own pause control (WCAG 2.2.2). The scenery is generic.
  */
 export interface LaunchShowcase {
   slug: string;
@@ -32,6 +32,8 @@ export interface LaunchShowcase {
   timeOfDay: TimeOfDay;
   variants: VariantRecord[];
   missiles: MissileTypeView[];
+  /** The round as measured for the scale drawing; null when no length is published. */
+  round: LineupRound | null;
   launcher: LauncherRecord | null;
   platformRecord: PlatformRecord | null;
 }
@@ -53,21 +55,14 @@ function webglAvailable(): boolean {
   }
   return webglCache;
 }
-function subscribeWide(cb: () => void) {
-  const mq = window.matchMedia("(min-width: 40rem)");
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-}
-const isWide = () => window.matchMedia("(min-width: 40rem)").matches;
 function heroQuality(): GraphicsQuality {
   const cores = navigator.hardwareConcurrency ?? 4;
   return window.matchMedia("(min-width: 64rem)").matches && cores >= 8 ? "cinematic" : "standard";
 }
 
-export function LaunchHero({ showcases, layout = "hero" }: { showcases: LaunchShowcase[]; layout?: "hero" | "panel" }) {
+export function LaunchHero({ showcases }: { showcases: LaunchShowcase[] }) {
   const { reducedMotion } = useMotionPreference();
   const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => false);
-  const wide = useSyncExternalStore(subscribeWide, isWide, () => false);
   const autoQuality = useSyncExternalStore(emptySubscribe, heroQuality, () => "standard" as GraphicsQuality);
   const [quality, setQuality] = useState<GraphicsQuality | null>(null);
   const [index, setIndex] = useState(0);
@@ -104,10 +99,10 @@ export function LaunchHero({ showcases, layout = "hero" }: { showcases: LaunchSh
       : show.environment === "naval_deck" ? "scrubland" : show.environment
     : undefined;
 
-  // P4: the photoreal launches are heavy (photographed skies and ground, tens of MB): they never
-  // start on their own. The reader presses play, and the scene unmounts when scrolled away.
-  const autoplay = false && wide && !reducedMotion;
-  const running = hasWebgl && !failed && Boolean(flight) && (autoplay || requested) && visible;
+  // The photoreal launches are heavy (photographed skies and ground), so they never start alone.
+  const running = hasWebgl && !failed && Boolean(flight) && requested && visible;
+  const poster = useMemo(() => (show?.round ? drawn(show.round) : null), [show]);
+  const tallest = Math.max(2, ...showcases.map((s) => s.round?.lengthM ?? 0));
 
   useEffect(() => {
     const el = rootRef.current;
@@ -158,86 +153,109 @@ export function LaunchHero({ showcases, layout = "hero" }: { showcases: LaunchSh
   if (!show) return null;
   const sceneQuality = quality ?? autoQuality;
 
+  const posterScale = 430 / tallest;
   return (
-    <div ref={rootRef} className="absolute inset-0" data-launch-hero={running ? "running" : "poster"} data-showcase={show.slug}>
-      {running && flight && inputs && (
-        // On large screens the launch fills the right two-thirds (the director keeps the round
-        // centred), its left edge fading into the photographed sky behind the headline.
-        <div className={layout === "hero" ? "absolute inset-0 lg:left-[30%] lg:[mask-image:linear-gradient(to_right,transparent,black_24%)]" : "absolute inset-0"} aria-hidden="true">
-          <LaunchSimulatorScene
-            flight={flight}
-            platform={inputs.platform}
-            sim={sim}
-            hud={hud}
-            cameraMode="director"
-            showTrace={false}
-            showSmoke
-            showLabels={false}
-            timeOfDay={show.timeOfDay}
-            wind="light"
-            environment={environment}
-            reducedMotion={reducedMotion}
-            resetSignal={resetSignal}
-            documentedLabels={{ altitude: null, range: null }}
-            onTick={onTick}
-            onFail={onFail}
-            quality={sceneQuality}
-            onPerformanceDrop={onPerformanceDrop}
-            onSoftwareRenderer={onFail}
-            airframe={missile?.airframe ?? null}
-            finish={null}
-            launcher={show.launcher}
-            platformRecord={show.platformRecord}
-            intercept={null}
-            signature={signature}
-          />
-        </div>
-      )}
-
-      {/* The live-launch caption and its controls. */}
-      {/* Phones: at the top of the hero, so the launch is offered in the first screen; large
-          screens: bottom right, beside the headline. */}
-      <div className={layout === "hero" ? "absolute inset-x-4 top-4 z-10 flex justify-end sm:inset-x-6 lg:bottom-8 lg:top-auto" : "absolute inset-x-3 bottom-3 z-10 flex justify-start sm:inset-x-4 sm:bottom-4"}>
-        <div className="atlas-glass pointer-events-auto flex max-w-md flex-col gap-3 rounded-[14px] border border-line p-4">
-          <div key={show.slug} className="p3-caption-in">
-            <p className="text-sm text-ink-3">{running ? "Live simulation, silent" : "Live simulation"}</p>
-            <p className="font-display text-2xl font-bold leading-tight text-ink">{show.systemName}</p>
-            {signature && (
-              <p className="text-sm leading-relaxed text-ink-2">
-                {missile?.name ?? show.systemName}: {signature.label.toLowerCase()}.
-              </p>
+    <div>
+      <div role="group" aria-label="Choose a launch" className="mb-4 flex flex-wrap gap-2">
+        {showcases.map((s, i) => (
+          <button
+            key={s.slug}
+            type="button"
+            aria-pressed={i === index}
+            onClick={() => goTo(i)}
+            className="min-h-11 rounded border border-line-strong px-3.5 text-sm font-semibold text-ink hover:border-accent-line aria-pressed:border-accent-line aria-pressed:bg-accent-tint aria-pressed:text-accent-ink"
+          >
+            {s.missiles[0]?.name ?? s.systemName}
+          </button>
+        ))}
+      </div>
+      <div ref={rootRef} className="relative h-[64svh] min-h-[420px] overflow-hidden border border-line bg-[url(/landing/sky/dusk.webp)] bg-cover bg-center" data-launch-hero={running ? "running" : "poster"} data-showcase={show.slug}>
+        {!running && (
+          <div className="absolute inset-0 bg-canvas/70">
+            {poster && (
+              <svg key={show.slug} viewBox="0 0 520 500" preserveAspectRatio="xMidYMax meet" role="img" aria-label={`${show.round!.name}, ${formatMetres(show.round!.lengthM)} long, beside a 1.8 metre person.`} className="p3-caption-in absolute inset-x-0 top-6 h-[calc(100%-13rem)] w-full sm:left-auto sm:right-[6%] sm:h-[calc(100%-3rem)] sm:w-1/2">
+                <Person x={120} scale={posterScale} baseY={470} />
+                <RoundSilhouette d={poster} cx={300} baseY={470} scale={posterScale} active />
+                <line x1={40} x2={480} y1={470} y2={470} className="stroke-ink-3" />
+                <text x={300} y={494} textAnchor="middle" fontSize={20} className="fill-ink">
+                  {formatMetres(show.round!.lengthM)}
+                </text>
+                <text x={120} y={494} textAnchor="middle" fontSize={20} className="fill-ink-2">
+                  1.8 m
+                </text>
+              </svg>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {!running && hasWebgl && !failed ? (
-              <button
-                type="button"
-                onClick={() => setRequested(true)}
-                className="inline-flex items-center gap-2 rounded-full border border-accent-edge bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover"
-              >
-                <Play size={15} weight="fill" aria-hidden="true" />
-                Play the live launch
-              </button>
-            ) : running ? (
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-pressed={paused}
-                className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium text-ink hover:border-accent-line"
-              >
-                {paused ? <Play size={15} weight="fill" aria-hidden="true" /> : <Pause size={15} weight="fill" aria-hidden="true" />}
-                {paused ? "Resume" : "Pause"}
-              </button>
-            ) : null}
-            <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous launch" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink hover:border-accent-line">
-              <CaretLeft size={16} weight="bold" aria-hidden="true" />
-            </button>
-            <button type="button" onClick={() => goTo(index + 1)} aria-label="Next launch" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink hover:border-accent-line">
-              <CaretRight size={16} weight="bold" aria-hidden="true" />
-            </button>
-            <Link href={`/systems/${show.slug}#launch-simulation`} className="ml-auto text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
-              Open this launch
-            </Link>
+        )}
+        {running && flight && inputs && (
+          <div className="absolute inset-0" aria-hidden="true">
+            <LaunchSimulatorScene
+              flight={flight}
+              platform={inputs.platform}
+              sim={sim}
+              hud={hud}
+              cameraMode="director"
+              showTrace={false}
+              showSmoke
+              showLabels={false}
+              timeOfDay={show.timeOfDay}
+              wind="light"
+              environment={environment}
+              reducedMotion={reducedMotion}
+              resetSignal={resetSignal}
+              documentedLabels={{ altitude: null, range: null }}
+              onTick={onTick}
+              onFail={onFail}
+              quality={sceneQuality}
+              onPerformanceDrop={onPerformanceDrop}
+              onSoftwareRenderer={onFail}
+              airframe={missile?.airframe ?? null}
+              finish={null}
+              launcher={show.launcher}
+              platformRecord={show.platformRecord}
+              intercept={null}
+              signature={signature}
+            />
+          </div>
+        )}
+
+        {/* The caption and its controls. */}
+        <div className="absolute inset-x-3 bottom-3 z-10 flex justify-start sm:inset-x-4 sm:bottom-4">
+          <div className="atlas-glass pointer-events-auto flex max-w-md flex-col gap-3 border border-line p-4">
+            <div key={show.slug} className="p3-caption-in">
+              <p className="text-sm text-ink-3">{running ? "Live simulation, silent" : "Live simulation"}</p>
+              <p className="font-display text-2xl font-bold leading-tight text-ink">{show.systemName}</p>
+              {signature && (
+                <p className="text-sm leading-relaxed text-ink-2">
+                  {missile?.name ?? show.systemName}: {signature.label.toLowerCase()}.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!running && hasWebgl && !failed ? (
+                <button
+                  type="button"
+                  onClick={() => setRequested(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-accent-edge bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+                >
+                  <Play size={15} weight="fill" aria-hidden="true" />
+                  Play the live launch
+                </button>
+              ) : running ? (
+                <button
+                  type="button"
+                  onClick={() => setPaused((p) => !p)}
+                  aria-pressed={paused}
+                  className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium text-ink hover:border-accent-line"
+                >
+                  {paused ? <Play size={15} weight="fill" aria-hidden="true" /> : <Pause size={15} weight="fill" aria-hidden="true" />}
+                  {paused ? "Resume" : "Pause"}
+                </button>
+              ) : null}
+              <Link href={`/systems/${show.slug}#launch-simulation`} className="ml-auto text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
+                Open this launch
+              </Link>
+            </div>
           </div>
         </div>
       </div>
