@@ -26,6 +26,7 @@ import { DocumentaryFigure } from "./DocumentaryFigure";
 import { DocumentaryMediaGallery } from "./DocumentaryMediaGallery";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { System3DViewerShell } from "./System3DViewerShell";
+import { KeyFigures, SystemScale } from "./SystemFigures";
 import { formatTaxonomyLabel, formatProgrammeStatus } from "@/domain/system-labels";
 import { PhoneFirstSet } from "./PhoneFirstSet";
 import { phoneExtra } from "./phone-first-set";
@@ -47,15 +48,22 @@ function getServicePillLabels(system: SamSystemRecord, services: SystemDetailPay
   return matchingServices;
 }
 
+export interface SystemLink {
+  slug: string;
+  name: string;
+}
+
 const NO_RECORDINGS: LaunchRecordingView[] = [];
 const NO_FINISHES: ServiceFinishView[] = [];
 
 export function SystemDossierClient({
   dossier,
   initialVariantId,
+  neighbours,
 }: {
   dossier: SystemDetailPayload & { missiles?: MissileTypeView[]; recordings?: LaunchRecordingView[]; finishes?: ServiceFinishView[]; launcher?: LauncherView | null; platform?: PlatformRecord | null };
   initialVariantId?: string;
+  neighbours?: { previous: SystemLink | null; next: SystemLink | null };
 }) {
   const missiles = dossier.missiles ?? [];
   const recordings = dossier.recordings ?? NO_RECORDINGS;
@@ -238,9 +246,8 @@ export function SystemDossierClient({
                 role="note"
                 className="max-w-[58ch] border-l-2 border-accent-edge pl-4 text-sm leading-relaxed text-ink-2"
               >
-                <strong className="font-semibold text-ink">Global Comparative Benchmark Only (NOT in Indian Service):</strong>{" "}
-                Profiled from origin-country references ({dossier.system.country_of_origin ?? "Global"}) for
-                cross-architecture comparison, and excluded from India&apos;s verified inventory count.
+                <strong className="font-semibold text-ink">Not in Indian service.</strong> This system ({dossier.system.country_of_origin ?? "Global"}) is
+                here for comparison only and is not counted among India&apos;s systems.
               </p>
             )}
 
@@ -249,26 +256,28 @@ export function SystemDossierClient({
                 href="#visual-heading"
                 className="inline-flex items-center rounded-[4px] border border-accent-edge bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
               >
-                Explore 3D &amp; Scaled Exterior
+                See it in 3D
               </a>
               <a
                 href="#launch-simulation"
                 className="inline-flex items-center rounded-[4px] border border-line-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:border-accent-line"
               >
-                Educational Launch Simulator
+                Fly the simulation
               </a>
               <Link
                 href={`/compare?systems=${dossier.system.slug}`}
                 className="inline-flex items-center rounded-[4px] border border-line-strong bg-canvas px-4 py-2.5 text-sm font-medium text-ink-2 hover:border-accent-line hover:text-ink"
               >
-                Compare System
+                Compare
               </Link>
             </div>
+
+            <KeyFigures missiles={missiles} selectedId={selectedMissileId} onSelect={setSelectedMissileId} />
 
             {(dossier.system.aliases.length > 0 || dossier.system.system_id) && (
               <details className="border-t border-line pt-3 text-sm text-ink-2">
                 <summary className="cursor-pointer font-mono text-xs text-ink-3 hover:text-accent-ink">
-                  Designations, alternate names &amp; review stamp ({dossier.system.last_reviewed_at})
+                  Other names and last review ({dossier.system.last_reviewed_at})
                 </summary>
                 <div className="mt-2 space-y-1 text-sm">
                   {dossier.system.aliases.length > 0 && (
@@ -310,35 +319,38 @@ export function SystemDossierClient({
           <h2 id="at-a-glance" className="font-display text-2xl font-bold text-ink">
             At a glance
           </h2>
-          <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
+          {missiles.length > 0 && (
+            <div className="mt-5">
+              <SystemScale system={dossier.system} missiles={missiles} variants={dossier.variants} />
+            </div>
+          )}
+          <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-5">
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">
-                Evidence completeness ({coverage.rubric_version})
-              </dt>
+              <dt className="text-sm text-ink-3">How complete the evidence is</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
                 {formatCompletenessBandLabel(coverage.completeness_band)} ({coveragePct}%)
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Tier-1 primary share</dt>
+              <dt className="text-sm text-ink-3">From primary sources</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
-                {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} Tier-1 sources)
+                {coverage.source_quality.primary_source_share_pct}% ({coverage.source_quality.tier_1_sources} sources)
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Approved claims</dt>
+              <dt className="text-sm text-ink-3">Approved claims</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-ink">
                 {coverage.evidence_confidence.total_dedup_claims} ({coverage.evidence_confidence.officially_documented} officially documented)
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-3">Coverage warnings</dt>
+              <dt className="text-sm text-ink-3">Gaps in the evidence</dt>
               <dd className="mt-1">
                 <Link
                   href={`/evidence/coverage?system=${dossier.system.system_id}`}
                   className="font-display text-lg font-semibold text-accent-ink underline-offset-4 hover:underline"
                 >
-                  {coverage.hard_stops.length} warning{coverage.hard_stops.length === 1 ? "" : "s"} · inspect the rubric
+                  {coverage.hard_stops.length === 0 ? "None flagged" : `${coverage.hard_stops.length} flagged`}
                 </Link>
               </dd>
             </div>
@@ -380,7 +392,7 @@ export function SystemDossierClient({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="visual-heading" className="font-display text-2xl font-bold text-ink">
-            Illustrative Exterior Profile &amp; Spatial Inspection
+            Look closer
           </h2>
           <div className="flex flex-wrap gap-2">
             <a
@@ -452,7 +464,7 @@ export function SystemDossierClient({
       <section aria-labelledby="variants-heading" className="space-y-5">
         <div>
           <h2 id="variants-heading" className="font-display text-2xl font-bold text-ink">
-            Variant Separation &amp; Specification Matrix
+            Variants and specifications
           </h2>
           <p className="mt-1 text-sm text-ink-2">
             Specifications are strictly isolated per verified variant. Undisclosed metrics remain{" "}
@@ -548,7 +560,7 @@ export function SystemDossierClient({
           <div className="flex items-center gap-2">
             <Info size={18} weight="bold" className="text-ok-ink" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-ink">
-              Verified &amp; Documented Baseline
+              What is documented
             </h2>
           </div>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-2">
@@ -562,7 +574,7 @@ export function SystemDossierClient({
           <div className="flex items-center gap-2">
             <WarningCircle size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-ink">
-              What Is Not Publicly Established / Excluded
+              What is not known, or left out
             </h2>
           </div>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-2">
@@ -594,7 +606,7 @@ export function SystemDossierClient({
           <div className="flex items-center gap-2">
             <GitBranch size={18} weight="bold" className="text-accent-ink" aria-hidden="true" />
             <h2 id="graph-heading" className="font-display text-lg font-bold text-ink">
-              Subsystems &amp; Sensor Separation
+              Sensors and other subsystems
             </h2>
           </div>
           <PhoneFirstSet
@@ -623,7 +635,7 @@ export function SystemDossierClient({
 
         <div className="rounded-[4px] border border-line bg-surface p-5 space-y-4">
           <h2 className="font-display text-lg font-bold text-ink">
-            Verified Institutional &amp; Industrial Contributions
+            Who built it
           </h2>
           <PhoneFirstSet
             className="space-y-3"
@@ -665,7 +677,7 @@ export function SystemDossierClient({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="claims-heading" className="font-display text-2xl font-bold text-ink">
-              Verified Atomic Claim Ledger ({filteredClaims.length} / {dossier.claims.length})
+              Every claim and its source ({filteredClaims.length} of {dossier.claims.length})
             </h2>
             <p className="mt-1 text-sm text-ink-2">
               Every fact is backed by one or more verified sources. Click &quot;Inspect Evidence&quot;
@@ -784,7 +796,7 @@ export function SystemDossierClient({
         <section aria-labelledby="conflicts-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="conflicts-heading" className="font-display text-2xl font-bold text-ink">
-              Source Discrepancy &amp; Conflict Register ({referencedConflicts.length})
+              Where sources disagree ({referencedConflicts.length})
             </h2>
             <Link
               href={`/conflicts?subject=${dossier.system.system_id}`}
@@ -839,6 +851,21 @@ export function SystemDossierClient({
         summary="Send a correction with a source; an editor reviews every report before anything changes."
         openLabel="Open the correction form"
       >
+      {neighbours && (neighbours.previous || neighbours.next) && (
+        <nav aria-label="Other systems" className="grid gap-px border-y border-line bg-line sm:grid-cols-2">
+          {([["Previous system", neighbours.previous], ["Next system", neighbours.next]] as const).map(([label, link], i) =>
+            link ? (
+              <Link key={label} href={`/systems/${link.slug}`} className={`group bg-canvas py-6 ${i === 1 ? "sm:pl-6 sm:text-right" : "sm:pr-6"}`}>
+                <span className="block text-sm text-ink-3">{label}</span>
+                <span className="mt-1 block font-display text-2xl font-bold text-ink group-hover:text-accent-ink">{link.name}</span>
+              </Link>
+            ) : (
+              <span key={label} className="hidden bg-canvas sm:block" />
+            )
+          )}
+        </nav>
+      )}
+
       <section id="correction-heading" aria-label="Report an error in this dossier" className="space-y-3">
         <CorrectionForm defaultTargetType="system" defaultTargetId={dossier.system.system_id} />
       </section>

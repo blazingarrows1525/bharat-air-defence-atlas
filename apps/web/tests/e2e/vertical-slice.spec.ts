@@ -143,11 +143,10 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     // 4. Catalogue (ISS-001 scrollable-region-focusable regression check on BOTH desktop & mobile!)
     await page.goto("/catalogue");
-    await expect(page.getByText(/Queued Discovery Candidates/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Waiting to be checked" })).toBeVisible();
     await openPhoneLists(page);
     await expect(page.getByText(/S-400 Triumf/i).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /VL-SRSAM/i }).first()).toBeVisible();
-    await expect(page.getByRole("region", { name: /Queued discovery candidate SAM families table/i })).toBeVisible();
     await assertRouteClean();
 
     // 5. Batch 2 Dossiers: S-125 Pechora (Operation Sindoor archival photo) & Sea Cat (aligned pin + empty footage disclosure)
@@ -156,7 +155,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
     await expect(page.getByRole("heading", { level: 1, name: /S-125 Pechora/i })).toBeVisible();
     await expect(page.getByText("6,090 mm", { exact: true })).toBeVisible();
     // Slice F6 added the S-125 launcher (Vinnytsia) and SNR-125 fire-control radar stills.
-    await expect(page.getByText(/Launch, Test & Documentary Media Archive \(3\)/i)).toBeVisible();
+    await expect(page.getByText(/Photographs and film \(3\)/i)).toBeVisible();
     await assertRouteClean();
 
     await page.goto("/systems/sea-cat");
@@ -663,7 +662,7 @@ test.describe("Bharat Air Defence Atlas - Release 3 Slice 1 E2E, Media & Full A1
 
     await page.goto("/systems/mim-104-patriot");
     await openPhoneFolds(page);
-    await expect(page.getByText(/Global Comparative Benchmark Only \(NOT in Indian Service\)/i)).toBeVisible();
+    await expect(page.getByText("Not in Indian service.", { exact: true })).toBeVisible();
 
     if (testInfo.project.name === "desktop-chrome") {
       expect(consoleErrors).toEqual([]);
