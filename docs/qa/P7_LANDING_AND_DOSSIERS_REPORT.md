@@ -36,7 +36,7 @@ The phone figures use a phone-sized window on a desktop processor, so a real pho
 |---|---|
 | Seed validator | passes; 41 systems, unchanged |
 | `tsc`, `eslint`, production build | clean |
-| `vitest` | 408 tests, all passing. The PDF quarantine test starts Python and can pass its 5 s limit on a busy machine; it passes with a longer limit. |
+| `vitest` | 408 of 408 on a quiet machine. In the last full run, with the processor near 90%, the PDF quarantine test (untouched here; it starts Python) ran past its 5 s limit; it passes when given 30 s. |
 | Playwright, desktop and phone | 199 passed, 35 skipped by design, 0 failed. After the final title and markup edits the affected files ran again: 61 passed, and the home load-time check failed once (2.72 s against a 2.5 s limit) while other programs held the processor near 90%. Run alone it passed five times out of five (1.3 to 2.0 s), and it had read 0.64 s earlier the same day. |
 | HawkScan (dynamic security scan) | not run: no StackHawk API key on this machine. No routes, API or input handling were added. |
 
