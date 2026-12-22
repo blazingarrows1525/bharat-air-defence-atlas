@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMotionPreference } from "../MotionProvider";
+import { webglAccelerated } from "../webgl-support";
 import { SunsetSky } from "./SunsetSky";
 import type { StoryConductor } from "./LaunchStoryScene";
 import { sampleFlight } from "@/domain/flight-dynamics";
@@ -46,19 +47,6 @@ export interface StoryData {
 const CHAPTER_NAMES = ["Range", "Record", "Ignition", "Boost", "Sustain", "Altitude"] as const;
 
 const emptySubscribe = () => () => {};
-let webglCache: boolean | null = null;
-function webglAvailable(): boolean {
-  if (webglCache !== null) return webglCache;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    webglCache = Boolean(gl);
-    (gl as WebGLRenderingContext | null)?.getExtension?.("WEBGL_lose_context")?.loseContext();
-  } catch {
-    webglCache = false;
-  }
-  return webglCache;
-}
 function subscribeWide(cb: () => void) {
   const mq = window.matchMedia("(min-width: 64rem)");
   mq.addEventListener("change", cb);
@@ -68,7 +56,7 @@ const isWide = () => window.matchMedia("(min-width: 64rem)").matches;
 
 export function LaunchStory({ data, children }: { data: StoryData; children: React.ReactNode }) {
   const { reducedMotion } = useMotionPreference();
-  const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => false);
+  const hasWebgl = useSyncExternalStore(emptySubscribe, webglAccelerated, () => false);
   const wide = useSyncExternalStore(subscribeWide, isWide, () => false);
   const sectionRef = useRef<HTMLElement>(null);
   const chapterRefs = useRef<Array<HTMLElement | null>>([]);

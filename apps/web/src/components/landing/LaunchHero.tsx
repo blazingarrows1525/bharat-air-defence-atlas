@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Pause, Play } from "@phosphor-icons/react";
 import { useMotionPreference } from "../MotionProvider";
+import { webglAvailable } from "../webgl-support";
 import { Person, RoundSilhouette, drawn } from "../ScaleLineup";
 import { formatMetres, type LineupRound } from "@/domain/exhibit-lineup";
 import type { HudRefs, LaunchEnvironment, SimState, TimeOfDay } from "../LaunchSimulatorScene";
@@ -42,19 +43,6 @@ export interface LaunchShowcase {
 const SHOW_S = 13;
 
 const emptySubscribe = () => () => {};
-let webglCache: boolean | null = null;
-function webglAvailable(): boolean {
-  if (webglCache !== null) return webglCache;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    webglCache = Boolean(gl);
-    (gl as WebGLRenderingContext | null)?.getExtension?.("WEBGL_lose_context")?.loseContext();
-  } catch {
-    webglCache = false;
-  }
-  return webglCache;
-}
 function heroQuality(): GraphicsQuality {
   const cores = navigator.hardwareConcurrency ?? 4;
   return window.matchMedia("(min-width: 64rem)").matches && cores >= 8 ? "cinematic" : "standard";
