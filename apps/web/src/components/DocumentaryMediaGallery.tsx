@@ -46,7 +46,7 @@ export function DocumentaryMediaGallery({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-ink">
-              Launch, Test &amp; Documentary Media Archive
+              Photographs and film
             </h2>
             <p className="mt-1 text-sm text-ink-2">
               Official launch clips and rights-verified archival photographs are stored with explicit
@@ -86,7 +86,7 @@ export function DocumentaryMediaGallery({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="media-archive-heading" className="font-display text-2xl font-bold text-ink">
-            Launch, Test &amp; Documentary Media Archive ({media.length})
+            Photographs and film ({media.length})
           </h2>
           <p className="mt-1 text-sm text-ink-2">
             Clips use privacy-enhanced click-to-load embeds with zero automatic third-party frames

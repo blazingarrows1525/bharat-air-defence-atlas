@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useMotionPreference } from "../MotionProvider";
+import { webglAccelerated } from "../webgl-support";
 import { RoundSilhouette } from "../ScaleLineup";
 import { resolveAirframe, sideProfile, specFor } from "@/domain/airframe-spec";
 import { CONFIDENCE_LABEL, formatMetres, type LineupRound } from "@/domain/exhibit-lineup";
@@ -13,19 +14,6 @@ import type { HeroControls } from "./ExhibitHeroScene";
 const ExhibitHeroScene = dynamic(() => import("./ExhibitHeroScene"), { ssr: false, loading: () => null });
 
 const emptySubscribe = () => () => {};
-let webglCache: boolean | null = null;
-function webglAvailable(): boolean {
-  if (webglCache !== null) return webglCache;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    webglCache = Boolean(gl);
-    (gl as WebGLRenderingContext | null)?.getExtension?.("WEBGL_lose_context")?.loseContext();
-  } catch {
-    webglCache = false;
-  }
-  return webglCache;
-}
 
 const STATUS_SENTENCE: Record<string, string> = {
   in_indian_service: "In Indian service",
@@ -58,7 +46,7 @@ function StillDrawing({ round }: { round: LineupRound }) {
 
 export function ExhibitHero({ rounds }: { rounds: LineupRound[] }) {
   const { reducedMotion } = useMotionPreference();
-  const hasWebgl = useSyncExternalStore(emptySubscribe, webglAvailable, () => true);
+  const hasWebgl = useSyncExternalStore(emptySubscribe, webglAccelerated, () => true);
   const [index, setIndex] = useState(0);
   const [revealKey, setRevealKey] = useState(0);
   // P4: no canvas until the stage is near the viewport; drawing stops when it leaves.

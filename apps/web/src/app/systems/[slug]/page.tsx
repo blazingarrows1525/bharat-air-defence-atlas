@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getAtlasService } from "@/application/atlas-service";
 import { JsonLdScript } from "@/components/JsonLdScript";
 import { SystemDossierClient } from "@/components/SystemDossierClient";
+import { catalogueOrder } from "@/domain/catalogue-order";
 import {
   breadcrumbListJsonLd,
   buildMetadata,
@@ -53,6 +54,11 @@ export default async function SystemDetailPage({
     notFound();
   }
 
+  // The catalogue's order: India's systems first, then the comparators.
+  const order = catalogueOrder(getAtlasService().listSystemsCatalog({ page: 1, pageSize: 100, scope: "all" }).systems);
+  const at = order.findIndex((s) => s.slug === dossier.system.slug);
+  const link = (i: number) => (order[i] ? { slug: order[i].slug, name: order[i].name } : null);
+
   const pageUrl = canonicalUrl(`/systems/${dossier.system.slug}`);
 
   return (
@@ -67,7 +73,7 @@ export default async function SystemDetailPage({
           ]),
         ]}
       />
-      <SystemDossierClient dossier={dossier} initialVariantId={sp.variant} />
+      <SystemDossierClient dossier={dossier} initialVariantId={sp.variant} neighbours={{ previous: link(at - 1), next: link(at + 1) }} />
     </div>
   );
 }
