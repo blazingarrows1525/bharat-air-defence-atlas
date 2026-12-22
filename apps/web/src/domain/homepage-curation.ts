@@ -1,4 +1,3 @@
-import { selectHeroStill } from "./media-presentation";
 import type { EvidenceStatus, MediaAssetRecord, SamSystemRecord, TimelineEventRecord } from "./types";
 
 /**
@@ -55,63 +54,6 @@ export function selectDecadeHighlights(events: readonly TimelineEventRecord[]): 
       const highlight = candidates[0];
       return highlight ? [{ decade, eventCount: list.length, highlight }] : [];
     });
-}
-
-export interface EraExhibit<M extends MediaAssetRecord = MediaAssetRecord> {
-  system: SamSystemRecord;
-  still: M;
-  firstYear: number;
-}
-
-/**
- * Picks a historically spread set of systems that each have a hero-eligible still: systems are
- * placed by the year of their earliest timeline event, the timeline span is cut into `limit`
- * equal eras, and each era contributes its earliest-documented system. Systems in
- * `excludeSystemIds` (e.g. the system already shown in the page hero) are skipped so the same
- * photograph is never shown twice on one page.
- */
-export function selectEraExhibits<M extends MediaAssetRecord>(
-  systems: readonly SamSystemRecord[],
-  media: readonly M[],
-  events: readonly TimelineEventRecord[],
-  { limit = 4, excludeSystemIds = [] as readonly string[] } = {}
-): EraExhibit<M>[] {
-  const firstYearBySystem = new Map<string, number>();
-  for (const e of events) {
-    const y = eventYear(e);
-    if (!Number.isFinite(y)) continue;
-    const prev = firstYearBySystem.get(e.system_id);
-    if (prev === undefined || y < prev) firstYearBySystem.set(e.system_id, y);
-  }
-
-  const pool: EraExhibit<M>[] = [];
-  for (const system of systems) {
-    if (excludeSystemIds.includes(system.system_id)) continue;
-    const firstYear = firstYearBySystem.get(system.system_id);
-    if (firstYear === undefined) continue;
-    const still = selectHeroStill(media.filter((m) => m.system_id === system.system_id));
-    if (still) pool.push({ system, still, firstYear });
-  }
-  if (pool.length === 0 || limit <= 0) return [];
-
-  pool.sort((a, b) => a.firstYear - b.firstYear || a.system.system_id.localeCompare(b.system.system_id));
-  const minYear = pool[0]!.firstYear;
-  const maxYear = pool[pool.length - 1]!.firstYear;
-  const span = Math.max(1, maxYear - minYear + 1);
-
-  const chosen: EraExhibit<M>[] = [];
-  for (let i = 0; i < limit; i++) {
-    const lo = minYear + (span * i) / limit;
-    const hi = minYear + (span * (i + 1)) / limit;
-    const pick = pool.find((p) => p.firstYear >= lo && p.firstYear < hi && !chosen.includes(p));
-    if (pick) chosen.push(pick);
-  }
-  // Fill any empty eras with the next earliest unused systems so the section stays complete.
-  for (const p of pool) {
-    if (chosen.length >= limit) break;
-    if (!chosen.includes(p)) chosen.push(p);
-  }
-  return chosen.sort((a, b) => a.firstYear - b.firstYear);
 }
 
 export type DevelopmentPathwayKey = "imported" | "licensed_upgraded" | "co_developed" | "indigenous";
@@ -181,7 +123,7 @@ export function selectIndiaDevelopmentPathways(
     } else if (
       sys.programme_status.startsWith("indigenous") ||
       sys.programme_status.startsWith("under_development") ||
-      sys.system_id.includes("kusha")
+      sys.country_of_origin === "India"
     ) {
       buckets.indigenous.push(sys);
     } else {
@@ -192,23 +134,23 @@ export function selectIndiaDevelopmentPathways(
   const META: Array<{ key: DevelopmentPathwayKey; title: string; subtitle: string }> = [
     {
       key: "imported",
-      title: "Direct Imports & Operational Shield",
-      subtitle: "Turnkey acquisitions inducted across Cold War and modern regiments without claiming local origin.",
+      title: "Bought from other countries",
+      subtitle: "Systems designed and built abroad.",
     },
     {
       key: "licensed_upgraded",
-      title: "Licensed Assembly, Refurbishment & Depot Adaptation",
-      subtitle: "Foreign airframes sustained, digitised, or ground-adapted by BDL, HAL, Mazagon Dock, or 7 BRD.",
+      title: "Adapted or upgraded in India",
+      subtitle: "Foreign designs since refurbished, digitised or converted by Indian organisations.",
     },
     {
       key: "co_developed",
-      title: "Bilateral Co-Development",
-      subtitle: "Joint architecture design, radar integration, and multi-service variants with international partners.",
+      title: "Developed with a partner",
+      subtitle: "Designed jointly with an international partner.",
     },
     {
       key: "indigenous",
-      title: "Indigenous Design & R&D",
-      subtitle: "DRDO-originated interceptors, command networks, and user trials across Indian test ranges.",
+      title: "Designed in India",
+      subtitle: "DRDO programmes, from early demonstrators to systems on trial and in service.",
     },
   ];
 

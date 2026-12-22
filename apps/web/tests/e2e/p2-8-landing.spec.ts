@@ -20,6 +20,30 @@ test.describe("P2-8: landing effects", () => {
     await expect(sky).toHaveAttribute("data-sky-time", "night");
   });
 
+  test("the launch picker shows each missile at true scale and loads no 3D until asked", async ({ page }) => {
+    await page.goto("/");
+    const open = page.getByRole("button", { name: /Open the live launches/ });
+    if (await open.isVisible()) await open.click();
+    const choices = page.getByRole("group", { name: "Choose a launch" }).getByRole("button");
+    const panel = page.locator("[data-launch-hero]");
+    await panel.scrollIntoViewIfNeeded();
+    await expect(choices).toHaveCount(6);
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      await choices.nth(i).click();
+      await expect(choices.nth(i)).toHaveAttribute("aria-pressed", "true");
+      const drawing = panel.getByRole("img", { name: /beside a 1\.8 metre person/ });
+      await expect(drawing).toBeVisible();
+      seen.add((await drawing.getAttribute("aria-label"))!);
+      // The drawing stays inside its panel: it once ran off the bottom and lost the missile's fins.
+      const [d, box] = [(await drawing.boundingBox())!, (await panel.boundingBox())!];
+      expect(d.y + d.height).toBeLessThanOrEqual(box.y + box.height);
+    }
+    expect(seen.size).toBe(6);
+    await expect(panel).toHaveAttribute("data-launch-hero", "poster");
+    await expect(panel.locator("canvas")).toHaveCount(0);
+  });
+
   test("the decades ledger turns pages from the keyboard and the browser's back button", async ({ page }, info) => {
     test.skip(info.project.name.includes("mobile"), "phones get the plain list");
     await page.goto("/");

@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   selectDecadeHighlights,
-  selectEraExhibits,
   selectFeaturedDocumentaryClips,
   selectIndiaDevelopmentPathways,
 } from "../../src/domain/homepage-curation";
@@ -66,23 +65,6 @@ describe("selectDecadeHighlights", () => {
   });
 });
 
-describe("selectEraExhibits", () => {
-  it("returns historically ordered systems that each have a hero-eligible still, excluding the hero system", () => {
-    const india = systems.filter((s) => (s.atlas_scope ?? "india_focus") === "india_focus");
-    const out = selectEraExhibits(india, media, events, { limit: 4, excludeSystemIds: ["sys_kusha"] });
-    expect(out.length).toBe(4);
-    expect(out.map((x) => x.system.system_id)).not.toContain("sys_kusha");
-    const years = out.map((x) => x.firstYear);
-    expect([...years].sort((a, b) => a - b)).toEqual(years);
-    for (const x of out) expect(x.still.system_id).toBe(x.system.system_id);
-    expect(new Set(out.map((x) => x.still.media_id)).size).toBe(out.length);
-  });
-
-  it("returns an empty list rather than inventing exhibits when no system has a still", () => {
-    expect(selectEraExhibits(systems, [], events)).toEqual([]);
-  });
-});
-
 describe("selectIndiaDevelopmentPathways & selectFeaturedDocumentaryClips", () => {
   it("partitions every India-focus system into 4 canonical pathways with zero comparators", () => {
     const pathways = selectIndiaDevelopmentPathways(systems, orgRels, claims);
@@ -94,6 +76,11 @@ describe("selectIndiaDevelopmentPathways & selectFeaturedDocumentaryClips", () =
     ]);
     const indiaCount = systems.filter((s) => (s.atlas_scope ?? "india_focus") === "india_focus").length;
     const assigned = pathways.flatMap((p) => p.systems);
+    // A cancelled Indian programme is still an Indian design: Trishul was once filed as an import.
+    const madeInIndia = systems.filter((s) => s.country_of_origin === "India").map((s) => s.system_id);
+    const imported = new Set(pathways.find((p) => p.key === "imported")!.systems.map((s) => s.system_id));
+    expect(madeInIndia).toContain("sys_trishul");
+    expect(madeInIndia.filter((id) => imported.has(id))).toEqual([]);
     expect(assigned).toHaveLength(indiaCount);
     expect(new Set(assigned.map((s) => s.system_id)).size).toBe(indiaCount);
     for (const p of pathways) {

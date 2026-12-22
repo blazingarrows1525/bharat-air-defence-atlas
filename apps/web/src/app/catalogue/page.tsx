@@ -1,20 +1,24 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Camera, FilmSlate, MagnifyingGlass, Question, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, MagnifyingGlass, Question } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService } from "@/application/atlas-service";
 import { STATIC_ROUTE_METADATA } from "@/constants/seo";
-import { formatSpecValue, sanitizeExternalUrl } from "@/domain/invariants";
-import { formatMediaDateLine } from "@/domain/media-presentation";
+import { catalogueOrder } from "@/domain/catalogue-order";
+import { sanitizeExternalUrl } from "@/domain/invariants";
+import { formatProgrammeStatus, formatTaxonomyLabel } from "@/domain/system-labels";
 import { ArchiveImage } from "@/components/ArchiveImage";
 import { PhoneFirstSet } from "@/components/PhoneFirstSet";
 import { phoneExtra } from "@/components/phone-first-set";
+import type { MissileFactKey } from "@/domain/types";
 import { buildMetadata } from "@/services/seo";
 
 export const dynamic = "force-dynamic";
 
 /** Dossiers listed on phones before "Show all" (NP-13). */
 const PHONE_FIRST_SET = 6;
+/** Missile facts shown on a catalogue row. */
+const CARD_FACTS: MissileFactKey[] = ["length_mm", "mass_kg", "range_km_max"];
 export const metadata: Metadata = buildMetadata(STATIC_ROUTE_METADATA.catalogue);
 
 export default async function CataloguePage({
@@ -44,6 +48,7 @@ export default async function CataloguePage({
     (s) => s.atlas_scope === "global_comparator"
   ).length;
 
+  const systems = catalogueOrder(catalog.systems);
   const stills = atlas.listSystemStills();
   const verifiedIds = new Set(catalog.systems.map((s) => s.system_id));
   const { indiaInventoried } = atlas.getCoverageSummary();
@@ -55,16 +60,10 @@ export default async function CataloguePage({
     <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl space-y-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-ink">
-            System Catalogue &amp; Discovery Scope Register
-          </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Verified SAM Dossiers &amp; Candidate Pipeline
-          </h1>
-          <p className="text-sm leading-relaxed text-ink-2">
-            Only fully audited, evidence-linked systems enter the verified catalogue. Remaining
-            candidate families are transparently listed below in unverified status with zero guessed
-            specifications until their research batches pass review.
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Every system in the atlas</h1>
+          <p className="max-w-[62ch] text-base leading-relaxed text-ink-2">
+            A system is listed once its record has been checked against its sources. Where nobody has published a figure, the
+            atlas says so instead of guessing.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -100,7 +99,7 @@ export default async function CataloguePage({
       >
         <div className="col-span-2 flex flex-col gap-2 sm:col-span-4">
           <label htmlFor="cat-search" className="text-xs font-medium text-ink">
-            Search verified systems or variant aliases
+            Name or designation
           </label>
           <div className="relative">
             <input
@@ -108,7 +107,7 @@ export default async function CataloguePage({
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="Search name, alias, variant..."
+              placeholder="Akash, SA-3, 48N6"
               className="w-full rounded-[4px] border border-line-strong bg-canvas py-2 pl-3 pr-9 text-sm text-ink placeholder:text-ink-3"
             />
             <MagnifyingGlass
@@ -121,7 +120,7 @@ export default async function CataloguePage({
 
         <div className="flex flex-col gap-2 sm:col-span-3">
           <label htmlFor="cat-service" className="text-xs font-medium text-ink">
-            Filter by Armed Service
+            Service
           </label>
           <select
             id="cat-service"
@@ -138,7 +137,7 @@ export default async function CataloguePage({
 
         <div className="flex flex-col gap-2 sm:col-span-2">
           <label htmlFor="cat-scope" className="text-xs font-medium text-ink">
-            Atlas Scope
+            Show
           </label>
           <select
             id="cat-scope"
@@ -146,9 +145,9 @@ export default async function CataloguePage({
             defaultValue={scopeFilter}
             className="rounded-[4px] border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
           >
-            <option value="all">All Verified</option>
-            <option value="india_focus">India Focus Only</option>
-            <option value="global_comparator">Global Comparators Only</option>
+            <option value="all">Every system</option>
+            <option value="india_focus">India only</option>
+            <option value="global_comparator">Comparison systems only</option>
           </select>
         </div>
 
@@ -157,7 +156,7 @@ export default async function CataloguePage({
             type="submit"
             className="flex-1 rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
           >
-            Apply Filters
+            Apply
           </button>
           {(q || serviceFilter || scopeFilter !== "all") && (
             <Link
@@ -174,7 +173,7 @@ export default async function CataloguePage({
       <section aria-labelledby="verified-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="verified-heading" className="font-display text-xl font-bold text-ink">
-            Verified Published Dossiers ({catalog.systems.length} total: {indiaVerifiedCount} India Focus + {comparatorVerifiedCount} Global Comparators)
+            {catalog.systems.length} {catalog.systems.length === 1 ? "system" : "systems"}
           </h2>
           <span className="font-mono text-xs text-ink-3">
             Dataset {catalog.datasetVersion}
@@ -188,7 +187,7 @@ export default async function CataloguePage({
           >
             <Question size={28} className="mx-auto text-ink-3" aria-hidden="true" />
             <h3 className="mt-3 font-display text-base font-semibold text-ink">
-              No verified dossiers match your current filters
+              No system matches those filters
             </h3>
             <p className="mt-1 text-xs text-ink-2">
               No published dossier matches this search or service filter. Clear the filters to see
@@ -203,148 +202,113 @@ export default async function CataloguePage({
           </div>
         ) : (
           <PhoneFirstSet
-            className="space-y-4"
+            className="space-y-3"
             total={catalog.systems.length}
             firstSet={PHONE_FIRST_SET}
             noun="verified dossiers"
           >
-            {catalog.systems.map((sys, index) => {
-              const variants = catalog.variants.filter((v) => v.system_id === sys.system_id);
+            {systems.map((sys, index) => {
               const media = stills.get(sys.system_id) ?? { still: null, photos: 0, videos: 0 };
               const still = media.still;
               const stillUrl = still?.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
+              const comparator = sys.atlas_scope === "global_comparator";
+              const first = index === 0 || (systems[index - 1]?.atlas_scope === "global_comparator") !== comparator;
+              // The same cited facts as the dossier, all from one missile so they describe one thing.
+              const missiles = atlas.listMissileTypes(sys.system_id);
+              const round = missiles.find((m) => m.facts.some((f) => f.value !== null && CARD_FACTS.includes(f.key))) ?? missiles[0];
+              const figure = (key: MissileFactKey) => round?.facts.find((f) => f.key === key && f.value !== null)?.value ?? null;
+              const length = figure("length_mm");
+              const weight = figure("mass_kg");
+              const range = figure("range_km_max");
               return (
-                <article
-                  key={sys.system_id}
-                  {...phoneExtra(index, PHONE_FIRST_SET)}
-                  className="atlas-hover-card grid grid-cols-1 overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-                >
-                  <figure className="flex flex-col border-b border-line bg-canvas md:border-b-0 md:border-r">
-                    <Link
-                      href={`/systems/${sys.slug}`}
-                      className="group relative block aspect-[4/3] w-full overflow-hidden bg-surface-2"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      {still && stillUrl ? (
-                        <ArchiveImage
-                          src={stillUrl}
-                          alt=""
-                          width={still.image_width}
-                          height={still.image_height}
-                          loading={index < 2 ? "eager" : "lazy"}
-                          sizes="(max-width: 768px) 100vw, 42vw"
-                          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                        />
-                      ) : (
-                        <span className="atlas-grid-bg flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-                          <Camera size={24} weight="bold" className="text-ink-3" />
-                          <span className="max-w-[32ch] text-xs leading-relaxed text-ink-2">
-                            No rights-cleared photograph of this system is in the archive yet. The dossier has its
-                            schematic and sources.
-                          </span>
-                        </span>
-                      )}
-                    </Link>
-                    {still ? (
-                      <figcaption className="space-y-0.5 px-4 py-3 text-xs leading-relaxed text-ink-3">
-                        <span className="block font-medium text-ink-2">{still.title}</span>
-                        <span className="block">
-                          {still.publisher} · {formatMediaDateLine(still)} · {still.licence_label}
-                        </span>
-                      </figcaption>
-                    ) : null}
-                  </figure>
-
-                  <div className="flex flex-col p-6">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {sys.atlas_scope === "global_comparator" ? (
-                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-accent-line/40 bg-accent-tint-2 px-2 py-0.5 font-mono text-xs text-accent-ink">
-                          <span>Global Comparator · Not in Indian Service ({sys.country_of_origin ?? "Global"})</span>
-                        </span>
-                      ) : (
-                        <>
-                          <span className="inline-flex items-center gap-1 rounded-[4px] border border-ok-line/40 bg-ok-tint px-2 py-0.5 font-mono text-xs text-ok-ink">
-                            <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                            <span>Verified Published Dossier</span>
-                          </span>
-                          {sys.lead_services.length > 0 && (
-                            <span className="rounded-[4px] border border-line-strong px-2 py-0.5 font-mono text-xs text-ink-2">
-                              {sys.lead_services.map((s) => s.replace("svc_", "").toUpperCase()).join(" · ")}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </div>
-                    <h3 className="mt-3 font-display text-2xl font-bold text-ink">
-                      <Link href={`/systems/${sys.slug}`} className="hover:text-accent-ink">
-                        {sys.name}
-                      </Link>
+                <React.Fragment key={sys.system_id}>
+                  {first && (
+                    <h3 {...phoneExtra(index, PHONE_FIRST_SET)} className="pb-1 pt-8 font-display text-2xl font-bold text-ink first:pt-0">
+                      {comparator ? `For comparison, not in Indian service (${comparatorVerifiedCount})` : `India (${indiaVerifiedCount})`}
                     </h3>
-                    <p className="mt-1 font-mono text-xs text-ink-3">Aliases: {sys.aliases.join(" · ")}</p>
-
-                    <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-ink-2">{sys.summary}</p>
-
-                    {variants.length > 0 && (
-                      <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2 border-t border-line pt-4 sm:grid-cols-2">
-                        {variants.map((v) => {
-                          const rangeMin = formatSpecValue(v.specs.range_km_min);
-                          const rangeMax = formatSpecValue(v.specs.range_km_max);
-                          return (
-                            <li key={v.variant_id} className="text-sm leading-relaxed">
-                              <span className="font-semibold text-ink">{v.name}</span>
-                              <span className="block font-mono text-xs text-ink-3">
-                                {v.guidance_type} · Range{" "}
-                                {rangeMin.verified && rangeMax.verified
-                                  ? `${v.specs.range_km_min?.value} to ${v.specs.range_km_max?.value} km`
-                                  : rangeMax.display}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                      <span className="inline-flex items-center gap-3 font-mono text-xs text-ink-3">
-                        <span className="inline-flex items-center gap-1">
-                          <Camera size={13} weight="bold" aria-hidden="true" />
-                          {media.photos} {media.photos === 1 ? "photo" : "photos"}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <FilmSlate size={13} weight="bold" aria-hidden="true" />
-                          {media.videos} {media.videos === 1 ? "clip" : "clips"}
-                        </span>
-                      </span>
-                      <Link
-                        href={`/systems/${sys.slug}`}
-                        className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
-                      >
-                        <span>Open Full Dossier</span>
-                        <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                  )}
+                  <article
+                    {...phoneExtra(index, PHONE_FIRST_SET)}
+                    className="atlas-hover-card grid gap-x-6 gap-y-3 border border-line bg-surface p-3 sm:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)_19rem]"
+                  >
+                    <figure>
+                      <Link href={`/systems/${sys.slug}`} className="block aspect-[16/9] overflow-hidden bg-surface-2 sm:aspect-[3/2]" tabIndex={-1} aria-hidden="true">
+                        {still && stillUrl ? (
+                          <ArchiveImage
+                            src={stillUrl}
+                            alt=""
+                            width={still.image_width}
+                            height={still.image_height}
+                            loading={index < 4 ? "eager" : "lazy"}
+                            sizes="(max-width: 640px) 100vw, 13rem"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="atlas-grid-bg flex h-full items-center p-3 text-xs leading-snug text-ink-2">
+                            No rights-cleared photograph of this system is in the archive yet.
+                          </span>
+                        )}
                       </Link>
+                      {still && (
+                        <figcaption className="mt-1.5 text-xs leading-snug text-ink-3">
+                          {still.publisher}, {still.licence_label}
+                        </figcaption>
+                      )}
+                    </figure>
+
+                    <div className="min-w-0">
+                      <h4 className="font-display text-2xl font-bold leading-tight text-ink">
+                        <Link href={`/systems/${sys.slug}`} className="hover:text-accent-ink">
+                          {sys.name}
+                        </Link>
+                      </h4>
+                      <p className="mt-1 text-sm text-accent-ink">
+                        {formatTaxonomyLabel(sys.taxonomy_category)}
+                        {comparator ? `, ${sys.country_of_origin ?? "other countries"}` : `. ${formatProgrammeStatus(sys.programme_status)}`}
+                      </p>
+                      <p className="mt-2 line-clamp-3 max-w-[70ch] text-sm leading-relaxed text-ink-2">{sys.summary}</p>
                     </div>
-                  </div>
-                </article>
+
+                    <div className="text-sm sm:col-start-2 lg:col-start-3 lg:border-l lg:border-line lg:pl-6">
+                      {round && <p className="mb-2 text-ink-2">{round.name}</p>}
+                      <dl className="atlas-figures grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 lg:grid-cols-2">
+                      {(
+                        [
+                          ["Length", length ? `${(length / 1000).toLocaleString("en-IN", { maximumFractionDigits: 2 })} m` : null],
+                          ["Weight", weight ? `${weight.toLocaleString("en-IN")} kg` : null],
+                          ["Range", range ? `${range} km` : null],
+                          ["Photos and film", `${media.photos + media.videos}`],
+                        ] as const
+                      ).map(([label, value]) => (
+                        <div key={label}>
+                          <dt className="text-ink-3">{label}</dt>
+                          <dd className={value ? "font-display text-lg font-semibold text-ink" : "text-ink-3"}>{value ?? "Not published"}</dd>
+                        </div>
+                      ))}
+                      </dl>
+                    </div>
+                  </article>
+                </React.Fragment>
               );
             })}
           </PhoneFirstSet>
         )}
       </section>
 
-      {/* Queued Unverified Candidate Table */}
+      {/* Families known but not yet checked. */}
       <section aria-labelledby="candidates-heading" className="space-y-4">
         <div>
-          <h2 id="candidates-heading" className="font-display text-xl font-bold text-ink">
-            Queued Discovery Candidates ({unverifiedCandidates.length} Unverified Families)
+          <h2 id="candidates-heading" className="font-display text-2xl font-bold text-ink">
+            Waiting to be checked
           </h2>
-          <p className="mt-1 text-xs text-ink-2">
-            Tracked in <code className="font-mono text-accent-ink">SYSTEM_CANDIDATES.md</code>.
-            Whenever an unverified candidate remains queued, specifications and induction claims
-            are intentionally omitted until source verification completes.
+          <p className="mt-1 max-w-[62ch] text-base leading-relaxed text-ink-2">
+            {unverifiedCandidates.length === 0
+              ? `Nothing is waiting. All ${indiaInventoried} India families the atlas knows of are published.`
+              : `${unverifiedCandidates.length} more families are known but not yet checked, so no figures are shown for them.`}
           </p>
         </div>
 
+        {unverifiedCandidates.length > 0 && (
         <div
           tabIndex={0}
           role="region"
@@ -362,14 +326,7 @@ export default async function CataloguePage({
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {unverifiedCandidates.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-5 text-center font-mono text-xs text-ok-ink">
-                    All {indiaInventoried} inventoried India candidate families are verified and published. No unverified family remains in the register.
-                  </td>
-                </tr>
-              ) : (
-                unverifiedCandidates.map((cand) => (
+              {unverifiedCandidates.map((cand) => (
                   <tr key={cand.candidateId} className="hover:bg-surface-2/60">
                     <td className="px-4 py-3 font-medium text-ink">{cand.name}</td>
                     <td className="px-4 py-3 font-mono text-ink-2">{cand.taxonomy}</td>
@@ -381,11 +338,11 @@ export default async function CataloguePage({
                       </span>
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </div>
   );

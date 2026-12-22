@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpenText, FilmSlate, Scales } from "@phosphor-icons/react/dist/ssr";
 import { getAtlasService, getSharedAtlasRepository } from "@/application/atlas-service";
-import { ArchiveImage } from "@/components/ArchiveImage";
 import { HomeFilmRoomClient } from "@/components/HomeFilmRoomClient";
 import { JsonLdScript } from "@/components/JsonLdScript";
 import { PhoneFirstSet } from "@/components/PhoneFirstSet";
@@ -13,7 +12,6 @@ import { SITE_DESCRIPTION, SITE_TITLE_DEFAULT, STATIC_ROUTE_METADATA } from "@/c
 import { buildLineup, selectHeroRounds, type LineupEntry } from "@/domain/exhibit-lineup";
 import {
   selectDecadeHighlights,
-  selectEraExhibits,
   selectFeaturedDocumentaryClips,
   selectIndiaDevelopmentPathways,
 } from "@/domain/homepage-curation";
@@ -24,6 +22,7 @@ import { wikimediaResponsive } from "@/domain/wikimedia-images";
 import { loadLaunchRecordings } from "@/infrastructure/seed/launch-audio-catalogue";
 import { buildMetadata, publisherJsonLd, websiteJsonLd } from "@/services/seo";
 import { ArchivePhotoTrail, type TrailPhoto } from "@/components/landing/ArchivePhotoTrail";
+import { CollectionIndex, type CollectionGroup } from "@/components/landing/CollectionIndex";
 import { DecadeLedger } from "@/components/landing/DecadeLedger";
 import { ExhibitHero } from "@/components/landing/ExhibitHero";
 import { LaunchHero, type LaunchShowcase } from "@/components/landing/LaunchHero";
@@ -124,6 +123,7 @@ export default function HomePage() {
         timeOfDay: sc.timeOfDay,
         variants: variants.length > 0 ? variants : d.variants,
         missiles: [round],
+        round: lineup.rounds.find((r) => r.missileId === sc.missileId) ?? null,
         launcher: d.launcher ?? null,
         platformRecord: d.platform ?? null,
       },
@@ -137,8 +137,31 @@ export default function HomePage() {
       : null;
 
   const decades = selectDecadeHighlights(events);
-  const exhibits = selectEraExhibits(indiaSystems, media, events, { limit: 4 });
-  const pathways = selectIndiaDevelopmentPathways(indiaSystems, relationships, allClaims);
+  const stills = service.listSystemStills();
+  const collection: CollectionGroup[] = selectIndiaDevelopmentPathways(indiaSystems, relationships, allClaims).map((track) => ({
+    key: track.key,
+    title: track.title,
+    subtitle: track.subtitle,
+    systems: track.systems.map((s) => {
+      const still = stills.get(s.system_id)?.still ?? null;
+      const src = still?.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
+      return {
+        slug: s.slug,
+        name: s.name,
+        role: formatTaxonomyLabel(systemsById.get(s.system_id)?.taxonomy_category ?? ""),
+        photo:
+          still && src
+            ? {
+                src,
+                width: still.image_width ?? null,
+                height: still.image_height ?? null,
+                title: still.title,
+                credit: still.attribution.includes(still.licence_label) ? still.attribution : `${still.attribution}, ${still.licence_label}`,
+              }
+            : null,
+      };
+    }),
+  }));
   const filmClips = selectFeaturedDocumentaryClips(media, systems, recordings, 4);
 
   const stillCount = media.filter((m) => m.media_type !== "video" && m.review_status === "approved").length;
@@ -193,28 +216,28 @@ export default function HomePage() {
               </div>
               <dl className="hidden grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid">
                 <div>
-                  <dt className="text-sm text-ink-3">India families verified</dt>
+                  <dt className="text-sm text-ink-2">India families verified</dt>
                   <dd className="atlas-figures font-display text-3xl font-bold text-ink">
                     {summary.indiaVerified} of {summary.indiaInventoried}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-ink-3">Approved claims</dt>
+                  <dt className="text-sm text-ink-2">Approved claims</dt>
                   <dd className="atlas-figures font-display text-3xl font-bold text-ink">{summary.approvedClaims}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-ink-3">Audited sources</dt>
+                  <dt className="text-sm text-ink-2">Audited sources</dt>
                   <dd className="atlas-figures font-display text-3xl font-bold text-ink">{summary.sources}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-ink-3">Photographs and clips</dt>
+                  <dt className="text-sm text-ink-2">Photographs and clips</dt>
                   <dd className="atlas-figures font-display text-3xl font-bold text-ink">
                     {stillCount} and {clipCount}
                   </dd>
                 </div>
               </dl>
               {dataCutoff && (
-                <p className="hidden text-sm text-ink-3 sm:block">
+                <p className="hidden text-sm text-ink-2 sm:block">
                   Counted from the published dataset; research cut-off {dataCutoff}.{" "}
                   <Link href="/datasets" className="text-accent-ink underline underline-offset-4">
                     Releases and checksums
@@ -299,20 +322,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2a. Six launches, six signatures: the photoreal simulator itself, looping silently. */}
+      {/* 2a. Six launches, six signatures: pick one, see its size, play it. */}
       {showcases.length > 0 && (
         <section aria-labelledby="showcase-heading" className="border-t border-line py-16">
           <div className="mx-auto max-w-[1400px] space-y-8 px-4 sm:px-6">
             <SectionHead
               id="showcase-heading"
               title="Six launches, six signatures"
-              context="The launch simulator itself, in its photographed skies: a ramjet, a cold start, a separating booster, a shoulder launch, a reduced-smoke vertical launch and a canister round, each looking and sounding like its own records."
+              context="Pick a missile, see how big it is beside a person, then play its launch. Each one looks and sounds the way its own records describe."
               action={<ActionLink href="/catalogue">Open any system&apos;s simulator</ActionLink>}
             />
             <PhoneFold below="sm" title="Live launches" summary="Six real simulator launches, each a different launch signature, in the simulator's photographed skies." openLabel="Open the live launches">
-              <div className="relative h-[64svh] min-h-[420px] overflow-hidden rounded-[14px] border border-line bg-[url(/landing/sky/dusk.webp)] bg-cover bg-center">
-                <LaunchHero showcases={showcases} layout="panel" />
-              </div>
+              <LaunchHero showcases={showcases} />
             </PhoneFold>
           </div>
         </section>
@@ -377,99 +398,23 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 5. Families across the eras. */}
-      {exhibits.length > 0 && (
-        <section aria-labelledby="exhibits-heading" className="atlas-night border-t border-line py-16">
-          <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-            <SectionHead
-              id="exhibits-heading"
-              title="Families across the eras"
-              action={<ActionLink href="/catalogue">All {summary.indiaVerified} India dossiers and {summary.comparators} comparators</ActionLink>}
-            />
-            <PhoneFirstSet className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12" total={exhibits.length} firstSet={2} noun="exhibits">
-              {exhibits.map(({ system, still, firstYear }, idx) => {
-                const src = still.thumbnail_url ? sanitizeExternalUrl(still.thumbnail_url) : null;
-                const lead = idx === 0;
-                return (
-                  <article
-                    key={system.system_id}
-                    {...phoneExtra(idx, 2)}
-                    className={`flex flex-col justify-between border-b border-line pb-6 ${lead ? "lg:col-span-6 lg:border-b-0 lg:border-r lg:pr-8" : "lg:col-span-6"}`}
-                  >
-                    <div className={`grid grid-cols-1 gap-5 ${lead ? "" : "sm:grid-cols-12 sm:items-center"}`}>
-                      <Link
-                        href={`/systems/${system.slug}`}
-                        className={`group block overflow-hidden rounded-[10px] border border-line bg-surface ${lead ? "aspect-[16/10]" : "aspect-[4/3] sm:col-span-5"}`}
-                      >
-                        {src && (
-                          <ArchiveImage
-                            src={src}
-                            alt={still.title}
-                            width={still.image_width}
-                            height={still.image_height}
-                            sizes={lead ? "(max-width: 1024px) 100vw, 48vw" : "(max-width: 640px) 100vw, 22vw"}
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                          />
-                        )}
-                      </Link>
-                      <div className={lead ? "space-y-2.5" : "space-y-2 sm:col-span-7"}>
-                        <p className="text-sm text-accent-ink">
-                          From {firstYear}. {formatTaxonomyLabel(system.taxonomy_category)}
-                        </p>
-                        <h3 className={`font-display font-bold text-ink ${lead ? "text-3xl" : "text-2xl"}`}>
-                          <Link href={`/systems/${system.slug}`} className="hover:text-accent-ink">
-                            {system.name}
-                          </Link>
-                        </h3>
-                        <p className="text-sm leading-relaxed text-ink-2">{system.summary}</p>
-                        <p className="text-sm text-ink-3">
-                          Photograph: {still.attribution}, {still.licence_label}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </PhoneFirstSet>
-          </div>
-        </section>
-      )}
-
-      {/* 6. India's development story. */}
-      <section id="development-story" aria-labelledby="development-heading" className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6">
-        <SectionHead
-          id="development-heading"
-          title="How India came by each system"
-          context="Every verified system sits in its documented pathway. Turnkey imports, depot adaptations, joint development and indigenous design are never blended into one label."
-          action={
-            <div className="flex flex-wrap gap-5">
-              <ActionLink href="/lineage">Lineage graph</ActionLink>
-              <ActionLink href="/industry">Defence industry</ActionLink>
-            </div>
-          }
-        />
-        <PhoneFirstSet className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4" total={pathways.length} firstSet={2} noun="pathways">
-          {pathways.map((track, idx) => (
-            <div key={track.key} {...phoneExtra(idx, 2)} className="flex flex-col justify-between rounded-[12px] border border-line bg-surface/60 p-5">
-              <div>
-                <p className="atlas-figures text-sm text-ink-3">
-                  {track.systems.length} systems, {track.claimCount} claims, {track.sourceCount} sources
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-bold leading-tight text-ink">{track.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-2">{track.subtitle}</p>
-                <ul className="mt-4 space-y-1.5 border-t border-line pt-3 text-sm">
-                  {track.systems.map((sys) => (
-                    <li key={sys.system_id}>
-                      <Link href={`/systems/${sys.slug}`} className="font-medium text-ink underline-offset-4 hover:text-accent-ink hover:underline">
-                        {sys.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+      {/* 5. Every India system by name, grouped by how India came by it. */}
+      <section id="development-story" aria-labelledby="development-heading" className="atlas-night border-t border-line py-16">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+          <SectionHead
+            id="development-heading"
+            title="How India came by each system"
+            context="Bought, adapted, built with a partner or designed at home: every system sits in the pathway its records support."
+            action={
+              <div className="flex flex-wrap gap-5">
+                <ActionLink href="/lineage">Lineage graph</ActionLink>
+                <ActionLink href="/industry">Defence industry</ActionLink>
+                <ActionLink href="/catalogue">Compare all {summary.indiaVerified + summary.comparators} systems</ActionLink>
               </div>
-            </div>
-          ))}
-        </PhoneFirstSet>
+            }
+          />
+          <CollectionIndex groups={collection} />
+        </div>
       </section>
 
       {/* 7. Documentary film room on the night stage. */}
